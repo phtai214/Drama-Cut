@@ -1,17 +1,52 @@
 import express from 'express';
 import { pathToFileURL } from 'node:url';
+import { HOST, PORT, appSupportDir } from './config.js';
+import { errorHandler, HttpError } from './http-error.js';
+import { createSseHub } from './sse-hub.js';
+import { createSettingsService } from './services/settings.js';
+import { createEnvCheck } from './services/env-check.js';
+import { createFolderPicker } from './services/folder-picker.js';
+import { settingsRoutes } from './routes/settings.js';
+import { systemRoutes } from './routes/system.js';
+import { mediaRoutes } from './routes/media.js';
 
-export const PORT = 4317;
-const HOST = '127.0.0.1';
+export { PORT };
 
-export function createApp() {
+// Log gọn một dòng mỗi request (bỏ SSE và media để không ngập log khi phát video)
+function requestLog(req, res, next) {
+  if (req.path === '/api/events' || req.path === '/api/media') return next();
+  const start = Date.now();
+  res.on('finish', () => console.log(`${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - start}ms`));
+  next();
+}
+
+// Mọi phụ thuộc truyền vào được để test thay bằng bản giả (thư mục tạm, env-check giả…)
+export function createApp({
+  settingsDir = appSupportDir(),
+  settings = createSettingsService(settingsDir),
+  envCheck = createEnvCheck(),
+  pickFolder = createFolderPicker(),
+  hub = createSseHub(),
+  log = false,
+} = {}) {
   const app = express();
-  app.use(express.json());
+  app.disable('x-powered-by');
+  if (log) app.use(requestLog);
+  app.use(express.json({ limit: '1mb' }));
+
   app.get('/api/health', (_req, res) => res.json({ ok: true, name: 'dramacut-server' }));
+  app.use('/api/settings', settingsRoutes({ settings, hub }));
+  app.use('/api/system', systemRoutes({ settings, envCheck, pickFolder }));
+  app.use('/api/media', mediaRoutes({ settings }));
+  app.get('/api/events', hub.handler);
+  app.use('/api', (_req, _res, next) => next(new HttpError(404, 'NOT_FOUND', 'Unknown API route')));
+  app.use(errorHandler);
+
+  app.locals.hub = hub;
   return app;
 }
 
 // Chỉ listen khi chạy trực tiếp, để test import createApp() không chiếm cổng
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  createApp().listen(PORT, HOST, () => console.log(`DramaCut server: http://${HOST}:${PORT}`));
+  createApp({ log: true }).listen(PORT, HOST, () => console.log(`DramaCut server: http://${HOST}:${PORT} · settings: ${appSupportDir()}`));
 }

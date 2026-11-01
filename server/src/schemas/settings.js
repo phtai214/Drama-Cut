@@ -1,0 +1,74 @@
+// Settings của user (docs/02). validatePatch dùng cho PUT (báo lỗi từng trường),
+// sanitizeSettings dùng khi đọc file (giá trị lạ → mặc định, không làm app vỡ).
+export const SETTINGS_OPTIONS = {
+  lang: ['vi', 'ko', 'en'],
+  theme: ['light', 'dark', 'system'],
+  display: ['glass', 'clean', 'solid'],
+  density: ['comfy', 'compact'],
+};
+
+export const CLAUDE_TIMEOUT = { min: 5, max: 60 };
+const MAX_QUOTAS = 50;
+
+export const defaultSettings = (whisperModel = '') => ({
+  editor: '',
+  lang: 'vi',
+  theme: 'system',
+  display: 'glass',
+  density: 'comfy',
+  transparency: 60,
+  reduceTransparency: false,
+  reduceMotion: false,
+  quotas: [],
+  knownSeries: [],
+  whisperModel,
+  claudeTimeoutMin: 15,
+});
+
+const isInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+const isStr = (v, max = 4096) => typeof v === 'string' && v.length <= max;
+
+// Mỗi trường: kiểm tra → trả giá trị đã chuẩn hóa, hoặc undefined nếu sai
+const FIELDS = {
+  editor: (v) => (isStr(v, 64) ? v.trim() : undefined),
+  lang: (v) => (SETTINGS_OPTIONS.lang.includes(v) ? v : undefined),
+  theme: (v) => (SETTINGS_OPTIONS.theme.includes(v) ? v : undefined),
+  display: (v) => (SETTINGS_OPTIONS.display.includes(v) ? v : undefined),
+  density: (v) => (SETTINGS_OPTIONS.density.includes(v) ? v : undefined),
+  transparency: (v) => (isInt(v, 0, 100) ? v : undefined),
+  reduceTransparency: (v) => (typeof v === 'boolean' ? v : undefined),
+  reduceMotion: (v) => (typeof v === 'boolean' ? v : undefined),
+  quotas: (v) => {
+    if (!Array.isArray(v) || v.length > MAX_QUOTAS) return undefined;
+    const ok = v.every((q) => q && isStr(q.title, 200) && q.title.trim() && isInt(q.target, 1, 999));
+    return ok ? v.map((q) => ({ title: q.title.trim(), target: q.target })) : undefined;
+  },
+  knownSeries: (v) => (Array.isArray(v) && v.every((p) => isStr(p) && p.startsWith('/')) ? [...new Set(v)] : undefined),
+  whisperModel: (v) => (isStr(v) && (v === '' || v.startsWith('/')) ? v.trim() : undefined),
+  claudeTimeoutMin: (v) => (isInt(v, CLAUDE_TIMEOUT.min, CLAUDE_TIMEOUT.max) ? v : undefined),
+};
+
+export function validatePatch(patch) {
+  if (!patch || typeof patch !== 'object' || Array.isArray(patch)) return { value: {}, errors: ['_body'] };
+  const value = {};
+  const errors = [];
+  for (const [key, raw] of Object.entries(patch)) {
+    const check = FIELDS[key];
+    const v = check ? check(raw) : undefined;
+    if (v === undefined) errors.push(key);
+    else value[key] = v;
+  }
+  return { value, errors };
+}
+
+export function sanitizeSettings(raw, defaults) {
+  const out = { ...defaults };
+  if (!raw || typeof raw !== 'object') return out;
+  for (const [key, check] of Object.entries(FIELDS)) {
+    if (!(key in raw)) continue;
+    const v = check(raw[key]);
+    if (v !== undefined) out[key] = v;
+  }
+  if (!out.whisperModel) out.whisperModel = defaults.whisperModel;
+  return out;
+}
