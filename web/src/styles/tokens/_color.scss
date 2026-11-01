@@ -1,0 +1,59 @@
+// Bảng màu theo docs/03. Một màu nhấn (accent); ok/warn/err chỉ dùng cho trạng thái.
+$light: (
+  bg: #F6F8FB,
+  surface: #FFF,
+  surface-2: #F1F4F9,
+  text: #0B0F19,
+  text-2: #4B5565,
+  line: #E5E9F0,
+  accent: #2563EB,
+  accent-press: #1D4ED8,
+  accent-soft: rgb(37 99 235 / 10%),
+  on-accent: #FFF,
+  ok: #16A34A,
+  warn: #D97706,
+  warn-text: #B45309, // #D97706 trên nền trắng chỉ 3.2:1, chữ cảnh báo cần 4.5:1
+  err: #DC2626,
+  hook-b: #0EA5E9,
+  mesh-a: rgb(37 99 235 / 16%),
+  mesh-b: rgb(14 165 233 / 14%),
+  mesh-c: rgb(99 140 255 / 10%),
+  scrim: rgb(15 23 42 / 6%),
+);
+
+$dark: (
+  bg: #0B0F19,
+  surface: #111827,
+  surface-2: #161E2E,
+  text: #F3F5F9,
+  text-2: #A3ACBD,
+  line: rgb(255 255 255 / 8%),
+  accent: #3B82F6,
+  accent-press: #2563EB,
+  accent-soft: rgb(59 130 246 / 16%),
+  on-accent: #FFF,
+  ok: #22C55E,
+  warn: #F59E0B,
+  warn-text: #FBBF24,
+  err: #F87171,
+  hook-b: #38BDF8,
+  mesh-a: rgb(37 99 235 / 22%),
+  mesh-b: rgb(14 165 233 / 12%),
+  mesh-c: rgb(59 130 246 / 10%),
+  scrim: rgb(0 0 0 / 30%),
+);
+
+// 10 sắc độ lạnh cho tập (thước thời lượng, timeline), tập ≥11 lặp vòng
+$episodes: #2563EB, #0EA5E9, #6366F1, #0891B2, #3B82F6, #0284C7, #4F46E5, #06B6D4, #1D4ED8, #38BDF8;
+
+@mixin color-vars($map) {
+  @each $name, $value in $map {
+    --#{$name}: #{$value};
+  }
+}
+
+@mixin episode-vars {
+  @for $i from 1 through length($episodes) {
+    --ep#{$i - 1}: #{nth($episodes, $i)};
+  }
+}

@@ -1,0 +1,24 @@
+// Chế độ hiển thị: glass (mặc định) · clean · solid. theme.js đặt data-display.
+:root[data-display='clean'] {
+  --glass-blur: 12px;
+  --glass-bg: rgb(255 255 255 / 80%);
+}
+
+:root[data-display='clean'][data-theme='dark'] {
+  --glass-bg: rgb(17 24 39 / 80%);
+}
+
+:root[data-display='solid'] {
+  --glass-blur: 0px;
+  --glass-sat: 100%;
+  --glass-bg: var(--surface);
+}
+
+// Phòng khi JS chưa chạy: hệ thống yêu cầu giảm trong suốt thì đặc luôn
+@media (prefers-reduced-transparency: reduce) {
+  :root:not([data-display]) {
+    --glass-blur: 0px;
+    --glass-sat: 100%;
+    --glass-bg: var(--surface);
+  }
+}

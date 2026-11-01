@@ -1,0 +1,26 @@
+:root {
+  --d-fast: 150ms;
+  --d-base: 240ms;
+  --d-slow: 400ms;
+  --d-theme: 200ms;
+  --d-mesh: 48s;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --press-scale: 0.98;
+}
+
+// Giảm chuyển động: chỉ fade 100ms
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --d-fast: 100ms;
+    --d-base: 100ms;
+    --d-slow: 100ms;
+    --press-scale: 1;
+  }
+}
+
+:root[data-motion='reduce'] {
+  --d-fast: 100ms;
+  --d-base: 100ms;
+  --d-slow: 100ms;
+  --press-scale: 1;
+}

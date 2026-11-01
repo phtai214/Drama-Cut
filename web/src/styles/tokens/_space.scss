@@ -1,0 +1,21 @@
+// Lưới 8pt
+:root {
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --row-h: 52px;
+  --control-h: 32px;
+  --control-h-sm: 28px;
+  --sidebar-w: 224px;
+  --sidebar-w-collapsed: 56px;
+  --topbar-h: 48px;
+  --inspector-w: 380px;
+}
+
+:root[data-density='compact'] {
+  --row-h: 40px;
+}

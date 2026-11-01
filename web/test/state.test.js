@@ -1,0 +1,59 @@
+import { describe, it, expect, vi } from 'vitest';
+import { createStore } from '../src/state/store.js';
+import { createPrefs, sanitizePrefs, DEFAULT_PREFS } from '../src/state/prefs.js';
+import { resolveTheme, resolveDisplay } from '../src/lib/theme.js';
+
+const memoryStorage = (initial = {}) => {
+  const data = { ...initial };
+  return { getItem: (k) => data[k] ?? null, setItem: (k, v) => { data[k] = v; }, data };
+};
+
+describe('store', () => {
+  it('set gộp nông và báo state mới + cũ', () => {
+    const store = createStore({ a: 1, b: 2 });
+    const fn = vi.fn();
+    const off = store.subscribe(fn);
+    store.set({ b: 3 });
+    expect(store.get()).toEqual({ a: 1, b: 3 });
+    expect(fn).toHaveBeenCalledWith({ a: 1, b: 3 }, { a: 1, b: 2 });
+    off();
+    store.set({ a: 9 });
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('prefs', () => {
+  it('giá trị lạ bị thay bằng mặc định', () => {
+    expect(sanitizePrefs({ theme: 'neon', lang: 'ko', display: 'solid', inspectorOpen: 'yes' }))
+      .toEqual({ ...DEFAULT_PREFS, lang: 'ko', display: 'solid' });
+    expect(sanitizePrefs(null)).toEqual(DEFAULT_PREFS);
+  });
+
+  it('đọc từ storage, ghi lại khi đổi', () => {
+    const storage = memoryStorage({ 'dramacut.prefs': JSON.stringify({ theme: 'dark' }) });
+    const prefs = createPrefs(storage);
+    expect(prefs.get().theme).toBe('dark');
+    prefs.set({ lang: 'en' });
+    expect(JSON.parse(storage.data['dramacut.prefs']).lang).toBe('en');
+  });
+
+  it('JSON hỏng hoặc storage ném lỗi không làm vỡ app', () => {
+    expect(createPrefs(memoryStorage({ 'dramacut.prefs': '{oops' })).get()).toEqual(DEFAULT_PREFS);
+    const broken = { getItem: () => { throw new Error('denied'); }, setItem: () => { throw new Error('denied'); } };
+    const prefs = createPrefs(broken);
+    expect(() => prefs.set({ theme: 'light' })).not.toThrow();
+  });
+});
+
+describe('theme', () => {
+  it('system theo hệ thống, light/dark cố định', () => {
+    expect(resolveTheme('system', true)).toBe('dark');
+    expect(resolveTheme('system', false)).toBe('light');
+    expect(resolveTheme('light', true)).toBe('light');
+  });
+
+  it('giảm độ trong suốt luôn ép solid', () => {
+    expect(resolveDisplay('glass', true)).toBe('solid');
+    expect(resolveDisplay('clean', false)).toBe('clean');
+  });
+});

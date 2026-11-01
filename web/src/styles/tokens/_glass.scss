@@ -1,0 +1,29 @@
+:root {
+  --glass-bg: rgb(255 255 255 / 62%);
+  --glass-blur: 24px;
+  --glass-sat: 170%;
+  --glass-border: rgb(255 255 255 / 70%);
+  --glass-edge: var(--line);
+  --glass-hi: rgb(255 255 255 / 80%);
+}
+
+:root[data-theme='dark'] {
+  --glass-bg: rgb(17 24 39 / 55%);
+  --glass-border: rgb(255 255 255 / 10%);
+  --glass-hi: rgb(255 255 255 / 6%);
+}
+
+// Lớp kính dùng chung. Theo hướng "Sổ dựng": kính gắn mép, không bo, không bóng.
+@mixin glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+}
+
+// Kính nổi (tooltip, toast, modal): có bo, viền sáng mép trên và bóng nhẹ
+@mixin glass-float {
+  @include glass;
+
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-2), inset 0 1px 0 var(--glass-hi);
+}
