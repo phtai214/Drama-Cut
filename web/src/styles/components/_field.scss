@@ -1,0 +1,59 @@
+// Field, Select, Segmented, Toggle, Slider dùng chung nhãn, cao và viền
+.field,
+.menu-select.is-field,
+.segmented-field,
+.slider {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.field__label,
+.toggle__label {
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+  color: var(--text);
+}
+
+.field__msg {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+
+  &.is-error {
+    color: var(--err);
+  }
+}
+
+.field__input,
+.menu-select__trigger.is-field {
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  transition:
+    border-color var(--d-fast) var(--ease-out),
+    background-color var(--d-fast) var(--ease-out);
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--text-2) 30%, var(--line));
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--surface);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+}
+
+.field__input.is-numeric {
+  text-align: right;
+}
+
+.field.is-invalid .field__input {
+  border-color: var(--err);
+}

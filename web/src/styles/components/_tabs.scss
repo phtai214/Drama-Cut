@@ -1,0 +1,44 @@
+// Tabs: vạch dưới trượt theo tab đang chọn
+.tabs__list {
+  position: relative;
+  display: flex;
+  gap: var(--sp-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs__tab {
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  transition: color var(--d-fast) var(--ease-out);
+
+  &:hover,
+  &[aria-selected='true'] {
+    color: var(--text);
+  }
+}
+
+.tabs__ink {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  transition:
+    transform var(--d-base) var(--ease-out),
+    width var(--d-base) var(--ease-out);
+}
+
+.tabs__panel {
+  padding-top: var(--sp-4);
+  color: var(--text-2);
+
+  &:focus-visible {
+    outline-offset: 4px;
+  }
+}

@@ -1,0 +1,34 @@
+body {
+  background: var(--bg);
+  overflow: hidden;
+}
+
+// Lúc đổi theme/chế độ: tắt mọi transition để cả trang đổi màu cùng một khung hình
+// (nếu không, nền đổi dần 200ms còn chữ đổi ngay → trông lệch nhịp và chậm). theme.js gắn class này.
+.is-switching-theme,
+.is-switching-theme *,
+.is-switching-theme *::before,
+.is-switching-theme *::after {
+  transition: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+svg.lucide {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.5;
+  flex: none;
+}
+
+svg.lucide.is-20 {
+  width: 20px;
+  height: 20px;
+}
+
+::selection {
+  background: var(--accent-soft);
+}

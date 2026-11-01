@@ -1,0 +1,40 @@
+{
+  "name": "dramacut-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tool local cắt creative UA cho phim ngắn nhiều tập: EDL + SRT cho Premiere",
+  "scripts": {
+    "dev": "concurrently -k -n server,web -c blue,cyan \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "node --watch server/src/index.js",
+    "dev:web": "vite --config web/vite.config.js",
+    "build": "vite build --config web/vite.config.js",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "lint": "eslint . && stylelint \"web/src/**/*.scss\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.64.1",
+    "concurrently": "^10.0.6",
+    "eslint": "^10.14.0",
+    "geist": "^1.9.0",
+    "globals": "^17.14.0",
+    "jsdom": "^30.1.3",
+    "pretendard": "^1.3.9",
+    "sass": "^1.107.1",
+    "stylelint": "^17.16.0",
+    "stylelint-config-standard-scss": "^17.0.0",
+    "supertest": "^7.3.1",
+    "vite": "^8.3.5",
+    "vitest": "^5.0.5"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "lucide": "^1.66.0",
+    "motion": "^14.9.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,144 @@
+.shell__side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--sp-4) var(--sp-3);
+  border-right: 1px solid var(--glass-border);
+}
+
+.side__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-1);
+  margin-bottom: var(--sp-4);
+}
+
+.side__toggle {
+  flex: none;
+}
+
+.side__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: var(--control-h);
+  padding: 0 var(--sp-2);
+  font-size: 15px;
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+
+.side__mark {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 100% 60%, 40% 100%, 0 100%);
+}
+
+.side__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.side__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--control-h);
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  color: var(--text-2);
+  white-space: nowrap;
+  transition:
+    background-color var(--d-fast) var(--ease-out),
+    color var(--d-fast) var(--ease-out);
+
+  &:hover {
+    color: var(--text);
+    background: color-mix(in srgb, var(--surface) 50%, transparent);
+  }
+
+  &[aria-current='page'] {
+    color: var(--text);
+    background: var(--surface);
+    font-weight: var(--fw-medium);
+    box-shadow: var(--shadow-1);
+
+    .lucide {
+      color: var(--accent);
+    }
+  }
+}
+
+.side__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.side__kbd {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-2);
+  opacity: 0.6;
+}
+
+.side__quota {
+  margin-top: auto;
+  padding: var(--sp-3) var(--sp-2) 0;
+  border-top: 1px solid var(--line);
+}
+
+.side__quota-title {
+  margin-bottom: var(--sp-1);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0;
+  color: var(--text-2);
+}
+
+.side__quota-empty {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+// Thu gọn: chỉ còn icon, chữ ẩn nhưng vẫn đọc được bởi trình đọc màn hình
+.shell[data-sidebar='collapsed'] {
+  .shell__side {
+    padding-inline: var(--sp-2);
+  }
+
+  .side__label,
+  .side__kbd {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .side__head {
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+
+  .side__brand,
+  .side__item {
+    justify-content: center;
+    width: 100%;
+    padding: 0;
+  }
+
+  .side__quota {
+    display: none;
+  }
+}
+
+// Mở: tooltip chỉ cần khi thu gọn
+.shell:not([data-sidebar='collapsed']) .side__item::after {
+  display: none;
+}

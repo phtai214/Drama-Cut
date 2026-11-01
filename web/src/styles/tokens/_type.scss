@@ -1,0 +1,22 @@
+:root {
+  --font-ui: 'Geist', 'Pretendard', 'Noto Sans KR', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', 'Pretendard', ui-monospace, monospace;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-16: 16px;
+  --fs-20: 20px;
+  --fs-24: 24px;
+  --fs-32: 32px;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --lh-body: 1.45;
+  --lh-title: 1.2;
+  --ls-title: -0.01em;
+}
+
+// Tiếng Hàn: Pretendard lên trước để chữ Latin trong câu Hàn đồng bộ nét
+:root[lang='ko'] {
+  --font-ui: 'Pretendard', 'Geist', 'Noto Sans KR', system-ui, sans-serif;
+}

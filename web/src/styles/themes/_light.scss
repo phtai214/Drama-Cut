@@ -1,0 +1,9 @@
+@use '../tokens/color';
+
+:root,
+:root[data-theme='light'] {
+  @include color.color-vars(color.$light);
+  @include color.episode-vars;
+
+  color-scheme: light;
+}

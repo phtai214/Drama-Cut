@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>DramaCut Studio</title>
+  <script>
+    // Đặt theme trước khi vẽ để không chớp màu khi user đã chọn khác hệ thống (main.js áp lại đầy đủ)
+    try {
+      var p = JSON.parse(localStorage.getItem('dramacut.prefs')) || {};
+      var dark = p.theme === 'dark' || (p.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      if (p.lang) document.documentElement.lang = p.lang;
+    } catch (e) {}
+  </script>
+  <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <div id="app"></div>
+</body>
+</html>

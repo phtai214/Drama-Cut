@@ -1,0 +1,16 @@
+@use '../tokens/color';
+
+:root[data-theme='dark'] {
+  @include color.color-vars(color.$dark);
+
+  color-scheme: dark;
+}
+
+// Trước khi JS chạy (hoặc khi JS lỗi) vẫn theo theme hệ thống
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    @include color.color-vars(color.$dark);
+
+    color-scheme: dark;
+  }
+}

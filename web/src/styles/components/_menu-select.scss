@@ -1,0 +1,112 @@
+// Ô chọn dạng menu (thanh trên: compact; form: field)
+.menu-select__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  border: 1px solid transparent;
+  white-space: nowrap;
+  transition:
+    background-color var(--d-fast) var(--ease-out),
+    color var(--d-fast) var(--ease-out),
+    border-color var(--d-fast) var(--ease-out);
+
+  > .lucide {
+    color: var(--text-2);
+    transition: transform var(--d-base) var(--ease-out);
+  }
+
+  &[aria-expanded='true'] > .lucide {
+    transform: rotate(180deg);
+  }
+}
+
+.menu-select__trigger.is-compact {
+  height: var(--control-h-sm);
+  padding: 0 var(--sp-1) 0 var(--sp-2);
+  border-radius: var(--r-sm);
+  background: transparent;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+  color: var(--text-2);
+
+  &:hover,
+  &[aria-expanded='true'] {
+    background: var(--accent-soft);
+    color: var(--text);
+  }
+}
+
+// Biến thể form: dùng chung vẻ ngoài ô nhập (_field.scss), thêm căn chữ và mũi tên bên phải
+.menu-select__trigger.is-field {
+  justify-content: space-between;
+  text-align: left;
+
+  &[aria-expanded='true'] {
+    border-color: var(--accent);
+    background: var(--surface);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+}
+
+.menu-select__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menu-select__list {
+  min-width: 200px;
+  padding: var(--sp-1);
+
+  .menu-select.is-field & {
+    transform-origin: top left;
+  }
+
+  &:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+.menu-select__option {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  height: var(--control-h);
+  padding: 0 var(--sp-2) 0 var(--sp-3);
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  white-space: nowrap;
+  transition: background-color var(--d-fast) var(--ease-out);
+
+  > .lucide {
+    color: var(--accent);
+    visibility: hidden;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: var(--accent-soft);
+    outline: none;
+  }
+
+  &[aria-selected='true'] {
+    font-weight: var(--fw-medium);
+
+    > .lucide {
+      visibility: visible;
+    }
+  }
+}
+
+.menu-select__label {
+  flex: 1;
+}
+
+.menu-select__short {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}

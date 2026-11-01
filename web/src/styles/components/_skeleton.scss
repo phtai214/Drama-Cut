@@ -1,0 +1,32 @@
+// Skeleton: dải sáng chạy qua, tắt khi giảm chuyển động
+.skeleton__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  height: var(--row-h);
+  border-bottom: 1px solid var(--line);
+}
+
+.skeleton__bar {
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--surface-2) 0%, color-mix(in srgb, var(--text-2) 18%, var(--surface-2)) 50%, var(--surface-2) 100%) 0 0 / 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+
+  &:nth-child(n + 2) {
+    margin-left: auto;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton__bar,
+  .badge--running .badge__dot {
+    animation: none;
+  }
+}

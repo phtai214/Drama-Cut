@@ -77,4 +77,18 @@ Button (primary/secondary/ghost/danger, có loading), Field (text/number/time mm
 
 
 ## Hướng thể hiện đã chốt
-(F01 điền: tên hướng, 3 ảnh chụp tham chiếu trong `docs/design-refs/`, các quyết định khác biệt so với mặc định. Mọi feature sau tuân theo.)
+**"Sổ dựng" (Ledger)**, user chọn ở F01 Bước 0 (01/11/2026) trong 3 phương án (Bàn dựng dày đặc / Kính nổi poster / Sổ dựng).
+
+Ảnh tham chiếu: `docs/design-refs/f01-direction-ledger-light.png`, `…-dark.png` (1440), `…-1920.png`.
+
+Quyết định áp cho mọi màn:
+- **Kính chỉ ở khung**: sidebar, top bar, inspector là kính gắn sát mép (không bo, không bóng, chỉ một đường viền mảnh `--glass-border` ngăn cách). Vùng làm việc là **một tấm nền đặc `--surface`** chạy hết chiều cao, không chia thành nhiều thẻ.
+- **Bảng là hình thức chính** cho danh sách: hàng cao 48–56px, chỉ kẻ ngang `--line`, header chữ 12px `--text-2` dính trên, số căn phải bằng Geist Mono. Hàng đang chọn: nền `--accent-soft` + vạch 2px `--accent` bên trái.
+- **Sidebar**: rộng 224px, mục đang chọn là "viên" `--surface` có bóng rất nhẹ, icon mục đó màu `--accent`; số phím tắt `⌘1..7` mờ bên phải.
+- **Top bar** cao 48px: breadcrumb trái, ô tìm ⌘K có viền, chấm trạng thái + "Claude", nút icon 30px (theme, ngôn ngữ, đóng/mở inspector).
+- **Tiêu đề màn** 24px/600 kèm số đếm mono nhỏ bên cạnh; nút lọc là nút viền, một nút chính `--accent` ở cuối hàng.
+- **Inspector** 380px: tiêu đề 20px, mục con là chữ 12px `--text-2` (không viết hoa), danh sách kẻ ngang, nút chính rộng hết panel ở cuối.
+- **Điểm nhấn duy nhất của hướng này: thước thời lượng tập** (mỗi tập rộng theo độ dài thật, tô bằng 10 sắc độ lạnh `--ep0…--ep9`, nhánh phụ gạch chéo xám, mốc cảnh báo là vạch mảnh `--warn` có nhãn). Thước này là tiền thân của timeline Studio (F08), dùng lại cùng bảng màu.
+- Cảnh báo trong danh sách: icon `TriangleAlert` 14px + chữ màu `--warn` căn phải; trạng thái loại bỏ dùng `--text-2`.
+- Loại hook: ô vuông 22px bo 6px, A nền `--accent`, B nền #0EA5E9, C sọc chéo xám.
+- Không dùng thẻ poster lớn, không panel nổi tách mép, không chữ tiêu đề > 24px trong màn làm việc (32px chỉ dành cho màn trống/màn chào).
