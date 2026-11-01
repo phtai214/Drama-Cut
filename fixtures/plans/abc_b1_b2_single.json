@@ -1,0 +1,42 @@
+{
+ "show": "GD",
+ "fps": [24, 1],
+ "outdir": "fixtures/expected/abc_b1_b2_single",
+ "timer": false,
+ "body_min": 210,
+ "body_max": 360,
+ "sub": { "max_chars": 28, "single_line": true },
+ "clips": {
+  "5.mp4": { "srt": "fixtures/gd/srt/5.srt", "dur": 70.35, "label": "E5", "fps": [24000, 1001] },
+  "6.mp4": { "srt": "fixtures/gd/srt/6.srt", "dur": 108.04, "label": "E6" },
+  "7.mp4": { "srt": "fixtures/gd/srt/7.srt", "dur": 92.46, "label": "E7" },
+  "8.mp4": { "srt": "fixtures/gd/srt/8.srt", "dur": 122.27, "label": "E8" },
+  "9.mp4": { "srt": "fixtures/gd/srt/9.srt", "dur": 84.49, "label": "E9" },
+  "10.mp4": { "srt": "fixtures/gd/srt/10.srt", "dur": 108.2, "label": "E10" }
+ },
+ "bodies": {
+  "B1": [
+   ["5.mp4", 0, 8.3], ["5.mp4", 13.02, 21.85], ["5.mp4", 24.28, 45.79], ["5.mp4", 49.14, 70.3],
+   ["6.mp4", 0, 82.2], ["6.mp4", 86.08, 108.0],
+   ["7.mp4", 0, 32.5], ["7.mp4", 42.8, 50.6], ["7.mp4", 52.88, 92.4],
+   ["8.mp4", 0, 80.3]
+  ],
+  "B2": [
+   ["6.mp4", 40.0, 82.2], ["6.mp4", 86.08, 108.0],
+   ["7.mp4", 0, 92.4],
+   ["8.mp4", 0, 80.3], ["8.mp4", 108.0, 122.2],
+   ["9.mp4", 0, 23.2], ["9.mp4", 29.67, 84.45]
+  ]
+ },
+ "outputs": [
+  { "name": "GD_V10_E6-9", "type": "A", "body": "B2",
+    "hook": { "segments": [["7.mp4", 62.96, 69.6]], "desc": "Payoff E7: bị gạt ngã xuống hồ" },
+    "cliff": "E9: Greg nói \"Victoria said,\" rồi im lặng", "notes": ["B2 mở ở E6 40.0", "bỏ đoạn E8 80.3–108.0"] },
+  { "name": "GD_V11_E5-8", "type": "A", "body": "B1",
+    "hook": { "segments": [["6.mp4", 82.2, 86.08]], "desc": "Payoff E6" }, "cliff": "E8: bình hoa rơi" },
+  { "name": "GD_V12_E6-9", "type": "B", "body": "B2",
+    "hook": { "segments": [["10.mp4", 83.3, 97.8]], "desc": "Hook E10: ca sĩ ngất, Daniel chỉ Sophia" } },
+  { "name": "GD_V13_E5-8", "type": "C", "body": "B1",
+    "hook": { "ai_len": 6.5, "desc": "AI hook: giường y tế", "hookId": "h1" } }
+ ]
+}
