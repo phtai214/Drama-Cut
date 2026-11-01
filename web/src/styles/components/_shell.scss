@@ -66,6 +66,13 @@
   }
 }
 
+:root[data-motion='reduce'] {
+  .shell__side::before,
+  .shell__insp::before {
+    display: none;
+  }
+}
+
 .shell__center {
   display: grid;
   grid-template-rows: var(--topbar-h) minmax(0, 1fr);
@@ -141,6 +148,10 @@
   .mesh i {
     animation: none;
   }
+}
+
+:root[data-motion='reduce'] .mesh i {
+  animation: none;
 }
 
 // Tấm nội dung của mỗi màn

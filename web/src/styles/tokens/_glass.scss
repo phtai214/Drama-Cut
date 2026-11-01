@@ -2,7 +2,7 @@
 // --glass-*: khung gắn mép (sidebar, thanh trên, inspector). --float-*: lớp nổi (menu, toast).
 :root {
   --glass-bg: rgb(255 255 255 / 50%);
-  --glass-blur: 28px;
+  --glass-blur: var(--glass-blur-user, 28px); // thanh trượt độ trong suốt (theme.js) đặt --glass-blur-user
   --glass-sat: 180%;
   --glass-border: rgb(255 255 255 / 70%);
   --glass-hi: rgb(255 255 255 / 80%);

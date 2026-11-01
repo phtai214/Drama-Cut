@@ -6,7 +6,7 @@ export const HOST = '127.0.0.1';
 export const PORT = Number(process.env.DRAMACUT_PORT) || 4317;
 
 export const appSupportDir = () =>
-  process.env.DRAMACUT_HOME || path.join(os.homedir(), 'Library', 'Application Support', 'DramaCut');
+  process.env.DRAMACUT_HOME ? path.resolve(process.env.DRAMACUT_HOME) : path.join(os.homedir(), 'Library', 'Application Support', 'DramaCut');
 
 export const defaultWhisperModel = (home = appSupportDir()) => path.join(home, 'models', 'ggml-large-v3-turbo.bin');
 

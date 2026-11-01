@@ -16,7 +16,7 @@ export const defaultSettings = (whisperModel = '') => ({
   theme: 'system',
   display: 'glass',
   density: 'comfy',
-  transparency: 60,
+  transparency: 20,
   reduceTransparency: false,
   reduceMotion: false,
   quotas: [],

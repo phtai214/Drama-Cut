@@ -30,3 +30,11 @@
     animation: none;
   }
 }
+
+// Công tắc Giảm chuyển động trong Cài đặt
+:root[data-motion='reduce'] {
+  .skeleton__bar,
+  .badge--running .badge__dot {
+    animation: none;
+  }
+}
