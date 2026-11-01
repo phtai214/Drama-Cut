@@ -17,9 +17,9 @@ $light: (
   warn-text: #B45309, // #D97706 trên nền trắng chỉ 3.2:1, chữ cảnh báo cần 4.5:1
   err: #DC2626,
   hook-b: #0EA5E9,
-  mesh-a: rgb(37 99 235 / 16%),
-  mesh-b: rgb(14 165 233 / 14%),
-  mesh-c: rgb(99 140 255 / 10%),
+  mesh-a: rgb(37 99 235 / 26%),
+  mesh-b: rgb(14 165 233 / 22%),
+  mesh-c: rgb(99 140 255 / 18%),
 );
 $dark: (
   bg: #0B0F19,
@@ -37,9 +37,9 @@ $dark: (
   warn-text: #FBBF24,
   err: #F87171,
   hook-b: #38BDF8,
-  mesh-a: rgb(37 99 235 / 22%),
-  mesh-b: rgb(14 165 233 / 12%),
-  mesh-c: rgb(59 130 246 / 10%),
+  mesh-a: rgb(37 99 235 / 32%),
+  mesh-b: rgb(14 165 233 / 20%),
+  mesh-c: rgb(59 130 246 / 16%),
 );
 
 // 10 sắc độ lạnh cho tập (thước thời lượng, timeline), tập ≥11 lặp vòng

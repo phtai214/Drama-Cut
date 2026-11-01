@@ -23,9 +23,9 @@
 - Shell `components/shell/`, component `components/ui/`, màn trống `screens/placeholder.js` (mỗi feature sau thay bằng thư mục `screens/<tên>/`), trang `#/dev/components`.
 
 ## F01 · cách kiểm tra
-- `npm test` (18 unit test), `npm run lint`, `npm run e2e` (79 test, ảnh ma trận ở `web/test-results/shots/`).
+- `npm test` (20 unit test), `npm run lint`, `npm run e2e` (83 test, ảnh ma trận ở `web/test-results/shots/`).
 - Playwright cần Chromium: `npx playwright install chromium` (một lần). Trong sandbox của Claude Code, Chromium chỉ chạy khi tắt sandbox cho lệnh đó.
-- Tự kiểm: `npm run dev` → http://localhost:5173. Bấm nút mặt trời/mặt trăng trên top bar đổi Sáng/Tối/Hệ thống và Kính/Trong/Đặc; ô VI/KO/EN đổi ngôn ngữ; `[` `]` thu gọn sidebar/inspector; `⌘1–7` chuyển màn; reload vẫn giữ lựa chọn. Mở `#/dev/components` xem mọi component.
+- Tự kiểm: `npm run dev` → http://localhost:5173. Bấm nút mặt trời/mặt trăng trên top bar đổi Sáng/Tối/Hệ thống và Kính/Trong/Đặc; menu VI/KR/EN đổi ngôn ngữ; nút cạnh logo hoặc `[` thu gọn sidebar, `]` đóng inspector; `⌘1–7` chuyển màn; reload vẫn giữ lựa chọn. Mở `#/dev/components` xem mọi component.
 
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
@@ -35,4 +35,5 @@
 - **F12**: ô tìm ⌘K chỉ giữ chỗ (chưa có command palette); bảng phím tắt `?` chưa có.
 - Component trong `docs/03` chưa làm ở F01 (thuộc feature dùng chúng): RangeDual, Donut A:B:C, Table, Modal, Command palette, Progress, Timeline track, Player controls.
 - Ma trận ảnh chỉ chụp Kính và Đặc theo spec F01; chế độ Trong chưa có ảnh.
+- Kính/Trong/Đặc chỉ áp cho khung và lớp nổi; tấm nội dung luôn đặc (user chọn giữ, 01/11/2026).
 - Tooltip làm bằng CSS (`data-tip`), hướng hiển thị chọn tay (`data-tip-side`), chưa tự lật khi sát mép màn.

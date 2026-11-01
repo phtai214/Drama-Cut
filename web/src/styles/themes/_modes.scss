@@ -1,20 +1,31 @@
-// Chế độ hiển thị: glass (mặc định) · clean · solid. theme.js đặt data-display.
+// Chế độ hiển thị: glass (mặc định, token gốc) · clean · solid. theme.js đặt data-display.
+// Chỉ áp cho khung và lớp nổi; tấm nội dung luôn đặc (docs/03, hướng "Sổ dựng").
+
+// Trong: kính nhám gần đục, nền mesh dịu
 :root[data-display='clean'] {
-  --glass-blur: 12px;
-  --glass-bg: rgb(255 255 255 / 80%);
+  --glass-bg: rgb(255 255 255 / 86%);
+  --glass-blur: 16px;
+  --glass-sat: 120%;
+  --float-bg: rgb(255 255 255 / 92%);
+  --float-blur: 16px;
+  --mesh-opacity: 0.55;
 }
 
 :root[data-display='clean'][data-theme='dark'] {
-  --glass-bg: rgb(17 24 39 / 80%);
+  --glass-bg: rgb(17 24 39 / 85%);
+  --float-bg: rgb(22 30 46 / 92%);
 }
 
-// Đặc: khung dùng --bg (khác tấm nội dung --surface) và viền --line để vẫn thấy ranh giới
+// Đặc: không trong suốt, không mesh. Khung dùng --bg (khác tấm nội dung --surface) và viền --line.
 @mixin solid-frame {
   --glass-blur: 0px;
   --glass-sat: 100%;
   --glass-bg: var(--bg);
   --glass-border: var(--line);
   --glass-hi: transparent;
+  --float-bg: var(--surface);
+  --float-blur: 0px;
+  --mesh-opacity: 0;
 }
 
 :root[data-display='solid'] {

@@ -5,8 +5,9 @@ import { pressSpring } from '../../lib/motion.js';
 import { labelNode } from './text.js';
 
 // variant: primary | secondary | ghost | danger. iconOnly cần tooltipKey (vừa làm aria-label vừa làm tooltip).
-export function button({ labelKey, label, variant = 'secondary', icon, iconOnly = false, size = 'md', tooltipKey, loading = false, onClick, type = 'button', ...rest } = {}) {
-  const el = h(`button.btn.btn--${variant}.btn--${size}`, { type, ...rest, class: iconOnly ? 'btn--icon' : null }, [
+export function button({ labelKey, label, variant = 'secondary', icon, iconOnly = false, size = 'md', tooltipKey, loading = false, onClick, type = 'button', class: extraClass, ...rest } = {}) {
+  const classes = [iconOnly && 'btn--icon', extraClass].filter(Boolean).join(' ');
+  const el = h(`button.btn.btn--${variant}.btn--${size}`, { type, ...rest, class: classes || null }, [
     icon ? iconEl(icon) : null,
     iconOnly ? null : labelNode({ labelKey, label }, 'span', { class: 'btn__label' }),
   ]);

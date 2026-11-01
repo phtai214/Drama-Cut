@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { withPrefs, gotoReady } from './helpers.js';
+import { withPrefs, gotoReady, chooseLang } from './helpers.js';
 
 test.beforeEach(async ({ page }) => {
   await withPrefs(page, {});
@@ -40,8 +40,9 @@ test('đổi theme, display, ngôn ngữ tức thì và còn sau reload', async 
   await expect(html).toHaveAttribute('data-display', 'solid');
   await page.keyboard.press('Escape');
 
-  await page.getByRole('combobox', { name: 'Ngôn ngữ' }).selectOption('ko');
+  await chooseLang(page, 'Ngôn ngữ', '한국어');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('라이브러리');
+  await expect(page.locator('.menu-select__value')).toHaveText('KR');
   await expect(html).toHaveAttribute('lang', 'ko');
 
   await page.reload();
@@ -73,7 +74,7 @@ test('phím [ ] thu gọn sidebar/inspector, ⌘2 chuyển màn, gõ trong ô nh
 
 test('tiếng Hàn dùng Pretendard, tiếng Việt dùng Geist', async ({ page }) => {
   await gotoReady(page, '#/library');
-  await page.getByRole('combobox', { name: 'Ngôn ngữ' }).selectOption('ko');
+  await chooseLang(page, 'Ngôn ngữ', '한국어');
   // Hỏi Chromium font thật sự dùng để vẽ chữ (không chỉ font-family khai báo).
   // Pretendard chỉ tải khi gặp chữ Hàn (unicode-range, ~2MB) nên chờ lâu hơn mặc định.
   const cdp = await page.context().newCDPSession(page);
@@ -88,19 +89,78 @@ test('tiếng Hàn dùng Pretendard, tiếng Việt dùng Geist', async ({ page 
 
   await expect.poll(() => renderedFonts('.sheet__title'), { timeout: 15_000 }).toEqual(['Pretendard Variable']);
 
-  await page.getByRole('combobox', { name: '언어' }).selectOption('vi');
+  await chooseLang(page, '언어', 'Tiếng Việt');
   await expect(page.locator('.sheet__title')).toHaveText('Thư viện');
   await expect.poll(() => renderedFonts('.sheet__title')).toEqual(['Geist']);
 });
 
-test('Tab đi đúng thứ tự: logo → menu → thanh trên', async ({ page }) => {
+test('Tab đi đúng thứ tự: logo → nút thu gọn → menu', async ({ page }) => {
   await gotoReady(page, '#/library');
   await page.keyboard.press('Tab');
   await expect(page.locator(':focus')).toHaveClass(/side__brand/);
   await page.keyboard.press('Tab');
-  await expect(page.locator(':focus')).toHaveAttribute('href', '#/library');
-  for (let i = 0; i < 7; i++) await page.keyboard.press('Tab');
   await expect(page.locator(':focus')).toHaveAttribute('aria-label', 'Thu gọn hoặc mở thanh bên');
+  await page.keyboard.press('Tab');
+  await expect(page.locator(':focus')).toHaveAttribute('href', '#/library');
+});
+
+test('nút trong sidebar thu gọn rồi mở lại sidebar', async ({ page }) => {
+  await gotoReady(page, '#/library');
+  const shell = page.locator('.shell');
+  const toggle = page.locator('.shell__side').getByRole('button', { name: 'Thu gọn hoặc mở thanh bên' });
+  await toggle.click();
+  await expect(shell).toHaveAttribute('data-sidebar', 'collapsed');
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  await expect(shell).toHaveAttribute('data-sidebar', 'open');
+});
+
+test('phím tắt chạy ngay lần bấm đầu khi đang bật bộ gõ Telex', async ({ page }) => {
+  await gotoReady(page, '#/library');
+  // Telex: phím [ cho ra "ư" (event.key), phím vật lý vẫn là BracketLeft
+  await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ư', code: 'BracketLeft', bubbles: true })));
+  await expect(page.locator('.shell')).toHaveAttribute('data-sidebar', 'collapsed');
+});
+
+test('tooltip trên thanh trên và sidebar thu gọn không bị vùng làm việc che', async ({ page }) => {
+  await gotoReady(page, '#/library');
+  // Cho phép bấm trúng ::after để hỏi trình duyệt phần tử nào nằm trên cùng tại vị trí tooltip
+  await page.addStyleTag({ content: '.e2e-tip::after { pointer-events: auto !important; opacity: 1 !important; }' });
+  const topmostIsOwner = (selector) => page.locator(selector).evaluate((el) => {
+    el.classList.add('e2e-tip'); // chỉ bật tooltip đang kiểm, để tooltip bên cạnh không lẫn vào
+    const tip = getComputedStyle(el, '::after');
+    const r = el.getBoundingClientRect();
+    const side = el.dataset.tipSide;
+    const x = side === 'right' ? r.right + 16 : side === 'left' ? r.right - 8 : r.left + r.width / 2;
+    const y = side === 'right' ? r.top + r.height / 2 : r.bottom + 8 + parseFloat(tip.height) / 2;
+    const hit = document.elementFromPoint(x, y);
+    el.classList.remove('e2e-tip');
+    return hit === el;
+  });
+  expect(await topmostIsOwner('.top__dot')).toBe(true);
+  expect(await topmostIsOwner('.top__claude')).toBe(true);
+  await page.keyboard.press('[');
+  // Sidebar co lại có chuyển động ~240ms, đo khi đã đứng yên
+  await expect.poll(() => topmostIsOwner('.side__item[href="#/queue"]')).toBe(true);
+});
+
+test('menu ngôn ngữ xổ xuống dưới nút, dùng được bằng bàn phím', async ({ page }) => {
+  await gotoReady(page, '#/library');
+  const trigger = page.getByRole('button', { name: 'Ngôn ngữ' });
+  await trigger.focus();
+  await page.keyboard.press('ArrowDown');
+  const list = page.getByRole('listbox', { name: 'Ngôn ngữ' });
+  await expect(list).toBeVisible();
+  const [t, l] = await Promise.all([trigger.boundingBox(), list.boundingBox()]);
+  expect(l.y).toBeGreaterThan(t.y + t.height - 1);
+  await expect(page.getByRole('option', { name: /Tiếng Việt/ })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(list).toBeHidden();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Library');
+  await expect(page.locator('.menu-select__trigger')).toHaveText('EN');
 });
 
 test('segmented đổi bằng mũi tên', async ({ page }) => {

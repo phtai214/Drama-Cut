@@ -1,11 +1,9 @@
-@use '../tokens/glass';
-
 .shell__top {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
   min-width: 0;
-  padding: 0 var(--sp-3) 0 var(--sp-2);
+  padding: 0 var(--sp-3) 0 var(--sp-5);
   border-bottom: 1px solid var(--glass-border);
 }
 
@@ -107,25 +105,14 @@
   border: 1px solid var(--text-2);
 }
 
-// Popover giao diện
+// Popover giao diện (khung chung ở _popover.scss)
 .appearance {
-  @include glass.glass-float;
-
-  position: fixed;
-  inset: auto;
-  margin: 0;
-  display: none;
   flex-direction: column;
   gap: var(--sp-4);
-  width: max-content;
   min-width: 240px;
   padding: var(--sp-4);
-  color: var(--text);
 
   &:popover-open {
     display: flex;
   }
-
-  // Popover nằm ở top layer, không có kính phía sau → cần nền đủ đặc để đọc
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
 }

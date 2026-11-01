@@ -4,7 +4,7 @@ import { createStore } from './store.js';
 const KEY = 'dramacut.prefs';
 
 const OPTIONS = {
-  theme: ['system', 'light', 'dark'],
+  theme: ['light', 'dark', 'system'],
   lang: ['vi', 'ko', 'en'],
   display: ['glass', 'clean', 'solid'],
 };

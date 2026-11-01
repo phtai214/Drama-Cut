@@ -1,6 +1,6 @@
 // Field, Select, Segmented, Toggle, Slider dùng chung nhãn, cao và viền
 .field,
-.select,
+.menu-select.is-field,
 .segmented-field,
 .slider {
   display: flex;
@@ -26,7 +26,7 @@
 }
 
 .field__input,
-.select__input {
+.menu-select__trigger.is-field {
   width: 100%;
   height: var(--control-h);
   padding: 0 var(--sp-3);

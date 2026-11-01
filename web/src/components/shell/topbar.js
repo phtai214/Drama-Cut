@@ -2,7 +2,7 @@ import { h } from '../../lib/dom.js';
 import { icon } from '../../lib/icons.js';
 import { t, getLang } from '../../lib/i18n.js';
 import { button } from '../ui/button.js';
-import { select } from '../ui/select.js';
+import { menuSelect } from '../ui/menu-select.js';
 import { kbd } from '../ui/kbd.js';
 import { i18nText } from '../ui/text.js';
 import { createAppearanceMenu } from './appearance-menu.js';
@@ -10,18 +10,20 @@ import { createAppearanceMenu } from './appearance-menu.js';
 const crumbKey = (route) => (route.name === 'dev-components' ? 'nav.devComponents' : `screens.${route.name}.title`);
 
 export function createTopbar(prefs) {
-  const sideBtn = button({ variant: 'ghost', size: 'sm', iconOnly: true, icon: 'PanelLeft', tooltipKey: 'shell.toggleSidebar', onClick: () => prefs.set({ sidebarCollapsed: !prefs.get().sidebarCollapsed }) });
   const inspBtn = button({ variant: 'ghost', size: 'sm', iconOnly: true, icon: 'PanelRight', tooltipKey: 'shell.toggleInspector', onClick: () => prefs.set({ inspectorOpen: !prefs.get().inspectorOpen }) });
   inspBtn.dataset.tipSide = 'left';
 
   const crumbs = h('ol.top__crumbs');
   const { trigger, panel } = createAppearanceMenu(prefs);
 
-  const lang = select({
+  const lang = menuSelect({
     ariaKey: 'shell.language',
-    compact: true,
     value: getLang(),
-    options: [{ value: 'vi', label: 'VI' }, { value: 'ko', label: 'KO' }, { value: 'en', label: 'EN' }],
+    options: [
+      { value: 'vi', short: 'VI', labelKey: 'lang.vi' },
+      { value: 'ko', short: 'KR', labelKey: 'lang.ko' },
+      { value: 'en', short: 'EN', labelKey: 'lang.en' },
+    ],
     onChange: (v) => prefs.set({ lang: v }),
   });
 
@@ -33,16 +35,14 @@ export function createTopbar(prefs) {
   const claude = h('span.top__claude', { dataset: { tip: t('shell.claudeUnknown'), i18nAttr: 'data-tip:shell.claudeUnknown' }, tabindex: '0' }, [h('span.top__claude-dot'), 'Claude']);
 
   const el = h('header.shell__top', {}, [
-    sideBtn,
     h('nav.top__nav', { 'aria-label': t('shell.breadcrumb'), dataset: { i18nAttr: 'aria-label:shell.breadcrumb' } }, crumbs),
     h('div.top__tools', {}, [search, job, claude, trigger, lang, inspBtn]),
     panel,
   ]);
 
-  const sync = ({ sidebarCollapsed, inspectorOpen, lang: l }) => {
-    sideBtn.setAttribute('aria-pressed', String(!sidebarCollapsed));
+  const sync = ({ inspectorOpen, lang: l }) => {
     inspBtn.setAttribute('aria-pressed', String(inspectorOpen));
-    lang.querySelector('select').value = l;
+    lang.setValue(l);
   };
   sync(prefs.get());
   prefs.subscribe(sync);

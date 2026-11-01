@@ -14,8 +14,17 @@ export function resolveDisplay(pref, reducedTransparency) {
 
 export function applyAppearance({ theme, display }) {
   const root = document.documentElement;
-  root.dataset.theme = resolveTheme(theme, darkQuery().matches);
-  root.dataset.display = resolveDisplay(display, reducedTransparencyQuery().matches);
+  const next = {
+    theme: resolveTheme(theme, darkQuery().matches),
+    display: resolveDisplay(display, reducedTransparencyQuery().matches),
+  };
+  if (root.dataset.theme === next.theme && root.dataset.display === next.display) return;
+
+  // Đổi mọi màu trong cùng một khung hình: tắt transition trong lúc đổi, bật lại sau khi đã vẽ xong
+  root.classList.add('is-switching-theme');
+  root.dataset.theme = next.theme;
+  root.dataset.display = next.display;
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-switching-theme')));
 }
 
 // Áp ngay và theo dõi thay đổi của prefs lẫn hệ thống

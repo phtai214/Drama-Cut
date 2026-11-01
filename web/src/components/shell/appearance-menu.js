@@ -4,6 +4,7 @@ import { segmented } from '../ui/segmented.js';
 import { i18nText } from '../ui/text.js';
 import { button } from '../ui/button.js';
 import { PREF_OPTIONS } from '../../state/prefs.js';
+import { anchorBelow } from '../../lib/popover.js';
 
 // Nút sáng/tối + chế độ hiển thị trên top bar, mở popover (API popover gốc: Esc và bấm ra ngoài tự đóng)
 const THEME_ICON = { light: 'Sun', dark: 'Moon', system: 'Monitor' };
@@ -28,21 +29,14 @@ export function createAppearanceMenu(prefs) {
   });
   const forcedNote = i18nText('display.forcedSolid', 'p', { class: 'field__msg', hidden: !reducedTransparency() });
 
-  const panel = h('div.appearance', { id: 'appearance-menu', popover: 'auto' }, [themeSeg, displaySeg, forcedNote]);
+  const panel = h('div.appearance.popover-glass', { id: 'appearance-menu', popover: 'auto' }, [themeSeg, displaySeg, forcedNote]);
 
   const trigger = button({ variant: 'ghost', size: 'sm', iconOnly: true, icon: THEME_ICON[theme], tooltipKey: 'shell.appearance' });
   trigger.setAttribute('popovertarget', 'appearance-menu');
   trigger.setAttribute('aria-haspopup', 'dialog');
   trigger.dataset.tipSide = 'left';
 
-  // Neo panel dưới nút (chưa dùng CSS anchor positioning vì Safari cũ chưa hỗ trợ)
-  panel.addEventListener('beforetoggle', (e) => {
-    trigger.setAttribute('aria-expanded', String(e.newState === 'open'));
-    if (e.newState !== 'open') return;
-    const r = trigger.getBoundingClientRect();
-    panel.style.top = `${r.bottom + 8}px`;
-    panel.style.right = `${innerWidth - r.right}px`;
-  });
+  anchorBelow(panel, trigger);
 
   prefs.subscribe((next, prev) => {
     if (next.theme === prev.theme) return;

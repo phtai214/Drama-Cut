@@ -28,7 +28,19 @@
   @include glass.glass;
 
   position: relative;
-  z-index: 1;
+}
+
+// Thứ tự lớp: khung phải trên vùng làm việc, nếu không tooltip của nút (vẽ tràn ra ngoài khung) bị tấm nội dung đè
+.shell__insp {
+  z-index: 2;
+}
+
+.shell__top {
+  z-index: 3;
+}
+
+.shell__side {
+  z-index: 4;
 }
 
 // Dải sáng theo con trỏ trên kính (liquid). Tắt ở solid và khi giảm chuyển động.
@@ -65,48 +77,58 @@
   z-index: 1;
   overflow: auto;
   background: var(--surface);
-  transition: background-color var(--d-theme) var(--ease-out);
 
   &:focus {
     outline: none;
   }
 }
 
-// Mesh phía sau kính: đốm xanh trôi rất chậm
+// Mesh phía sau kính: đốm xanh trôi rất chậm. Đốm vẽ bằng radial-gradient (mềm sẵn) thay cho
+// filter: blur(80px): blur trên vùng 60vw phải tính lại mỗi khung hình và khi đổi theme, gây giật.
 .mesh {
   position: fixed;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
+  opacity: var(--mesh-opacity);
+  transition: opacity var(--d-base) var(--ease-out);
 
   i {
     position: absolute;
-    width: 60vw;
-    height: 60vw;
-    border-radius: 50%;
-    filter: blur(80px);
+    width: 70vw;
+    height: 70vw;
+    background: radial-gradient(closest-side, var(--blob), transparent);
     animation: mesh-drift var(--d-mesh) ease-in-out infinite alternate;
+    will-change: transform;
   }
 
   i:nth-child(1) {
-    top: -20vw;
-    left: -10vw;
-    background: var(--mesh-a);
+    --blob: var(--mesh-a);
+
+    top: -25vw;
+    left: -15vw;
   }
 
   i:nth-child(2) {
-    top: 10vh;
-    right: -15vw;
-    background: var(--mesh-b);
+    --blob: var(--mesh-b);
+
+    top: 5vh;
+    right: -20vw;
     animation-duration: calc(var(--d-mesh) * 1.2);
   }
 
   i:nth-child(3) {
-    bottom: -30vw;
-    left: 30vw;
-    background: var(--mesh-c);
+    --blob: var(--mesh-c);
+
+    bottom: -35vw;
+    left: 25vw;
     animation-duration: calc(var(--d-mesh) * 0.85);
   }
+}
+
+// Đặc: không cần mesh, dừng hẳn để đỡ tốn máy
+:root[data-display='solid'] .mesh {
+  display: none;
 }
 
 @keyframes mesh-drift {

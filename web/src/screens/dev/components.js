@@ -4,7 +4,7 @@ import { h } from '../../lib/dom.js';
 import { t, onLangChange } from '../../lib/i18n.js';
 import { button } from '../../components/ui/button.js';
 import { field } from '../../components/ui/field.js';
-import { select } from '../../components/ui/select.js';
+import { menuSelect } from '../../components/ui/menu-select.js';
 import { segmented } from '../../components/ui/segmented.js';
 import { toggle } from '../../components/ui/toggle.js';
 import { slider } from '../../components/ui/slider.js';
@@ -55,7 +55,7 @@ export function renderComponentsPage() {
           field({ labelKey: 'dev.bodyMax', type: 'time', value: '6:00', errorKey: 'dev.bodyMaxError' }),
         ]),
       ]),
-      section('dev.select', [select({ labelKey: 'dev.series', value: SERIES[0], options: SERIES.map((s) => ({ value: s, label: s })) })]),
+      section('dev.select', [menuSelect({ labelKey: 'dev.series', variant: 'field', value: SERIES[0], options: SERIES.map((s) => ({ value: s, label: s })) })]),
       section('dev.segmented', [
         segmented({ labelKey: 'dev.subLines', value: '2', options: [{ value: '1', labelKey: 'dev.oneLine' }, { value: '2', labelKey: 'dev.twoLines' }] }),
       ]),

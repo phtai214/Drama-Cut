@@ -1,9 +1,15 @@
 body {
   background: var(--bg);
   overflow: hidden;
-  transition:
-    background-color var(--d-theme) var(--ease-out),
-    color var(--d-theme) var(--ease-out);
+}
+
+// Lúc đổi theme/chế độ: tắt mọi transition để cả trang đổi màu cùng một khung hình
+// (nếu không, nền đổi dần 200ms còn chữ đổi ngay → trông lệch nhịp và chậm). theme.js gắn class này.
+.is-switching-theme,
+.is-switching-theme *,
+.is-switching-theme *::before,
+.is-switching-theme *::after {
+  transition: none !important;
 }
 
 :focus-visible {
