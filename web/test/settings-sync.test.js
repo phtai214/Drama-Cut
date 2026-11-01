@@ -118,3 +118,37 @@ describe('prefs sanitize', () => {
       .toEqual({ ...DEFAULT_PREFS, reduceMotion: true });
   });
 });
+
+describe('settings-sync khi đóng trang', () => {
+  it('pagehide gửi ngay phần đang chờ, kèm keepalive', async () => {
+    const server = fakeServer();
+    const seen = [];
+    const api = (path, opts = {}) => (seen.push(opts.keepalive), server.api(path, opts));
+    const listeners = {};
+    const target = { addEventListener: (t, fn) => { listeners[t] = fn; } };
+    const prefs = createStore({ ...DEFAULT_PREFS });
+    const sync = connectSettings(prefs, { api, target, ...manualTimers() });
+    await sync.ready;
+    prefs.set({ theme: 'dark' });
+    await listeners.pagehide();
+    expect(server.data.theme).toBe('dark');
+    expect(seen.at(-1)).toBe(true);
+  });
+});
+
+describe('settings-sync sau reload', () => {
+  it('phần chưa gửi ở lần trước được gửi tiếp và thắng bản cũ của server', async () => {
+    const server = fakeServer({ theme: 'light' });
+    const storage = new Map();
+    const store = { getItem: (k) => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v), removeItem: (k) => storage.delete(k) };
+    store.setItem('dramacut.pendingSettings', JSON.stringify({ theme: 'dark', lang: 'ko' }));
+    const prefs = createStore({ ...DEFAULT_PREFS, theme: 'dark', lang: 'ko' });
+    const timers = manualTimers();
+    const sync = connectSettings(prefs, { api: server.api, storage: store, target: {}, ...timers });
+    await sync.ready;
+    expect(prefs.get()).toMatchObject({ theme: 'dark', lang: 'ko' });
+    await timers.run();
+    expect(server.puts).toEqual([{ theme: 'dark', lang: 'ko' }]);
+    expect(storage.has('dramacut.pendingSettings')).toBe(false);
+  });
+});

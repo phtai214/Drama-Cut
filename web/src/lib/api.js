@@ -8,12 +8,13 @@ export class ApiError extends Error {
   }
 }
 
-export async function api(path, { method = 'GET', body, signal, fetchImpl = globalThis.fetch } = {}) {
+export async function api(path, { method = 'GET', body, signal, keepalive, fetchImpl = globalThis.fetch } = {}) {
   let res;
   try {
     res = await fetchImpl(`/api${path}`, {
       method,
       signal,
+      keepalive,
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
     });

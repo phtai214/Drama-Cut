@@ -1,12 +1,64 @@
-// Đặt prefs trước khi trang chạy (giống user đã chọn từ lần trước). Chỉ ghi ở lần nạp đầu
-// để test reload kiểm được việc lưu; gọi một lần mỗi test (lần gọi sau sẽ bị bỏ qua).
-export async function withPrefs(page, prefs) {
-  await page.addInitScript((value) => {
+// Kết quả env-check cố định (đường dẫn thật của máy này) để ảnh chụp ổn định trên mọi máy
+export const ENV_READY = {
+  checkedAt: '2026-11-01T14:12:05.000Z',
+  tools: {
+    ffmpeg: { ok: true, path: '/opt/homebrew/bin/ffmpeg', version: '9.0.2' },
+    ffprobe: { ok: true, path: '/opt/homebrew/bin/ffprobe', version: '9.0.2' },
+    whisper: { ok: true, path: '/opt/homebrew/bin/whisper-cli', version: '1.9.5' },
+    whisperModel: { ok: true, path: '/Users/trace/Library/Application Support/DramaCut/models/ggml-large-v3-turbo.bin', size: 1624555275, version: 'ggml-large-v3-turbo.bin' },
+    claude: { ok: true, path: '/Users/trace/.local/bin/claude', version: '2.1.316', loggedIn: true, plan: 'team' },
+  },
+};
+
+export const ENV_MISSING = {
+  checkedAt: '2026-11-01T14:12:05.000Z',
+  tools: {
+    ffmpeg: { ok: false, reason: 'missing', hint: 'brew install ffmpeg' },
+    ffprobe: { ok: false, reason: 'missing', hint: 'brew install ffmpeg' },
+    whisper: { ok: false, reason: 'missing', hint: 'brew install whisper-cpp' },
+    whisperModel: { ok: false, path: '/Users/trace/Library/Application Support/DramaCut/models/ggml-large-v3-turbo.bin', reason: 'missing', hint: 'bash scripts/setup.sh --model' },
+    claude: { ok: true, path: '/Users/trace/.local/bin/claude', version: '2.1.316', loggedIn: false, hint: 'claude auth login' },
+  },
+};
+
+// Chỉ tiêu thật của editor (docs/00)
+export const QUOTAS = [
+  { title: 'Mistaken for a Gold Digger', target: 4 },
+  { title: "Jared's Estranged Mate", target: 6 },
+  { title: 'Bound to the Italian Don', target: 10 },
+  { title: "Dragon Girl's New Choice", target: 10 },
+];
+
+// Server giả cho từng trang: /api/settings giữ trạng thái trong test (qua cả reload), /api/system/env cố định,
+// /api/events tắt để thay đổi của test khác (chạy song song trên server thật) không lọt vào.
+export async function mockApi(page, { settings = {}, env = ENV_READY } = {}) {
+  const state = { editor: 'trace', density: 'comfy', transparency: 20, reduceTransparency: false, reduceMotion: false, quotas: [], whisperModel: ENV_READY.tools.whisperModel.path, claudeTimeoutMin: 15, knownSeries: [], ...settings };
+  const puts = [];
+  await page.route('**/api/settings', async (route) => {
+    if (route.request().method() === 'PUT') {
+      const body = route.request().postDataJSON();
+      puts.push(body);
+      Object.assign(state, body);
+    }
+    await route.fulfill({ json: { ...state, stored: true } });
+  });
+  await page.route('**/api/system/env*', (route) => route.fulfill({ json: env }));
+  await page.route('**/api/events', (route) => route.fulfill({ status: 204 }));
+  return { state, puts };
+}
+
+// Đặt prefs trước khi trang chạy (giống user đã chọn từ lần trước): cả cache localStorage lẫn server giả.
+// Cache chỉ ghi ở lần nạp đầu để test reload kiểm được việc lưu; gọi một lần mỗi test.
+export async function withPrefs(page, prefs, { env } = {}) {
+  const value = { theme: 'light', lang: 'vi', display: 'glass', sidebarCollapsed: false, inspectorOpen: true, ...prefs };
+  await page.addInitScript((v) => {
     if (!sessionStorage.getItem('e2e-prefs-set')) {
-      localStorage.setItem('dramacut.prefs', JSON.stringify(value));
+      localStorage.setItem('dramacut.prefs', JSON.stringify(v));
       sessionStorage.setItem('e2e-prefs-set', '1');
     }
-  }, { theme: 'light', lang: 'vi', display: 'glass', sidebarCollapsed: false, inspectorOpen: true, ...prefs });
+  }, value);
+  const settings = Object.fromEntries(Object.entries(value).filter(([k]) => !['sidebarCollapsed', 'inspectorOpen'].includes(k)));
+  return mockApi(page, { settings, env });
 }
 
 export async function gotoReady(page, hash) {

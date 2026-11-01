@@ -1,9 +1,13 @@
 // S7 · Cài đặt: một cột căn trái trên tấm đặc. Mỗi mục là danh sách hàng kẻ ngang (nhãn trái, điều khiển phải).
+.settings .sheet__head,
+.settings__body {
+  max-width: 760px;
+}
+
 .settings__body {
   display: flex;
   flex-direction: column;
   gap: var(--sp-6);
-  max-width: 760px;
 }
 
 .set-save {
@@ -147,6 +151,18 @@
   width: 72px;
 }
 
+// Ô số chỉ gõ: bỏ nút tăng/giảm của Chromium (chiếm chỗ làm số lệch cột)
+.set-number,
+.set-quota__target {
+  appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+}
+
 .set-unit {
   font-size: var(--fs-13);
   color: var(--text-2);
@@ -211,13 +227,29 @@
 }
 
 .set-quota {
-  .set-quota__title {
+  // Ô sửa tại chỗ: trông như chữ trong bảng, hiện viền khi rê chuột, nền khi đang sửa
+  .field__input {
     height: var(--control-h-sm);
+    padding-inline: var(--sp-2);
+    border-color: transparent;
+    background: transparent;
+
+    &:hover {
+      border-color: var(--line);
+    }
+  }
+
+  .set-quota__title {
+    margin-left: calc(var(--sp-2) * -1);
   }
 
   .set-quota__target {
     width: 72px;
-    height: var(--control-h-sm);
+  }
+
+  // Số trong ô thẳng cột với chữ header (ô có padding phải --sp-2)
+  th.is-num {
+    padding-right: calc(var(--sp-3) + var(--sp-2));
   }
 
   td.is-num {
