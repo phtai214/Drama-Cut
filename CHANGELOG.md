@@ -1,5 +1,13 @@
 # Changelog
 
+## F02 · Server nền tảng + Cài đặt + kiểm tra môi trường (01/11/2026)
+- Server: settings ở `~/Library/Application Support/DramaCut/settings.json` (ghi nguyên tử, kiểm giá trị, sao lưu khi file hỏng), lỗi API thống nhất `{error, code}`, log gọn mỗi request, SSE `/api/events` có heartbeat.
+- Kiểm tra môi trường: ffmpeg, ffprobe, whisper-cli, model Whisper, Claude Code và trạng thái đăng nhập (`claude auth status`), có timeout và lệnh cài khi thiếu.
+- Hộp thoại chọn folder macOS; `/api/media` phát file có Range, chỉ trong folder phim đã đăng ký.
+- Màn **Cài đặt** đầy đủ: hồ sơ, chỉ tiêu theo phim, giao diện (thêm độ trong suốt, giảm trong suốt, mật độ, giảm chuyển động), công cụ. Tự lưu lên server, đồng bộ giữa các tab, không mất thay đổi khi reload hay mất server.
+- Badge Claude trên thanh trên và chỉ tiêu ở cuối sidebar dùng dữ liệu thật.
+- Test: 70 unit test, 131 test Playwright (186 ảnh), e2e chạy trên cổng và thư mục settings riêng.
+
 ## F01 · sửa sau góp ý (01/11/2026)
 - Tooltip trên thanh trên và sidebar thu gọn không còn bị vùng làm việc che (thứ tự lớp).
 - Ô chọn ngôn ngữ thành menu kính xổ xuống (Tiếng Việt / 한국어 / English, có dấu tích), nhãn KO đổi thành **KR**. Mọi ô chọn dùng chung component `menu-select` (bỏ `<select>` gốc của macOS).
