@@ -12,7 +12,6 @@ const NEXT = {
   studio: { to: 'queue' },
   hooks: { to: 'wizard' },
   reports: { to: 'library' },
-  settings: { to: 'library' },
 };
 
 export function renderPlaceholder(name) {

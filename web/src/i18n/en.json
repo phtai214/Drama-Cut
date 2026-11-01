@@ -20,7 +20,6 @@
     "appearance": "Appearance",
     "language": "Language",
     "jobIdle": "No job running",
-    "claudeUnknown": "Claude: not checked",
     "quotaTitle": "Quota",
     "quotaEmpty": "Set quotas in Settings",
     "inspectorTitle": "Details",
@@ -28,7 +27,14 @@
     "notFoundTitle": "Page not found",
     "notFoundBody": "#/{path} doesn't exist. Go back to the Library to continue.",
     "notFoundAction": "Go to Library",
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "claude": {
+      "checking": "Checking Claude Code",
+      "ready": "Signed in, ready",
+      "login": "Sign-in needed: click for steps",
+      "missing": "Claude Code not installed: click for steps",
+      "offline": "Cannot reach the server"
+    }
   },
   "theme": {
     "title": "Color mode",
@@ -41,7 +47,7 @@
     "glass": "Glass",
     "clean": "Clean",
     "solid": "Solid",
-    "forcedSolid": "Reduce transparency is on in macOS"
+    "forcedSolid": "Reduce transparency is on, frames stay solid"
   },
   "lang": {
     "vi": "Tiếng Việt",
@@ -86,10 +92,7 @@
       "emptyAction": "Open Library"
     },
     "settings": {
-      "title": "Settings",
-      "emptyTitle": "Settings are on the way",
-      "emptyBody": "Editor name, per-series quotas and ffmpeg, Whisper and Claude checks will live here. Appearance can be changed from the top bar now.",
-      "emptyAction": "Go to Library"
+      "title": "Settings"
     }
   },
   "ui": {
@@ -97,7 +100,9 @@
     "close": "Close",
     "dismiss": "Dismiss",
     "seconds": "{n} s",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "copied": "Copied",
+    "copy": "Copy"
   },
   "status": {
     "done": "Done",
@@ -152,5 +157,91 @@
     "toastShow": "Show toast",
     "toastExported": "Exported GD_V7_E5-9 to EDL_Cuts",
     "toastWarn": "E6 switches to 24 fps, remember Interpret Footage"
+  },
+  "errors": {
+    "offline": "Cannot reach the server. Run npm run dev and try again.",
+    "copyFailed": "Could not copy. Select the text and press ⌘C."
+  },
+  "settings": {
+    "save": {
+      "loading": "Loading",
+      "saving": "Saving",
+      "saved": "Saved",
+      "error": "Not saved yet, will retry when the server is back"
+    },
+    "profile": {
+      "title": "Profile",
+      "desc": "Your name in export file names and the per-series quota from your lead.",
+      "editor": "Editor name",
+      "editorHint": "Used in exported video file names. Letters, digits, dot, underscore and hyphen only.",
+      "editorInvalid": "Contains characters that cannot be used in a file name",
+      "quota": "Quota per series",
+      "quotaHint": "How many videos each series needs. Shown at the bottom of the sidebar.",
+      "quotaSeries": "Series",
+      "quotaTarget": "Videos",
+      "quotaActions": "Actions",
+      "quotaRemove": "Remove this quota",
+      "quotaEmpty": "No quota yet. Add the series your lead assigned.",
+      "quotaAdd": "Add series"
+    },
+    "appearance": {
+      "title": "Appearance",
+      "displayHint": "Glass for frames and floating layers, Clean is frosted, Solid turns effects off.",
+      "transparency": "Transparency",
+      "transparencyHint": "Glass mode only. Higher shows more of the background.",
+      "reduceTransparency": "Reduce transparency",
+      "reduceTransparencyHint": "Frames stay solid: easier to read and lighter on the Mac.",
+      "density": "Density",
+      "density_comfy": "Comfortable",
+      "density_compact": "Compact",
+      "densityHint": "Compact lowers table row height.",
+      "reduceMotion": "Reduce motion",
+      "reduceMotionHint": "Short fades only, background stays still."
+    },
+    "tools": {
+      "title": "Tools",
+      "desc": "DramaCut needs ffmpeg, Whisper and Claude Code on this Mac. Anything missing shows its install command below.",
+      "claudeTimeout": "Claude timeout",
+      "claudeTimeoutHint": "A planning run stops if it takes longer than this (5–60 minutes).",
+      "minutes": "min",
+      "whisperModel": "Whisper model",
+      "whisperModelHint": "Path to the .bin file, used for episodes without SRT.",
+      "modelAbsolute": "Needs a full path starting with /"
+    }
+  },
+  "env": {
+    "tool": "Tool",
+    "version": "Version",
+    "state": "Status",
+    "checkedAt": "Checked at",
+    "recheck": "Check again",
+    "size": "Size",
+    "plan": "Plan",
+    "path": "Path",
+    "howInstall": "Install with",
+    "howLogin": "Sign in with",
+    "status": {
+      "unknown": "Unknown",
+      "login": "Sign-in needed",
+      "ready": "Ready",
+      "timeout": "Not responding",
+      "noModel": "Not downloaded",
+      "missing": "Not installed",
+      "error": "Error"
+    },
+    "purpose": {
+      "ffmpeg": "Extracts frames, detects black/frozen/silent stretches, renders previews.",
+      "ffprobe": "Measures duration, fps and size of each episode.",
+      "whisper": "Creates SRT for episodes without subtitles.",
+      "whisperModel": "Speech recognition model used by Whisper (about 1.6 GB, downloaded once).",
+      "claude": "Reads dialogue and writes the B1/B2 plan, creatives and hook briefs. Runs with the Claude account signed in on this Mac."
+    },
+    "after": {
+      "ffmpeg": "Run it in Terminal, then click Check again.",
+      "ffprobe": "ffprobe ships with ffmpeg. Then click Check again.",
+      "whisper": "Run it in Terminal, then click Check again.",
+      "whisperModel": "Run it in the DramaCut repo folder, or change the model path below.",
+      "claude": "Run it in Terminal, sign in with the Team account, then click Check again."
+    }
   }
 }

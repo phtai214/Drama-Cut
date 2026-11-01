@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createStore } from '../src/state/store.js';
 import { createPrefs, sanitizePrefs, DEFAULT_PREFS } from '../src/state/prefs.js';
-import { resolveTheme, resolveDisplay } from '../src/lib/theme.js';
+import { resolveTheme, resolveDisplay, blurForTransparency } from '../src/lib/theme.js';
 
 const memoryStorage = (initial = {}) => {
   const data = { ...initial };
@@ -55,5 +55,11 @@ describe('theme', () => {
   it('giảm độ trong suốt luôn ép solid', () => {
     expect(resolveDisplay('glass', true)).toBe('solid');
     expect(resolveDisplay('clean', false)).toBe('clean');
+  });
+
+  it('độ trong suốt 0–100% → blur 32–12px, mặc định 20% giữ 28px như F01', () => {
+    expect(blurForTransparency(0)).toBe('32px');
+    expect(blurForTransparency(20)).toBe('28px');
+    expect(blurForTransparency(100)).toBe('12px');
   });
 });

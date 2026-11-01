@@ -15,10 +15,12 @@ test('mở app thấy shell, 7 màn, không lỗi console', async ({ page }) => 
   await expect(page.locator('.side__item[aria-current="page"]')).toHaveAttribute('href', '#/library');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Thư viện');
 
-  for (const name of ['wizard', 'queue', 'studio', 'hooks', 'reports', 'settings']) {
+  for (const name of ['wizard', 'queue', 'studio', 'hooks', 'reports']) {
     await page.locator(`.side__item[href="#/${name}"]`).click();
     await expect(page.locator('.empty__title')).toBeVisible();
   }
+  await page.locator('.side__item[href="#/settings"]').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cài đặt');
   expect(errors).toEqual([]);
 });
 

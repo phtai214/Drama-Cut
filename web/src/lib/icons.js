@@ -8,6 +8,7 @@ import {
   CircleAlert,
   CircleCheck,
   Clapperboard,
+  Copy,
   FolderOpen,
   Info,
   Library,
@@ -18,19 +19,21 @@ import {
   PanelLeft,
   PanelRight,
   Plus,
+  RefreshCw,
   Search,
   Settings,
   Sparkles,
   SquarePlus,
   Sun,
+  Trash2,
   TriangleAlert,
   X,
 } from 'lucide';
 
 const ICONS = {
-  Check, ChevronDown, ChevronRight, ChartColumn, CircleAlert, CircleCheck, Clapperboard,
+  Check, ChevronDown, ChevronRight, ChartColumn, CircleAlert, CircleCheck, Clapperboard, Copy,
   FolderOpen, Info, Library, ListOrdered, LoaderCircle, Monitor, Moon, PanelLeft, PanelRight,
-  Plus, Search, Settings, Sparkles, SquarePlus, Sun, TriangleAlert, X,
+  Plus, RefreshCw, Search, Settings, Sparkles, SquarePlus, Sun, Trash2, TriangleAlert, X,
 };
 
 export function icon(name, { size = 16 } = {}) {

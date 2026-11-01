@@ -1,4 +1,5 @@
-// Lựa chọn giao diện của user. F01 lưu localStorage; F02 chuyển sang /api/settings.
+// Lựa chọn của user. Nguồn thật là /api/settings (state/settings-sync.js); localStorage chỉ là bản cache
+// để lần mở sau áp đúng theme ngay khung hình đầu, không nháy màu trong lúc chờ server.
 import { createStore } from './store.js';
 
 const KEY = 'dramacut.prefs';
@@ -7,25 +8,52 @@ const OPTIONS = {
   theme: ['light', 'dark', 'system'],
   lang: ['vi', 'ko', 'en'],
   display: ['glass', 'clean', 'solid'],
+  density: ['comfy', 'compact'],
 };
+
+export const CLAUDE_TIMEOUT = { min: 5, max: 60 };
 
 export const DEFAULT_PREFS = {
   theme: 'system',
   lang: 'vi',
   display: 'glass',
+  density: 'comfy',
+  transparency: 20,
+  reduceTransparency: false,
+  reduceMotion: false,
+  editor: '',
+  quotas: [],
+  whisperModel: '',
+  claudeTimeoutMin: 15,
+  // Bố cục cửa sổ: chỉ lưu ở trình duyệt, không gửi server
   sidebarCollapsed: false,
   inspectorOpen: true,
 };
 
-// Bỏ giá trị lạ (localStorage cũ hoặc bị sửa tay) thay vì để app vỡ
+export const LOCAL_KEYS = ['sidebarCollapsed', 'inspectorOpen'];
+export const SYNC_KEYS = Object.keys(DEFAULT_PREFS).filter((k) => !LOCAL_KEYS.includes(k));
+
+const isInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+const CHECKS = {
+  transparency: (v) => isInt(v, 0, 100),
+  claudeTimeoutMin: (v) => isInt(v, CLAUDE_TIMEOUT.min, CLAUDE_TIMEOUT.max),
+  editor: (v) => typeof v === 'string',
+  whisperModel: (v) => typeof v === 'string',
+  quotas: (v) => Array.isArray(v) && v.every((q) => q && typeof q.title === 'string' && Number.isInteger(q.target)),
+};
+
+// Bỏ giá trị lạ (cache cũ, sửa tay, server khác phiên bản) thay vì để app vỡ
 export function sanitizePrefs(raw) {
   const out = { ...DEFAULT_PREFS };
   if (!raw || typeof raw !== 'object') return out;
   for (const [key, allowed] of Object.entries(OPTIONS)) {
     if (allowed.includes(raw[key])) out[key] = raw[key];
   }
-  for (const key of ['sidebarCollapsed', 'inspectorOpen']) {
+  for (const key of ['sidebarCollapsed', 'inspectorOpen', 'reduceTransparency', 'reduceMotion']) {
     if (typeof raw[key] === 'boolean') out[key] = raw[key];
+  }
+  for (const [key, ok] of Object.entries(CHECKS)) {
+    if (ok(raw[key])) out[key] = raw[key];
   }
   return out;
 }

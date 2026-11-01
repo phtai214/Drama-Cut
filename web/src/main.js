@@ -1,12 +1,17 @@
-// Khởi động: prefs → theme → i18n → shell → router → phím tắt
+// Khởi động: prefs (cache) → theme → i18n → shell → đồng bộ server → router → phím tắt
 import './styles/main.scss';
 import { createPrefs } from './state/prefs.js';
+import { connectSettings } from './state/settings-sync.js';
+import { createEnv } from './state/env.js';
+import { api } from './lib/api.js';
+import { connectEvents } from './lib/sse.js';
 import { bindAppearance } from './lib/theme.js';
 import { setLang, onLangChange, translateTree } from './lib/i18n.js';
 import { onShortcut, startShortcuts } from './lib/shortcuts.js';
 import { enter } from './lib/motion.js';
 import { startRouter, navigate, SCREENS } from './router.js';
 import { createShell } from './components/shell/app-shell.js';
+import { toast } from './components/ui/toast.js';
 import { renderScreen } from './screens/index.js';
 
 const prefs = createPrefs();
@@ -14,18 +19,32 @@ bindAppearance(prefs);
 setLang(prefs.get().lang);
 document.documentElement.lang = prefs.get().lang;
 
-const shell = createShell(prefs);
+const events = connectEvents();
+const settings = connectSettings(prefs, { api, events });
+const env = createEnv({ api });
+env.load();
+
+const shell = createShell(prefs, { env });
 document.getElementById('app').replaceWith(shell.el);
 
 // Đổi ngôn ngữ: dịch lại tại chỗ, không dựng lại DOM (giữ focus, chữ đang gõ)
 prefs.subscribe((next, prev) => next.lang !== prev.lang && setLang(next.lang));
 onLangChange(() => translateTree(document.body));
 
+// Mất server: báo một lần cho tới khi nối lại được
+let offlineToast = null;
+settings.status.subscribe(({ state }) => {
+  if (state === 'error' && !offlineToast) offlineToast = toast({ messageKey: 'errors.offline', tone: 'warn', duration: 8000 });
+  if (state === 'saved') offlineToast = null;
+});
+events.on('open', () => env.get().error && env.load());
+
+const ctx = { prefs, env, settings, inspector: shell.inspector };
 let renderToken = 0;
 startRouter(async (route) => {
   const token = ++renderToken;
   shell.setRoute(route);
-  const node = await renderScreen(route);
+  const node = await renderScreen(route, ctx);
   if (token !== renderToken) return; // người dùng đã chuyển màn khác trong lúc chờ
   shell.main.replaceChildren(node);
   shell.inspector.setContent(null);

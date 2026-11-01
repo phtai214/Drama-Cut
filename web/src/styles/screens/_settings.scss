@@ -1,0 +1,399 @@
+// S7 · Cài đặt: một cột căn trái trên tấm đặc. Mỗi mục là danh sách hàng kẻ ngang (nhãn trái, điều khiển phải).
+.settings .sheet__head,
+.settings__body {
+  max-width: 760px;
+}
+
+.settings__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+.set-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+
+  &[data-state='loading'] svg,
+  &[data-state='saving'] svg {
+    animation: spin 1s linear infinite;
+  }
+
+  &[data-state='error'] {
+    color: var(--warn-text);
+  }
+}
+
+.set-section__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.set-section__title {
+  font-size: var(--fs-16);
+  font-weight: var(--fw-semibold);
+}
+
+.set-section__desc {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-13);
+  color: var(--text-2);
+}
+
+.set-section__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-shrink: 0;
+}
+
+.set-checked-wrap {
+  display: inline-flex;
+  gap: var(--sp-1);
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+// Hàng: nhãn co giãn, điều khiển bám phải. Hàng rộng (đường dẫn) cho điều khiển chiếm cả dòng dưới nhãn.
+.set-row {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) minmax(0, max-content);
+  align-items: center;
+  gap: var(--sp-2) var(--sp-5);
+  min-height: var(--row-h);
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--line);
+
+  &.is-wide {
+    grid-template-columns: minmax(0, 1fr);
+
+    .set-row__control {
+      justify-self: stretch;
+    }
+  }
+
+  &.is-disabled .set-row__text {
+    opacity: 0.55;
+  }
+}
+
+.set-row__text {
+  min-width: 0;
+}
+
+.set-row__label {
+  display: block;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0;
+}
+
+.set-row__hint {
+  max-width: 52ch;
+  margin-top: 2px;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.set-row__control {
+  justify-self: end;
+  min-width: 0;
+}
+
+// Công tắc dùng component toggle nhưng xếp như một hàng
+.set-toggle {
+  .toggle__label {
+    font-size: var(--fs-14);
+    font-weight: var(--fw-medium);
+  }
+}
+
+.set-slider {
+  width: 240px;
+
+  .slider__head {
+    justify-content: flex-end;
+  }
+}
+
+.set-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+  max-width: 320px;
+
+  .set-row.is-wide &,
+  .set-block & {
+    max-width: none;
+  }
+
+  > .field__input:not(.set-path) {
+    width: 100%;
+  }
+}
+
+.set-inline {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.set-number {
+  width: 72px;
+}
+
+// Ô số chỉ gõ: bỏ nút tăng/giảm của Chromium (chiếm chỗ làm số lệch cột)
+.set-number,
+.set-quota__target {
+  appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+}
+
+.set-unit {
+  font-size: var(--fs-13);
+  color: var(--text-2);
+}
+
+.set-sample {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.set-path {
+  font-size: var(--fs-13);
+}
+
+.set-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0 var(--sp-4);
+  border-bottom: 1px solid var(--line);
+}
+
+// Bảng theo hướng "Sổ dựng": chỉ kẻ ngang, header 12px, số căn phải mono
+.set-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    height: 32px;
+    padding: 0 var(--sp-3) 0 0;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-12);
+    font-weight: var(--fw-medium);
+    color: var(--text-2);
+    text-align: left;
+  }
+
+  td {
+    padding: var(--sp-2) var(--sp-3) var(--sp-2) 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+  }
+
+  .is-num {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .is-status,
+  .is-action {
+    width: 1%;
+    padding-right: 0;
+    white-space: nowrap;
+  }
+}
+
+.set-table__empty td {
+  padding: var(--sp-3) 0;
+  font-size: var(--fs-13);
+  color: var(--text-2);
+}
+
+.set-quota {
+  // Ô sửa tại chỗ: trông như chữ trong bảng, hiện viền khi rê chuột, nền khi đang sửa
+  .field__input {
+    height: var(--control-h-sm);
+    padding-inline: var(--sp-2);
+    border-color: transparent;
+    background: transparent;
+
+    &:hover {
+      border-color: var(--line);
+    }
+  }
+
+  .set-quota__title {
+    margin-left: calc(var(--sp-2) * -1);
+  }
+
+  .set-quota__target {
+    width: 72px;
+  }
+
+  // Số trong ô thẳng cột với chữ header (ô có padding phải --sp-2)
+  th.is-num {
+    padding-right: calc(var(--sp-3) + var(--sp-2));
+  }
+
+  td.is-num {
+    width: 96px;
+  }
+}
+
+// Bảng công cụ: hàng chọn được (mở Inspector)
+.set-tools {
+  margin-top: var(--sp-1);
+
+  tbody tr[data-tool] {
+    position: relative;
+    height: var(--row-h);
+    cursor: pointer;
+    transition: background-color var(--d-fast) var(--ease-out);
+
+    &:hover {
+      background: var(--surface-2);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    &[aria-selected='true'] {
+      background: var(--accent-soft);
+      box-shadow: inset 2px 0 0 var(--accent);
+    }
+  }
+
+  th:first-child,
+  td:first-child {
+    padding-left: var(--sp-3);
+  }
+
+  td.is-num {
+    font-size: var(--fs-13);
+  }
+}
+
+.set-tools__name {
+  font-size: var(--fs-14);
+  font-weight: var(--fw-medium);
+}
+
+.set-tools__path {
+  max-width: 360px;
+  overflow: hidden;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Lệnh cài: chữ mono trên nền đặc, nút sao chép bên phải
+.set-cmd {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  max-width: 100%;
+  margin-top: var(--sp-2);
+  padding: 2px 2px 2px var(--sp-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+
+.set-cmd__text {
+  overflow: hidden;
+  font-size: var(--fs-12);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.set-error {
+  color: var(--warn-text);
+}
+
+// Inspector công cụ
+.tool-insp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.tool-insp__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.tool-insp__title {
+  font-size: var(--fs-20);
+  font-weight: var(--fw-semibold);
+}
+
+.tool-insp__purpose {
+  color: var(--text-2);
+}
+
+.tool-insp__fix {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+
+  .set-cmd {
+    align-self: stretch;
+    justify-content: space-between;
+    margin-top: 0;
+  }
+}
+
+.insp-list {
+  border-top: 1px solid var(--line);
+}
+
+.insp-list__row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.insp-list__key {
+  font-size: var(--fs-12);
+  font-weight: var(--fw-regular);
+  color: var(--text-2);
+}
+
+.insp-list__value {
+  font-size: var(--fs-13);
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .set-save svg {
+    animation: none !important;
+  }
+}
+
+:root[data-motion='reduce'] .set-save svg {
+  animation: none !important;
+}

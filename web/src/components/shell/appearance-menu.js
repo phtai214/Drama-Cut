@@ -8,7 +8,7 @@ import { anchorBelow } from '../../lib/popover.js';
 
 // Nút sáng/tối + chế độ hiển thị trên top bar, mở popover (API popover gốc: Esc và bấm ra ngoài tự đóng)
 const THEME_ICON = { light: 'Sun', dark: 'Moon', system: 'Monitor' };
-const reducedTransparency = () => matchMedia('(prefers-reduced-transparency: reduce)').matches;
+const systemReducedTransparency = () => matchMedia('(prefers-reduced-transparency: reduce)').matches;
 
 export function createAppearanceMenu(prefs) {
   const { theme, display } = prefs.get();
@@ -27,7 +27,7 @@ export function createAppearanceMenu(prefs) {
     options: PREF_OPTIONS.display.map((v) => ({ value: v, labelKey: `display.${v}` })),
     onChange: (v) => prefs.set({ display: v }),
   });
-  const forcedNote = i18nText('display.forcedSolid', 'p', { class: 'field__msg', hidden: !reducedTransparency() });
+  const forcedNote = i18nText('display.forcedSolid', 'p', { class: 'field__msg' });
 
   const panel = h('div.appearance.popover-glass', { id: 'appearance-menu', popover: 'auto' }, [themeSeg, displaySeg, forcedNote]);
 
@@ -38,10 +38,15 @@ export function createAppearanceMenu(prefs) {
 
   anchorBelow(panel, trigger);
 
-  prefs.subscribe((next, prev) => {
-    if (next.theme === prev.theme) return;
-    trigger.querySelector('svg').replaceWith(icon(THEME_ICON[next.theme]));
-  });
+  // Cài đặt cũng đổi được theme/hiển thị: giữ menu này khớp
+  const sync = (next, prev) => {
+    themeSeg.setValue(next.theme);
+    displaySeg.setValue(next.display);
+    forcedNote.hidden = !(next.reduceTransparency || systemReducedTransparency());
+    if (prev && next.theme !== prev.theme) trigger.querySelector('svg').replaceWith(icon(THEME_ICON[next.theme]));
+  };
+  sync(prefs.get());
+  prefs.subscribe(sync);
 
   return { trigger, panel };
 }

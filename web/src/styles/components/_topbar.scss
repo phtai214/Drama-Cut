@@ -105,6 +105,32 @@
   border: 1px solid var(--text-2);
 }
 
+// Trạng thái từ env-check: chỉ chấm đổi màu, chữ "Claude" giữ màu phụ
+.top__claude {
+  text-decoration: none;
+  transition: background-color var(--d-fast) var(--ease-out);
+
+  &:hover {
+    background: var(--surface-2);
+  }
+
+  &[data-state='ready'] .top__claude-dot {
+    border-color: var(--ok);
+    background: var(--ok);
+  }
+
+  &[data-state='login'] .top__claude-dot {
+    border-color: var(--warn);
+    background: var(--warn);
+  }
+
+  &[data-state='missing'] .top__claude-dot,
+  &[data-state='offline'] .top__claude-dot {
+    border-color: var(--err);
+    background: var(--err);
+  }
+}
+
 // Popover giao diện (khung chung ở _popover.scss)
 .appearance {
   flex-direction: column;
