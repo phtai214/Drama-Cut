@@ -29,6 +29,16 @@ function merge(segs) {
   return m;
 }
 
+// fps nguồn của clip (mixed fps), mặc định fps sequence
+export function clipFps(plan, c) {
+  const v = plan.clips[c]?.fps ?? plan.fps;
+  return v[0] / v[1];
+}
+
+// Độ dài (giây) của chuỗi đoạn, tính theo frame như EDL; plan-validate dùng chung để so body min/max
+export const segmentsLength = (plan, segs) =>
+  segs.reduce((sum, [c, a, b]) => sum + toFrames(b, clipFps(plan, c)) - toFrames(a, clipFps(plan, c)), 0) / (plan.fps[0] / plan.fps[1]);
+
 export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.readFileSync(p, 'utf8') } = {}) {
   const FPS = plan.fps[0] / plan.fps[1];
   const NB = roundHalfEven(FPS);
@@ -37,10 +47,10 @@ export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.
     if (!plan.clips[c]) throw new BuildError(`unknown clip ${c}`);
     return plan.clips[c];
   };
-  const cfps = (c) => (clip(c).fps ? clip(c).fps[0] / clip(c).fps[1] : FPS);
+  const cfps = (c) => clipFps(plan, c);
   const lab = (c) => clip(c).label || stem(c);
   const eps = (segs) => [...new Set(segs.map(([c]) => lab(c)))];
-  const seglen = (segs) => segs.reduce((sum, [c, a, b]) => sum + toFrames(b, cfps(c)) - toFrames(a, cfps(c)), 0) / FPS;
+  const seglen = (segs) => segmentsLength(plan, segs);
 
   const CUES = {};
   for (const [c, v] of Object.entries(plan.clips)) {
