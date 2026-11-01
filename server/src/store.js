@@ -14,10 +14,14 @@ export async function readJson(file) {
 }
 
 export async function writeJsonAtomic(file, data) {
+  await writeFileAtomic(file, `${JSON.stringify(data, null, 2)}\n`);
+}
+
+export async function writeFileAtomic(file, content) {
   await fs.mkdir(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
   try {
-    await fs.writeFile(tmp, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
+    await fs.writeFile(tmp, content, 'utf8');
     await fs.rename(tmp, file);
   } catch (err) {
     await fs.rm(tmp, { force: true });

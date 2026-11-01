@@ -4,7 +4,7 @@
 |---|---|---|
 | F01 Nền tảng + design system + shell | ✅ xong, đã merge vào main 01/11/2026 | Hướng "Sổ dựng". Xem chi tiết bên dưới. |
 | F02 Server + Cài đặt + env | ✅ xong, đã merge vào main 01/11/2026 | Xem chi tiết bên dưới. |
-| F03 Builder EDL/SRT + validator | ⬜ | |
+| F03 Builder EDL/SRT + validator | 🟨 xong trên nhánh `feat/F03-builder-engine`, chờ duyệt | Chỉ server, không có màn hình. Xem chi tiết bên dưới. |
 | F04 Quét series + Thư viện | ⬜ | |
 | F05 Wizard + job.json | ⬜ | |
 | F06 Pipeline phân tích + Hàng đợi | ⬜ | |
@@ -41,6 +41,17 @@
 - E2E chạy cặp server riêng ở cổng 4319/5175 với settings tạm trong `$TMPDIR/dramacut-e2e`, không đụng settings thật và bản `npm run dev` đang mở. Test giao diện dùng server giả theo trang (`mockApi` trong `web/e2e/helpers.js`); test "server thật" ghi xuống đĩa rồi reload.
 - Tự kiểm: `npm run dev` → http://localhost:5173/#/settings. Đổi tên editor, thêm chỉ tiêu, đổi theme: reload vẫn còn, file `~/Library/Application Support/DramaCut/settings.json` đổi theo. Tắt server: màn vẫn mở, báo không kết nối; bật lại thì tự gửi phần chưa lưu.
 
+## F03 · đã làm
+- `server/src/services/builder/`: `timecode.js` (làm tròn kiểu Python: `roundHalfEven`, `fixed`), `srt.js` (parse + wrap không mồ côi), `edl.js` (CMX3600), `report.js` (scenario, CutPlan.md, Report.csv), `index.js` (`buildPlan(plan, {baseDir})` → `{files, summary}` không ghi đĩa; `writeBuild(outDir, files)` ghi nguyên tử; `segmentsLength` dùng chung).
+- `server/src/services/plan-validate.js` + `server/src/schemas/plan.schema.json` (ajv). `validatePlan(plan, {request})`, `request` = `job.request`; không có request thì chỉ kiểm cấu trúc + luật chung. Lỗi `{rule, path, params, message}`, `formatErrors()`.
+- `store.js` thêm `writeFileAtomic` (writeJsonAtomic dùng lại).
+- Fixture mới `fixtures/plans/abc_b1_b2_single.json` (B1 + B2, A/A/B/C, sub 1 dòng 28 ký tự, ai_len 6.5 để thử làm tròn) + đáp án sinh bằng python3. `scripts/golden-update.js` (`npm run golden:update`).
+
+## F03 · cách kiểm tra
+- `npm test` (122 unit test, gồm `builder-golden`, `builder-srt`, `builder-timecode`, `plan-validate`), `npm run lint`.
+- `npm run golden:update` rồi `git status fixtures/` phải sạch: bản Python hiện tại vẫn cho cùng đáp án.
+- Không có giao diện nên không có ảnh Playwright cho F03.
+
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
 - **F04**: thêm folder phim vào `settings.knownSeries` khi quét series (F02 chỉ đọc danh sách này để chặn `/api/media`). Mục "Dữ liệu" của Cài đặt (danh sách phim đã biết, xóa cache `.dramacut/` có xác nhận) chưa làm. Chỉ tiêu đang ghi theo tên phim tự gõ, nên nối với id series khi đã có.
@@ -51,4 +62,8 @@
 - Component trong `docs/03` chưa làm ở F01 (thuộc feature dùng chúng): RangeDual, Donut A:B:C, Table, Modal, Command palette, Progress, Timeline track, Player controls.
 - Ma trận ảnh chỉ chụp Kính và Đặc theo spec F01; chế độ Trong chưa có ảnh.
 - Kính/Trong/Đặc chỉ áp cho khung và lớp nổi; tấm nội dung luôn đặc (user chọn giữ, 01/11/2026).
+- **F07**: claude-runner gọi `validatePlan(plan, {request: job.request})`, sai thì gửi `formatErrors()` lại Claude một lần.
+- **F08/F09**: route `/api/results/:jobId` (build + summary + cảnh báo) và export dùng `buildPlan` / `writeBuild`; chưa có route nào ở F03.
+- **F05/F06**: validator chưa biết tập nào là nhánh (`branch` trong series.json) nên chưa chặn tập nhánh vào body; thứ tự tập đang đọc từ số trong label.
+- Wrap sub giữ đúng bản Python: với max_chars < 32 có thể còn dòng dài hơn giới hạn khi không chia được 2 dòng ≥2 chữ (vd 24 ký tự: 4 dòng trên toàn bộ SRT Gold Digger). Sửa thì phải sửa cả `build_cuts.py` và sinh lại golden.
 - Tooltip làm bằng CSS (`data-tip`), hướng hiển thị chọn tay (`data-tip-side`), chưa tự lật khi sát mép màn.

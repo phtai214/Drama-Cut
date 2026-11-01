@@ -1,5 +1,11 @@
 # Changelog
 
+## F03 · Builder EDL/SRT + kiểm plan (02/11/2026)
+- Builder JS `server/src/services/builder/` (timecode, srt, edl, report, index) port 1-1 từ `engine-reference/build_cuts.py`: fps theo từng clip, khoảng trống đầu cho hook AI loại C, body B1/B2, scenario, xuống dòng sub không mồ côi, cảnh báo CLIPPED / dropped sliver / body ngoài min–max. Dựng trong bộ nhớ, lỗi thì dừng trước khi ghi file nào.
+- Golden test: 4 plan mẫu Gold Digger (2 legacy, mixed fps, A/B/C + B1/B2 sub 1 dòng) ra EDL (CRLF), SRT (UTF-8), CutPlan.md, Report.csv (BOM) khớp từng byte với bản Python. `npm run golden:update` sinh lại đáp án bằng python3.
+- `plan-validate.js` + `schemas/plan.schema.json`: kiểm cấu trúc rồi luật nghiệp vụ (tập chỉ đi tới, thời gian trong tập chỉ tăng, body/hook A trong khoảng body, hook B trong khoảng trả phí, OUT ≤ thời lượng, body trong min–max, đúng B1/B2, tỉ lệ A:B:C, tên không trùng). Lỗi có mã luật + câu tiếng Việt, `formatErrors` ra danh sách gửi lại Claude.
+- Test: 122 unit test (thêm 52).
+
 ## F02 · Server nền tảng + Cài đặt + kiểm tra môi trường (01/11/2026)
 - Server: settings ở `~/Library/Application Support/DramaCut/settings.json` (ghi nguyên tử, kiểm giá trị, sao lưu khi file hỏng), lỗi API thống nhất `{error, code}`, log gọn mỗi request, SSE `/api/events` có heartbeat.
 - Kiểm tra môi trường: ffmpeg, ffprobe, whisper-cli, model Whisper, Claude Code và trạng thái đăng nhập (`claude auth status`), có timeout và lệnh cài khi thiếu.

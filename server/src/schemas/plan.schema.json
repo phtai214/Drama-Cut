@@ -1,0 +1,98 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "dramacut/plan.schema.json",
+  "title": "plan.json (docs/02), cùng schema với engine-reference/build_cuts.py",
+  "type": "object",
+  "required": ["show", "fps", "clips", "outputs"],
+  "properties": {
+    "show": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
+    "fps": { "$ref": "#/definitions/fps" },
+    "outdir": { "type": "string" },
+    "timer": { "type": "boolean" },
+    "body_min": { "type": "number", "exclusiveMinimum": 0 },
+    "body_max": { "type": "number", "exclusiveMinimum": 0 },
+    "sub": {
+      "type": "object",
+      "properties": {
+        "max_chars": { "type": "integer", "minimum": 10, "maximum": 80 },
+        "single_line": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "clips": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "srt": { "type": "string" },
+          "dur": { "type": "number", "exclusiveMinimum": 0 },
+          "label": { "type": "string", "minLength": 1 },
+          "fps": { "$ref": "#/definitions/fps" }
+        }
+      }
+    },
+    "bodies": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/segments" }
+    },
+    "outputs": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/output" } },
+    "assumptions": { "type": "array", "items": { "type": "string" } },
+    "edgeTrims": { "type": "object" }
+  },
+  "definitions": {
+    "fps": {
+      "type": "array",
+      "items": [
+        { "type": "integer", "minimum": 1 },
+        { "type": "integer", "minimum": 1 }
+      ],
+      "minItems": 2,
+      "additionalItems": false
+    },
+    "segment": {
+      "type": "array",
+      "items": [{ "type": "string", "minLength": 1 }, { "type": "number" }, { "type": "number" }],
+      "minItems": 3,
+      "additionalItems": false
+    },
+    "segments": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/segment" } },
+    "output": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$" },
+        "type": { "enum": ["A", "B", "C"] },
+        "body": { "type": "string" },
+        "segments": { "$ref": "#/definitions/segments" },
+        "hook": {
+          "oneOf": [
+            { "type": "string" },
+            {
+              "type": "object",
+              "properties": {
+                "segments": { "$ref": "#/definitions/segments" },
+                "ai_len": { "type": "number", "exclusiveMinimum": 0 },
+                "desc": { "type": "string" },
+                "hookId": { "type": "string" }
+              }
+            }
+          ]
+        },
+        "cliff": { "type": "string" },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      },
+      "anyOf": [{ "required": ["body"] }, { "required": ["segments"] }],
+      "allOf": [
+        {
+          "if": { "required": ["type"], "properties": { "type": { "enum": ["A", "B"] } } },
+          "then": { "required": ["hook"], "properties": { "hook": { "type": "object", "required": ["segments"] } } }
+        },
+        {
+          "if": { "required": ["type"], "properties": { "type": { "const": "C" } } },
+          "then": { "required": ["hook"], "properties": { "hook": { "type": "object", "required": ["ai_len"] } } }
+        }
+      ]
+    }
+  }
+}

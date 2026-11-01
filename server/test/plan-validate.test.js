@@ -1,0 +1,76 @@
+// Mỗi luật: plan hợp lệ (ca đúng) và một đột biến phạm đúng luật đó (ca sai).
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { episodeKey, formatErrors, validatePlan } from '../src/services/plan-validate.js';
+
+const PLANS = path.resolve(import.meta.dirname, '../../fixtures/plans');
+const load = (name) => JSON.parse(fs.readFileSync(path.join(PLANS, name), 'utf8'));
+
+// Plan B1/B2 thật của Gold Digger: body E5–E9 (miễn phí), hook B ở E10
+const REQUEST = { count: 4, ratio: { A: 2, B: 1, C: 1 }, bodyMin: 210, bodyMax: 360, bodyRange: ['E5', 'E9'], hookRange: ['E10', 'E12'] };
+const valid = () => load('abc_b1_b2_single.json');
+const rules = (plan, request = REQUEST) => validatePlan(plan, { request }).map((e) => e.rule);
+
+describe('validatePlan', () => {
+  it('accepts the real B1/B2 plan and every fixture plan', () => {
+    expect(validatePlan(valid(), { request: REQUEST })).toEqual([]);
+    for (const f of fs.readdirSync(PLANS).filter((n) => n !== 'abc_two_bodies.json')) expect(validatePlan(load(f)), f).toEqual([]);
+  });
+
+  it('abc_two_bodies: body 6:56.25 over max 6:00 (build_cuts.py warns the same)', () => {
+    const errors = validatePlan(load('abc_two_bodies.json'));
+    expect(errors.map((e) => e.message)).toEqual(['Body B1 dài 6:56.25, phải trong 3:30.00–6:00.00']);
+  });
+
+  it('episodeKey reads E/Ep labels and branches', () => {
+    expect(episodeKey('E3')).toEqual([3, 0]);
+    expect(episodeKey('Ep2.1')).toEqual([2, 1]);
+    expect(episodeKey('intro')).toBeNull();
+  });
+
+  const cases = [
+    ['schema', (p) => delete p.fps],
+    ['schema', (p) => (p.outputs[3].hook = { desc: 'thiếu ai_len' })],
+    ['schema', (p) => (p.outputs[0].name = 'GD/V10')],
+    ['clip-unknown', (p) => (p.bodies.B1[0][0] = '99.mp4')],
+    ['label-unknown', (p) => (p.clips['5.mp4'].label = 'intro')],
+    ['seg-order', (p) => (p.bodies.B1[1] = ['5.mp4', 21.85, 13.02])],
+    ['seg-over-dur', (p) => (p.bodies.B1[3][2] = 71)],
+    ['ep-backward', (p) => p.bodies.B2.push(['8.mp4', 108.0, 110.0])],
+    ['time-backward', (p) => (p.bodies.B1[2] = ['5.mp4', 20.0, 45.79])],
+    ['body-range', (p) => p.bodies.B2.push(['10.mp4', 0, 5])],
+    ['hook-a-range', (p) => (p.outputs[0].hook.segments = [['10.mp4', 83.3, 97.8]])],
+    ['hook-b-range', (p) => (p.outputs[2].hook.segments = [['7.mp4', 62.96, 69.6]])],
+    ['hook-c-segments', (p) => (p.outputs[3].hook.segments = [['7.mp4', 1, 2]])],
+    ['body-length', (p) => (p.bodies.B1 = p.bodies.B1.slice(0, 5))],
+    ['body-length', (p) => p.bodies.B1.push(['9.mp4', 0, 84.45])],
+    ['bodies-b1-b2', (p) => delete p.bodies.B2],
+    ['body-unknown', (p) => (p.outputs[1].body = 'B3')],
+    ['name-dup', (p) => (p.outputs[1].name = p.outputs[0].name)],
+    ['name-dup', (p) => (p.outputs[1].name = 'GD_B1')],
+    ['ratio', (p) => (p.outputs[1].type = 'B')],
+    ['count', (p) => p.outputs.pop()],
+  ];
+  for (const [rule, mutate] of cases) {
+    it(`flags ${rule}: ${mutate.toString().slice(7, 70)}`, () => {
+      const plan = valid();
+      mutate(plan);
+      expect(rules(plan)).toContain(rule);
+    });
+  }
+
+  it('skips request-only rules when no request is given', () => {
+    const plan = valid();
+    delete plan.bodies.B2;
+    plan.outputs = plan.outputs.filter((o) => o.body === 'B1');
+    expect(validatePlan(plan)).toEqual([]);
+  });
+
+  it('formats errors as a bullet list for Claude', () => {
+    const plan = valid();
+    plan.bodies.B1[3][2] = 71;
+    const text = formatErrors(validatePlan(plan, { request: REQUEST }));
+    expect(text).toMatch(/^- \[seg-over-dur\] bodies\.B1\[3\]: OUT 71 vượt thời lượng E5 \(70\.35s\)$/m);
+  });
+});

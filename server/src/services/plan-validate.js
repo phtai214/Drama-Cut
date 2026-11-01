@@ -1,0 +1,119 @@
+// Kiểm plan.json trước khi build: JSON Schema rồi luật nghiệp vụ (docs/00, docs/01 mục claude-runner).
+// Lỗi gồm rule (để web dịch qua i18n) + message tiếng Việt; formatErrors() ra văn bản gửi lại Claude sửa.
+import { createRequire } from 'node:module';
+import Ajv from 'ajv';
+import { segmentsLength } from './builder/index.js';
+import { hms } from './builder/timecode.js';
+
+const schema = createRequire(import.meta.url)('../schemas/plan.schema.json');
+const validateSchema = new Ajv({ allErrors: true }).compile(schema);
+
+// Sai số giống builder (build_cuts.py dừng khi out > dur + 0.01)
+const DUR_TOLERANCE = 0.01;
+
+// "E3", "Ep3", "E2.1" → [3, 0], [3, 0], [2, 1] để so thứ tự tập
+export function episodeKey(label) {
+  const m = /(\d+)(?:\.(\d+))?$/.exec(label ?? '');
+  return m ? [Number(m[1]), Number(m[2] ?? 0)] : null;
+}
+const cmpKey = (p, q) => p[0] - q[0] || p[1] - q[1];
+const inRange = (key, [from, to]) => cmpKey(key, episodeKey(from)) >= 0 && episodeKey(to)[0] >= key[0];
+
+export function validatePlan(plan, { request } = {}) {
+  if (!validateSchema(plan)) {
+    return validateSchema.errors.map((e) => ({
+      rule: 'schema',
+      path: e.instancePath || '/',
+      params: e.params,
+      message: `Sai cấu trúc ở ${e.instancePath || '/'}: ${e.message}`,
+    }));
+  }
+  const errors = [];
+  const add = (rule, path, message, params = {}) => errors.push({ rule, path, params, message });
+  const label = (c) => plan.clips[c]?.label || c;
+  const bodies = plan.bodies ?? {};
+
+  // Từng đoạn: clip có thật, IN < OUT, OUT không quá thời lượng tập
+  function checkSegments(segs, path) {
+    let ok = true;
+    segs.forEach(([c, a, b], i) => {
+      const p = `${path}[${i}]`;
+      const clip = plan.clips[c];
+      if (!clip) {
+        ok = false;
+        return add('clip-unknown', p, `${p}: clip "${c}" không có trong clips`, { clip: c });
+      }
+      if (!episodeKey(label(c))) add('label-unknown', p, `${p}: không đọc được số tập từ label "${label(c)}"`, { label: label(c) });
+      if (a < 0 || a >= b) add('seg-order', p, `${p}: IN ${a} phải ≥ 0 và nhỏ hơn OUT ${b}`, { in: a, out: b });
+      if (clip.dur && b > clip.dur + DUR_TOLERANCE) add('seg-over-dur', p, `${p}: OUT ${b} vượt thời lượng ${label(c)} (${clip.dur}s)`, { out: b, dur: clip.dur });
+    });
+    return ok;
+  }
+
+  // Body: tập chỉ đi tới, trong một tập thời gian chỉ tăng
+  function checkForward(segs, path) {
+    const lastOut = {};
+    segs.forEach(([c, a, b], i) => {
+      const p = `${path}[${i}]`;
+      const [pc] = segs[i - 1] ?? [];
+      const key = episodeKey(label(c));
+      const prevKey = pc && episodeKey(label(pc));
+      if (key && prevKey && cmpKey(key, prevKey) < 0) add('ep-backward', p, `${p}: ${label(c)} đứng sau ${label(pc)}, body chỉ được đi tới`, { ep: label(c), prev: label(pc) });
+      if (c in lastOut && a < lastOut[c]) add('time-backward', p, `${p}: ${label(c)} IN ${a} lùi về trước OUT ${lastOut[c]} của đoạn trước`, { in: a, prevOut: lastOut[c] });
+      lastOut[c] = b;
+    });
+  }
+
+  function checkRange(segs, path, range, rule, what) {
+    if (!range) return;
+    segs.forEach(([c], i) => {
+      const key = episodeKey(label(c));
+      if (key && !inRange(key, range)) add(rule, `${path}[${i}]`, `${path}[${i}]: ${what} dùng ${label(c)}, ngoài khoảng ${range[0]}–${range[1]}`, { ep: label(c), range });
+    });
+  }
+
+  const bodyMin = request?.bodyMin ?? plan.body_min;
+  const bodyMax = request?.bodyMax ?? plan.body_max;
+  if (request && Object.keys(bodies).sort().join() !== 'B1,B2') add('bodies-b1-b2', '/bodies', `Mỗi phim cần đúng 2 body B1 và B2 (đang có: ${Object.keys(bodies).join(', ') || 'không có'})`);
+  for (const [bn, segs] of Object.entries(bodies)) {
+    const path = `bodies.${bn}`;
+    if (!checkSegments(segs, path)) continue;
+    checkForward(segs, path);
+    checkRange(segs, path, request?.bodyRange, 'body-range', `body ${bn}`);
+    const len = segmentsLength(plan, segs);
+    if ((bodyMin && len < bodyMin) || (bodyMax && len > bodyMax)) {
+      add('body-length', path, `Body ${bn} dài ${hms(len)}, phải trong ${hms(bodyMin ?? 0)}–${bodyMax ? hms(bodyMax) : '∞'}`, { length: len, min: bodyMin, max: bodyMax });
+    }
+  }
+
+  const names = new Set(Object.keys(bodies).map((bn) => `${plan.show}_${bn}`));
+  const counts = { A: 0, B: 0, C: 0 };
+  plan.outputs.forEach((o, i) => {
+    const path = `outputs[${i}]`;
+    if (names.has(o.name)) add('name-dup', path, `${path}: tên "${o.name}" bị trùng`, { name: o.name });
+    names.add(o.name);
+    if (o.type) counts[o.type] += 1;
+    if (o.body && !bodies[o.body]) add('body-unknown', path, `${path}: body "${o.body}" không có trong bodies`, { body: o.body });
+    if (o.segments && checkSegments(o.segments, `${path}.segments`)) checkForward(o.segments, `${path}.segments`);
+    const hookSegs = o.hook?.segments;
+    if (o.type === 'C' && hookSegs) add('hook-c-segments', `${path}.hook`, `${path}: hook loại C là hook AI, không lấy đoạn từ phim`);
+    if ((o.type === 'A' || o.type === 'B') && checkSegments(hookSegs, `${path}.hook.segments`)) {
+      if (o.type === 'A') checkRange(hookSegs, `${path}.hook.segments`, request?.bodyRange, 'hook-a-range', 'hook A');
+      else checkRange(hookSegs, `${path}.hook.segments`, request?.hookRange, 'hook-b-range', 'hook B (tập trả phí)');
+    }
+  });
+
+  if (request?.ratio) {
+    for (const t of ['A', 'B', 'C']) {
+      const want = request.ratio[t] ?? 0;
+      if (counts[t] !== want) add('ratio', '/outputs', `Cần ${want} output loại ${t}, đang có ${counts[t]}`, { type: t, want, got: counts[t] });
+    }
+  }
+  if (request?.count != null && plan.outputs.length !== request.count) {
+    add('count', '/outputs', `Cần ${request.count} output, đang có ${plan.outputs.length}`, { want: request.count, got: plan.outputs.length });
+  }
+  return errors;
+}
+
+// Danh sách lỗi → văn bản gạch đầu dòng để gửi lại Claude
+export const formatErrors = (errors) => errors.map((e) => `- [${e.rule}] ${e.message}`).join('\n');
