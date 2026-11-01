@@ -1,0 +1,47 @@
+# DramaCut Studio: quy tắc làm việc cho Claude Code
+
+Tool local trên macOS giúp editor HypeReels cắt creative UA cho phim ngắn nhiều tập: chọn phim, chọn tập, ra **EDL + SRT dựng thẳng trong Premiere**, báo cáo scenario, brief hook AI. Đọc `docs/00-OVERVIEW.md` trước tiên.
+
+## Quy trình bắt buộc cho MỖI feature
+1. **Đọc** (dùng codegraph cho phần code đã có): `docs/00-OVERVIEW.md`, `docs/01-ARCHITECTURE.md`, `docs/02-DATA-SCHEMAS.md`, `docs/03-DESIGN-SYSTEM.md`, `docs/04-SCREENS.md` (phần liên quan) và file `docs/features/Fxx-*.md` đang làm. Xem `docs/STATUS.md` để biết feature nào đã xong.
+2. **Lên kế hoạch trước, chưa code**: dùng plan mode / `/plan`. Viết ra: file sẽ tạo/sửa (đúng cây thư mục), API/route, state, edge case, cách test. **Dừng chờ user duyệt kế hoạch.**
+3. **Làm đúng phạm vi feature**, không làm lấn sang feature sau. Thiếu gì từ feature trước thì ghi vào STATUS.md "Nợ kỹ thuật", không tự mở rộng.
+4. **Test**: unit test cho logic (server/engine), chạy app thật, kiểm tra UI bằng Playwright screenshot ở 1280, 1440, 1920 px, cả **light và dark**, cả **vi / ko / en**. Tự xem ảnh, sửa lỗi trình bày trước khi báo xong.
+5. **Đóng feature**: cập nhật `docs/STATUS.md` (đã làm gì, cách test, nợ còn lại), `CHANGELOG.md`, commit riêng `feat(Fxx): ...`.
+
+## Skill và công cụ hỗ trợ (đã cài theo docs/SETUP-GUIDE.md)
+- **codegraph (MCP):** khi cần hiểu code đã có (tìm hàm, ai gọi ai, ảnh hưởng khi sửa), **dùng tool `codegraph` trước**, chỉ mở file khi thật cần sửa. Không grep/đọc cả thư mục. Nếu index cũ: `codegraph sync`. Thư mục `.codegraph/` không commit.
+- **agent-skills (addyosmani):** dùng đúng nhịp cho mỗi feature: `/plan` (lên kế hoạch, chờ duyệt) → `/build` (làm từng bước nhỏ, test đi kèm) → `/test` → `/review` → `/code-simplify` → commit theo `git-workflow-and-versioning`. Phần UI áp thêm `frontend-ui-engineering`; lỗi khó dùng `debugging-and-error-recovery`. **Spec của dự án là `docs/`, không viết spec mới thay thế.**
+- **frontend-design** (`.claude/skills/frontend-design/`): dùng khi làm giao diện để tránh thiết kế chung chung. Khi mâu thuẫn, **`docs/03-DESIGN-SYSTEM.md` thắng**: font Geist/Geist Mono/Pretendard, màu trắng/xanh/đen, Liquid Glass, phong cách đã chốt ở F01 dùng nhất quán cho mọi màn (không đổi phong cách giữa các feature), bảng/timeline/form giữ lưới thẳng hàng; bố cục phá lưới chỉ dùng ở Thư viện, màn trống, màn chào.
+- **drama-ua-cut** (`.claude/skills/drama-ua-cut/`): skill nghiệp vụ, server gọi ở chế độ JOB (F07). Không sửa skill này khi làm feature, trừ khi feature yêu cầu.
+
+## Git
+- Repo ở `~/Desktop/dramacut-studio`. Nhánh `main` luôn chạy được. Mỗi feature một nhánh `feat/F0X-…`, merge khi user duyệt xong.
+- Commit nhỏ, thông điệp kiểu `feat(F03): port srt wrap`, `fix(F06): …`, `test(…)`, `docs(…)`.
+
+## Stack (không tự đổi)
+- **web/**: Vite + HTML + **SASS (SCSS)** + **JavaScript thuần (ES modules)**. Không React/Vue/Tailwind. Animation: CSS + thư viện **Motion** (`motion`, bản JS thuần). Icon: **Lucide** (lucide package). Biểu đồ: SVG tự vẽ hoặc thư viện nhẹ (uPlot) nếu cần.
+- **server/**: Node 22 + Express, chạy local `127.0.0.1`. Gọi `ffmpeg`, `ffprobe`, `whisper-cli`, `claude` (Claude Code CLI) qua `child_process`. Tiến độ đẩy về web bằng **SSE**.
+- **Test**: Vitest (server + logic web), Playwright (UI).
+- Một lệnh chạy: `npm run dev` (server + web cùng lúc), `npm test`.
+
+## Luật cứng về nghiệp vụ (đọc docs/00 để hiểu)
+- Body chỉ dùng tập trong khoảng body user chọn, **tập chỉ đi tới**. Hook loại B chỉ lấy từ khoảng tập trả phí user chọn.
+- Thời lượng user nhập là **của body**. Mỗi phim **2 body** (B1, B2). Tỉ lệ A:B:C mặc định 4:3:3.
+- Không bao giờ cắt ngang câu thoại. Sub không chữ mồ côi. Cắt bỏ frame đứng hình/đen/lặng ở đầu đuôi tập.
+- Builder EDL/SRT phải cho **kết quả giống hệt** `engine-reference/build_cuts.py` trên cùng plan (golden test).
+- Không xóa file của user. Đổi tên bằng "không ghi đè". Video gốc chỉ đọc.
+
+## Gọn gàng
+- Mỗi file làm một việc, < ~300 dòng. Tên file kebab-case, hàm camelCase.
+- Không để code chết, không TODO mơ hồ. Comment ngắn, giải thích "vì sao".
+- Không hard-code chuỗi giao diện: mọi chữ đi qua i18n (`web/src/i18n/{vi,ko,en}.json`).
+- Không hard-code màu, khoảng cách, thời gian animation: dùng token trong `web/src/styles/tokens/`.
+
+## Chống "AI slop" ở UI (bắt buộc)
+- Không gradient tím/hồng, không emoji làm icon, không hero section kiểu landing page, không thẻ bo tròn xếp giữa màn hình một cách chung chung.
+- Một màu nhấn duy nhất (xanh `--accent`). Màu trạng thái chỉ dùng cho trạng thái.
+- Lưới 8pt, căn trái, phân cấp chữ rõ ràng. Số và timecode dùng font mono, căn thẳng cột.
+- Dữ liệu mẫu là **dữ liệu thật** của phim "Mistaken for a Gold Digger" (xem `fixtures/`), không lorem ipsum.
+- Motion có mục đích (chỉ hướng, phản hồi, trạng thái), 150–400ms, tôn trọng `prefers-reduced-motion`.
+- Mỗi màn hình phải trông như phần mềm chuyên nghiệp (tham chiếu tinh thần: Apple Final Cut / Linear / Raycast), không như template dashboard.

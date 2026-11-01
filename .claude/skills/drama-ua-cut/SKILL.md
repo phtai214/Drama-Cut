@@ -1,0 +1,297 @@
+---
+name: drama-ua-cut
+description: Cut HypeReels short-drama UA ads from episode videos + SRT into N creatives (A/B/C hook + shared body), delivering Premiere-ready EDL + clean re-timed SRT + scenario report + AI-hook briefs, remembering the story across episodes. Works in Cowork, local Claude Code, and JOB mode for DramaCut Studio.
+---
+
+# Drama UA Cut: EDL + SRT cho Premiere
+
+Trace gửi (hoặc chỉ định folder) video tập + SRT (+ bảng phân cảnh md nếu có) và nói yêu cầu (ví dụ "Jared's Estranged Mate: 6 video, body 3:30–6:00, body tập 1–15, hook trả phí tập 20–25"). Mình trả về: **2 body chung** + N creative theo tỉ lệ **A:B:C**. Mỗi creative có 1 file `.edl` + 1 file `.srt` khớp timecode (sub sạch, không chữ mồ côi), kèm báo cáo scenario và brief hook AI có ảnh tham chiếu. Giao tiếp tiếng Việt, giọng thoải mái.
+
+## Môi trường chạy (đọc trước): Cowork, Claude Code local, và JOB (mục riêng bên dưới)
+| | **Cowork** (cloud + máy user qua bridge) | **Claude Code local** (chạy thẳng trên Mac) |
+|---|---|---|
+| Lệnh ffmpeg/ffprobe | `mcp__remote-devices__device_bash`, folder ở `$HOME/mnt/<Folder>` | Bash bình thường, dùng path thật của folder |
+| Xem ảnh contact sheet | ghi ảnh vào `<folder>/_claude_tmp/` → `device_stage_files` → `cp` sang `/home/claude/...` → Read | Read thẳng file ảnh |
+| Chạy `build_cuts.py` | cloud Bash (SRT upload nằm ở `/root/.claude/uploads/...`) | Bash local |
+| Giao file | ghi `/mnt/user-data/outputs/...` → `device_commit_files` vào folder user | ghi thẳng vào folder user |
+| Bộ nhớ truyện | Project: `claude/story-bible/<SHOW>-<slug>.md` **và** bản sao `.dramacut/story-bible.md` trong folder video | `.dramacut/story-bible.md` trong folder video (đọc cả Project nếu có tool Projects) |
+| Hỏi user | AskUserQuestion | AskUserQuestion nếu có, không thì hỏi bằng chữ |
+
+Mẹo Cowork: chưa có folder video → nhờ user bấm "Add folder". Tên folder có ký tự Hàn/emoji → `cd "$HOME/mnt/"Video*/` (glob); file stage về có thể nằm ở path unicode lạ → `cp /mnt/user-data/uploads/<Folder>*/...`. Không chạy job nền trên device (bị kill khi lệnh kết thúc): chạy song song bằng `&` + `wait` trong cùng 1 lệnh, mỗi lệnh dưới 180s. Không xóa được file trên máy user → nhắc user xóa `_claude_tmp/`.
+
+## Chế độ JOB (DramaCut Studio gọi ngầm)
+Nhận diện: tham số bắt đầu bằng `JOB <đường dẫn job.json>` (có thể kèm `FIX <errors.json>`). Ví dụ server chạy: `claude -p "/drama-ua-cut JOB /…/.dramacut/jobs/<id>/job.json"`.
+- **Không tương tác:** không hỏi user, không chờ. Gì chưa rõ thì tự quyết hợp lý và ghi vào `plan.assumptions`.
+- **Không chạy máy móc:** tool đã đo sẵn (scene, đầu/đuôi tập, contact sheet, transcript) và sẽ tự build EDL/SRT. Không chạy ffmpeg, Whisper, `build_cuts.py`, không ghi `EDL_Cuts/`. Chỉ ghi trong `cacheDir` (`.dramacut/`).
+- **Đầu vào:** `job.json` (request: count, ratio A/B/C, bodyMin/bodyMax, bodyRange, hookRange, aiHookLen, timer, sub, intensityMax, notes; episodesToRead, episodesToView, show, batch, nextV, seqFps, outDir), `series.json`, `episodes/<E>.json` (cues, scenes, edges.headIn/tailOut/freeze/black/silence, sheets), `story-bible.md`. Định dạng chuẩn: `docs/02-DATA-SCHEMAS.md` của repo DramaCut Studio.
+- **Các bước:**
+  1. Đọc `story-bible.md` + `series.json` (tránh trùng hook/creative đã giao, lấy nhân vật, trang phục).
+  2. Đọc `cues` mọi tập trong `episodesToRead` → ghi `summary` (1–2 câu) vào từng `episodes/<E>.json` và mục tóm tắt trong story bible.
+  3. Xem contact sheet các tập trong `episodesToView` (Read ảnh). Tập body: ghi `beats` (`payoff`/`cliff`/`hook`/`dead`/`recap`, điểm 1–10, mô tả). Tập hook trả phí: chỉ 2–4 beat cao trào nhất (6–15s, đứng được một mình).
+  4. Lên **B1, B2** theo LUẬT CỨNG (chỉ trong bodyRange, tập đi tới, trong [bodyMin, bodyMax]), dùng `edges.headIn/tailOut` để cắt đầu/đuôi tập, bám `scenes` (OUT sớm ≥0.1s, IN muộn ≥0.05s), không cắt ngang câu trong `cues`.
+  5. Chia creative đúng `ratio`, xen kẽ B1/B2, tên `<show>_V<nextV…>_E<từ>-<đến>`. A: payoff trong bodyRange. B: beat trong hookRange. C: `ai_len = aiHookLen`, mức gợi cảm ≤ `intensityMax`.
+  6. Ghi `<jobDir>/plan.json` (schema của `build_cuts.py` + `assumptions`, `edgeTrims`; `outdir` = `outDir`; `clips[*].srt` = đường dẫn tuyệt đối; label tập dạng `E3`; `fps` = seqFps, clip lệch fps có `fps` riêng; `timer`, `sub`, `body_min`, `body_max` từ request).
+  7. Ghi `<jobDir>/hooks.json`: A/B (`source` tập @ giây, `why`), C (brief đủ mục ở Bước 6, `refs` = nhân vật/bối cảnh + tập @ giây, chưa xuất ảnh).
+  8. Cập nhật `story-bible.md` (tóm tắt tập, beats chính, kế hoạch batch).
+  9. Dòng cuối cùng in ra đúng: `PLAN_OK <đường dẫn plan.json>`. Lỗi không thể làm: `PLAN_FAIL <lý do ngắn>`.
+- **FIX:** đọc `errors.json` (lỗi từ validator của tool), chỉ sửa `plan.json`/`hooks.json` cho hết lỗi, giữ nguyên phần đúng, in lại `PLAN_OK …`.
+- Ngôn ngữ: mô tả trong plan/hooks bằng tiếng Việt, prompt gen bằng tiếng Anh.
+
+## LUẬT CỨNG
+1. **Tập chỉ đi tới** trong body (1→2→2.1→3…). Trong một tập, thời gian nguồn cũng chỉ tăng. Hook đứng trước body là ngoại lệ duy nhất được lấy từ chỗ khác (payoff/tập trả phí/AI).
+2. **Miễn phí và trả phí:** body chỉ dùng các tập trong **khoảng body** user chỉ định (mặc định nửa đầu bộ phim). Các tập nửa sau **chỉ được dùng làm hook loại B**, không đưa vào body (tránh spoil nội dung trả phí).
+3. **Thời lượng do user nhập là của BODY** (không tính hook, không tính end card), nhập tự do. Mỗi body nằm trong [min, max]. Script cảnh báo nếu lệch.
+4. **Mỗi phim làm đúng 2 body** (B1, B2), khác nhau ở **điểm bắt đầu** và **cliffhanger**. Các creative dùng xen kẽ B1/B2, chỉ thay hook.
+5. **Tỉ lệ A:B:C = 4:3:3** (theo lead). 10 → 4:3:3 · 6 → 2:2:2 · 4 → 2:1:1 · số khác: làm tròn theo 40/30/30, ưu tiên A. User sửa tay được.
+   - **A:** hook = đoạn payoff/cao trào lấy từ **tập miễn phí** (trong khoảng body), đặt trước body.
+   - **B:** hook = đoạn cao trào lấy từ **tập trả phí** (khoảng hook user chỉ định).
+   - **C:** hook tạo bằng AI (không có trong phim, nhưng đúng nhân vật và bối cảnh). Timeline để trống `ai_len` giây đầu cho hook.
+6. **Body mở bằng cảnh hấp dẫn** từ tập miễn phí, rồi nối tiếp các tập. **Kết = cliffhanger** ở đỉnh căng thẳng, không kết giữa câu thoại.
+7. **Không giật hình, không đứt mạch:** chỉ cắt ở điểm đổi shot hoặc khoảng lặng giữa hai câu thoại. Không cắt ngang câu (script báo `CLIPPED`). Không jump-cut giữa một shot liên tục, trừ khi bỏ ở đầu hoặc cuối shot.
+8. **Cắt đầu và đuôi mỗi tập** (Bước 2b): frame đứng im hoặc chậm, khoảng lặng dài, màn đen/trắng, flash chuyển cảnh, cảnh recap lặp lại tập trước. Giữ cảnh cao trào và chữ cuối của câu thoại. Ghi lại phần đã cắt vào notes.
+9. **Cắt phần dư trong tập:** cảnh biển/tòa nhà chuyển cảnh dài, đoạn lặng, cảnh phụ không cần cho mạch truyện.
+10. **Nhánh bad ending / lựa chọn tương tác** → loại. Hỏi nếu chưa chắc.
+11. **Luôn bám video thật** để đo. Bảng md của user hay lệch nhãn/timecode → chỉ tham khảo nội dung.
+12. **Sub sạch:** không chữ mồ côi (mỗi dòng ≥2 chữ), tối đa 2 dòng, ≤32 ký tự/dòng (chỉnh `sub.max_chars`), câu dài tự tách cue. Có chế độ một dòng `sub.single_line`. Script tự làm.
+
+## Bước 0: Đọc bộ nhớ truyện
+- Tìm story bible của phim (Project và/hoặc `.dramacut/story-bible.md`). Nếu folder đã có cache của DramaCut Studio (`.dramacut/series.json`, `episodes/*.json`, `sheets/`) thì dùng lại luôn, không đo lại tập đã có. Có rồi thì dùng lại: map tập/file/sub/fps, nhịp truyện, shot cut, ứng viên hook/cliff, body và creative đã giao, ID file kế tiếp, hook AI đã đề xuất (để không trùng).
+- User hỏi "ghép các tập trước làm output mới" → làm từ story bible, chỉ phân tích thêm tập mới. SRT tập cũ không còn trong session → tìm trong folder SRT/`EDL_Cuts/` hoặc xin user gửi lại.
+
+## Bước 1: Xác nhận đầu vào (gom 1 lần hỏi)
+- Folder video, folder SRT (nếu khác), **khoảng tập body**, **khoảng tập hook trả phí**, số creative (→ tỉ lệ A:B:C), **body min/max**, độ dài hook AI dự kiến, có overlay timer ("Time") không.
+- Map **tập ↔ file video ↔ file SRT**, bắt lỗi tên lệch (ví dụ `2_.mp4`, tập 2.1 = `2_A.mp4` nhưng sub là `2_2.srt`), nhánh phụ. Báo lại user tên file thật.
+- **FPS:** ffprobe từng file. Tập khác fps → hỏi fps sequence, ghi `"fps"` riêng cho clip lệch, nhắc user Interpret Footage về fps sequence (ghi ở đầu CutPlan).
+- Thiếu SRT → xin user. Trong lúc chờ cứ đo video.
+- **Cảnh báo sớm:** tổng thời lượng các tập body (sau khi trừ đầu/đuôi ~2–4s mỗi tập) không đủ body min → báo trước khi làm.
+
+## Bước 2: Hiểu truyện rồi đo video (tiết kiệm token)
+**2a. Đọc SRT cả bộ trước** (chỉ chữ): nắm cốt truyện, nhân vật, các bước ngoặt, kể cả tập không phân tích video. Ghi tóm tắt mỗi tập 1–2 dòng vào story bible.
+**2b. Chỉ đo video các tập được chỉ định** (khoảng body + khoảng hook):
+```bash
+cd "<folder video>"   # Cowork: cd "$HOME/mnt/"Video*/
+E="1 2 3"             # danh sách file tập cần đo (không .mp4)
+for f in $E; do echo "== $f"; ffprobe -v error -show_entries format=duration:stream=codec_type,r_frame_rate -of compact $f.mp4; done
+# scene changes
+for f in $E; do ffmpeg -nostats -hide_banner -i $f.mp4 -vf "select='gt(scene,0.3)',showinfo" -an -f null - 2>&1 | grep -o 'pts_time:[0-9.]*' | cut -d: -f2 | tr '\n' ' ' > ~/scene_$f.txt & done; wait
+# đầu/đuôi tập: freeze, đen, lặng (giây tương đối +offset)
+for f in $E; do d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 $f.mp4); s=$(python3 -c "print(max(0,$d-8))"); echo "== $f tail from $s"; ffmpeg -nostats -hide_banner -ss $s -i $f.mp4 -vf "freezedetect=n=0.003:d=0.4,blackdetect=d=0.1:pix_th=0.10" -af "silencedetect=n=-38dB:d=0.7" -f null - 2>&1 | grep -oE "(freeze|black|silence)_(start|end): ?[0-9.]+" | tr '\n' ' '; echo; echo "-- head"; ffmpeg -nostats -hide_banner -t 4 -i $f.mp4 -vf "freezedetect=n=0.003:d=0.4,blackdetect=d=0.1:pix_th=0.10" -an -f null - 2>&1 | grep -oE "(freeze|black)_(start|end): ?[0-9.]+" | tr '\n' ' '; echo; done
+# contact sheet 1 frame/giây (12x6 = 72s mỗi tấm)
+mkdir -p _claude_tmp; for f in $E; do ffmpeg -nostats -loglevel error -y -i $f.mp4 -vf "fps=1,scale=144:256,drawtext=text='%{eif\:t\:d}':x=4:y=4:fontsize=28:fontcolor=yellow:box=1:boxcolor=black,tile=12x6" -frames:v 3 _claude_tmp/sheet_${f}_%d.jpg & done; wait
+```
+Xem contact sheet (Cowork: stage rồi Read). Với **tập body**: shot nào ở giây nào, thoại ở đâu, đoạn dư, payoff (cho A), cliffhanger. Với **tập hook**: chỉ tìm 2–4 khoảnh khắc cao trào nhất (cho B), mỗi đoạn 6–15s, tự đứng được không cần ngữ cảnh.
+Đuôi tập: OUT đặt trước `freeze_start` (giữ tối đa ~0.5s hình đứng nếu đó là frame cliff cố ý). Đầu tập: IN sau màn đen/flash và sau đoạn recap.
+
+## Bước 3: Lên plan
+- **2 body:** B1 và B2 khác điểm bắt đầu và cliffhanger. Mỗi body trong [min, max] (chỉ tính body).
+- **Creative:** chia A:B:C, xen kẽ B1/B2, mỗi creative 1 hook khác nhau. A lấy payoff trong khoảng body (khác cảnh mở body). B lấy từ khoảng hook. C để `ai_len`.
+- **Nối tập:** OUT tập trước ngay sau beat cuối có ý nghĩa, IN tập sau ở shot mới đầu tiên (bỏ recap). Ưu tiên nối qua thoại/âm thanh (ví dụ giọng off "Sir! Where are you?" → "Not here either").
+- **Lệch 1 frame của scene detect:** OUT sớm hơn ≥0.1s, IN muộn hơn ≥0.05s so với giá trị đo.
+- **Tên:** body `<SHOW>_B1`, `<SHOW>_B2`. Creative `<SHOW>_V<n>_E<từ>-<đến>`, số V nối tiếp qua các batch (xem story bible). Label tập trong plan dạng `"E3"`, `"E2.1"` để scenario in đúng.
+- Viết `plan.json` theo schema ở đầu script.
+
+## Bước 4: Build
+Lưu script dưới đây thành `build_cuts.py`, chạy `python3 build_cuts.py plan.json`. Script tạo: `<SHOW>_B1/`, `<SHOW>_B2/` (EDL + SRT body chung) và mỗi creative 1 thư mục (EDL + SRT có sẵn hook A/B; loại C có khoảng trống đầu), `_Docs/<SHOW>_CutPlan.md`, `_Docs/<SHOW>_Report.csv`. In ra: scenario, độ dài body/EDL, warnings. Có `CLIPPED` hay `BODY ... < min / > max` thì sửa plan rồi chạy lại.
+```python
+#!/usr/bin/env python3
+"""drama-ua-cut builder: plan.json -> per-output EDL (CMX3600) + re-timed, re-wrapped SRT + CutPlan.md + Report.csv
+plan.json = {
+ "show": "GD", "fps": [24,1], "outdir": "out",
+ "sub": {"max_chars": 32, "single_line": false},      # optional; no-orphan wrapping is always on
+ "timer": true,                                       # adds "+ Time" to scenario strings
+ "clips": {"1.mp4": {"srt": "subs/1.srt", "dur": 87.40, "label": "E1", "fps": [24000,1001]}, ...},
+ "bodies": {"B1": [["1.mp4", 12.90, 23.48], ...], "B2": [...]},
+ "outputs": [
+   {"name": "GD_V7_E1-5", "type": "A", "body": "B1",
+    "hook": {"segments": [["3.mp4", 112.8, 126.3]], "desc": "Payoff E3: Victoria xé áo"},  # A/B: hook cut from episodes
+    "cliff": "...", "notes": ["..."]},
+   {"name": "GD_V8_E1-5", "type": "C", "body": "B1",
+    "hook": {"ai_len": 8, "desc": "AI hook: ..."}}                                           # C: leaves an empty lead-in gap
+ ]}
+Times are source seconds. Per-clip "fps" for mixed-fps footage (source frames use clip fps; record uses sequence
+fps -> user must Interpret Footage those clips to the sequence fps in Premiere).
+Legacy plans with "segments" directly on an output (no bodies/type) still work.
+Prints durations + warnings (CLIPPED = cue cut mid-line by an edit)."""
+import json, re, sys, os, csv
+P = json.load(open(sys.argv[1])); FPS = P["fps"][0] / P["fps"][1]
+NB = round(FPS)
+out = P.get("outdir", "out"); os.makedirs(out, exist_ok=True)
+SUB = {"max_chars": 32, "single_line": False, **P.get("sub", {})}
+fr = lambda t, f=None: round(t * (f or FPS))
+cfps = lambda c: (lambda v: v[0]/v[1] if v else FPS)(P["clips"][c].get("fps"))
+lab = lambda c: P["clips"][c].get("label") or os.path.splitext(c)[0]
+def tc(f): return "%02d:%02d:%02d:%02d" % (f // (NB*3600), f // (NB*60) % 60, f // NB % 60, f % NB)
+def hms(s): return f"{int(s//60)}:{s%60:05.2f}"
+def srt_t(s):
+    h, m, r = s.strip().split(":"); s2, ms = r.replace(".", ",").split(",")
+    return int(h)*3600 + int(m)*60 + int(s2) + int(ms)/1000
+def fmt(t):
+    ms = int(round(max(t, 0)*1000)); return "%02d:%02d:%02d,%03d" % (ms//3600000, ms//60000 % 60, ms//1000 % 60, ms % 1000)
+def parse(p):
+    cues = []
+    for b in re.split(r"\n\s*\n", open(p, encoding="utf-8-sig").read().replace("\r", "").strip()):
+        L = b.split("\n"); i = next((k for k, l in enumerate(L) if "-->" in l), None)
+        if i is None: continue
+        a, z = L[i].split("-->"); cues.append((srt_t(a), srt_t(z), " ".join(x.strip() for x in L[i+1:] if x.strip())))
+    return cues
+
+# ---------- subtitle wrapping: never leave a 1-word line ----------
+PUNCT = re.compile(r"[.,!?;:…—–-]$")
+WEAK = {"a","an","the","to","of","on","in","at","and","or","but","my","your","his","her","our","their","for","with","from","by","is","are","was","i","you","we","this","that"}
+def two_lines(words, mx):
+    """best 2-line split, each line >=2 words and <=mx chars; prefer balanced + break after punctuation."""
+    best = None
+    for i in range(2, len(words) - 1):
+        a, b = " ".join(words[:i]), " ".join(words[i:])
+        if len(a) > mx or len(b) > mx: continue
+        score = abs(len(a) - len(b)) - (6 if PUNCT.search(words[i-1]) else 0) + (5 if words[i-1].lower() in WEAK else 0)
+        if best is None or score < best[0]: best = (score, [a, b])
+    return best[1] if best else None
+def chunks(words, limit):
+    """split words into chunks <= limit chars, each >=2 words (when possible), preferring punctuation breaks."""
+    res, cur = [], []
+    for w in words:
+        if cur and len(" ".join(cur + [w])) > limit:
+            # back up to last punctuation inside cur if it keeps >=2 words on both sides
+            k = max((j for j in range(2, len(cur)) if PUNCT.search(cur[j-1])), default=None)
+            if k and len(cur) - k >= 1: res.append(cur[:k]); cur = cur[k:]
+            else: res.append(cur); cur = []
+        cur.append(w)
+    if cur: res.append(cur)
+    for j in range(len(res) - 1, 0, -1):          # fix 1-word chunks by borrowing from neighbour
+        if len(res[j]) == 1 and len(res[j-1]) > 2: res[j].insert(0, res[j-1].pop())
+        elif len(res[j]) == 1: res[j-1] += res.pop(j)
+    if len(res) > 1 and len(res[0]) == 1: res[1] = res[0] + res[1]; res.pop(0)
+    return res
+def wrap_cue(x, y, text):
+    """return list of (start, end, text_with_newlines)"""
+    mx = SUB["max_chars"]; words = text.split()
+    if not words: return []
+    if len(text) <= mx or len(words) < 4: return [(x, y, text)]
+    if not SUB["single_line"]:
+        tl = two_lines(words, mx)
+        if tl: return [(x, y, "\n".join(tl))]
+    parts = chunks(words, mx if SUB["single_line"] else 2 * mx)
+    tot = sum(len(" ".join(p)) for p in parts); res = []; t = x
+    for p in parts:
+        s = " ".join(p); d = (y - x) * len(s) / tot
+        if not SUB["single_line"] and len(s) > mx: s = "\n".join(two_lines(p, mx) or [s])
+        res.append((t, t + d, s)); t += d
+    return res
+
+CUES = {c: parse(v["srt"]) for c, v in P["clips"].items() if v.get("srt")}
+def merge(segs):
+    m = []
+    for c, a, b in segs:
+        if m and m[-1][0] == c and abs(m[-1][2] - a) < 1e-6: m[-1][2] = b
+        else: m.append([c, a, b])
+    return m
+def build(name, segs, lead_in=0.0):
+    """write EDL+SRT for one timeline; lead_in = empty seconds at start (AI hook slot)"""
+    rec = round(lead_in * FPS); E = ["TITLE: " + name, "FCM: NON-DROP FRAME", ""]; S = []; W = []; rows = []
+    for i, (c, a, b) in enumerate(merge(segs), 1):
+        d0 = P["clips"][c].get("dur")
+        if d0 and b > d0 + 0.01: sys.exit(f"{name}: {c} out {b} > dur {d0}")
+        cf = cfps(c); fa, fb = fr(a, cf), fr(b, cf); n = fb - fa
+        E += ["%03d  %-8s B     C        %s %s %s %s" % (i, os.path.splitext(c)[0][:8], tc(fa), tc(fb), tc(rec), tc(rec+n)), "* FROM CLIP NAME: " + c, ""]
+        sa, sb, ra = fa/cf, fb/cf, rec/FPS
+        for x, y, t in CUES.get(c, []):
+            x2, y2 = max(x, sa), min(y, sb)
+            if y2 <= x2: continue
+            if y2 - x2 < 0.3 and (x2 > x + 0.01 or y2 < y - 0.01): W.append(f"dropped sliver '{t[:30]}' {c}@{x}"); continue
+            if x2 > x + 0.05 or y2 < y - 0.05: W.append(f"CLIPPED '{t[:30]}' {c}@{x}")
+            S += wrap_cue(ra + (x2 - sa)*cf/FPS, ra + (y2 - sa)*cf/FPS, t)
+        rows.append(f"| {i} | {c} | {lab(c)} | {tc(fa)} | {tc(fb)} | {tc(rec)} | {tc(rec+n)} | {n/FPS:.2f} |")
+        rec += n
+    od = f"{out}/{name}"; os.makedirs(od, exist_ok=True)
+    open(f"{od}/{name}.edl", "w", newline="\r\n").write("\n".join(E))
+    S.sort()
+    with open(f"{od}/{name}.srt", "w", encoding="utf-8") as f:
+        for k, (x, y, t) in enumerate(S, 1): f.write(f"{k}\n{fmt(x)} --> {fmt(y)}\n{t}\n\n")
+    return rec/FPS, rows, W, len(S)
+def eps(segs):
+    seen = []
+    for c, _, _ in segs:
+        if lab(c) not in seen: seen.append(lab(c))
+    return seen
+def seglen(segs): return sum(fr(b, cfps(c)) - fr(a, cfps(c)) for c, a, b in segs) / FPS
+
+md, report = [], []
+DMIN, DMAX = P.get("body_min"), P.get("body_max")
+for bn, bs in P.get("bodies", {}).items():           # master body timelines (reuse in Premiere)
+    T, rows, W, nc = build(f"{P['show']}_{bn}", bs)
+    warn = W + ([f"BODY {hms(T)} < min {hms(DMIN)}"] if DMIN and T < DMIN else []) + ([f"BODY {hms(T)} > max {hms(DMAX)}"] if DMAX and T > DMAX else [])
+    print(f"[{bn}] body {hms(T)}  eps {'→'.join(eps(bs))}  {nc} cues  warnings={warn}")
+    md += [f"## {P['show']}_{bn} (body chung, {hms(T)})", f"- Tập: {' → '.join(eps(bs))}", "",
+           "| # | File | Tập | Src IN | Src OUT | Rec IN | Rec OUT | s |", "|---|---|---|---|---|---|---|---|"] + rows + [""]
+for o in P["outputs"]:
+    typ = o.get("type", ""); hook = o.get("hook", {}) if isinstance(o.get("hook"), dict) else {"desc": o.get("hook", "")}
+    body = P["bodies"][o["body"]] if o.get("body") else o["segments"]
+    hsegs = hook.get("segments", []) if typ in ("A", "B") else []
+    lead = float(hook.get("ai_len", 0)) if typ == "C" else 0.0
+    T, rows, W, nc = build(o["name"], hsegs + body, lead)
+    bodyT = seglen(body)
+    time = " + Time" if P.get("timer") else ""
+    if typ == "C": scen = f"Hook AI{time} + {eps(body)[0]}"
+    elif typ in ("A", "B") and hsegs: scen = f"Pay Off {eps(hsegs)[0]}{time} + {eps(body)[0]}"
+    else: scen = f"{eps(body)[0]}"
+    used = eps(hsegs + body)
+    print(f"{o['name']}: type {typ or '-'} | {scen} | total EDL {hms(T)} (body {hms(bodyT)}) | {nc} cues | warnings={W}")
+    report.append({"Output": o["name"], "Type": typ, "Scenario": scen, "Body": o.get("body", ""),
+                   "Hook": hook.get("desc", ""), "Hook ep": ", ".join(eps(hsegs)) or ("AI" if typ == "C" else ""),
+                   "Body eps": f"{eps(body)[0]}–{eps(body)[-1]} ({', '.join(eps(body))})", "Body length": hms(bodyT),
+                   "EDL length": hms(T), "Cliffhanger": o.get("cliff", "")})
+    md += [f"## {o['name']}  (loại {typ or '-'} · {scen} · EDL {hms(T)} · body {hms(bodyT)})",
+           f"- Hook: {hook.get('desc','')}" + (f" (để trống {lead:.0f}s đầu timeline cho hook AI)" if lead else ""),
+           f"- Cliffhanger: {o.get('cliff','')}", f"- Tập dùng: {', '.join(used)}", "",
+           "| # | File | Tập | Src IN | Src OUT | Rec IN | Rec OUT | s |", "|---|---|---|---|---|---|---|---|"] + rows + [""] + [f"- {n}" for n in o.get("notes", [])] + [""]
+os.makedirs(f"{out}/_Docs", exist_ok=True)
+open(f"{out}/_Docs/{P['show']}_CutPlan.md", "w").write("\n".join(md))
+if report:
+    with open(f"{out}/_Docs/{P['show']}_Report.csv", "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.DictWriter(f, fieldnames=list(report[0])); w.writeheader(); w.writerows(report)
+```
+EDL: CMX3600, NON-DROP, 1 track B (video + audio), TC nguồn bắt đầu 00:00:00:00, có `* FROM CLIP NAME: <file thật>` để Premiere relink.
+
+## Bước 5: Soi điểm cut (bắt buộc)
+Xuất frame ở mọi IN và OUT trừ 1 frame (0.04s), ghép tấm, xem:
+```bash
+L='12.90 1.mp4 1in;23.44 1.mp4 1out;...'
+IFS=';'; for e in $L; do IFS=' ' read t f lab <<< "$e"; ffmpeg -nostats -loglevel error -y -ss $t -i "$f" -frames:v 1 -vf "scale=144:256,drawtext=text='$lab':x=4:y=4:fontsize=22:fontcolor=yellow:box=1:boxcolor=black" "_claude_tmp/C_$lab.jpg"; done
+ffmpeg -nostats -loglevel error -y -pattern_type glob -i "_claude_tmp/C_*.jpg" -vf tile=10x4 -frames:v 1 _claude_tmp/CHK.jpg
+```
+OUT đã sang shot sau / IN còn dính shot trước → chỉnh rồi build lại. Frame đen/trắng ở IN → soi từng 0.3s. Dissolve không detect được → soi bằng frame. Kiểm tra frame cuối đúng cliffhanger, đuôi tập không còn hình đứng lâu.
+Khi nghi sub lệch: dựng preview thấp (trim theo frame + `setpts=N/<fps>/TB` + `atempo` nếu interpret fps, `subtitles=` burn SRT) rồi xem frame ở vài câu thoại.
+
+## Bước 6: Hook AI cho loại C (sau khi xong EDL + SRT)
+Mỗi creative loại C có 1 brief, độ dài ~`ai_len` giây:
+- **Frame 0 đã là cao trào**, có 1 câu thoại đắt và 1 cú lật ở giây cuối. Dùng pattern thắng: cặp đôi quyền lực cấm kỵ, câu chiếm hữu, UI (livestream, đồng hồ đếm ngược…), lộ thân phận, tiền/hợp đồng, bị bắt quả tang. Kết hook bằng nhịp bị gián đoạn hoặc bị bắt gặp rồi cắt thẳng vào frame đầu của body.
+- **Gợi cảm có kiểm soát** (feedback lead: creative quá nhạy cảm kéo click nhưng hại retention và payment). Có thể dùng cảnh nóng giữa nam chính và nữ chính (nhân vật trưởng thành, intimacy ngầm), nhưng hook luôn dựa trên nhân vật và tình huống có thật trong phim, đúng trang phục/đạo cụ/địa điểm. Gắn tag mức độ: `romance` / `hot` / `very hot`. Không khoả thân lộ liễu.
+- Các hook C khác nhau về địa điểm và mood, không trùng hook đã đề xuất trong story bible.
+- Brief gồm: Tên · Loại C · Body dùng · Nối với cliffhanger nào · Ý tưởng (VN) · Start frame (VN) · Nhịp theo giây (có 1 câu thoại tiếng Anh) · Text overlay (nếu có) · Mức độ · Prompt gen tiếng Anh (`@Image1` = start frame, `@Image2`… = identity nhân vật, theo `claude/prompt-conventions-decisions.md`; có dòng "Implied intimacy, no explicit nudity" khi cần và dòng Negative).
+- **Ảnh tham chiếu:** từ contact sheet chọn frame rõ mặt nhất của mỗi nhân vật chính và 2–3 frame bối cảnh, xuất ảnh full-res vào `<batch>/_Refs/`:
+```bash
+ffmpeg -nostats -loglevel error -y -ss <giây> -i <tập>.mp4 -frames:v 1 "<batch>/_Refs/<Nhan_vat>_E<tập>_<giây>.png"
+```
+  Ghi danh sách ảnh (nhân vật / bối cảnh / tập @ giây) trong brief.
+- Lưu `<V>/<V>_Hook.md`, gộp `_Docs/<SHOW>_Hook_Ideas.md`.
+- Loại A/B: ghi trong CutPlan hook lấy từ tập nào @ giây nào và vì sao chọn.
+
+## Bước 7: Thư mục, giao file, báo cáo, ghi nhớ
+```
+<folder video>/EDL_Cuts/<SHOW>_Batch<NN>/
+  <SHOW>_B1/  <SHOW>_B2/            ← body chung (EDL + SRT), dựng 1 lần trong Premiere
+  <SHOW>_V7_E1-6/  …                ← mỗi creative: .edl  .srt  (_Hook.md nếu loại C)
+  _Refs/                             ← ảnh nhân vật + bối cảnh cho hook AI
+  _Docs/  <SHOW>_CutPlan.md  <SHOW>_Report.csv  <SHOW>_Hook_Ideas.md
+<folder video>/EDL_Cuts/_archive_old_names/   ← file cũ chuyển vào bằng `mv -n`, không xóa
+<folder video>/.dramacut/story-bible.md        ← bộ nhớ truyện (bản local)
+```
+- Cowork: build ở `/home/claude/<SHOW>_Batch<NN>` → copy `/mnt/user-data/outputs/<SHOW>_Batch<NN>/` → `device_commit_files` từng file. Ảnh `_Refs` xuất thẳng trên máy user bằng device_bash. Claude Code local: build thẳng vào folder.
+- **Báo cáo cho user** (bắt buộc, để làm report nhanh): bảng mỗi creative gồm Tên · Loại A/B/C · Scenario (dạng `Hook AI + Time + E3`, `Pay Off E7 + Time + E1`) · Body (B1/B2) · tập body (E1–E6) · hook lấy từ tập nào @ giây · độ dài body · cliffhanger. Kèm khối text scenario để copy vào sheet. File `Report.csv` có sẵn.
+- **Đặt tên video export** (khi user gửi folder Output): `video<ID>_hypereels_en_<giây làm tròn>s_1080x1920_<tên editor>_<ddmmyy>.mp4`, ID tăng dần, đổi tên bằng `mv -n`. Thứ tự theo số Output trong tên file (Finder có thể hiện lệch do sắp xếp). Muốn biết scenario của video đã export: so frame thu nhỏ (18x32 gray, 4fps, crop bỏ vùng sub) của output với các tập gốc bằng tương quan chuẩn hóa ≥0.8; đoạn không khớp ở đầu = hook AI, ở cuối = end card.
+- **Cập nhật story bible** (cả Project và `.dramacut/`): map tập/file/sub/fps/thời lượng, tóm tắt mỗi tập (từ SRT), nhịp truyện + shot cut + đầu/đuôi đã cắt của tập đã đo, ứng viên hook/payoff/cliff, B1/B2 (segment), creative đã giao (loại, scenario, hook), hook AI đã đề xuất, ID export kế tiếp.
+- Nhắc user xóa `_claude_tmp/`.
+
+## Import vào Premiere (nhắc khi cần)
+(FPS lệch: Interpret Footage về fps sequence trước.) Sequence 1080x1920 đúng fps → File > Import `.edl` → Link Media tới folder video → kéo `.srt` cùng tên vào timeline, đầu file ở 00:00:00:00. Loại C: timeline đã chừa `ai_len` giây đầu, đặt hook AI vào đó.

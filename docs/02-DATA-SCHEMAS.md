@@ -1,0 +1,121 @@
+# 02 · Dữ liệu và định dạng file
+
+Mọi thời gian trong JSON là **giây nguồn** (float, 2–3 số lẻ) trừ khi ghi khác. Label tập dạng `"E1"`, `"E2.1"`. JSON Schema đặt ở `server/src/schemas/`, validate ở mọi chỗ đọc/ghi.
+
+## series.json (`.dramacut/series.json`)
+```json
+{
+  "id": "gd", "title": "Mistaken for a Gold Digger", "code": "GD",
+  "kind": "original",                       // original | supplied
+  "videoDir": "/Users/…/Video(영상)", "srtDir": "/Users/…/SRT",
+  "seqFps": [24, 1],
+  "editor": "trace",
+  "nextV": 7, "nextBatch": 3, "nextExportId": 90041,
+  "episodes": [
+    { "label": "E1", "n": 1, "file": "1.mp4", "srt": "1.srt", "dur": 87.40,
+      "fps": [24000, 1001], "w": 1080, "h": 1920,
+      "branch": false,                       // true = nhánh bad ending, loại khỏi body
+      "warn": [],                            // ["name-mismatch", "fps-differs", "no-srt"]
+      "status": { "probe": true, "scenes": false, "edges": false, "sheets": false, "transcript": "srt", "understood": false } }
+  ]
+}
+```
+
+## episodes/E3.json
+```json
+{
+  "label": "E3", "file": "3.mp4", "dur": 133.07, "fps": [24000, 1001],
+  "scenes": [5.01, 6.46, 8.47],              // điểm đổi shot (giây), từ scene detect 0.3
+  "edges": {
+    "headIn": 0.0,                           // IN đề xuất sau màn đen/flash/recap
+    "tailOut": 132.95,                       // OUT đề xuất trước freeze/đen/lặng
+    "freeze": [[131.2, 133.07]], "black": [], "silence": [[130.8, 133.0]]
+  },
+  "sheets": ["sheets/E3_1.jpg", "sheets/E3_2.jpg"],
+  "thumb": "thumbs/E3.jpg",
+  "cues": [{ "s": 3.753, "e": 5.005, "t": "Not here either." }],
+  "summary": "Marcus tìm sếp; Sophia băng bó vết thương; Victoria xé áo Sophia.",   // Claude điền
+  "beats": [                                                                          // Claude điền
+    { "t": 112.8, "end": 126.3, "kind": "payoff", "score": 9, "desc": "Victoria xé áo Sophia" },
+    { "t": 128.6, "end": 133.0, "kind": "cliff",  "score": 8, "desc": "Someone please help me" }
+  ]
+}
+```
+`kind`: `hook` | `payoff` | `cliff` | `dead` (đoạn dư nên bỏ) | `recap`.
+
+## job.json (`.dramacut/jobs/<jobId>/job.json`), do wizard tạo
+```json
+{
+  "jobId": "2026-11-03_GD_b03", "createdAt": "2026-11-03T09:12:00+07:00",
+  "seriesDir": "/Users/…/Video(영상)", "cacheDir": "/Users/…/Video(영상)/.dramacut",
+  "outDir": "/Users/…/Video(영상)/EDL_Cuts/GD_Batch03",
+  "show": "GD", "batch": "Batch03", "nextV": 7, "seqFps": [24, 1],
+  "request": {
+    "count": 4, "ratio": { "A": 2, "B": 1, "C": 1 },
+    "bodyMin": 210, "bodyMax": 360,
+    "bodyRange": ["E1", "E10"], "hookRange": ["E12", "E15"],
+    "aiHookLen": 8, "timer": true,
+    "sub": { "maxChars": 32, "singleLine": false },
+    "intensityMax": "hot",                  // romance | hot | very hot
+    "notes": "ghi chú tự do của user"
+  },
+  "episodesToRead": ["E1", "…", "E30"],     // đọc SRT (chữ)
+  "episodesToView": ["E1", "…", "E10", "E12", "…", "E15"]   // xem contact sheet
+}
+```
+
+## plan.json, do Claude (skill JOB mode) ghi, builder đọc
+Trùng schema của `engine-reference/build_cuts.py`, thêm vài trường mô tả:
+```json
+{
+  "show": "GD", "fps": [24, 1], "outdir": "<outDir>", "timer": true,
+  "body_min": 210, "body_max": 360,
+  "sub": { "max_chars": 32, "single_line": false },
+  "clips": { "3.mp4": { "srt": "<abs>/3.srt", "dur": 133.07, "label": "E3", "fps": [24000, 1001] } },
+  "bodies": {
+    "B1": [["3.mp4", 25.74, 34.15], ["3.mp4", 37.08, 59.14]],
+    "B2": [["5.mp4", 0.0, 8.30]]
+  },
+  "outputs": [
+    { "name": "GD_V7_E3-7", "type": "A", "body": "B1",
+      "hook": { "segments": [["3.mp4", 112.8, 126.3]], "desc": "Payoff E3: Victoria xé áo" },
+      "cliff": "E7: Sophia chìm dưới hồ", "notes": ["bỏ cảnh biển E3 22.1–25.7"] },
+    { "name": "GD_V9_E5-9", "type": "C", "body": "B2",
+      "hook": { "ai_len": 8, "desc": "AI: phòng y tế, Victoria mở cửa", "hookId": "h3" } }
+  ],
+  "assumptions": ["…điều Claude tự quyết khi không hỏi được user…"],
+  "edgeTrims": { "E7": { "tailOut": 92.40, "why": "freeze 92.4–92.46" } }
+}
+```
+
+## hooks.json
+```json
+[
+  { "hookId": "h3", "output": "GD_V9_E5-9", "type": "C", "tag": "hot", "status": "idea",
+    "title": "Giường phòng y tế lúc tàu chòng chành", "cliffLink": "E9 bình hoa rơi",
+    "idea": "…", "startFrame": "…", "beats": ["0–3s …", "3–5s …"], "overlay": "",
+    "prompt": "@Image1 = … (EN)", "negative": "…",
+    "refs": [ { "who": "Sophia", "ep": "E8", "t": 110.5 }, { "who": "location: medical bay", "ep": "E8", "t": 108.5 } ] },
+  { "hookId": "a1", "output": "GD_V7_E3-7", "type": "A", "source": { "ep": "E3", "t": 112.8, "end": 126.3 }, "why": "…" }
+]
+```
+
+## Output (giống batch đã giao, docs/00)
+```
+EDL_Cuts/<SHOW>_Batch<NN>/
+  <SHOW>_B1/ <SHOW>_B1.edl  <SHOW>_B1.srt
+  <SHOW>_B2/ …
+  <SHOW>_V7_E3-7/ <name>.edl  <name>.srt  (<name>_Hook.md nếu loại C)
+  _Refs/ <Nhan_vat>_E8_110.5.png …
+  _Docs/ <SHOW>_CutPlan.md  <SHOW>_Report.csv  <SHOW>_Hook_Ideas.md
+```
+- **EDL**: CMX3600, `FCM: NON-DROP FRAME`, 1 track `B`, source TC từ 00:00:00:00 theo frame **gốc của clip** (clip fps), record theo `seqFps`, dòng `* FROM CLIP NAME: <file thật>`. Loại C: record bắt đầu ở `ai_len` giây. CRLF.
+- **SRT**: re-time theo record (giây = frame/seqFps), wrap không mồ côi (mỗi dòng ≥2 chữ, ≤`max_chars`, tối đa 2 dòng, tránh kết dòng bằng the/of/to…, câu dài tách cue theo tỉ lệ ký tự). UTF-8.
+- **Report.csv** (UTF-8 BOM): Output, Type, Scenario, Body, Hook, Hook ep, Body eps, Body length, EDL length, Cliffhanger.
+- Golden test: `fixtures/expected/` sinh từ `engine-reference/build_cuts.py`; builder JS phải khớp từng byte (trừ dòng kết thúc file).
+
+## Tên video export
+`video<ID>_hypereels_en_<giây làm tròn>s_1080x1920_<editor>_<ddmmyy>.mp4`, ID tăng từ `nextExportId`. Xếp thứ tự theo số Output trong tên file gốc (sort tự nhiên, bỏ dấu `_`). Đổi bằng "không ghi đè", hiện bảng xem trước, user xác nhận mới đổi. Ghi lịch sử vào story bible.
+
+## Settings (`~/Library/Application Support/DramaCut/settings.json`)
+`{ editor, lang: "vi|ko|en", theme: "light|dark|system", display: "glass|clean|solid", density: "comfy|compact", transparency: 0–100, reduceTransparency, knownSeries: [videoDir…], whisperModel, claudeTimeoutMin }`

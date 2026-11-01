@@ -1,0 +1,260 @@
+{
+ "show": "GD",
+ "fps": [
+  24,
+  1
+ ],
+ "outdir": "fixtures/expected/legacy_batch02",
+ "clips": {
+  "3.mp4": {
+   "srt": "fixtures/gd/srt/3.srt",
+   "dur": 133.07,
+   "label": "Ep3",
+   "fps": [
+    24000,
+    1001
+   ]
+  },
+  "4.mp4": {
+   "srt": "fixtures/gd/srt/4.srt",
+   "dur": 75.15,
+   "label": "Ep4",
+   "fps": [
+    24000,
+    1001
+   ]
+  },
+  "5.mp4": {
+   "srt": "fixtures/gd/srt/5.srt",
+   "dur": 70.35,
+   "label": "Ep5",
+   "fps": [
+    24000,
+    1001
+   ]
+  },
+  "6.mp4": {
+   "srt": "fixtures/gd/srt/6.srt",
+   "dur": 108.04,
+   "label": "Ep6"
+  },
+  "7.mp4": {
+   "srt": "fixtures/gd/srt/7.srt",
+   "dur": 92.46,
+   "label": "Ep7"
+  },
+  "8.mp4": {
+   "srt": "fixtures/gd/srt/8.srt",
+   "dur": 122.27,
+   "label": "Ep8"
+  },
+  "9.mp4": {
+   "srt": "fixtures/gd/srt/9.srt",
+   "dur": 84.49,
+   "label": "Ep9"
+  },
+  "10.mp4": {
+   "srt": "fixtures/gd/srt/10.srt",
+   "dur": 108.2,
+   "label": "Ep10"
+  }
+ },
+ "outputs": [
+  {
+   "name": "GD_V4_E3-7",
+   "hook": "Tập 3 @25.7: Sophia băng bó vết thương trên cơ bụng Alexander",
+   "cliff": "Tập 7 cuối: Sophia chìm dưới đáy hồ, Greg: 'Victoria said.'",
+   "segments": [
+    [
+     "3.mp4",
+     25.74,
+     34.15
+    ],
+    [
+     "3.mp4",
+     37.08,
+     59.14
+    ],
+    [
+     "3.mp4",
+     59.14,
+     60.6
+    ],
+    [
+     "3.mp4",
+     62.06,
+     133.0
+    ],
+    [
+     "4.mp4",
+     1.0,
+     59.0
+    ],
+    [
+     "4.mp4",
+     60.27,
+     65.18
+    ],
+    [
+     "4.mp4",
+     66.32,
+     75.15
+    ],
+    [
+     "5.mp4",
+     0,
+     8.3
+    ],
+    [
+     "5.mp4",
+     13.02,
+     21.85
+    ],
+    [
+     "5.mp4",
+     24.28,
+     45.79
+    ],
+    [
+     "5.mp4",
+     49.14,
+     70.3
+    ],
+    [
+     "6.mp4",
+     0,
+     82.2
+    ],
+    [
+     "6.mp4",
+     86.08,
+     108.0
+    ],
+    [
+     "7.mp4",
+     0,
+     32.5
+    ],
+    [
+     "7.mp4",
+     42.8,
+     50.6
+    ],
+    [
+     "7.mp4",
+     52.88,
+     92.4
+    ]
+   ]
+  },
+  {
+   "name": "GD_V5_E6-10",
+   "hook": "Tập 6 @94: Victoria trên cầu thang: 'Where did you get that.'",
+   "cliff": "Tập 10 cuối: Sophia bị đẩy lên sân khấu thay ca sĩ: 'Me?! I'm a CLEANER—' / 'Please! VIP guests'",
+   "segments": [
+    [
+     "6.mp4",
+     94.12,
+     108.0
+    ],
+    [
+     "7.mp4",
+     0,
+     32.5
+    ],
+    [
+     "7.mp4",
+     42.8,
+     92.4
+    ],
+    [
+     "8.mp4",
+     0,
+     122.2
+    ],
+    [
+     "9.mp4",
+     0,
+     84.45
+    ],
+    [
+     "10.mp4",
+     0.75,
+     108.15
+    ]
+   ]
+  },
+  {
+   "name": "GD_V6_E5-9",
+   "hook": "Tập 5 @0: Sophia áo rách đứng trước Alexander trong suite",
+   "cliff": "Tập 9 cuối: bình hoa rơi xuống mặt Sophia, Alexander lao tới chụp",
+   "segments": [
+    [
+     "5.mp4",
+     0,
+     8.3
+    ],
+    [
+     "5.mp4",
+     13.02,
+     21.85
+    ],
+    [
+     "5.mp4",
+     24.28,
+     45.79
+    ],
+    [
+     "5.mp4",
+     49.14,
+     70.3
+    ],
+    [
+     "6.mp4",
+     0,
+     82.2
+    ],
+    [
+     "6.mp4",
+     86.08,
+     108.0
+    ],
+    [
+     "7.mp4",
+     0,
+     32.5
+    ],
+    [
+     "7.mp4",
+     42.8,
+     50.6
+    ],
+    [
+     "7.mp4",
+     52.88,
+     92.4
+    ],
+    [
+     "8.mp4",
+     0,
+     80.3
+    ],
+    [
+     "8.mp4",
+     108.0,
+     122.2
+    ],
+    [
+     "9.mp4",
+     0,
+     23.2
+    ],
+    [
+     "9.mp4",
+     29.67,
+     84.45
+    ]
+   ]
+  }
+ ]
+}

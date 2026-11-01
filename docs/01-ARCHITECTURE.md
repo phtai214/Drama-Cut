@@ -1,0 +1,140 @@
+# 01 · Kiến trúc
+
+## Sơ đồ
+```
+Trình duyệt (localhost:5173)  ── HTTP /api + SSE /api/events ──►  Server Node (127.0.0.1:4317)
+  web/  Vite + SCSS + JS                                          server/
+                                                                    ├─ ffprobe / ffmpeg   (đo, cắt frame, preview)
+                                                                    ├─ whisper-cli        (SRT khi thiếu)
+                                                                    ├─ claude -p          (Claude Code CLI, skill drama-ua-cut JOB mode)
+                                                                    └─ builder (JS)       (plan.json → EDL + SRT + CutPlan + Report)
+                                         đọc/ghi
+                         ◄──────────────────────────────►  <folder video phim>/
+                                                              .dramacut/   (cache + story bible + jobs)
+                                                              EDL_Cuts/    (đầu ra cho Premiere)
+```
+
+## Cây thư mục repo
+```
+dramacut-studio/
+├─ CLAUDE.md                     quy tắc cho Claude Code
+├─ README.md                     cài đặt + chạy
+├─ CHANGELOG.md
+├─ package.json                  scripts: dev, test, lint, e2e
+├─ .claude/skills/drama-ua-cut/SKILL.md   skill nghiệp vụ, server gọi `claude -p` (JOB mode)
+├─ .claude/skills/frontend-design/        skill thiết kế UI (Apache-2.0, docs/03 ưu tiên hơn)
+├─ skills-src/                   bản gốc các skill (setup.sh chép vào .claude/skills/)
+├─ scripts/setup.sh              kiểm tra công cụ, tải model, git init, codegraph init
+├─ .codegraph/                   index codegraph (không commit)
+├─ docs/                         spec (file này), STATUS.md, SETUP-GUIDE.md, PROMPTS.md, design-refs/
+├─ engine-reference/             build_cuts.py (chuẩn đối chiếu), match_outputs.py
+├─ fixtures/                     dữ liệu thật để test (SRT Gold Digger, plan mẫu, EDL/SRT kỳ vọng)
+├─ server/
+│  ├─ src/
+│  │  ├─ index.js                khởi động Express, mount routes, SSE hub
+│  │  ├─ config.js               cổng, đường dẫn, settings user (~/Library/Application Support/DramaCut/settings.json)
+│  │  ├─ routes/                 system.js · series.js · jobs.js · results.js · hooks.js · reports.js · media.js
+│  │  ├─ services/
+│  │  │  ├─ env-check.js         kiểm tra ffmpeg, ffprobe, whisper-cli, model, claude CLI + đăng nhập
+│  │  │  ├─ folder-picker.js     hộp thoại chọn folder macOS (osascript)
+│  │  │  ├─ scan.js              quét folder video/SRT, ghép tập, phát hiện tên lệch, nhánh phụ
+│  │  │  ├─ probe.js             ffprobe (thời lượng, fps, kích thước)
+│  │  │  ├─ analyze/
+│  │  │  │  ├─ scenes.js         scene detect
+│  │  │  │  ├─ edges.js          freeze/black/silence đầu + đuôi tập → đề xuất trim
+│  │  │  │  ├─ sheets.js         contact sheet + thumbnail + poster
+│  │  │  │  └─ transcript.js     đọc SRT / chạy whisper-cli khi thiếu
+│  │  │  ├─ claude-runner.js     gọi `claude -p` (stream-json), timeout, retry, lưu log
+│  │  │  ├─ plan-validate.js     kiểm plan.json theo schema + luật nghiệp vụ
+│  │  │  ├─ builder/
+│  │  │  │  ├─ timecode.js       frame/TC/SRT time
+│  │  │  │  ├─ srt.js            parse + re-time + wrap không mồ côi
+│  │  │  │  ├─ edl.js            CMX3600
+│  │  │  │  ├─ report.js         scenario, CutPlan.md, Report.csv
+│  │  │  │  └─ index.js          build(plan) → files
+│  │  │  ├─ preview.js           render preview 540p có sub
+│  │  │  ├─ qa.js                frame tại điểm cắt, cảnh báo
+│  │  │  ├─ refs.js              xuất ảnh nhân vật/bối cảnh
+│  │  │  ├─ export-rename.js     đặt tên video export, ID tăng dần
+│  │  │  └─ match-outputs.js     quét ngược video export → scenario
+│  │  ├─ queue.js                hàng đợi job (1 việc nặng một lúc), trạng thái, hủy, chạy lại
+│  │  ├─ store.js                đọc/ghi `.dramacut/*.json` an toàn (ghi file tạm rồi rename)
+│  │  └─ schemas/                JSON Schema: series, episode, job, plan, hooks
+│  └─ test/                      vitest + golden tests builder
+└─ web/
+   ├─ index.html
+   ├─ vite.config.js             proxy /api → 4317
+   └─ src/
+      ├─ main.js                 khởi động, theme, i18n, router
+      ├─ router.js               hash router: #/library #/wizard #/queue #/studio/:batch #/hooks #/reports #/settings
+      ├─ state/                  store nhỏ (pub/sub), undo-redo.js, drafts.js (autosave localStorage)
+      ├─ lib/                    api.js · sse.js · motion.js · shortcuts.js · format.js · i18n.js · theme.js
+      ├─ i18n/                   vi.json · ko.json · en.json
+      ├─ components/             shell/ (sidebar, topbar, inspector) · ui/ (button, field, slider, range-dual, donut, table, toast, modal, palette, skeleton, empty-state, tabs, badge, tooltip)
+      ├─ screens/                library/ · wizard/ · queue/ · studio/ · hook-lab/ · reports/ · settings/
+      └─ styles/
+         ├─ tokens/              _color.scss · _type.scss · _space.scss · _radius.scss · _shadow.scss · _motion.scss · _glass.scss
+         ├─ themes/              _light.scss · _dark.scss · _modes.scss (glass / clean / solid)
+         ├─ base/                _reset.scss · _typography.scss · _layout.scss
+         ├─ components/          một file mỗi component
+         ├─ screens/             một file mỗi màn hình
+         └─ main.scss
+```
+
+## Dữ liệu trong folder phim
+```
+<folder video>/
+  .dramacut/
+    series.json                   thông tin phim + map tập (docs/02)
+    story-bible.md                bộ nhớ truyện (skill đọc/ghi)
+    episodes/E3.json              kết quả đo từng tập
+    sheets/E3_1.jpg …             contact sheet 1 frame/giây (144x256, 12x6)
+    thumbs/E3.jpg, poster.jpg     thumbnail
+    transcripts/E3.srt            SRT do Whisper tạo (nếu thiếu)
+    jobs/<jobId>/                 job.json · plan.json · hooks.json · claude.log.ndjson · build.log
+    previews/<name>.mp4           preview 540p
+  EDL_Cuts/<SHOW>_Batch<NN>/      đầu ra (docs/02 mục Output)
+  EDL_Cuts/_archive_old_names/
+```
+
+## API (server)
+| Method | Path | Việc |
+|---|---|---|
+| GET | /api/system/env | trạng thái ffmpeg/whisper/claude, phiên bản |
+| POST | /api/system/pick-folder | mở hộp thoại macOS, trả đường dẫn |
+| GET/PUT | /api/settings | editor name, ngôn ngữ, theme, display mode, density, nextExportId mặc định |
+| GET | /api/series | danh sách phim đã biết (đọc settings.knownSeries) |
+| POST | /api/series/scan | {videoDir, srtDir} → series.json (map tập, mismatch) |
+| GET | /api/series/:id | series + trạng thái phân tích từng tập |
+| PUT | /api/series/:id/mapping | sửa map tập ↔ file ↔ srt |
+| POST | /api/jobs | tạo job từ wizard → trả jobId, đưa vào hàng đợi |
+| GET | /api/jobs/:id | trạng thái |
+| POST | /api/jobs/:id/cancel · /retry | |
+| GET | /api/events | SSE: {type: progress/log/done/error, jobId, step, ep, pct} |
+| GET | /api/results/:jobId | plan + build summary + warnings |
+| PUT | /api/results/:jobId/plan | lưu plan đã chỉnh (studio) → build lại |
+| POST | /api/results/:jobId/preview/:name | render preview |
+| GET | /api/results/:jobId/qa/:name | frame tại điểm cắt |
+| POST | /api/results/:jobId/export | ghi EDL_Cuts/… |
+| GET/PUT | /api/hooks/:jobId | brief hook, trạng thái, tag |
+| POST | /api/hooks/:jobId/refs | xuất ảnh tham chiếu |
+| GET | /api/reports | tổng hợp tất cả batch |
+| POST | /api/exports/rename | đổi tên video export (preview trước, xác nhận mới đổi) |
+| POST | /api/exports/match | quét ngược video export |
+| GET | /api/media?path=… | stream file (Range) cho video/ảnh, chỉ trong folder đã đăng ký |
+
+## Gọi Claude Code (claude-runner.js)
+- Lệnh (Claude Code tự kiểm tra cờ bằng `claude --help` trước khi viết, cờ có thể đổi theo phiên bản):
+  `claude -p "<prompt>" --output-format stream-json --verbose --add-dir "<folder video>" --permission-mode acceptEdits --allowedTools "Read,Write,Edit,Glob,Grep" --max-turns 60`
+  với `cwd` = thư mục repo (để nạp `.claude/skills/drama-ua-cut`).
+- Prompt: `"/drama-ua-cut JOB <đường dẫn job.json>"`. Skill đọc job, ghi `plan.json`, `hooks.json`, cập nhật `story-bible.md`, in dòng cuối `PLAN_OK <path>`.
+- Đọc stream-json → đẩy log lên SSE. Timeout mặc định 15 phút. Lỗi đăng nhập → báo user chạy `claude` một lần để login.
+- Sau khi xong: `plan-validate.js` kiểm (schema + tập chỉ đi tới + body trong khoảng body + hook B trong khoảng hook + body min/max). Sai → gửi lại Claude 1 lần kèm danh sách lỗi.
+
+## Công cụ ngoài cần cài (README hướng dẫn)
+`brew install ffmpeg whisper-cpp`, model `ggml-large-v3-turbo.bin` (tải một lần), Node 22, Claude Code (`npm i -g @anthropic-ai/claude-code`, đăng nhập tài khoản Team). Feature F02 kiểm tra và hướng dẫn trong màn Cài đặt.
+
+## Hiệu năng
+- Hàng đợi chạy **1 tập nặng một lúc**, ffmpeg `-threads 2`, để máy không nóng. Whisper chỉ chạy khi thiếu SRT.
+- Contact sheet nhỏ (144x256). Preview 540p, CRF 30.
+- Web: kính (`backdrop-filter`) tối đa 2 lớp chồng; không đặt kính lên video đang phát.
