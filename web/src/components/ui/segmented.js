@@ -47,5 +47,7 @@ export function segmented({ labelKey, options, value, onChange, size = 'md' } = 
   sync();
 
   if (!labelKey) return group;
-  return h('div.segmented-field', {}, [i18nText(labelKey, 'span', { class: 'field__label', id: labelId }), group]);
+  const wrap = h('div.segmented-field', {}, [i18nText(labelKey, 'span', { class: 'field__label', id: labelId }), group]);
+  wrap.setValue = group.setValue;
+  return wrap;
 }

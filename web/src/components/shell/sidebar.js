@@ -41,6 +41,22 @@ export function createSidebar(prefs) {
   syncToggle(prefs.get());
   prefs.subscribe(syncToggle);
 
+  // Chỉ tiêu theo phim từ Cài đặt. Số đã làm cần dữ liệu batch (F11): tạm hiện "–".
+  const quota = h('section.side__quota', {}, [i18nText('shell.quotaTitle', 'h2', { class: 'side__quota-title' })]);
+  const quotaBody = h('div');
+  quota.append(quotaBody);
+  const syncQuota = ({ quotas }, prev) => {
+    if (prev && prev.quotas === quotas) return;
+    quotaBody.replaceChildren(quotas.length
+      ? h('ul.side__quota-list', {}, quotas.map((q) => h('li.side__quota-row', {}, [
+        h('span.side__quota-name', { title: q.title }, q.title),
+        h('span.side__quota-count.mono', {}, `–/${q.target}`),
+      ])))
+      : i18nText('shell.quotaEmpty', 'a', { class: 'side__quota-empty', href: toHash('settings') }));
+  };
+  syncQuota(prefs.get());
+  prefs.subscribe(syncQuota);
+
   const el = h('aside.shell__side', {}, [
     h('div.side__head', {}, [
       h('a.side__brand', { href: toHash('library') }, [
@@ -50,11 +66,7 @@ export function createSidebar(prefs) {
       toggle,
     ]),
     h('nav.side__nav', { dataset: { i18nAttr: 'aria-label:nav.label' }, 'aria-label': t('nav.label') }, items),
-    // Chỉ tiêu theo phim lấy từ Settings (F02); F01 chỉ dành chỗ
-    h('section.side__quota', {}, [
-      i18nText('shell.quotaTitle', 'h2', { class: 'side__quota-title' }),
-      i18nText('shell.quotaEmpty', 'p', { class: 'side__quota-empty' }),
-    ]),
+    quota,
   ]);
 
   return {

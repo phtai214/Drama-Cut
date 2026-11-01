@@ -16,11 +16,13 @@ export function toggle({ labelKey, hintKey, checked = false, onChange } = {}) {
     },
   }, h('span.toggle__thumb'));
 
-  return h('div.toggle', {}, [
+  const el = h('div.toggle', {}, [
     h('div.toggle__text', {}, [
       i18nText(labelKey, 'label', { class: 'toggle__label', for: id }),
       hintKey ? i18nText(hintKey, 'p', { class: 'field__msg', id: `${id}-hint` }) : null,
     ]),
     sw,
   ]);
+  el.setValue = (v) => sw.setAttribute('aria-checked', String(v));
+  return el;
 }
