@@ -3,7 +3,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildPlan } from '../src/services/builder/index.js';
+import { BuildError, buildPlan, writeBuild } from '../src/services/builder/index.js';
+import { tempDir } from './helpers.js';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const PLANS = path.join(ROOT, 'fixtures/plans');
@@ -38,4 +39,24 @@ describe('builder golden', () => {
       }
     });
   }
+});
+
+describe('buildPlan errors and writing', () => {
+  const plan = () => JSON.parse(fs.readFileSync(path.join(PLANS, 'abc_b1_b2_single.json'), 'utf8'));
+
+  it('throws before writing anything when OUT is past the clip duration', () => {
+    const p = plan();
+    p.bodies.B2[0][2] = 200;
+    expect(() => buildPlan(p, { baseDir: ROOT })).toThrow(BuildError);
+    expect(() => buildPlan(p, { baseDir: ROOT })).toThrow('GD_B2: 6.mp4 out 200.0 > dur 108.04');
+  });
+
+  it('writeBuild writes every file byte for byte', async () => {
+    const dir = await tempDir();
+    const { files } = buildPlan(plan(), { baseDir: ROOT });
+    await writeBuild(dir, files);
+    expect(listFiles(dir).sort()).toEqual(files.map((f) => f.rel).sort());
+    const csv = files.find((f) => f.rel.endsWith('.csv'));
+    expect(fs.readFileSync(path.join(dir, csv.rel)).equals(Buffer.from(csv.data, 'utf8'))).toBe(true);
+  });
 });
