@@ -35,13 +35,12 @@ bash scripts/setup.sh
 M="$HOME/Library/Application Support/DramaCut/models/ggml-large-v3-turbo.bin"
 [ -f "$M" ] && okk "Model Whisper có sẵn" || bash scripts/setup.sh --model
 
-say "5/6 Đăng nhập Claude"
-if claude -p "ok" --max-turns 1 >/dev/null 2>&1; then okk "Đã đăng nhập"
-else
-  warn "Trình duyệt sẽ mở để đăng nhập. Chọn tài khoản Claude công ty (Team)."
-  warn "Đăng nhập xong, quay lại cửa sổ này, gõ /exit rồi Enter."
-  claude
-fi
+say "5/6 Kiểm tra đăng nhập Claude (tối đa 40 giây)"
+rm -f /tmp/dc_login_rc; ( claude -p "ok" --max-turns 1 >/tmp/dc_login.txt 2>&1; echo $? > /tmp/dc_login_rc ) & PID=$!
+for i in $(seq 1 40); do kill -0 $PID 2>/dev/null || break; sleep 1; done
+kill $PID 2>/dev/null
+if [ "$(cat /tmp/dc_login_rc 2>/dev/null)" = "0" ]; then okk "Đã đăng nhập Claude"
+else warn "Chưa xác nhận được đăng nhập. Không sao: lúc mở MoClaude.command, nếu Claude hỏi đăng nhập thì làm theo."; fi
 
 say "6/6 Plugin agent-skills"
 git config --global url."https://github.com/".insteadOf git@github.com: 2>/dev/null
