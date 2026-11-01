@@ -1,0 +1,16 @@
+{
+  "extends": "stylelint-config-standard-scss",
+  "rules": {
+    "selector-class-pattern": null,
+    "custom-property-pattern": null,
+    "scss/dollar-variable-pattern": null,
+    "no-descending-specificity": null,
+    "declaration-block-single-line-max-declarations": null,
+    "color-function-notation": null,
+    "alpha-value-notation": null,
+    "color-function-alias-notation": null,
+    "value-keyword-case": ["lower", { "ignoreProperties": ["font-family", "/^--font/"] }],
+    "font-family-name-quotes": null,
+    "property-no-vendor-prefix": null
+  }
+}
