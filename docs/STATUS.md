@@ -3,7 +3,7 @@
 | Feature | Trạng thái | Ghi chú |
 |---|---|---|
 | F01 Nền tảng + design system + shell | ✅ xong, đã merge vào main 01/11/2026 | Hướng "Sổ dựng". Xem chi tiết bên dưới. |
-| F02 Server + Cài đặt + env | 🟨 xong trên nhánh `feat/F02`, chờ duyệt | Xem chi tiết bên dưới. |
+| F02 Server + Cài đặt + env | ✅ xong, đã merge vào main 01/11/2026 | Xem chi tiết bên dưới. |
 | F03 Builder EDL/SRT + validator | ⬜ | |
 | F04 Quét series + Thư viện | ⬜ | |
 | F05 Wizard + job.json | ⬜ | |
