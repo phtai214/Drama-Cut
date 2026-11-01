@@ -1,5 +1,7 @@
 {
-  "app": { "name": "DramaCut" },
+  "app": {
+    "name": "DramaCut"
+  },
   "nav": {
     "label": "Main navigation",
     "library": "Library",
@@ -12,7 +14,7 @@
     "devComponents": "Components"
   },
   "shell": {
-    "search": "Search series, batches or commands",
+    "search": "Search or run a command",
     "toggleSidebar": "Collapse or expand sidebar",
     "toggleInspector": "Show or hide inspector",
     "appearance": "Appearance",
@@ -25,27 +27,85 @@
     "inspectorEmpty": "Select an item to see its details here.",
     "notFoundTitle": "Page not found",
     "notFoundBody": "#/{path} doesn't exist. Go back to the Library to continue.",
-    "notFoundAction": "Go to Library"
+    "notFoundAction": "Go to Library",
+    "breadcrumb": "Breadcrumb"
   },
-  "theme": { "title": "Color mode", "light": "Light", "dark": "Dark", "system": "System" },
-  "display": { "title": "Display", "glass": "Glass", "clean": "Clean", "solid": "Solid", "forcedSolid": "Reduce transparency is on in macOS" },
-  "lang": { "vi": "Tiếng Việt", "ko": "한국어", "en": "English" },
+  "theme": {
+    "title": "Color mode",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "display": {
+    "title": "Display",
+    "glass": "Glass",
+    "clean": "Clean",
+    "solid": "Solid",
+    "forcedSolid": "Reduce transparency is on in macOS"
+  },
+  "lang": {
+    "vi": "Tiếng Việt",
+    "ko": "한국어",
+    "en": "English"
+  },
   "screens": {
-    "library": { "title": "Library", "emptyTitle": "No series yet", "emptyBody": "Choose a series' video folder. The tool scans episodes, durations and fps, and matches the SRT files.", "emptyAction": "Add series" },
-    "wizard": { "title": "Create output", "emptyTitle": "No series selected", "emptyBody": "Pick a series in the Library, then choose the body episode range and the paid hook episodes.", "emptyAction": "Open Library" },
-    "queue": { "title": "Queue", "emptyTitle": "Queue is empty", "emptyBody": "Analysis jobs show up here with per-episode progress: Probe, Frames, Dialogue, Claude.", "emptyAction": "Create output" },
-    "studio": { "title": "Studio", "emptyTitle": "Nothing to open yet", "emptyBody": "When a job finishes, open Studio to review B1, B2 and every creative on the timeline.", "emptyAction": "View Queue" },
-    "hooks": { "title": "Hook Lab", "emptyTitle": "No hook briefs yet", "emptyBody": "Type C (AI) hook briefs and type A, B source clips appear here once Claude has a plan.", "emptyAction": "Create output" },
-    "reports": { "title": "Reports", "emptyTitle": "No creatives yet", "emptyBody": "The scenario table, export renaming and reverse matching unlock after your first exported batch.", "emptyAction": "Open Library" },
-    "settings": { "title": "Settings", "emptyTitle": "Settings are on the way", "emptyBody": "Editor name, per-series quotas and ffmpeg, Whisper and Claude checks will live here. Appearance can be changed from the top bar now.", "emptyAction": "Go to Library" }
+    "library": {
+      "title": "Library",
+      "emptyTitle": "No series yet",
+      "emptyBody": "Choose a series' video folder. The tool scans episodes, durations and fps, and matches the SRT files.",
+      "emptyAction": "Add series"
+    },
+    "wizard": {
+      "title": "Create output",
+      "emptyTitle": "No series selected",
+      "emptyBody": "Pick a series in the Library, then choose the body episode range and the paid hook episodes.",
+      "emptyAction": "Open Library"
+    },
+    "queue": {
+      "title": "Queue",
+      "emptyTitle": "Queue is empty",
+      "emptyBody": "Analysis jobs show up here with per-episode progress: Probe, Frames, Dialogue, Claude.",
+      "emptyAction": "Create output"
+    },
+    "studio": {
+      "title": "Studio",
+      "emptyTitle": "Nothing to open yet",
+      "emptyBody": "When a job finishes, open Studio to review B1, B2 and every creative on the timeline.",
+      "emptyAction": "View Queue"
+    },
+    "hooks": {
+      "title": "Hook Lab",
+      "emptyTitle": "No hook briefs yet",
+      "emptyBody": "Type C (AI) hook briefs and type A, B source clips appear here once Claude has a plan.",
+      "emptyAction": "Create output"
+    },
+    "reports": {
+      "title": "Reports",
+      "emptyTitle": "No creatives yet",
+      "emptyBody": "The scenario table, export renaming and reverse matching unlock after your first exported batch.",
+      "emptyAction": "Open Library"
+    },
+    "settings": {
+      "title": "Settings",
+      "emptyTitle": "Settings are on the way",
+      "emptyBody": "Editor name, per-series quotas and ffmpeg, Whisper and Claude checks will live here. Appearance can be changed from the top bar now.",
+      "emptyAction": "Go to Library"
+    }
   },
   "ui": {
     "loading": "Loading",
     "close": "Close",
     "dismiss": "Dismiss",
-    "seconds": "{n} s"
+    "seconds": "{n} s",
+    "notifications": "Notifications"
   },
-  "status": { "done": "Done", "running": "Running", "queued": "Queued", "error": "Error", "warning": "Needs attention" },
+  "status": {
+    "done": "Done",
+    "running": "Running",
+    "queued": "Queued",
+    "error": "Error",
+    "warning": "Needs attention"
+  },
   "dev": {
     "title": "Components",
     "intro": "Every base component in the current theme, language and display mode. Used for screenshot checks.",
@@ -78,7 +138,7 @@
     "tabRename": "Export naming",
     "tabMatch": "Reverse match",
     "tabStats": "Stats",
-    "tabPanel": "{name} tab: scenario table for the selected batch.",
+    "tabPanel": "scenario table for the selected batch.",
     "badges": "Badges",
     "tooltip": "Tooltip",
     "tooltipText": "Show inspector",

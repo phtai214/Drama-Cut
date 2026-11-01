@@ -1,0 +1,145 @@
+@use '../tokens/glass';
+
+// Hướng "Sổ dựng": kính gắn mép cho khung, vùng làm việc là một tấm nền đặc
+.shell {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr) var(--inspector-w);
+  grid-template-rows: minmax(0, 1fr); // chỉ vùng làm việc cuộn, khung luôn đứng yên
+  height: 100vh;
+  transition: grid-template-columns var(--d-base) var(--ease-out);
+
+  &[data-sidebar='collapsed'] {
+    grid-template-columns: var(--sidebar-w-collapsed) minmax(0, 1fr) var(--inspector-w);
+  }
+
+  &[data-inspector='closed'] {
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr) 0;
+  }
+
+  &[data-sidebar='collapsed'][data-inspector='closed'] {
+    grid-template-columns: var(--sidebar-w-collapsed) minmax(0, 1fr) 0;
+  }
+}
+
+.shell__side,
+.shell__top,
+.shell__insp {
+  @include glass.glass;
+
+  position: relative;
+  z-index: 1;
+}
+
+// Dải sáng theo con trỏ trên kính (liquid). Tắt ở solid và khi giảm chuyển động.
+.shell__side::before,
+.shell__insp::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(240px circle at var(--mx, -999px) var(--my, -999px), var(--glass-hi), transparent 70%);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+:root[data-display='solid'] .shell__side::before,
+:root[data-display='solid'] .shell__insp::before {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell__side::before,
+  .shell__insp::before {
+    display: none;
+  }
+}
+
+.shell__center {
+  display: grid;
+  grid-template-rows: var(--topbar-h) minmax(0, 1fr);
+  min-width: 0;
+}
+
+.shell__main {
+  position: relative;
+  z-index: 1;
+  overflow: auto;
+  background: var(--surface);
+  transition: background-color var(--d-theme) var(--ease-out);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+// Mesh phía sau kính: đốm xanh trôi rất chậm
+.mesh {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+
+  i {
+    position: absolute;
+    width: 60vw;
+    height: 60vw;
+    border-radius: 50%;
+    filter: blur(80px);
+    animation: mesh-drift var(--d-mesh) ease-in-out infinite alternate;
+  }
+
+  i:nth-child(1) {
+    top: -20vw;
+    left: -10vw;
+    background: var(--mesh-a);
+  }
+
+  i:nth-child(2) {
+    top: 10vh;
+    right: -15vw;
+    background: var(--mesh-b);
+    animation-duration: calc(var(--d-mesh) * 1.2);
+  }
+
+  i:nth-child(3) {
+    bottom: -30vw;
+    left: 30vw;
+    background: var(--mesh-c);
+    animation-duration: calc(var(--d-mesh) * 0.85);
+  }
+}
+
+@keyframes mesh-drift {
+  to {
+    transform: translate3d(8vw, 6vh, 0) scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mesh i {
+    animation: none;
+  }
+}
+
+// Tấm nội dung của mỗi màn
+.sheet {
+  padding: var(--sp-5) var(--sp-5) var(--sp-7);
+}
+
+.sheet__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--control-h);
+  margin-bottom: var(--sp-4);
+}
+
+.sheet__title {
+  font-size: var(--fs-24);
+}
+
+.sheet__intro {
+  max-width: 64ch;
+  margin: calc(var(--sp-2) * -1) 0 var(--sp-5);
+  color: var(--text-2);
+}

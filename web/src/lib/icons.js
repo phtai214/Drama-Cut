@@ -1,8 +1,6 @@
 // Icon Lucide nét 1.5, cỡ 16 (mặc định) hoặc 20. Chỉ nạp các icon đang dùng để bundle nhỏ.
 import {
   createElement,
-  ArrowUpDown,
-  Check,
   ChevronDown,
   ChevronRight,
   ChartColumn,
@@ -11,7 +9,6 @@ import {
   Clapperboard,
   FolderOpen,
   Info,
-  Languages,
   Library,
   ListOrdered,
   LoaderCircle,
@@ -22,7 +19,6 @@ import {
   Plus,
   Search,
   Settings,
-  SlidersHorizontal,
   Sparkles,
   SquarePlus,
   Sun,
@@ -31,9 +27,9 @@ import {
 } from 'lucide';
 
 const ICONS = {
-  ArrowUpDown, Check, ChevronDown, ChevronRight, ChartColumn, CircleAlert, CircleCheck, Clapperboard,
-  FolderOpen, Info, Languages, Library, ListOrdered, LoaderCircle, Monitor, Moon, PanelLeft, PanelRight,
-  Plus, Search, Settings, SlidersHorizontal, Sparkles, SquarePlus, Sun, TriangleAlert, X,
+  ChevronDown, ChevronRight, ChartColumn, CircleAlert, CircleCheck, Clapperboard,
+  FolderOpen, Info, Library, ListOrdered, LoaderCircle, Monitor, Moon, PanelLeft, PanelRight,
+  Plus, Search, Settings, Sparkles, SquarePlus, Sun, TriangleAlert, X,
 };
 
 export function icon(name, { size = 16 } = {}) {

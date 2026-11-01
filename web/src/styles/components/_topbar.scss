@@ -1,0 +1,131 @@
+@use '../tokens/glass';
+
+.shell__top {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  padding: 0 var(--sp-3) 0 var(--sp-2);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.top__nav {
+  flex: 1;
+  min-width: 0;
+}
+
+.top__crumbs {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.top__crumb {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-width: 0;
+  color: var(--text-2);
+
+  > .lucide {
+    margin-inline: var(--sp-1);
+  }
+
+  &[aria-current='page'] {
+    color: var(--text);
+    font-weight: var(--fw-medium);
+  }
+}
+
+.top__crumb-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.top__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  flex: none;
+}
+
+.top__search {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: clamp(160px, 22vw, 280px);
+  height: var(--control-h-sm);
+  padding: 0 var(--sp-1) 0 var(--sp-2);
+  margin-right: var(--sp-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  color: var(--text-2);
+  font-size: var(--fs-13);
+  cursor: default;
+
+  .kbd-group {
+    margin-left: auto;
+  }
+}
+
+.top__search-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.top__dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--text-2) 50%, transparent);
+  }
+}
+
+.top__claude {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--control-h-sm);
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-13);
+  color: var(--text-2);
+}
+
+.top__claude-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid var(--text-2);
+}
+
+// Popover giao diện
+.appearance {
+  @include glass.glass-float;
+
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  display: none;
+  flex-direction: column;
+  gap: var(--sp-4);
+  width: max-content;
+  min-width: 240px;
+  padding: var(--sp-4);
+  color: var(--text);
+
+  &:popover-open {
+    display: flex;
+  }
+
+  // Popover nằm ở top layer, không có kính phía sau → cần nền đủ đặc để đọc
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+}

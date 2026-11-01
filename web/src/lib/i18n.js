@@ -41,10 +41,10 @@ export function onLangChange(fn) {
 }
 
 // Gắn chữ qua thuộc tính để đổi ngôn ngữ không phải dựng lại DOM:
-// data-i18n="key" (textContent), data-i18n-attr="aria-label:key;title:key"
+// data-i18n="key" (+ data-i18n-vars JSON), data-i18n-attr="aria-label:key;title:key"
 export function translateTree(root) {
   root.querySelectorAll('[data-i18n]').forEach((el) => {
-    el.textContent = t(el.dataset.i18n);
+    el.textContent = t(el.dataset.i18n, el.dataset.i18nVars ? JSON.parse(el.dataset.i18nVars) : undefined);
   });
   root.querySelectorAll('[data-i18n-attr]').forEach((el) => {
     for (const pair of el.dataset.i18nAttr.split(';')) {

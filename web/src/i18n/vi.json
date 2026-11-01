@@ -1,5 +1,7 @@
 {
-  "app": { "name": "DramaCut" },
+  "app": {
+    "name": "DramaCut"
+  },
   "nav": {
     "label": "Điều hướng chính",
     "library": "Thư viện",
@@ -25,27 +27,85 @@
     "inspectorEmpty": "Chọn một mục để xem chi tiết ở đây.",
     "notFoundTitle": "Không có trang này",
     "notFoundBody": "Đường dẫn #/{path} không tồn tại. Quay về Thư viện để tiếp tục.",
-    "notFoundAction": "Về Thư viện"
+    "notFoundAction": "Về Thư viện",
+    "breadcrumb": "Đường dẫn"
   },
-  "theme": { "title": "Chế độ màu", "light": "Sáng", "dark": "Tối", "system": "Theo hệ thống" },
-  "display": { "title": "Hiển thị", "glass": "Kính", "clean": "Trong", "solid": "Đặc", "forcedSolid": "Hệ thống đang bật Giảm độ trong suốt" },
-  "lang": { "vi": "Tiếng Việt", "ko": "한국어", "en": "English" },
+  "theme": {
+    "title": "Chế độ màu",
+    "light": "Sáng",
+    "dark": "Tối",
+    "system": "Theo hệ thống"
+  },
+  "display": {
+    "title": "Hiển thị",
+    "glass": "Kính",
+    "clean": "Trong",
+    "solid": "Đặc",
+    "forcedSolid": "Hệ thống đang bật Giảm độ trong suốt"
+  },
+  "lang": {
+    "vi": "Tiếng Việt",
+    "ko": "한국어",
+    "en": "English"
+  },
   "screens": {
-    "library": { "title": "Thư viện", "emptyTitle": "Chưa có series nào", "emptyBody": "Chọn folder video của một phim. Tool quét tập, thời lượng, fps và ghép SRT cho bạn.", "emptyAction": "Thêm series" },
-    "wizard": { "title": "Tạo output", "emptyTitle": "Chưa chọn phim", "emptyBody": "Chọn một series trong Thư viện, rồi chọn khoảng tập body và tập hook trả phí.", "emptyAction": "Mở Thư viện" },
-    "queue": { "title": "Hàng đợi", "emptyTitle": "Hàng đợi trống", "emptyBody": "Job phân tích sẽ hiện ở đây với tiến độ từng tập: Đo, Frame, Thoại, Claude.", "emptyAction": "Tạo output" },
-    "studio": { "title": "Studio", "emptyTitle": "Chưa có kết quả để mở", "emptyBody": "Khi một job xong, mở Studio để xem B1, B2 và các creative trên timeline.", "emptyAction": "Xem Hàng đợi" },
-    "hooks": { "title": "Hook Lab", "emptyTitle": "Chưa có brief hook", "emptyBody": "Brief hook loại C (AI) và đoạn nguồn loại A, B sẽ hiện ở đây sau khi Claude lên plan.", "emptyAction": "Tạo output" },
-    "reports": { "title": "Báo cáo", "emptyTitle": "Chưa có creative nào", "emptyBody": "Bảng scenario, đặt tên video export và quét ngược sẽ có khi bạn xuất batch đầu tiên.", "emptyAction": "Mở Thư viện" },
-    "settings": { "title": "Cài đặt", "emptyTitle": "Cài đặt đang được hoàn thiện", "emptyBody": "Tên editor, chỉ tiêu theo phim và kiểm tra ffmpeg, Whisper, Claude sẽ có ở đây. Giao diện đổi được ngay ở thanh trên.", "emptyAction": "Về Thư viện" }
+    "library": {
+      "title": "Thư viện",
+      "emptyTitle": "Chưa có series nào",
+      "emptyBody": "Chọn folder video của một phim. Tool quét tập, thời lượng, fps và ghép SRT cho bạn.",
+      "emptyAction": "Thêm series"
+    },
+    "wizard": {
+      "title": "Tạo output",
+      "emptyTitle": "Chưa chọn phim",
+      "emptyBody": "Chọn một series trong Thư viện, rồi chọn khoảng tập body và tập hook trả phí.",
+      "emptyAction": "Mở Thư viện"
+    },
+    "queue": {
+      "title": "Hàng đợi",
+      "emptyTitle": "Hàng đợi trống",
+      "emptyBody": "Job phân tích sẽ hiện ở đây với tiến độ từng tập: Đo, Frame, Thoại, Claude.",
+      "emptyAction": "Tạo output"
+    },
+    "studio": {
+      "title": "Studio",
+      "emptyTitle": "Chưa có kết quả để mở",
+      "emptyBody": "Khi một job xong, mở Studio để xem B1, B2 và các creative trên timeline.",
+      "emptyAction": "Xem Hàng đợi"
+    },
+    "hooks": {
+      "title": "Hook Lab",
+      "emptyTitle": "Chưa có brief hook",
+      "emptyBody": "Brief hook loại C (AI) và đoạn nguồn loại A, B sẽ hiện ở đây sau khi Claude lên plan.",
+      "emptyAction": "Tạo output"
+    },
+    "reports": {
+      "title": "Báo cáo",
+      "emptyTitle": "Chưa có creative nào",
+      "emptyBody": "Bảng scenario, đặt tên video export và quét ngược sẽ có khi bạn xuất batch đầu tiên.",
+      "emptyAction": "Mở Thư viện"
+    },
+    "settings": {
+      "title": "Cài đặt",
+      "emptyTitle": "Cài đặt đang được hoàn thiện",
+      "emptyBody": "Tên editor, chỉ tiêu theo phim và kiểm tra ffmpeg, Whisper, Claude sẽ có ở đây. Giao diện đổi được ngay ở thanh trên.",
+      "emptyAction": "Về Thư viện"
+    }
   },
   "ui": {
     "loading": "Đang tải",
     "close": "Đóng",
     "dismiss": "Bỏ qua",
-    "seconds": "{n} giây"
+    "seconds": "{n} giây",
+    "notifications": "Thông báo"
   },
-  "status": { "done": "Xong", "running": "Đang chạy", "queued": "Đang chờ", "error": "Lỗi", "warning": "Cần chú ý" },
+  "status": {
+    "done": "Xong",
+    "running": "Đang chạy",
+    "queued": "Đang chờ",
+    "error": "Lỗi",
+    "warning": "Cần chú ý"
+  },
   "dev": {
     "title": "Component",
     "intro": "Mọi component cơ bản ở theme, ngôn ngữ và chế độ hiển thị hiện tại. Trang này dùng để chụp kiểm tra.",
@@ -78,7 +138,7 @@
     "tabRename": "Đặt tên export",
     "tabMatch": "Quét ngược",
     "tabStats": "Thống kê",
-    "tabPanel": "Tab {name}: bảng scenario của batch đang chọn.",
+    "tabPanel": "bảng scenario của batch đang chọn.",
     "badges": "Badge",
     "tooltip": "Tooltip",
     "tooltipText": "Mở bảng chi tiết",

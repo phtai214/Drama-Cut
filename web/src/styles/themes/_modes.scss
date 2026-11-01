@@ -8,17 +8,22 @@
   --glass-bg: rgb(17 24 39 / 80%);
 }
 
-:root[data-display='solid'] {
+// Đặc: khung dùng --bg (khác tấm nội dung --surface) và viền --line để vẫn thấy ranh giới
+@mixin solid-frame {
   --glass-blur: 0px;
   --glass-sat: 100%;
-  --glass-bg: var(--surface);
+  --glass-bg: var(--bg);
+  --glass-border: var(--line);
+  --glass-hi: transparent;
+}
+
+:root[data-display='solid'] {
+  @include solid-frame;
 }
 
 // Phòng khi JS chưa chạy: hệ thống yêu cầu giảm trong suốt thì đặc luôn
 @media (prefers-reduced-transparency: reduce) {
   :root:not([data-display]) {
-    --glass-blur: 0px;
-    --glass-sat: 100%;
-    --glass-bg: var(--surface);
+    @include solid-frame;
   }
 }

@@ -31,6 +31,12 @@ body {
   text-rendering: optimizelegibility;
 }
 
+// Tiếng Hàn xuống dòng theo cụm từ (어절), không cắt giữa từ
+:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
 h1,
 h2,
 h3 {

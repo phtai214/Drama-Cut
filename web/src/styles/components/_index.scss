@@ -1,1 +1,18 @@
 // Mỗi component một file, nạp ở đây
+@use 'button';
+@use 'tooltip';
+@use 'field';
+@use 'select';
+@use 'segmented';
+@use 'toggle';
+@use 'slider';
+@use 'tabs';
+@use 'badge';
+@use 'kbd';
+@use 'skeleton';
+@use 'empty-state';
+@use 'toast';
+@use 'shell';
+@use 'sidebar';
+@use 'topbar';
+@use 'inspector';

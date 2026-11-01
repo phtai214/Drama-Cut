@@ -1,0 +1,73 @@
+// Badge trạng thái: chấm màu + chữ, màu chỉ dùng cho trạng thái
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-medium);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.badge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+.badge--done {
+  color: var(--ok);
+}
+
+.badge--running {
+  color: var(--accent);
+
+  .badge__dot {
+    animation: pulse 1.6s var(--ease-out) infinite;
+  }
+}
+
+.badge--error {
+  color: var(--err);
+}
+
+.badge--warning {
+  color: var(--warn-text);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+// Loại hook A/B/C
+.hook-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-xs);
+  font-size: 11px;
+  font-weight: var(--fw-semibold);
+  color: var(--on-accent);
+}
+
+.hook-badge--A {
+  background: var(--accent);
+}
+
+.hook-badge--B {
+  background: var(--hook-b);
+}
+
+.hook-badge--C {
+  border: 1px solid var(--line);
+  background: repeating-linear-gradient(135deg, var(--line) 0 3px, var(--surface-2) 3px 6px);
+  color: var(--text-2);
+}
