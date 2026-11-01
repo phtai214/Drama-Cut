@@ -2,7 +2,7 @@
 
 | Feature | Trạng thái | Ghi chú |
 |---|---|---|
-| F01 Nền tảng + design system + shell | ✅ xong (chờ duyệt merge) | Hướng "Sổ dựng". Xem chi tiết bên dưới. |
+| F01 Nền tảng + design system + shell | ✅ xong, đã merge vào main 01/11/2026 | Hướng "Sổ dựng". Xem chi tiết bên dưới. |
 | F02 Server + Cài đặt + env | ⬜ | |
 | F03 Builder EDL/SRT + validator | ⬜ | |
 | F04 Quét series + Thư viện | ⬜ | |
