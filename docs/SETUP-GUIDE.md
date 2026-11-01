@@ -1,6 +1,8 @@
 # Hướng dẫn build DramaCut Studio bằng Claude Code (từng bước)
 
-Repo nằm ở **`~/Desktop/dramacut-studio`**. Mọi lệnh dưới đây gõ trong app **Terminal** (Cmd + Space → gõ "Terminal").
+Repo nằm ở **`~/Desktop/dramacut-studio`**.
+
+> **Cách làm khuyên dùng: tab Code trong app Claude** (xem Phần D0 và `docs/PROMPTS.md`). Phần A–C (cài đặt) đã xong nếu anh chạy `CaiDat.command` thành công. Các lệnh `$` dưới đây chỉ cần khi sửa sự cố, gõ trong app **Terminal** (Cmd + Space → gõ "Terminal").
 Ký hiệu: dòng bắt đầu bằng `$` là lệnh Terminal (không gõ ký tự `$`), dòng bắt đầu bằng `/` là lệnh gõ **bên trong** Claude Code.
 
 ---
@@ -60,6 +62,15 @@ Sau đó `/exit` và mở lại `claude` trong thư mục repo.
 
 ## Phần D · Build từng feature
 
+### D0. Dùng tab Code trong app Claude
+- **Phiên (session)** = một cuộc trò chuyện. Mở bằng **New session** ở thanh bên trái → **Local** → **Open folder…** → `Desktop/dramacut-studio`. **Mỗi feature một phiên mới** (thay cho `/clear`).
+- **Chế độ** chọn ngay dưới khung nhập: **Plan** khi lập kế hoạch (Claude không sửa file), **Accept edits** khi code/test/sửa.
+- Skill trong repo (`drama-ua-cut`, `frontend-design`) tự nạp. Lệnh plugin `/plan`, `/build`… có thể không hiện trong tab Code (lỗi đã biết của app), nên `docs/PROMPTS.md` viết bằng câu thường + chế độ Plan, chạy được trong cả hai trường hợp.
+- Tab Code không thấy cuộc trò chuyện mở bằng Terminal (và ngược lại), nhưng dùng chung repo. Đổi qua lại thì dùng prompt mục 3 trong PROMPTS.md. Không chạy cả hai cùng lúc.
+- Xem app: nhờ Claude chạy `npm run dev` và mở Preview, hoặc tự mở http://localhost:5173.
+
+Bảng dưới ghi tên lệnh kiểu Terminal; trong tab Code dùng prompt tương ứng ở `docs/PROMPTS.md`.
+
 ### D1. Lần đầu
 Dán prompt **"0. Lần đầu"** trong `docs/PROMPTS.md`. Claude đọc spec, kiểm tra môi trường, tóm tắt và hỏi lại. Trả lời các câu hỏi của nó.
 
@@ -73,7 +84,7 @@ Dán prompt **"0. Lần đầu"** trong `docs/PROMPTS.md`. Claude đọc spec, k
 | 5 | **Tự mở app kiểm tra**: Terminal mới → `cd ~/Desktop/dramacut-studio && npm run dev` → mở http://localhost:5173 | |
 | 6 | Dán `/review` rồi `/code-simplify` | Rà chất lượng, làm gọn |
 | 7 | Dán prompt đóng feature | Cập nhật STATUS, commit, merge |
-| 8 | Gõ `/clear` trước khi sang feature mới | |
+| 8 | Mở **phiên mới** (tab Code) hoặc gõ `/clear` (Terminal) trước khi sang feature mới | |
 
 **Checklist khi duyệt kế hoạch:**
 - [ ] Chỉ đụng tới phạm vi feature này (không làm sẵn feature sau).
@@ -90,7 +101,7 @@ Dán prompt **"0. Lần đầu"** trong `docs/PROMPTS.md`. Claude đọc spec, k
 - Sau **F09**: import EDL + SRT xuất từ tool vào Premiere, ghi kết quả vào `docs/STATUS.md`.
 
 ## Phần E · Mẹo tiết kiệm token
-- `/clear` giữa các feature; `/compact` khi một feature kéo dài.
+- Phiên mới (hoặc `/clear`) giữa các feature; `/compact` khi một feature kéo dài.
 - Nếu thấy Claude mở nhiều file, nhắc: "Dùng codegraph thay vì đọc file".
 - Không dán file lớn vào chat, chỉ đưa đường dẫn.
 - Việc nhỏ (sửa chữ, đổi màu) có thể chuyển model nhẹ hơn bằng `/model` nếu gói của bạn có.
