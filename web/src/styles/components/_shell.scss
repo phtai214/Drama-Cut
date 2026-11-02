@@ -176,3 +176,29 @@
   margin: calc(var(--sp-2) * -1) 0 var(--sp-5);
   color: var(--text-2);
 }
+
+// Nền poster phim (Thư viện): làm mờ 60px, tối bớt, chỉ lộ ra qua lớp kính. Đặc → không cần.
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+
+  i {
+    position: absolute;
+    inset: -120px;
+    background-position: center;
+    background-size: cover;
+    filter: blur(60px) saturate(1.2) brightness(0.9);
+    opacity: 0;
+    transition: opacity var(--d-slow) var(--ease-out);
+
+    &.is-on {
+      opacity: 0.45;
+    }
+  }
+
+  :root[data-display='solid'] & {
+    display: none;
+  }
+}

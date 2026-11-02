@@ -3,6 +3,7 @@ import './styles/main.scss';
 import { createPrefs } from './state/prefs.js';
 import { connectSettings } from './state/settings-sync.js';
 import { createEnv } from './state/env.js';
+import { createSeriesState } from './state/series.js';
 import { api } from './lib/api.js';
 import { connectEvents } from './lib/sse.js';
 import { bindAppearance } from './lib/theme.js';
@@ -23,6 +24,7 @@ const events = connectEvents();
 const settings = connectSettings(prefs, { api, events });
 const env = createEnv({ api });
 env.load();
+const series = createSeriesState({ api, events });
 
 const shell = createShell(prefs, { env });
 document.getElementById('app').replaceWith(shell.el);
@@ -39,7 +41,7 @@ settings.status.subscribe(({ state }) => {
 });
 events.on('open', () => env.get().error && env.load());
 
-const ctx = { prefs, env, settings, inspector: shell.inspector };
+const ctx = { prefs, env, settings, series, inspector: shell.inspector, backdrop: shell.backdrop };
 let renderToken = 0;
 startRouter(async (route) => {
   const token = ++renderToken;
@@ -48,6 +50,7 @@ startRouter(async (route) => {
   if (token !== renderToken) return; // người dùng đã chuyển màn khác trong lúc chờ
   shell.main.replaceChildren(node);
   shell.inspector.setContent(null);
+  if (route.name !== 'library') shell.backdrop.set(null);
   enter(node);
 });
 

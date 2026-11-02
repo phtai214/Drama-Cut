@@ -8,5 +8,7 @@ export function badge({ tone = 'queued', labelKey, label } = {}) {
   if (HOOK_TONES.includes(tone)) {
     return h(`span.hook-badge.hook-badge--${tone}`, { title: `Hook ${tone}` }, tone);
   }
+  // Tag trung tính (Original / Supplied): viền, không chấm vì không phải trạng thái
+  if (tone === 'outline') return labelNode({ labelKey, label }, 'span', { class: 'badge badge--outline' });
   return h(`span.badge.badge--${tone}`, {}, [h('span.badge__dot', { 'aria-hidden': 'true' }), labelNode({ labelKey, label })]);
 }

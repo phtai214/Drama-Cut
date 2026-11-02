@@ -1,0 +1,41 @@
+// Alert: icon + tiêu đề + nội dung, nền nhạt theo tone, viền mảnh
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-13);
+
+  > svg.lucide {
+    margin-top: 2px;
+  }
+}
+
+.alert--warn {
+  border-color: color-mix(in srgb, var(--warn) 35%, transparent);
+  background: var(--warn-soft);
+
+  > svg.lucide {
+    color: var(--warn-text);
+  }
+}
+
+.alert--err > svg.lucide {
+  color: var(--err);
+}
+
+.alert__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.alert__title {
+  font-weight: var(--fw-medium);
+}
+
+.alert__body {
+  margin-top: 2px;
+  color: var(--text-2);
+}

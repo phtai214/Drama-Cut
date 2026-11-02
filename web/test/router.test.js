@@ -16,6 +16,12 @@ describe('router', () => {
     expect(parseHash('#/studio')).toEqual({ name: 'studio', params: {} });
   });
 
+  it('wizard có id phim (F04)', () => {
+    expect(parseHash('#/wizard/gd')).toEqual({ name: 'wizard', params: { id: 'gd' } });
+    expect(parseHash('#/wizard/gd/x').name).toBe('not-found');
+    expect(toHash('wizard', { id: 'gd-2' })).toBe('#/wizard/gd-2');
+  });
+
   it('trang dev components và đường dẫn lạ', () => {
     expect(parseHash('#/dev/components').name).toBe('dev-components');
     expect(parseHash('#/library/extra')).toEqual({ name: 'not-found', params: { path: 'library/extra' } });

@@ -410,3 +410,20 @@
 :root[data-motion='reduce'] .set-save svg {
   animation: none !important;
 }
+
+// Dữ liệu: phim đã biết
+.set-data__path {
+  display: block;
+  max-width: 420px;
+  overflow: hidden;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.set-data__missing {
+  margin-left: var(--sp-2);
+  font-size: var(--fs-12);
+  color: var(--warn-text);
+}

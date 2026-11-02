@@ -227,6 +227,14 @@
       "edlHint": "이전 형식. Premiere 26.5 Link Media에서 컷 지점이 어긋날 수 있습니다.",
       "srt": "SRT 자막",
       "srtHint": "타임라인에 맞게 시간을 다시 맞춘 자막."
+    },
+    "data": {
+      "title": "데이터",
+      "desc": "라이브러리의 작품. 빼도 작품 폴더의 영상과 스캔 데이터는 지워지지 않습니다.",
+      "series": "작품",
+      "folder": "영상 폴더",
+      "actions": "작업",
+      "empty": "아직 작품이 없습니다."
     }
   },
   "env": {
@@ -263,5 +271,179 @@
       "whisperModel": "DramaCut 저장소 폴더에서 실행하거나 아래 모델 경로를 수정하세요.",
       "claude": "터미널에서 실행하고 Team 계정으로 로그인한 뒤 다시 확인을 누르세요."
     }
+  },
+  "table": {
+    "clearFilter": "필터 지우기",
+    "selected": "{n}개 선택",
+    "reset": "초기화"
+  },
+  "series": {
+    "noSrt": "SRT 없음",
+    "branch": "분기, 제외",
+    "rulerAria": "{n}화, 총 {total}",
+    "kind": {
+      "original": "Original",
+      "supplied": "Supplied"
+    },
+    "scanning": "에피소드 측정 중",
+    "thumbing": "에피소드 썸네일 만드는 중",
+    "pickVideo": "작품의 영상 폴더 선택",
+    "pickSrt": "작품의 SRT 폴더 선택",
+    "branchDetail": "분기(배드 엔딩): body에 사용하지 않습니다.",
+    "warn": {
+      "unlabeled": "회차 번호 없음",
+      "dup-number": "회차 중복",
+      "probe-failed": "영상 읽기 실패",
+      "no-srt": "SRT 없음",
+      "name-mismatch": "SRT 이름 불일치",
+      "srt-too-long": "SRT가 영상보다 김",
+      "fps-differs": "fps 다름"
+    },
+    "warnTip": {
+      "unlabeled": "회차를 입력하세요. 예: E12",
+      "dup-number": "두 파일이 같은 회차 번호",
+      "probe-failed": "ffprobe가 이 파일을 읽지 못함",
+      "no-srt": "SRT 없음: 파일을 고르거나 분석 때 Whisper로 생성",
+      "name-mismatch": "SRT 이름이 영상과 다름: 확인 필요",
+      "srt-too-long": "마지막 자막이 영상 끝 이후에 있음",
+      "fps-differs": "대부분과 fps가 다름: Premiere에서 Interpret Footage"
+    },
+    "warnDetail": {
+      "unlabeled": "{file}: 이름에 회차 번호가 없습니다. 회차 열에 입력하세요(예: E12).",
+      "dup-number": "{label}: 같은 번호의 파일이 여러 개입니다. 회차를 고치세요.",
+      "probe-failed": "{file}: ffprobe가 읽지 못했습니다. 파일이 손상됐거나 다운로드 중일 수 있습니다.",
+      "no-srt": "{label}: SRT가 없습니다. 파일을 고르거나 분석 때 Whisper로 만드세요.",
+      "name-mismatch": "{label} ({file})은 {srt} 사용: 이름이 달라 대사 길이로 매칭했습니다. 확인하세요.",
+      "srt-too-long": "{srt}: 마지막 대사가 {srtEnd}인데 영상은 {dur}입니다.",
+      "fps-differs": "{label}: {fps} fps, 대부분은 {seq} fps입니다. Premiere에서 Interpret Footage 하세요."
+    },
+    "attn": {
+      "fpsOne": "{from}: {fps} fps, {seq} fps 아님",
+      "fpsRange": "{from}–{to}: {fps} fps, {seq} fps 아님",
+      "unlabeled": "{file}: 회차 번호 없음",
+      "dup-number": "{label}: 회차 중복 ({file})",
+      "probe-failed": "{file}: 읽기 실패",
+      "no-srt": "{label}: SRT 없음",
+      "name-mismatch": "{label}: {file} → {srt}, SRT 이름 불일치",
+      "srt-too-long": "{label}: {srt}가 영상보다 김",
+      "branch": "{label}: {file}, 분기, 제외",
+      "orphan": "남는 SRT: {files}"
+    },
+    "error": {
+      "OFFLINE": "서버에 연결할 수 없습니다. npm run dev 실행 후 다시 시도하세요.",
+      "BAD_PATH": "폴더 경로가 올바르지 않습니다.",
+      "FOLDER_NOT_FOUND": "영상 폴더를 찾을 수 없습니다. 외장 드라이브가 빠졌나요?",
+      "NO_VIDEOS": "이 폴더에 mp4/mov 파일이 없습니다.",
+      "SRT_FOLDER_NOT_FOUND": "SRT 폴더를 찾을 수 없습니다.",
+      "CACHE_NOT_WRITABLE": "작품 폴더에 .dramacut을 쓸 수 없습니다. 권한을 확인하세요.",
+      "PICKER_FAILED": "폴더 선택 창을 열 수 없습니다.",
+      "SERIES_NOT_FOUND": "라이브러리에 없는 작품입니다.",
+      "VALIDATION": "값이 올바르지 않아 저장하지 않았습니다.",
+      "generic": "문제가 생겼습니다. 다시 시도하세요."
+    }
+  },
+  "library": {
+    "tableLabel": "작품 목록",
+    "search": "작품 검색",
+    "addSeries": "시리즈 추가",
+    "filter": {
+      "kind": "유형",
+      "state": "상태",
+      "needsQuota": "할당 미달",
+      "warnings": "확인 필요",
+      "unscanned": "스캔 전"
+    },
+    "emptyTitle": "첫 시리즈를 추가하세요",
+    "emptyBody": "작품의 영상 폴더를 고르면 회차, 길이, fps를 읽고 SRT를 매칭합니다.",
+    "noMatch": "필터에 맞는 작품이 없습니다.",
+    "rescanned": "다시 스캔했습니다",
+    "removed": "라이브러리에서 뺐습니다. 작품 폴더의 파일은 그대로입니다.",
+    "createOutput": "출력 만들기",
+    "rescan": "다시 스캔",
+    "scanFolder": "폴더 스캔",
+    "removeFromLibrary": "라이브러리에서 빼기",
+    "quotaTag": "할당 {n}",
+    "episodeCount": "{n}화",
+    "state": {
+      "missing": "폴더 없음",
+      "unscanned": "스캔 전",
+      "quota": "영상 폴더 미선택"
+    },
+    "col": {
+      "series": "작품",
+      "analyzed": "분석한 회차",
+      "duration": "길이",
+      "warnings": "경고",
+      "creative": "Creative",
+      "updated": "업데이트"
+    },
+    "insp": {
+      "durations": "회차별 길이",
+      "attention": "확인 필요",
+      "allGood": "고칠 것이 없습니다.",
+      "batches": "Batch",
+      "noBatches": "아직 batch가 없습니다.",
+      "quotaOnly": "할당 {n}개. 영상 폴더를 골라 회차를 스캔하세요.",
+      "missingTitle": "작품 폴더를 찾을 수 없음",
+      "missingBody": "외장 드라이브가 빠졌거나 폴더 이름이 바뀌었을 수 있습니다. 다시 연결 후 스캔하거나 라이브러리에서 빼세요.",
+      "unscannedTitle": "아직 스캔하지 않음",
+      "unscannedBody": "목록에는 있지만 스캔 데이터가 없습니다. 다시 스캔을 누르세요."
+    }
+  },
+  "wizard": {
+    "stepsLabel": "출력 만들기 단계",
+    "step": {
+      "source": "소스",
+      "episodes": "회차 선택",
+      "request": "요청",
+      "review": "검토"
+    },
+    "videoFolder": "영상 폴더",
+    "videoFolderEmpty": "선택 안 됨",
+    "srtFolder": "SRT 폴더",
+    "srtFolderEmpty": "영상 폴더 옆에 SRT가 없습니다",
+    "change": "폴더 변경",
+    "pickVideo": "영상 폴더 선택",
+    "saved": "저장됨",
+    "title": "작품명",
+    "code": "코드",
+    "codeHint": "대문자와 숫자, 파일 이름에 사용",
+    "codeInvalid": "코드는 대문자와 숫자만, 최대 8자입니다.",
+    "kind": "유형",
+    "col": {
+      "label": "회차",
+      "file": "영상 파일",
+      "duration": "길이",
+      "fps": "fps",
+      "srt": "SRT",
+      "branch": "분기",
+      "status": "상태"
+    },
+    "tableLabel": "회차, 영상, SRT 매칭표",
+    "noSrt": "SRT 없음",
+    "branchAria": "분기: {label}",
+    "labelInvalid": "회차는 E12 또는 E2.1 형식입니다.",
+    "size": "크기",
+    "epOk": "이 회차는 고칠 것이 없습니다.",
+    "allMatched": "{n}화 모두 매칭, 고칠 것이 없습니다.",
+    "needsAttention": "확인할 항목 {n}개",
+    "count": {
+      "fps": "fps 다른 묶음 {n}",
+      "name-mismatch": "SRT 이름 불일치 {n}",
+      "srt-too-long": "영상보다 긴 SRT {n}",
+      "no-srt": "SRT 없음 {n}",
+      "dup-number": "회차 중복 {n}",
+      "unlabeled": "번호 없음 {n}",
+      "probe-failed": "읽기 실패 {n}",
+      "orphan": "남는 SRT {n}"
+    },
+    "next": "다음: 회차 선택",
+    "nextSoon": "2단계는 다음 업데이트에서 열립니다",
+    "summary": "사용 가능 {n}화 · 분기 {branches} · 총 {total}",
+    "backToLibrary": "라이브러리로",
+    "notFoundTitle": "작품을 찾을 수 없음",
+    "notFoundBody": "이 작품은 더 이상 라이브러리에 없습니다. 돌아가서 다른 작품을 고르세요.",
+    "startTitle": "영상 폴더에서 시작",
+    "startBody": "회차 파일(1.mp4, 2_A.mp4…)이 있는 폴더를 고르세요. 길이와 fps를 재고 옆의 SRT 폴더를 찾습니다."
   }
 }

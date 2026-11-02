@@ -56,13 +56,15 @@ function quotaTable(prefs) {
   ]);
 
   // Đọc lại cả bảng mỗi lần một ô đổi; hàng thiếu tên bị bỏ, số kẹp trong 1–999
+  // seriesId (gắn ở Thư viện) giữ nguyên khi sửa tên/số
   const readRows = () => [...body.querySelectorAll('tr[data-row]')].map((tr) => ({
     title: tr.querySelector('.set-quota__title').value.trim(),
     target: Math.min(QUOTA_MAX, Math.max(1, Math.round(Number(tr.querySelector('.set-quota__target').value) || 1))),
+    ...(tr.dataset.seriesId ? { seriesId: tr.dataset.seriesId } : {}),
   })).filter((q) => q.title);
   const commit = () => prefs.set({ quotas: readRows() });
 
-  const row = (q) => h('tr', { dataset: { row: '' } }, [
+  const row = (q) => h('tr', { dataset: q.seriesId ? { row: '', seriesId: q.seriesId } : { row: '' } }, [
     h('td', {}, textInput({ value: q.title, class: 'set-quota__title', maxlength: 200, 'aria-label': t('settings.profile.quotaSeries'), onCommit: commit })),
     h('td.is-num', {}, textInput({ value: q.target, type: 'number', mono: true, min: 1, max: QUOTA_MAX, class: 'set-quota__target', 'aria-label': t('settings.profile.quotaTarget'), onCommit: commit })),
     h('td.is-action', {}, button({

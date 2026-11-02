@@ -1,3 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { summarize } from '../../server/src/services/series-service.js';
+import { applyWarnings } from '../../server/src/services/scan/warnings.js';
+
+// Gold Digger quét thật ngày 02/11/2026 (fixtures/gd/series.json + thumbs/), 2_B đánh dấu nhánh phụ
+export const GD_SERIES = JSON.parse(fs.readFileSync('fixtures/gd/series.json', 'utf8'));
+const THUMBS = 'fixtures/gd/thumbs';
+
 // Kết quả env-check cố định (đường dẫn thật của máy này) để ảnh chụp ổn định trên mọi máy
 export const ENV_READY = {
   checkedAt: '2026-11-01T14:12:05.000Z',
@@ -34,7 +43,7 @@ export const QUOTAS = [
 
 // Server giả cho từng trang: /api/settings giữ trạng thái trong test (qua cả reload), /api/system/env cố định,
 // /api/events tắt để thay đổi của test khác (chạy song song trên server thật) không lọt vào.
-export async function mockApi(page, { settings = {}, env = ENV_READY } = {}) {
+export async function mockApi(page, { settings = {}, env = ENV_READY, series = [] } = {}) {
   const state = { editor: 'trace', density: 'comfy', transparency: 20, reduceTransparency: false, reduceMotion: false, quotas: [], whisperModel: ENV_READY.tools.whisperModel.path, claudeTimeoutMin: 15, knownSeries: [], outputRoot: OUTPUT_ROOT, exportFormats: ['xml', 'srt'], ...settings };
   const puts = [];
   await page.route('**/api/settings', async (route) => {
@@ -47,12 +56,13 @@ export async function mockApi(page, { settings = {}, env = ENV_READY } = {}) {
   });
   await page.route('**/api/system/env*', (route) => route.fulfill({ json: env }));
   await page.route('**/api/events', (route) => route.fulfill({ status: 204 }));
-  return { state, puts };
+  const seriesPuts = await mockSeries(page, series);
+  return { state, puts, seriesPuts };
 }
 
 // Đặt prefs trước khi trang chạy (giống user đã chọn từ lần trước): cả cache localStorage lẫn server giả.
 // Cache chỉ ghi ở lần nạp đầu để test reload kiểm được việc lưu; gọi một lần mỗi test.
-export async function withPrefs(page, prefs, { env } = {}) {
+export async function withPrefs(page, prefs, { env, series } = {}) {
   const value = { theme: 'light', lang: 'vi', display: 'glass', sidebarCollapsed: false, inspectorOpen: true, ...prefs };
   await page.addInitScript((v) => {
     if (!sessionStorage.getItem('e2e-prefs-set')) {
@@ -61,7 +71,7 @@ export async function withPrefs(page, prefs, { env } = {}) {
     }
   }, value);
   const settings = Object.fromEntries(Object.entries(value).filter(([k]) => !['sidebarCollapsed', 'inspectorOpen'].includes(k)));
-  return mockApi(page, { settings, env });
+  return mockApi(page, { settings, env, series });
 }
 
 export async function gotoReady(page, hash) {
@@ -94,4 +104,31 @@ export async function overflowReport(page) {
 export async function chooseLang(page, triggerName, optionName) {
   await page.getByRole('button', { name: triggerName }).click();
   await page.getByRole('option', { name: new RegExp(optionName) }).click();
+}
+
+// /api/series giả: danh sách tóm tắt, chi tiết theo id, sửa map/tên áp vào bản trong test; ảnh từ fixtures/gd/thumbs
+async function mockSeries(page, list) {
+  const data = list.map((s) => structuredClone(s));
+  const puts = [];
+  await page.route('**/api/series', (route) => route.fulfill({ json: { series: data.map((s) => summarize({ videoDir: s.videoDir, missing: false, series: s })) } }));
+  await page.route('**/api/series/**', async (route) => {
+    const req = route.request();
+    const [id, sub] = new URL(req.url()).pathname.split('/').slice(3);
+    const s = data.find((x) => x.id === decodeURIComponent(id));
+    if (!s) return route.fulfill({ status: 404, json: { error: 'Unknown series', code: 'SERIES_NOT_FOUND' } });
+    if (req.method() === 'PUT') {
+      const body = req.postDataJSON();
+      puts.push({ id: s.id, sub: sub ?? 'meta', body });
+      if (sub === 'mapping') {
+        for (const c of body.episodes) Object.assign(s.episodes.find((e) => e.file === c.file), c);
+        applyWarnings(s);
+      } else Object.assign(s, body);
+    }
+    return route.fulfill({ json: s });
+  });
+  await page.route('**/api/media*', (route) => {
+    const file = path.join(THUMBS, path.basename(new URL(route.request().url()).searchParams.get('path')));
+    return fs.existsSync(file) ? route.fulfill({ path: file, contentType: 'image/jpeg' }) : route.fulfill({ status: 404, json: { code: 'NOT_FOUND' } });
+  });
+  return puts;
 }

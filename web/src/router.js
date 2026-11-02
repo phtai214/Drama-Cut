@@ -1,5 +1,6 @@
-// Hash router: #/library #/wizard #/queue #/studio/:id #/hooks #/reports #/settings (+ #/dev/components)
+// Hash router: #/library #/wizard #/wizard/:id #/queue #/studio/:id #/hooks #/reports #/settings (+ #/dev/components)
 export const SCREENS = ['library', 'wizard', 'queue', 'studio', 'hooks', 'reports', 'settings'];
+const WITH_ID = ['studio', 'wizard'];
 export const DEFAULT_ROUTE = { name: 'library', params: {} };
 
 export function parseHash(hash) {
@@ -7,14 +8,15 @@ export function parseHash(hash) {
   const [first, second] = parts;
   if (!first) return DEFAULT_ROUTE;
   if (first === 'dev' && second === 'components') return { name: 'dev-components', params: {} };
-  if (first === 'studio') return { name: 'studio', params: second ? { id: second } : {} };
+  // studio và wizard nhận thêm một id: #/studio/GD_Batch03, #/wizard/gd
+  if (WITH_ID.includes(first) && parts.length <= 2) return { name: first, params: second ? { id: second } : {} };
   if (SCREENS.includes(first) && parts.length === 1) return { name: first, params: {} };
   return { name: 'not-found', params: { path: parts.join('/') } };
 }
 
 export function toHash(name, params = {}) {
   if (name === 'dev-components') return '#/dev/components';
-  if (name === 'studio' && params.id) return `#/studio/${encodeURIComponent(params.id)}`;
+  if (WITH_ID.includes(name) && params.id) return `#/${name}/${encodeURIComponent(params.id)}`;
   return `#/${name}`;
 }
 

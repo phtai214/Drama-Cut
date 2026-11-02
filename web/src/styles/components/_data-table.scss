@@ -1,0 +1,106 @@
+// Bảng dữ liệu (shadcn Data Table theo hướng Sổ dựng): chỉ kẻ ngang, header 12px dính trên,
+// số căn phải mono, hàng chọn nền --accent-soft + vạch trái 2px.
+.dt {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 36px;
+    padding: 0 var(--sp-3);
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    font-size: var(--fs-12);
+    font-weight: var(--fw-medium);
+    color: var(--text-2);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  td {
+    height: var(--row-h);
+    padding: var(--sp-2) var(--sp-3);
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+  }
+
+  // Số và timecode không bao giờ xuống dòng giữa chừng
+  .is-end {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  // Cột chính co giãn: lấy phần còn lại, chữ dài cắt "…" thay vì đẩy bảng tràn ngang
+  .is-grow {
+    width: 100%;
+    max-width: 0;
+  }
+
+  tbody tr[data-key] {
+    cursor: pointer;
+    transition: background-color var(--d-fast) var(--ease-out);
+
+    &:hover {
+      background: var(--surface-2);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    &[aria-selected='true'] {
+      background: var(--accent-soft);
+      box-shadow: inset 2px 0 0 var(--accent);
+    }
+  }
+}
+
+// Nút sắp xếp ở header: chữ header + mũi tên, sáng lên khi đang sắp theo cột đó
+.dt__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: 24px;
+  margin-inline: calc(var(--sp-2) * -1);
+  padding: 0 var(--sp-2);
+  border: 0;
+  border-radius: var(--r-xs);
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+
+  svg.lucide {
+    width: 14px;
+    height: 14px;
+    opacity: 0.5;
+  }
+
+  &:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  &.is-active {
+    color: var(--text);
+
+    svg.lucide {
+      opacity: 1;
+    }
+  }
+
+  .is-end & {
+    flex-direction: row-reverse;
+  }
+}
+
+.dt__empty td {
+  height: auto;
+  padding: var(--sp-6) var(--sp-3);
+  border-bottom: 0;
+  cursor: default;
+}

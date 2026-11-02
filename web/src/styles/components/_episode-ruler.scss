@@ -1,0 +1,139 @@
+// Thước thời lượng tập: điểm nhấn hướng "Sổ dựng". Cao 32px, mỗi tập một màu --ep*, nhánh phụ gạch chéo.
+.ruler {
+  margin: 0;
+}
+
+.ruler__track {
+  position: relative;
+
+  .ruler.has-marks & {
+    padding-top: 20px;
+  }
+}
+
+.ruler__bar {
+  display: flex;
+  gap: 1px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: var(--r-xs);
+}
+
+.ruler__seg {
+  --seg: var(--ep0);
+
+  display: flex;
+  align-items: flex-end;
+  flex-basis: 0;
+  min-width: 2px;
+  padding: 0 0 3px 4px;
+  overflow: hidden;
+  background: var(--seg);
+  transition: filter var(--d-fast) var(--ease-out);
+
+  &:hover {
+    filter: brightness(1.15) saturate(1.1);
+  }
+
+  &.is-branch {
+    background: repeating-linear-gradient(135deg, var(--line) 0 3px, var(--surface-2) 3px 6px);
+  }
+}
+
+.ruler__seg-label {
+  font-size: 11px;
+  line-height: 1;
+  color: var(--on-accent);
+  white-space: nowrap;
+
+  .is-branch & {
+    color: var(--text-2);
+  }
+}
+
+// Mốc đổi fps: vạch mảnh --warn xuyên qua thanh, nhãn phía trên
+.ruler__mark {
+  position: absolute;
+  top: 2px;
+  bottom: 0;
+  z-index: 1;
+  width: 0;
+  border-left: 1px solid var(--warn);
+  pointer-events: none;
+}
+
+.ruler__mark-label {
+  position: absolute;
+  top: -2px;
+  left: 4px;
+  font-size: 11px;
+  color: var(--warn-text);
+  white-space: nowrap;
+}
+
+.ruler__axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--sp-1);
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+// Thẻ chi tiết khi rê chuột lên một tập
+.hover-card {
+  padding: var(--sp-2);
+  pointer-events: none;
+  transform-origin: bottom center;
+}
+
+.ruler-card {
+  display: flex;
+  gap: var(--sp-3);
+}
+
+.ruler-card__thumb {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 54px;
+  block-size: 96px;
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  object-fit: cover;
+  color: var(--text-2);
+}
+
+.ruler-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 140px;
+  margin: 0;
+  font-size: var(--fs-12);
+
+  dd {
+    margin: 0;
+    color: var(--text-2);
+  }
+}
+
+.ruler-card__label {
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semibold);
+}
+
+.ruler-card__srt {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+
+  svg.lucide {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.ruler-card__note {
+  color: var(--text-2);
+  font-style: italic;
+}

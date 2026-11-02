@@ -1,0 +1,1086 @@
+{
+  "version": 1,
+  "id": "gd",
+  "title": "Mistaken for a Gold Digger",
+  "code": "GD",
+  "kind": "original",
+  "videoDir": "/Users/trace/Downloads/4. 🟢[실사]Mistaken for a Gold Digger/Video(영상)",
+  "srtDir": "/Users/trace/Downloads/4. 🟢[실사]Mistaken for a Gold Digger/Subtitle(자막[srt])",
+  "scannedAt": "2026-11-02T16:48:43.881Z",
+  "episodes": [
+    {
+      "label": "E1",
+      "file": "1.mp4",
+      "srt": "1.srt",
+      "dur": 87.379,
+      "fps": [
+        24000,
+        1001
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 163171036,
+      "mtimeMs": 1783447626000,
+      "branch": false,
+      "warn": [
+        "fps-differs"
+      ],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/1.jpg"
+    },
+    {
+      "label": "E2",
+      "file": "2_.mp4",
+      "srt": "2_0.srt",
+      "dur": 18.81,
+      "fps": [
+        24000,
+        1001
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 33008269,
+      "mtimeMs": 1783447650000,
+      "branch": false,
+      "warn": [
+        "fps-differs"
+      ],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/2_.jpg"
+    },
+    {
+      "label": "E2.1",
+      "file": "2_A.mp4",
+      "srt": "2_2.srt",
+      "dur": 90.924,
+      "fps": [
+        24000,
+        1001
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 172407180,
+      "mtimeMs": 1783876116000,
+      "branch": false,
+      "warn": [
+        "name-mismatch",
+        "fps-differs"
+      ],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/2_A.jpg"
+    },
+    {
+      "label": "E2.2",
+      "file": "2_B.mp4",
+      "srt": "2_1.srt",
+      "dur": 27.694,
+      "fps": [
+        24000,
+        1001
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 42255412,
+      "mtimeMs": 1783447640000,
+      "branch": true,
+      "warn": [
+        "name-mismatch",
+        "fps-differs"
+      ],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/2_B.jpg"
+    },
+    {
+      "label": "E3",
+      "file": "3.mp4",
+      "srt": "3.srt",
+      "dur": 133.05,
+      "fps": [
+        24000,
+        1001
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 252538645,
+      "mtimeMs": 1783447644000,
+      "branch": false,
+      "warn": [
+        "fps-differs"
+      ],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/3.jpg"
+    },
+    {
+      "label": "E4",
+      "file": "4.mp4",
+      "srt": "4.srt",
+      "dur": 75.117,
+      "fps": [
+        24000,
+        1001
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 141238615,
+      "mtimeMs": 1783447654000,
+      "branch": false,
+      "warn": [
+        "fps-differs"
+      ],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/4.jpg"
+    },
+    {
+      "label": "E5",
+      "file": "5.mp4",
+      "srt": "5.srt",
+      "dur": 70.32,
+      "fps": [
+        24000,
+        1001
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 133456261,
+      "mtimeMs": 1783447656000,
+      "branch": false,
+      "warn": [
+        "fps-differs"
+      ],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/5.jpg"
+    },
+    {
+      "label": "E6",
+      "file": "6.mp4",
+      "srt": "6.srt",
+      "dur": 108,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 205040635,
+      "mtimeMs": 1792809482000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/6.jpg"
+    },
+    {
+      "label": "E7",
+      "file": "7.mp4",
+      "srt": "7.srt",
+      "dur": 92.417,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 172374004,
+      "mtimeMs": 1792809492000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/7.jpg"
+    },
+    {
+      "label": "E8",
+      "file": "8.mp4",
+      "srt": "8.srt",
+      "dur": 122.25,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 234807529,
+      "mtimeMs": 1792809454000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/8.jpg"
+    },
+    {
+      "label": "E9",
+      "file": "9.mp4",
+      "srt": "9.srt",
+      "dur": 84.458,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 157068645,
+      "mtimeMs": 1792809464000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/9.jpg"
+    },
+    {
+      "label": "E10",
+      "file": "10.mp4",
+      "srt": "10.srt",
+      "dur": 108.167,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 206439888,
+      "mtimeMs": 1792809506000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/10.jpg"
+    },
+    {
+      "label": "E11",
+      "file": "11.mp4",
+      "srt": "11.srt",
+      "dur": 78.208,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 147414147,
+      "mtimeMs": 1792809516000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/11.jpg"
+    },
+    {
+      "label": "E12",
+      "file": "12.mp4",
+      "srt": "12.srt",
+      "dur": 125.083,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 237190332,
+      "mtimeMs": 1792809532000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/12.jpg"
+    },
+    {
+      "label": "E13",
+      "file": "13.mp4",
+      "srt": "13.srt",
+      "dur": 78.375,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 149012969,
+      "mtimeMs": 1792809540000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/13.jpg"
+    },
+    {
+      "label": "E14",
+      "file": "14.mp4",
+      "srt": "14.srt",
+      "dur": 75.417,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 139481336,
+      "mtimeMs": 1792809550000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/14.jpg"
+    },
+    {
+      "label": "E15",
+      "file": "15.mp4",
+      "srt": "15.srt",
+      "dur": 84.25,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 159401208,
+      "mtimeMs": 1792809560000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/15.jpg"
+    },
+    {
+      "label": "E16",
+      "file": "16.mp4",
+      "srt": "16.srt",
+      "dur": 59.667,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 110795914,
+      "mtimeMs": 1792809566000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/16.jpg"
+    },
+    {
+      "label": "E17",
+      "file": "17.mp4",
+      "srt": "17.srt",
+      "dur": 119.083,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 224275682,
+      "mtimeMs": 1792809578000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/17.jpg"
+    },
+    {
+      "label": "E18",
+      "file": "18.mp4",
+      "srt": "18.srt",
+      "dur": 110.125,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 209969258,
+      "mtimeMs": 1792809592000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/18.jpg"
+    },
+    {
+      "label": "E19",
+      "file": "19.mp4",
+      "srt": "19.srt",
+      "dur": 69.125,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 128798236,
+      "mtimeMs": 1792809598000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/19.jpg"
+    },
+    {
+      "label": "E20",
+      "file": "20.mp4",
+      "srt": "20.srt",
+      "dur": 91.667,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 175138219,
+      "mtimeMs": 1792809608000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/20.jpg"
+    },
+    {
+      "label": "E21",
+      "file": "21.mp4",
+      "srt": "21.srt",
+      "dur": 75.875,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 144719806,
+      "mtimeMs": 1792809618000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/21.jpg"
+    },
+    {
+      "label": "E22",
+      "file": "22.mp4",
+      "srt": "22.srt",
+      "dur": 68.083,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 128036521,
+      "mtimeMs": 1792809626000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/22.jpg"
+    },
+    {
+      "label": "E23",
+      "file": "23.mp4",
+      "srt": "23.srt",
+      "dur": 74.375,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 140147377,
+      "mtimeMs": 1792809636000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/23.jpg"
+    },
+    {
+      "label": "E24",
+      "file": "24.mp4",
+      "srt": "24.srt",
+      "dur": 110.542,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 207899115,
+      "mtimeMs": 1792809650000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/24.jpg"
+    },
+    {
+      "label": "E25",
+      "file": "25.mp4",
+      "srt": "25.srt",
+      "dur": 65.583,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 122814258,
+      "mtimeMs": 1792809658000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/25.jpg"
+    },
+    {
+      "label": "E26",
+      "file": "26.mp4",
+      "srt": "26.srt",
+      "dur": 69,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 127936024,
+      "mtimeMs": 1792809666000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/26.jpg"
+    },
+    {
+      "label": "E27",
+      "file": "27.mp4",
+      "srt": "27.srt",
+      "dur": 94.5,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 177482640,
+      "mtimeMs": 1792809678000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/27.jpg"
+    },
+    {
+      "label": "E28",
+      "file": "28.mp4",
+      "srt": "28.srt",
+      "dur": 62.333,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 117526257,
+      "mtimeMs": 1792809684000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/28.jpg"
+    },
+    {
+      "label": "E29",
+      "file": "29.mp4",
+      "srt": "29.srt",
+      "dur": 51.667,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 98588200,
+      "mtimeMs": 1792809690000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/29.jpg"
+    },
+    {
+      "label": "E30",
+      "file": "30.mp4",
+      "srt": "30.srt",
+      "dur": 70.25,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 132513398,
+      "mtimeMs": 1792809700000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/30.jpg"
+    },
+    {
+      "label": "E31",
+      "file": "31.mp4",
+      "srt": "31.srt",
+      "dur": 71.333,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 133528353,
+      "mtimeMs": 1792809708000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/31.jpg"
+    },
+    {
+      "label": "E32",
+      "file": "32.mp4",
+      "srt": "32.srt",
+      "dur": 77.375,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 146281943,
+      "mtimeMs": 1792809718000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/32.jpg"
+    },
+    {
+      "label": "E33",
+      "file": "33.mp4",
+      "srt": "33.srt",
+      "dur": 194.75,
+      "fps": [
+        24,
+        1
+      ],
+      "w": 1080,
+      "h": 1920,
+      "size": 373457644,
+      "mtimeMs": 1792809740000,
+      "branch": false,
+      "warn": [],
+      "status": {
+        "probe": true,
+        "scenes": false,
+        "edges": false,
+        "sheets": false,
+        "transcript": "srt",
+        "understood": false
+      },
+      "thumb": "thumbs/33.jpg"
+    }
+  ],
+  "srtFiles": [
+    {
+      "file": "1.srt",
+      "label": "E1",
+      "lastEnd": 72.906
+    },
+    {
+      "file": "2_0.srt",
+      "label": "E2",
+      "lastEnd": 17.809
+    },
+    {
+      "file": "2_1.srt",
+      "label": "E2.1",
+      "lastEnd": 3.753
+    },
+    {
+      "file": "2_2.srt",
+      "label": "E2.2",
+      "lastEnd": 86.377
+    },
+    {
+      "file": "3.srt",
+      "label": "E3",
+      "lastEnd": 130.588
+    },
+    {
+      "file": "4.srt",
+      "label": "E4",
+      "lastEnd": 63.563
+    },
+    {
+      "file": "5.srt",
+      "label": "E5",
+      "lastEnd": 68.359
+    },
+    {
+      "file": "6.srt",
+      "label": "E6",
+      "lastEnd": 105.458
+    },
+    {
+      "file": "7.srt",
+      "label": "E7",
+      "lastEnd": 86.375
+    },
+    {
+      "file": "8.srt",
+      "label": "E8",
+      "lastEnd": 113.208
+    },
+    {
+      "file": "9.srt",
+      "label": "E9",
+      "lastEnd": 70.041
+    },
+    {
+      "file": "10.srt",
+      "label": "E10",
+      "lastEnd": 107
+    },
+    {
+      "file": "11.srt",
+      "label": "E11",
+      "lastEnd": 76.541
+    },
+    {
+      "file": "12.srt",
+      "label": "E12",
+      "lastEnd": 110.875
+    },
+    {
+      "file": "13.srt",
+      "label": "E13",
+      "lastEnd": 73.75
+    },
+    {
+      "file": "14.srt",
+      "label": "E14",
+      "lastEnd": 72.541
+    },
+    {
+      "file": "15.srt",
+      "label": "E15",
+      "lastEnd": 74.291
+    },
+    {
+      "file": "16.srt",
+      "label": "E16",
+      "lastEnd": 42.333
+    },
+    {
+      "file": "17.srt",
+      "label": "E17",
+      "lastEnd": 110.5
+    },
+    {
+      "file": "18.srt",
+      "label": "E18",
+      "lastEnd": 103.916
+    },
+    {
+      "file": "19.srt",
+      "label": "E19",
+      "lastEnd": 60.5
+    },
+    {
+      "file": "20.srt",
+      "label": "E20",
+      "lastEnd": 89.5
+    },
+    {
+      "file": "21.srt",
+      "label": "E21",
+      "lastEnd": 75
+    },
+    {
+      "file": "22.srt",
+      "label": "E22",
+      "lastEnd": 64
+    },
+    {
+      "file": "23.srt",
+      "label": "E23",
+      "lastEnd": 69.166
+    },
+    {
+      "file": "24.srt",
+      "label": "E24",
+      "lastEnd": 49.791
+    },
+    {
+      "file": "25.srt",
+      "label": "E25",
+      "lastEnd": 63.166
+    },
+    {
+      "file": "26.srt",
+      "label": "E26",
+      "lastEnd": 66.666
+    },
+    {
+      "file": "27.srt",
+      "label": "E27",
+      "lastEnd": 89.916
+    },
+    {
+      "file": "28.srt",
+      "label": "E28",
+      "lastEnd": 56.833
+    },
+    {
+      "file": "29.srt",
+      "label": "E29",
+      "lastEnd": 23.916
+    },
+    {
+      "file": "30.srt",
+      "label": "E30",
+      "lastEnd": 64.25
+    },
+    {
+      "file": "31.srt",
+      "label": "E31",
+      "lastEnd": 68.625
+    },
+    {
+      "file": "32.srt",
+      "label": "E32",
+      "lastEnd": 74.25
+    },
+    {
+      "file": "33.srt",
+      "label": "E33",
+      "lastEnd": 177.125
+    }
+  ],
+  "seqFps": [
+    24,
+    1
+  ],
+  "orphanSrts": [],
+  "poster": "thumbs/poster.jpg"
+}

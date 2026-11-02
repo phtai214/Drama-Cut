@@ -7,6 +7,7 @@ import { profileSection } from './profile-section.js';
 import { outputSection } from './output-section.js';
 import { appearanceSection } from './appearance-section.js';
 import { toolsSection } from './tools-section.js';
+import { dataSection } from './data-section.js';
 
 const SAVE_STATE = {
   loading: { key: 'settings.save.loading', icon: 'LoaderCircle' },
@@ -25,7 +26,7 @@ function saveStatus(settings) {
   return el;
 }
 
-export function renderSettings({ prefs, env, settings, inspector }) {
+export function renderSettings({ prefs, env, settings, series, inspector }) {
   // Vào màn thì kiểm tra công cụ (có cache 60s phía server nên không tốn)
   env.load();
   return h('div.sheet.settings', {}, [
@@ -35,6 +36,7 @@ export function renderSettings({ prefs, env, settings, inspector }) {
       outputSection(prefs),
       appearanceSection(prefs),
       toolsSection({ prefs, env, inspector }),
+      dataSection(series),
     ]),
   ]);
 }

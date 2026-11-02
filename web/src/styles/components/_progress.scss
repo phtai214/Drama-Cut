@@ -1,0 +1,28 @@
+// Thanh tiến độ mảnh + số x/y
+.progress {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 120px;
+}
+
+.progress__track {
+  flex: 1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+}
+
+.progress__bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width var(--d-base) var(--ease-out);
+}
+
+.progress__value {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
