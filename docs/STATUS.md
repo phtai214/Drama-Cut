@@ -67,8 +67,16 @@
 - Settings: `outputRoot` (mặc định `~/Downloads/claude_output`, đổi thì server tạo thư mục và kiểm ghi được, không được → 400 `notWritable`), `exportFormats` (mặc định `["xml","srt"]`). `POST /api/system/reveal` chỉ mở đúng `outputRoot` trong Finder.
 - Màn Cài đặt: mục **Xuất** giữa Hồ sơ và Giao diện (đường dẫn, Đổi thư mục, Mở trong Finder, cảnh báo vàng non-ASCII, lỗi không ghi được, 3 công tắc định dạng).
 
+- **Bổ sung sau khi Trace duyệt (02/11/2026):**
+  - Số body theo số video (`server/src/services/body-plan.js`): ≤4 video 1 body ~4:00; từ 5 video B1 3:00–3:30 + B2 6:15–6:45, chia đôi số video, A/B/C chia đều (`spreadTypes`). Validator dùng `request.bodies` [{name, min, max, outputs}] thay cho `bodyMin/bodyMax` + luật "đúng 2 body": luật mới `bodies-match`, `body-outputs`, `body-types`, độ dài theo từng body.
+  - Luật `name-eps`: tên `<SHOW>_V<n>_E<từ>-<đến>` phải khớp tập đầu/cuối của body.
+  - `<SHOW>_All.xml`: cả batch một file, mỗi body một bin (body chung + creative của nó), video khai báo một lần, id clip không trùng. Thêm vào cả `build_cuts.py` và script trong skill (giống hệt); XML từng timeline không đổi byte nào.
+  - Hook AI mặc định 10s (docs, skill). Fixture Batch03 giữ 8s vì là dữ liệu đã giao.
+  - Sửa lỗi lưu Cài đặt: server từ chối trường nào (400) thì bỏ trường đó, trả giá trị cũ, phần còn lại gửi tiếp, không lặp lại.
+  - Skill `drama-ua-cut` sửa luật 3, 4, các bước JOB, Bước 3, Bước 4, Import cho khớp.
+
 ## F03b · cách kiểm tra
-- `npm test` (146 unit test), `npm run lint`, `npm run e2e` (153 test; ảnh mới `settings-output-*` ở `web/test-results/shots/`).
+- `npm test` (161 unit test), `npm run lint`, `npm run e2e` (153 test; ảnh mới `settings-output-*` ở `web/test-results/shots/`).
 - `npm run golden:update` rồi `git status fixtures/` phải sạch. Sau khi chuyển: mọi `.edl` và `.srt` cũ không đổi một byte (đã kiểm), chỉ CutPlan/Report đổi nhãn và có thêm `.xml`.
 - E2E đặt `DRAMACUT_OUTPUT_ROOT` vào thư mục tạm, không tạo `~/Downloads/claude_output` thật.
 - **Premiere (Trace kiểm 02/11/2026):** import XML do builder JS xuất (`~/Downloads/claude_output/GD_Batch03_tool_check/`) vào Premiere 26.5 chạy đúng.
@@ -86,7 +94,6 @@
 - **F05**: wizard lấy `settings.exportFormats` làm mặc định và cho đổi theo job; `job.outDir = <outputRoot>/<SHOW>_Batch<NN>`; cảnh báo vàng khi folder video có ký tự ngoài ASCII (Cài đặt chưa có ô folder video).
 - **F06**: đo `clips[*].frames` bằng ffprobe `-count_packets` (thiếu thì builder tính từ `dur × fps` như Python).
 - **F09**: xuất MOV (user hỏi 02/11/2026, chốt để sau): làm cùng phần render, F03b chưa làm.
-- Lưu settings qua hàng đợi (F02) giữ lại trường bị server từ chối (400) để gửi lại mãi; mục Xuất tránh bằng cách PUT thẳng `outputRoot`. Nếu sau này có trường khác server có thể từ chối thì sửa `settings-sync.js` bỏ trường lỗi.
 - **F07**: claude-runner gọi `validatePlan(plan, {request: job.request})`, sai thì gửi `formatErrors()` lại Claude một lần.
 - **F08/F09**: route `/api/results/:jobId` (build + summary + cảnh báo) và export dùng `buildPlan` / `writeBuild`; chưa có route nào ở F03.
 - **F05/F06**: validator chưa biết tập nào là nhánh (`branch` trong series.json) nên chưa chặn tập nhánh vào body; thứ tự tập đang đọc từ số trong label.

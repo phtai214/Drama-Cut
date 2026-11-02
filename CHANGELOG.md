@@ -5,7 +5,11 @@
 - Chọn định dạng xuất XML / EDL / SRT trong Cài đặt, mặc định XML + SRT.
 - Thư mục xuất mặc định `~/Downloads/claude_output` (tên ASCII vì Premiere lỗi với đường dẫn có emoji/chữ Hàn): đổi bằng hộp thoại macOS, mở trong Finder, cảnh báo khi đường dẫn có ký tự lạ, báo lỗi khi không ghi được.
 - Golden chuyển sang `build_cuts.py` bản XML, thêm plan `gd_batch03` (Batch03 thật); báo cáo đổi "EDL length" thành "Timeline length".
-- Test: 146 unit test, 153 test Playwright (thêm 18 ảnh mục Xuất).
+- `<SHOW>_All.xml`: import cả batch một lần, mỗi body một bin (body chung + creative của nó).
+- Số body theo số video: ≤4 video 1 body ~4:00; từ 5 video B1 3:00–3:30 + B2 ~6:30, chia đôi số video, loại A/B/C chia đều giữa hai body. Bộ soát kế hoạch kiểm độ dài từng body, số video và độ đều của từng body, tên output khớp tập body.
+- Hook AI (loại C) mặc định chừa 10s đầu.
+- Sửa: Cài đặt không còn gửi lại mãi một giá trị server đã từ chối.
+- Test: 161 unit test, 153 test Playwright (thêm 18 ảnh mục Xuất).
 
 ## F03 · Builder EDL/SRT + kiểm plan (02/11/2026)
 - Builder JS `server/src/services/builder/` (timecode, srt, edl, report, index) port 1-1 từ `engine-reference/build_cuts.py`: fps theo từng clip, khoảng trống đầu cho hook AI loại C, body B1/B2, scenario, xuống dòng sub không mồ côi, cảnh báo CLIPPED / dropped sliver / body ngoài min–max. Dựng trong bộ nhớ, lỗi thì dừng trước khi ghi file nào.

@@ -52,9 +52,12 @@ Mọi thời gian trong JSON là **giây nguồn** (float, 2–3 số lẻ) tr�
   "show": "GD", "batch": "Batch03", "nextV": 7, "seqFps": [24, 1],
   "request": {
     "count": 4, "ratio": { "A": 2, "B": 1, "C": 1 },
-    "bodyMin": 210, "bodyMax": 360,
+    "bodies": [                             // mặc định theo số video (server/src/services/body-plan.js), sửa được
+      { "name": "B1", "min": 180, "max": 210, "outputs": 2 },
+      { "name": "B2", "min": 375, "max": 405, "outputs": 2 }
+    ],                                      // ≤4 video: chỉ B1 225–255 (~4:00)
     "bodyRange": ["E1", "E10"], "hookRange": ["E12", "E15"],
-    "aiHookLen": 8, "timer": true,
+    "aiHookLen": 10, "timer": true,
     "sub": { "maxChars": 32, "singleLine": false },
     "intensityMax": "hot",                  // romance | hot | very hot
     "notes": "ghi chú tự do của user"
@@ -81,7 +84,7 @@ Trùng schema của `engine-reference/build_cuts.py`, thêm vài trường mô t
       "hook": { "segments": [["3.mp4", 112.8, 126.3]], "desc": "Payoff E3: Victoria xé áo" },
       "cliff": "E7: Sophia chìm dưới hồ", "notes": ["bỏ cảnh biển E3 22.1–25.7"] },
     { "name": "GD_V9_E5-9", "type": "C", "body": "B2",
-      "hook": { "ai_len": 8, "desc": "AI: phòng y tế, Victoria mở cửa", "hookId": "h3" } }
+      "hook": { "ai_len": 10, "desc": "AI: phòng y tế, Victoria mở cửa", "hookId": "h3" } }
   ],
   "assumptions": ["…điều Claude tự quyết khi không hỏi được user…"],
   "edgeTrims": { "E7": { "tailOut": 92.40, "why": "freeze 92.4–92.46" } }
@@ -103,7 +106,8 @@ Trùng schema của `engine-reference/build_cuts.py`, thêm vài trường mô t
 ## Output (giống batch đã giao, docs/00)
 ```
 ~/Downloads/claude_output/<SHOW>_Batch<NN>/      (đường dẫn ASCII; batch cũ ở <folder video>/EDL_Cuts/)
-  <SHOW>_B1/ <SHOW>_B1.xml  <SHOW>_B1.srt  (.edl nếu plan.edl)
+  <SHOW>_All.xml                                (cả batch: mỗi body một bin chứa body chung + các creative dùng nó)
+  <SHOW>_B1/ <SHOW>_B1.xml  <SHOW>_B1.srt  (.edl nếu chọn EDL)
   <SHOW>_B2/ …
   <SHOW>_V7_E3-7/ <name>.xml  <name>.srt  (<name>_Hook.md nếu loại C)
   _Refs/ <Nhan_vat>_E8_110.5.png …
