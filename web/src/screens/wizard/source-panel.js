@@ -19,22 +19,21 @@ function folderRow({ labelKey, path, placeholderKey, actions }) {
   ]);
 }
 
-// series: null khi chưa chọn folder; on: { pickVideo, pickSrt, rescan, saveMeta }
+// on: { pickVideo, pickSrt, rescan, saveMeta }
 export function sourcePanel(series, on) {
   const folders = h('div.src-folders', {}, [
     folderRow({
-      labelKey: 'wizard.videoFolder', path: series?.videoDir, placeholderKey: 'wizard.videoFolderEmpty',
-      actions: [button({ labelKey: series ? 'wizard.change' : 'wizard.pickVideo', variant: series ? 'secondary' : 'primary', icon: 'FolderOpen', size: 'sm', onClick: (e) => on.pickVideo(e.currentTarget) })],
+      labelKey: 'wizard.videoFolder', path: series.videoDir, placeholderKey: 'wizard.videoFolderEmpty',
+      actions: [button({ labelKey: 'wizard.change', icon: 'FolderOpen', size: 'sm', onClick: (e) => on.pickVideo(e.currentTarget) })],
     }),
-    series ? folderRow({
+    folderRow({
       labelKey: 'wizard.srtFolder', path: series.srtDir, placeholderKey: 'wizard.srtFolderEmpty',
       actions: [
         button({ labelKey: 'wizard.change', icon: 'FolderOpen', size: 'sm', onClick: (e) => on.pickSrt(e.currentTarget) }),
         button({ labelKey: 'library.rescan', icon: 'RefreshCw', size: 'sm', variant: 'ghost', onClick: (e) => on.rescan(e.currentTarget) }),
       ],
-    }) : null,
+    }),
   ]);
-  if (!series) return h('section.src', {}, folders);
 
   const save = (patch) => on.saveMeta(patch).then(() => toast({ messageKey: 'wizard.saved', tone: 'ok', duration: 2000 }), failToast);
   const title = field({ labelKey: 'wizard.title', value: series.title, maxlength: 200, onchange: (e) => e.target.value.trim() && save({ title: e.target.value.trim() }) });

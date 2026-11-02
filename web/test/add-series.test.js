@@ -40,9 +40,13 @@ describe('suggestions', () => {
     expect(out[0].data.folder.episodes).toBe(35);
   });
 
-  it('gõ rỗng: folder có SRT trước folder tư liệu, folder đã thêm xuống cuối nhóm; tên trùng folder không lặp', () => {
+  it('gõ rỗng: chỉ folder có SRT, folder tư liệu gom thành "Folder khác"; folder đã thêm xuống cuối; tên trùng folder không lặp', () => {
     const out = suggestions('', { folders: FOLDERS, recent: ['Bound to the Italian Don', 'Phim cũ'] });
-    expect(out.map((s) => s.title)).toEqual(['Mistaken for a Gold Digger', 'Bound to the Italian Don', 'kích thích', "Jared's Estranged Mate", 'Phim cũ']);
+    expect(out.map((s) => s.title || `more:${s.data.more}`)).toEqual(['Mistaken for a Gold Digger', 'Bound to the Italian Don', "Jared's Estranged Mate", 'more:1', 'Phim cũ']);
+    const all = suggestions('', { folders: FOLDERS, recent: [], showAll: true });
+    expect(all.map((s) => s.title)).toContain('kích thích');
+    // Đang gõ thì không gom: folder tư liệu khớp tên vẫn hiện
+    expect(suggestions('kich', { folders: FOLDERS, recent: [] }).map((s) => s.title)).toEqual(['kích thích']);
   });
 });
 

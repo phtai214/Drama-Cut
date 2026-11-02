@@ -224,7 +224,28 @@
       "srt": "SRT subtitles",
       "srtHint": "Subtitles re-timed to the timeline."
     },
-    "navLabel": "Settings sections"
+    "navLabel": "Settings sections",
+    "data": {
+      "title": "Data",
+      "desc": "Series in the Library and titles saved for suggestions. Removing a series never deletes videos or scan data in its folder.",
+      "folder": "Video folder",
+      "scanned": "Last scan",
+      "actions": "Actions",
+      "empty": "No series yet.",
+      "reveal": "Show in Finder",
+      "confirmTitle": "Remove series from Library?",
+      "confirmBody": "{title} will leave the Library. Videos and scan data in the folder stay; rescan to bring it back.",
+      "warnings": "Needs attention",
+      "ok": "OK",
+      "titles": "Saved titles",
+      "titlesHint": "Suggested when typing a title in Add series.",
+      "clearTitles": "Clear all",
+      "noTitles": "No titles yet.",
+      "searchRoot": "Where to look for folders",
+      "searchRootHint": "The tool only reads file names to count episodes, never opens videos.",
+      "searchAgain": "Search again",
+      "found": "Found {n} folders"
+    }
   },
   "env": {
     "tool": "Tool",
@@ -398,7 +419,6 @@
     "srtFolder": "SRT folder",
     "srtFolderEmpty": "No SRT found next to the video folder",
     "change": "Change folder",
-    "pickVideo": "Choose video folder",
     "saved": "Saved",
     "title": "Series title",
     "code": "Code",
@@ -438,8 +458,17 @@
     "backToLibrary": "Back to Library",
     "notFoundTitle": "Series not found",
     "notFoundBody": "This series is no longer in the Library. Go back and pick another one.",
-    "startTitle": "Start from the video folder",
-    "startBody": "Pick the folder with the episodes (1.mp4, 2_A.mp4…). The tool measures duration and fps and finds the SRT folder next to it."
+    "changeSeries": "Change series",
+    "quota": "Quota",
+    "pickOther": "Pick another series",
+    "pick": {
+      "tableLabel": "Pick a series to create output",
+      "episodes": "Eps",
+      "opened": "Last opened",
+      "intro": "Pick a series to create output. Most recently opened first.",
+      "emptyTitle": "No series yet",
+      "emptyBody": "Add a series in the Library, then come back here to create output."
+    }
   },
   "addSeries": {
     "heading": "Add series",
@@ -467,7 +496,8 @@
     "submitScan": "Add & scan",
     "submitQuota": "Add quota",
     "submitUpdate": "Update quota",
-    "doneScan": "Series added and scanned",
-    "doneQuota": "Quota saved"
+    "doneScan": "Added {title}",
+    "doneQuota": "Quota saved",
+    "moreFolders": "Other folders ({n})"
   }
 }

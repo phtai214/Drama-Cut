@@ -1,7 +1,6 @@
 // Inspector của Thư viện (kiểu shadcn Sheet cố định): tiêu đề + đường dẫn, thước tập, Cần chú ý, Batch, nút chính.
 // Hàng chỉ tiêu chưa có folder và folder đang mất có Inspector riêng với hành động phù hợp.
 import { h } from '../../lib/dom.js';
-import { t } from '../../lib/i18n.js';
 import { icon } from '../../lib/icons.js';
 import { formatDuration, shortPath, cacheUrl } from '../../lib/format.js';
 import { badge } from '../../components/ui/badge.js';
@@ -13,7 +12,7 @@ import { skeleton } from '../../components/ui/skeleton.js';
 import { episodeRuler } from '../../components/ui/episode-ruler.js';
 import { dropdownMenu } from '../../components/ui/dropdown-menu.js';
 import { attentionItems } from './attention.js';
-import { bodyRule } from './quota-model.js';
+import { quotaControl } from './quota-control.js';
 
 const ATTN_ICON = { branch: 'GitBranch', orphan: 'FileText' };
 
@@ -22,32 +21,6 @@ const head = (title, path, tags = [], menu = null) => h('header.lib-insp__head',
   path ? h('p.lib-insp__path.mono', { title: path }, shortPath(path)) : null,
   tags.length ? h('div.lib-insp__tags', {}, tags) : null,
 ]);
-
-// Chỉ tiêu sửa tại chỗ: số video + câu luật body ngay dưới
-function quotaControl(row, actions) {
-  const rule = h('p.lib-insp__rule');
-  const showRule = (n) => {
-    const r = bodyRule(n);
-    rule.replaceChildren(r ? i18nText(r.key, 'span', {}, r.vars) : '');
-  };
-  const input = h('input.field__input.mono.is-numeric.lib-quota__input', {
-    type: 'number', min: 1, max: 999, value: row.quota ?? '', placeholder: '–',
-    'aria-label': t('library.insp.quota'), dataset: { i18nAttr: 'aria-label:library.insp.quota' },
-    oninput: () => showRule(Math.round(Number(input.value))),
-    onkeydown: (e) => e.key === 'Enter' && input.blur(),
-    onchange: () => {
-      const n = Math.round(Number(input.value));
-      if (n >= 1 && n <= 999) actions.setQuota(row, n);
-      else input.value = row.quota ?? '';
-    },
-  });
-  showRule(row.quota);
-  return h('section.lib-insp__section', {}, [
-    h('div.lib-insp__section-head', {}, [i18nText('library.insp.quota', 'h4')]),
-    h('div.lib-quota', {}, [input, i18nText('addSeries.videos', 'span', { class: 'set-unit' }), h('span.lib-quota__made.mono', {}, row.quota ? `0/${row.quota}` : '')]),
-    rule,
-  ]);
-}
 
 function rowMenu(row, actions) {
   const items = [];
@@ -71,7 +44,7 @@ export function seriesInspector(row, detail, actions) {
   const warnTone = (kind) => (kind === 'branch' || kind === 'orphan' ? null : 'warn');
   return h('div.lib-insp', {}, [
     head(detail.title, detail.videoDir, tags, menu),
-    quotaControl(row, actions),
+    quotaControl(row.quota, (n) => actions.setQuota(row, n)),
     h('section.lib-insp__section', {}, [
       sectionHead('library.insp.durations', formatDuration(row.totalDur)),
       episodeRuler({ episodes: detail.episodes, thumbUrl: (ep) => cacheUrl(detail.videoDir, ep.thumb) }),
@@ -98,7 +71,7 @@ export function quotaInspector(row, actions) {
   return h('div.lib-insp', {}, [
     head(row.title, null, [], rowMenu(row, actions)),
     alert({ tone: 'info', titleKey: 'library.insp.quotaOnlyTitle', body: i18nText('library.insp.quotaOnly') }),
-    quotaControl(row, actions),
+    quotaControl(row.quota, (n) => actions.setQuota(row, n)),
     footer([button({ labelKey: 'library.scanFolder', variant: 'primary', icon: 'FolderSearch', onClick: (e) => actions.scanForQuota(row, e.currentTarget) })]),
   ]);
 }

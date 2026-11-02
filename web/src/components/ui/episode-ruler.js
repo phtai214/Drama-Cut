@@ -1,5 +1,5 @@
 // Thước thời lượng tập: mỗi tập rộng theo độ dài thật, tô --ep0…9 theo thứ tự (lặp vòng), nhánh phụ gạch chéo,
-// mốc đổi fps là vạch --warn có nhãn. Rê chuột lên một tập → hover card (thumbnail, file, thời lượng, fps, SRT).
+// đoạn lệch fps so với số đông là vạch --warn phía trên có nhãn. Rê chuột lên một tập → hover card (thumbnail, file, thời lượng, fps, SRT).
 // Điểm nhấn của hướng "Sổ dựng", tiền thân timeline Studio (F08).
 import { h, nextId } from '../../lib/dom.js';
 import { t } from '../../lib/i18n.js';
@@ -10,20 +10,40 @@ import { i18nText } from './text.js';
 
 // Nhãn cần chừng này px đệm hai bên; đoạn hẹp hơn thì ẩn nhãn (thước 35 tập trong Inspector 380px)
 const LABEL_PAD = 6;
-const MAX_MARKS = 3;
 
-// Vị trí (0–1) các điểm fps khác tập trước, bỏ qua tập chưa đo
-export function fpsMarks(episodes, total) {
-  const marks = [];
+// Nhãn gần nhau hơn khoảng này (tỉ lệ bề rộng thước) thì chỉ giữ nhãn trước, tránh chữ đè nhau
+const LABEL_GAP = 0.2;
+
+export function majorityFps(episodes) {
+  const count = new Map();
+  for (const ep of episodes) if (ep.fps) count.set(fpsKey(ep.fps), (count.get(fpsKey(ep.fps)) ?? 0) + 1);
+  let best = null;
+  for (const [k, n] of count) if (!best || n > best[1]) best = [k, n];
+  return best ? episodes.find((ep) => fpsKey(ep.fps) === best[0]).fps : null;
+}
+
+// Đoạn tập liền nhau có fps khác số đông: [{ from, to, fps, at, width, label }] (at/width tỉ lệ 0–1)
+export function fpsRuns(episodes, total) {
+  const major = fpsKey(majorityFps(episodes));
+  const runs = [];
   let acc = 0;
-  let prev = null;
   for (const ep of episodes) {
     const k = fpsKey(ep.fps);
-    if (prev && k && k !== prev) marks.push({ at: acc / total, fps: ep.fps });
-    if (k) prev = k;
-    acc += ep.dur ?? 0;
+    const last = runs.at(-1);
+    if (k && k !== major) {
+      if (last && last.open && fpsKey(last.fps) === k) {
+        last.to = ep.label;
+        last.width += ep.dur / total;
+      } else runs.push({ from: ep.label, to: ep.label, fps: ep.fps, at: acc / total, width: ep.dur / total, open: true });
+    } else if (last) last.open = false;
+    acc += ep.dur;
   }
-  return marks.slice(0, MAX_MARKS);
+  let lastLabel = -1;
+  return runs.map((r) => {
+    const label = lastLabel < 0 || r.at - lastLabel >= LABEL_GAP;
+    if (label) lastLabel = r.at;
+    return { from: r.from, to: r.to, fps: r.fps, at: r.at, width: r.width, label };
+  });
 }
 
 function card(ep, thumbUrl) {
@@ -61,16 +81,17 @@ export function episodeRuler({ episodes, thumbUrl = () => null }) {
     }
   }).observe(bar);
 
-  const marks = fpsMarks(eps, total).map((m) => h('span.ruler__mark', { style: { left: `${(m.at * 100).toFixed(3)}%` } },
-    h('span.ruler__mark-label.mono', {}, `${formatFps(m.fps)} fps →`)));
+  // Vạch vàng mảnh phía trên đúng đoạn tập lệch fps so với số đông, nhãn "E1–E5 · 23.976 fps"
+  const marks = fpsRuns(eps, total).map((r) => h('span.ruler__run', { style: { left: `${(r.at * 100).toFixed(3)}%`, width: `${(r.width * 100).toFixed(3)}%` } },
+    r.label ? h('span.ruler__run-label.mono', {}, `${r.from === r.to ? r.from : `${r.from}–${r.to}`} · ${formatFps(r.fps)} fps`) : null));
 
-  const firstFps = eps.find((ep) => ep.fps)?.fps;
+  const mainFps = majorityFps(eps);
   // Nhãn đọc màn hình nằm trong span ẩn có data-i18n-vars để đổi ngôn ngữ vẫn đúng
   const labelId = nextId('ruler');
   const el = h('figure.ruler', { role: 'img', 'aria-labelledby': labelId }, [
     i18nText('series.rulerAria', 'span', { id: labelId, class: 'visually-hidden' }, { n: eps.length, total: formatDuration(total) }),
     h('div.ruler__track', {}, [...marks, bar]),
-    h('figcaption.ruler__axis.mono', {}, [h('span', {}, firstFps ? `0:00 · ${formatFps(firstFps)} fps` : '0:00'), h('span', {}, formatDuration(total))]),
+    h('figcaption.ruler__axis.mono', {}, [h('span', {}, '0:00'), mainFps ? h('span', {}, `${formatFps(mainFps)} fps`) : null, h('span', {}, formatDuration(total))]),
   ]);
   if (marks.length) el.classList.add('has-marks');
 

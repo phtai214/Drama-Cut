@@ -7,7 +7,7 @@
   position: relative;
 
   .ruler.has-marks & {
-    padding-top: 20px;
+    padding-top: 22px;
   }
 }
 
@@ -51,22 +51,22 @@
   }
 }
 
-// Mốc đổi fps: vạch mảnh --warn xuyên qua thanh, nhãn phía trên
-.ruler__mark {
+// Đoạn lệch fps: vạch --warn 2px ngay trên các tập đó, nhãn nhỏ bên trên đầu vạch
+.ruler__run {
   position: absolute;
-  top: 2px;
-  bottom: 0;
-  z-index: 1;
-  width: 0;
-  border-left: 1px solid var(--warn);
+  bottom: calc(32px + 3px);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--warn);
   pointer-events: none;
 }
 
-.ruler__mark-label {
+.ruler__run-label {
   position: absolute;
-  top: -2px;
-  left: 4px;
+  bottom: 4px;
+  left: 0;
   font-size: 11px;
+  line-height: 1;
   color: var(--warn-text);
   white-space: nowrap;
 }
@@ -74,6 +74,7 @@
 .ruler__axis {
   display: flex;
   justify-content: space-between;
+  gap: var(--sp-3);
   margin-top: var(--sp-1);
   font-size: var(--fs-12);
   color: var(--text-2);

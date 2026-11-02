@@ -224,7 +224,28 @@
       "srt": "SRT phụ đề",
       "srtHint": "Phụ đề đã căn lại thời gian theo timeline."
     },
-    "navLabel": "Các mục cài đặt"
+    "navLabel": "Các mục cài đặt",
+    "data": {
+      "title": "Dữ liệu",
+      "desc": "Phim trong Thư viện và các tên đã lưu cho gợi ý. Bỏ phim không xóa video hay dữ liệu quét trong folder.",
+      "folder": "Folder video",
+      "scanned": "Quét lần cuối",
+      "actions": "Thao tác",
+      "empty": "Chưa có phim nào.",
+      "reveal": "Mở trong Finder",
+      "confirmTitle": "Bỏ phim khỏi Thư viện?",
+      "confirmBody": "{title} sẽ không còn trong Thư viện. Video và dữ liệu quét trong folder vẫn giữ nguyên, quét lại là có lại.",
+      "warnings": "Cần chú ý",
+      "ok": "Ổn",
+      "titles": "Tên phim đã lưu",
+      "titlesHint": "Hiện trong gợi ý khi gõ tên ở Thêm series.",
+      "clearTitles": "Xóa hết",
+      "noTitles": "Chưa có tên nào.",
+      "searchRoot": "Nơi tìm folder gợi ý",
+      "searchRootHint": "Tool chỉ đọc tên file để đếm số tập, không mở video.",
+      "searchAgain": "Tìm lại",
+      "found": "Thấy {n} folder"
+    }
   },
   "env": {
     "tool": "Công cụ",
@@ -398,7 +419,6 @@
     "srtFolder": "Folder SRT",
     "srtFolderEmpty": "Không tìm thấy SRT cạnh folder video",
     "change": "Đổi folder",
-    "pickVideo": "Chọn folder video",
     "saved": "Đã lưu",
     "title": "Tên phim",
     "code": "Mã",
@@ -438,8 +458,17 @@
     "backToLibrary": "Về Thư viện",
     "notFoundTitle": "Không tìm thấy phim",
     "notFoundBody": "Phim này không còn trong Thư viện. Quay lại để chọn phim khác.",
-    "startTitle": "Bắt đầu từ folder video",
-    "startBody": "Chọn folder chứa các tập (1.mp4, 2_A.mp4…). Tool đo thời lượng, fps và tự tìm folder SRT bên cạnh."
+    "changeSeries": "Đổi phim",
+    "quota": "Chỉ tiêu",
+    "pickOther": "Chọn phim khác",
+    "pick": {
+      "tableLabel": "Chọn phim để tạo output",
+      "episodes": "Tập",
+      "opened": "Mở lần cuối",
+      "intro": "Chọn phim để tạo output. Phim mở gần đây nhất ở trên cùng.",
+      "emptyTitle": "Chưa có phim nào",
+      "emptyBody": "Thêm phim ở Thư viện, rồi quay lại đây để tạo output."
+    }
   },
   "addSeries": {
     "heading": "Thêm series",
@@ -467,7 +496,8 @@
     "submitScan": "Thêm & quét",
     "submitQuota": "Thêm chỉ tiêu",
     "submitUpdate": "Cập nhật chỉ tiêu",
-    "doneScan": "Đã thêm phim và quét xong",
-    "doneQuota": "Đã lưu chỉ tiêu"
+    "doneScan": "Đã thêm {title}",
+    "doneQuota": "Đã lưu chỉ tiêu",
+    "moreFolders": "Folder khác ({n})"
   }
 }

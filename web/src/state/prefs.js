@@ -25,6 +25,8 @@ export const DEFAULT_PREFS = {
   quotas: [],
   // Tên phim đã nhập ở hộp thoại Thêm series (gợi ý lần sau), mới nhất trước
   recentTitles: [],
+  // Phim mở ở Tạo output [{ id, at }], mới nhất trước
+  recentSeries: [],
   whisperModel: '',
   claudeTimeoutMin: 15,
   // Server điền đường dẫn thật (~/Downloads/claude_output)
@@ -47,6 +49,7 @@ const CHECKS = {
   whisperModel: (v) => typeof v === 'string',
   outputRoot: (v) => typeof v === 'string',
   exportFormats: (v) => Array.isArray(v) && v.every((f) => FORMATS.includes(f)) && v.some((f) => f !== 'srt'),
+  recentSeries: (v) => Array.isArray(v) && v.every((r) => r && typeof r.id === 'string' && typeof r.at === 'string'),
   recentTitles: (v) => Array.isArray(v) && v.every((s) => typeof s === 'string'),
   quotas: (v) => Array.isArray(v) && v.every((q) => q && typeof q.title === 'string' && Number.isInteger(q.target)),
 };

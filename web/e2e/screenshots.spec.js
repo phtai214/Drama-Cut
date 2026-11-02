@@ -1,9 +1,9 @@
-// Ma trận chụp: 4 trang × 3 độ rộng × sáng/tối × vi/ko/en × glass/solid = 144 ảnh (+ ảnh phần dưới) trong web/test-results/shots/
+// Ma trận chụp: 5 trang × 3 độ rộng × sáng/tối × vi/ko/en × glass/solid = 180 ảnh (+ ảnh phần dưới) trong web/test-results/shots/
 // Thư viện (shell) và Wizard dùng dữ liệu quét thật của Gold Digger (fixtures/gd).
 import { test, expect } from '@playwright/test';
-import { withPrefs, gotoReady, overflowReport, QUOTAS, ENV_MISSING, GD_SERIES } from './helpers.js';
+import { withPrefs, gotoReady, overflowReport, QUOTAS, ENV_MISSING, GD_SERIES, JEM_SERIES } from './helpers.js';
 
-const PAGES = { shell: '#/library', wizard: '#/wizard/gd', components: '#/dev/components', settings: '#/settings' };
+const PAGES = { shell: '#/library', pick: '#/wizard', wizard: '#/wizard/gd', components: '#/dev/components', settings: '#/settings' };
 const LONG_PAGES = ['wizard', 'components', 'settings'];
 const WIDTHS = [1280, 1440, 1920];
 const HEIGHT = { 1280: 800, 1440: 900, 1920: 1080 };
@@ -12,6 +12,7 @@ const HEIGHT = { 1280: 800, 1440: 900, 1920: 1080 };
 async function settle(page, pageName) {
   if (pageName === 'shell') await page.locator('.lib-insp .ruler').waitFor();
   if (pageName === 'wizard') await page.locator('.map-table tbody tr').first().waitFor();
+  if (pageName === 'pick') await page.locator('.dt tbody tr[data-key]').first().waitFor();
   // Ảnh lazy ngoài màn hình hoặc trong cột đang ẩn không bao giờ tải: chỉ chờ ảnh đang thấy
   await page.evaluate(() => Promise.all([...document.images]
     .filter((img) => img.getClientRects().length && img.getBoundingClientRect().top < innerHeight)
@@ -27,7 +28,7 @@ for (const [pageName, hash] of Object.entries(PAGES)) {
           test(name, async ({ page }) => {
             await page.setViewportSize({ width, height: HEIGHT[width] });
             await page.emulateMedia({ reducedMotion: 'reduce' }); // ảnh ổn định: mesh đứng yên
-            await withPrefs(page, { theme, lang, display, quotas: QUOTAS }, { series: [GD_SERIES] });
+            await withPrefs(page, { theme, lang, display, quotas: QUOTAS, recentSeries: [{ id: 'gd', at: '2026-11-01T08:00:00.000Z' }], recentTitles: ['Gold Digger', 'Bound to the Italian Don'] }, { series: [GD_SERIES, JEM_SERIES] });
             await gotoReady(page, hash);
             await settle(page, pageName);
             expect(await overflowReport(page)).toEqual([]);

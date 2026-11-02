@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { libraryRows, filterRows, sortRows, facetCounts } from '../src/screens/library/library-model.js';
 import { attentionItems, attentionCounts } from '../src/screens/library/attention.js';
 import { formatDuration, formatFps, cacheUrl } from '../src/lib/format.js';
-import { fpsMarks } from '../src/components/ui/episode-ruler.js';
+import { fpsRuns, majorityFps } from '../src/components/ui/episode-ruler.js';
 
 // Dữ liệu quét thật của Gold Digger (fixtures/gd/series.json), 2_B đánh dấu nhánh phụ
 const GD = JSON.parse(fs.readFileSync('fixtures/gd/series.json', 'utf8'));
@@ -75,11 +75,19 @@ describe('format', () => {
     expect(cacheUrl('/a', null)).toBeNull();
   });
 
-  it('mốc đổi fps trên thước: một mốc ở đầu E6', () => {
-    const marks = fpsMarks(GD.episodes, GD.episodes.reduce((s, e) => s + e.dur, 0));
-    expect(marks).toHaveLength(1);
-    expect(marks[0].fps).toEqual([24, 1]);
-    const before = GD.episodes.slice(0, 7).reduce((s, e) => s + e.dur, 0) / GD.episodes.reduce((s, e) => s + e.dur, 0);
-    expect(marks[0].at).toBeCloseTo(before, 6);
+  it('thước: đoạn lệch fps so với số đông (E1–E5 23.976 khi số đông 24)', () => {
+    const total = GD.episodes.reduce((s, e) => s + e.dur, 0);
+    expect(majorityFps(GD.episodes)).toEqual([24, 1]);
+    const runs = fpsRuns(GD.episodes, total);
+    expect(runs).toHaveLength(1);
+    expect(runs[0]).toMatchObject({ from: 'E1', to: 'E5', fps: [24000, 1001], at: 0, label: true });
+    expect(runs[0].width).toBeCloseTo(GD.episodes.slice(0, 7).reduce((s, e) => s + e.dur, 0) / total, 6);
+  });
+
+  it('thước: hai đoạn lệch gần nhau chỉ giữ một nhãn (Jared: E9 50 fps)', () => {
+    const ep = (label, fps, dur = 60) => ({ label, fps, dur });
+    const eps = [ep('E1', [24, 1]), ep('E2', [24, 1]), ep('E3', [50, 1]), ep('E4', [24, 1]), ep('E5', [25, 1]), ...Array.from({ length: 15 }, (_, i) => ep(`E${i + 6}`, [24, 1]))];
+    const runs = fpsRuns(eps, 20 * 60);
+    expect(runs.map((r) => [r.from, r.label])).toEqual([['E3', true], ['E5', false]]);
   });
 });

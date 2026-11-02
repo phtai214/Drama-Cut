@@ -13,19 +13,25 @@ import { t } from '../../lib/i18n.js';
 import { i18nText } from '../../components/ui/text.js';
 import { toast } from '../../components/ui/toast.js';
 import { failToast } from './series-actions.js';
+import { navigate } from '../../router.js';
 import { bodyRule, upsertQuota, rememberTitle, findQuota } from './quota-model.js';
 
 const PRESETS = ['4', '6', '10'];
 const MAX_SUGGEST = 8;
+const MAX_ALL = 40;
 const CODE_RE = /^[A-Z0-9]{1,8}$/;
 // Mã như server đoán (scan/index.js guessCode): chữ đầu các từ chính, tối đa 4
 const STOP = new Set(['a', 'an', 'the', 'of', 'for', 'to', 'and', 'in', 'on', 'with', 'my', 'get']);
 const guessCode = (title) => normalize(title).split(' ').filter((w) => w && !STOP.has(w)).map((w) => w[0]).join('').replace(/[^a-z0-9]/g, '').toUpperCase().slice(0, 4);
 
-// Nguồn gợi ý: folder trên máy (chưa có trong Thư viện trước) + tên đã dùng (chỉ tiêu, phim, lịch sử)
-export function suggestions(query, { folders, recent }) {
+// Nguồn gợi ý: folder trên máy (chưa có trong Thư viện trước) + tên đã dùng (chỉ tiêu, phim, lịch sử).
+// Chưa gõ gì: chỉ hiện folder có SRT (gần như chắc là phim), folder tư liệu gom vào một dòng "Folder khác (n)".
+export function suggestions(query, { folders, recent, showAll = false }) {
   const scored = [];
+  const collapse = !query.trim() && !showAll;
+  const hidden = collapse ? folders.filter((f) => !f.srtDir) : [];
   for (const f of folders) {
+    if (hidden.includes(f)) continue;
     const s = matchScore(query, f.title, f.code);
     // Folder có SRT đi kèm gần như chắc là phim: xếp trên folder tư liệu
     if (s) scored.push({ s: s + (f.srtDir ? 5 : 0) - (f.known ? 20 : 0), it: { id: `f:${f.videoDir}`, groupKey: 'addSeries.groupFolders', title: f.title, sub: shortPath(f.videoDir), data: { folder: f } } });
@@ -38,7 +44,12 @@ export function suggestions(query, { folders, recent }) {
   }
   // Nhóm folder luôn đứng trước để danh sách không nhảy qua lại giữa hai nhóm
   scored.sort((a, b) => (a.it.groupKey === b.it.groupKey ? b.s - a.s : a.it.groupKey === 'addSeries.groupFolders' ? -1 : 1));
-  return scored.slice(0, MAX_SUGGEST).map((x) => x.it);
+  const out = scored.slice(0, showAll ? MAX_ALL : MAX_SUGGEST).map((x) => x.it);
+  if (hidden.length) {
+    const at = out.findIndex((it) => it.groupKey !== 'addSeries.groupFolders');
+    out.splice(at < 0 ? out.length : at, 0, { id: 'more', groupKey: 'addSeries.groupFolders', expand: true, title: '', data: { more: hidden.length } });
+  }
+  return out;
 }
 
 const folderEnd = (f) => h('span.combo__end', {}, [
@@ -51,6 +62,7 @@ export async function openAddSeries(ctx, { title = '', target = 4 } = {}, onDone
   const { series, prefs } = ctx;
   const state = { title, target, folder: null, code: guessCode(title), codeTouched: false, kind: 'original' };
   let folders = [];
+  let showAll = false;
   const recent = () => {
     const p = prefs.get();
     const list = series.get().list ?? [];
@@ -60,13 +72,20 @@ export async function openAddSeries(ctx, { title = '', target = 4 } = {}, onDone
   // ---- Tên phim (combobox) ----
   const name = combobox({
     labelKey: 'addSeries.title', placeholderKey: 'addSeries.titlePlaceholder', value: title, emptyKey: 'addSeries.noSuggest',
-    search: (q) => suggestions(q, { folders, recent: recent() }).map((it) => (it.data.folder ? { ...it, end: folderEnd(it.data.folder) } : it)),
+    search: (q) => suggestions(q, { folders, recent: recent(), showAll }).map((it) => {
+      if (it.expand) return { ...it, title: t('addSeries.moreFolders', { n: it.data.more }), end: icon('ChevronDown') };
+      return it.data.folder ? { ...it, end: folderEnd(it.data.folder) } : it;
+    }),
     onInput: (v) => {
       state.title = v;
       if (!state.codeTouched) setCode(guessCode(v));
       sync();
     },
     onPick: (it) => {
+      if (it.expand) {
+        showAll = true;
+        return;
+      }
       state.title = it.title;
       if (it.data.folder) state.folder = it.data.folder;
       if (!state.codeTouched) setCode(it.data.folder?.code ?? guessCode(it.title));
@@ -162,7 +181,9 @@ export async function openAddSeries(ctx, { title = '', target = 4 } = {}, onDone
       }
       const p = prefs.get();
       prefs.set({ quotas: upsertQuota(p.quotas, { title: titleText, target: state.target, seriesId: id }), recentTitles: rememberTitle(p.recentTitles, titleText) });
-      toast({ messageKey: state.folder ? 'addSeries.doneScan' : 'addSeries.doneQuota', tone: 'ok' });
+      toast(id
+        ? { messageKey: 'addSeries.doneScan', messageVars: { title: titleText }, tone: 'ok', duration: 8000, action: { labelKey: 'library.createOutput', onClick: () => navigate('wizard', { id }) } }
+        : { messageKey: 'addSeries.doneQuota', tone: 'ok' });
       modal.close();
       onDone(id ?? `quota:${titleText}`);
     } catch (err) {

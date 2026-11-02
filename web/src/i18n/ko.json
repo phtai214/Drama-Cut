@@ -224,7 +224,28 @@
       "srt": "SRT 자막",
       "srtHint": "타임라인에 맞게 시간을 다시 맞춘 자막."
     },
-    "navLabel": "설정 항목"
+    "navLabel": "설정 항목",
+    "data": {
+      "title": "데이터",
+      "desc": "라이브러리의 작품과 추천용으로 저장된 이름. 작품을 빼도 폴더의 영상과 스캔 데이터는 지워지지 않습니다.",
+      "folder": "영상 폴더",
+      "scanned": "마지막 스캔",
+      "actions": "작업",
+      "empty": "아직 작품이 없습니다.",
+      "reveal": "Finder에서 보기",
+      "confirmTitle": "라이브러리에서 작품을 뺄까요?",
+      "confirmBody": "{title}이(가) 라이브러리에서 빠집니다. 폴더의 영상과 스캔 데이터는 그대로이며 다시 스캔하면 돌아옵니다.",
+      "warnings": "확인 필요",
+      "ok": "정상",
+      "titles": "저장된 작품명",
+      "titlesHint": "시리즈 추가에서 이름을 입력할 때 추천됩니다.",
+      "clearTitles": "모두 지우기",
+      "noTitles": "저장된 이름이 없습니다.",
+      "searchRoot": "추천 폴더 찾는 위치",
+      "searchRootHint": "파일 이름만 읽어 회차 수를 세며 영상은 열지 않습니다.",
+      "searchAgain": "다시 찾기",
+      "found": "폴더 {n}개 찾음"
+    }
   },
   "env": {
     "tool": "도구",
@@ -398,7 +419,6 @@
     "srtFolder": "SRT 폴더",
     "srtFolderEmpty": "영상 폴더 옆에 SRT가 없습니다",
     "change": "폴더 변경",
-    "pickVideo": "영상 폴더 선택",
     "saved": "저장됨",
     "title": "작품명",
     "code": "코드",
@@ -438,8 +458,17 @@
     "backToLibrary": "라이브러리로",
     "notFoundTitle": "작품을 찾을 수 없음",
     "notFoundBody": "이 작품은 더 이상 라이브러리에 없습니다. 돌아가서 다른 작품을 고르세요.",
-    "startTitle": "영상 폴더에서 시작",
-    "startBody": "회차 파일(1.mp4, 2_A.mp4…)이 있는 폴더를 고르세요. 길이와 fps를 재고 옆의 SRT 폴더를 찾습니다."
+    "changeSeries": "작품 변경",
+    "quota": "할당",
+    "pickOther": "다른 작품 선택",
+    "pick": {
+      "tableLabel": "출력할 작품 선택",
+      "episodes": "회차",
+      "opened": "마지막으로 연 시간",
+      "intro": "출력을 만들 작품을 고르세요. 최근에 연 작품이 위에 있습니다.",
+      "emptyTitle": "아직 작품이 없습니다",
+      "emptyBody": "라이브러리에서 작품을 추가한 뒤 여기서 출력을 만드세요."
+    }
   },
   "addSeries": {
     "heading": "시리즈 추가",
@@ -467,7 +496,8 @@
     "submitScan": "추가 후 스캔",
     "submitQuota": "할당 추가",
     "submitUpdate": "할당 업데이트",
-    "doneScan": "작품을 추가하고 스캔했습니다",
-    "doneQuota": "할당을 저장했습니다"
+    "doneScan": "{title} 추가됨",
+    "doneQuota": "할당을 저장했습니다",
+    "moreFolders": "기타 폴더 ({n})"
   }
 }

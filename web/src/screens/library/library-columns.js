@@ -27,7 +27,7 @@ function nameCell(row) {
   return h('div.lib-name', {}, [poster(row), h('div.lib-name__text', {}, [h('span.lib-name__title', { title: row.title }, row.title), sub])]);
 }
 
-export function libraryColumns({ scanForQuota }) {
+export function libraryColumns({ scanForQuota, open }) {
   return [
     { id: 'title', labelKey: 'library.col.series', sortable: true, class: 'is-grow', render: nameCell },
     {
@@ -44,5 +44,12 @@ export function libraryColumns({ scanForQuota }) {
     },
     { id: 'quota', labelKey: 'library.col.creative', sortable: true, align: 'end', render: (r) => (r.quota != null ? mono(`0/${r.quota}`) : dash()) },
     { id: 'scannedAt', labelKey: 'library.col.updated', sortable: true, align: 'end', class: 'is-opt', render: (r) => (r.scannedAt ? mono(formatDate(r.scannedAt, getLang())) : dash()) },
+    // Đi tiếp: hiện ở hàng đang chọn / đang rê, vẫn bấm được bằng bàn phím (Tab)
+    {
+      id: 'go', align: 'end', width: '1%', class: 'lib-go-cell',
+      render: (r) => (r.state === 'ready'
+        ? button({ labelKey: 'library.createOutput', variant: 'secondary', size: 'sm', class: 'lib-go', onClick: (e) => { e.stopPropagation(); open(r); } })
+        : ''),
+    },
   ];
 }

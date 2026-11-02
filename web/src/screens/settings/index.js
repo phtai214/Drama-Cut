@@ -7,6 +7,7 @@ import { profileSection } from './profile-section.js';
 import { outputSection } from './output-section.js';
 import { appearanceSection } from './appearance-section.js';
 import { toolsSection } from './tools-section.js';
+import { dataSection } from './data-section.js';
 
 const SAVE_STATE = {
   loading: { key: 'settings.save.loading', icon: 'LoaderCircle' },
@@ -47,6 +48,12 @@ function sectionNav(sections) {
       if (hit) mark(hit.target.id);
     }, { root, rootMargin: '0px 0px -70% 0px' });
     sections.forEach(({ id }) => { const el = document.getElementById(id); if (el) io.observe(el); });
+    // Mục cuối ngắn không bao giờ chạm dải trên: cuộn tới đáy thì coi như đang xem mục cuối
+    const onScroll = () => {
+      if (!nav.isConnected) return root.removeEventListener('scroll', onScroll);
+      if (root.scrollTop + root.clientHeight >= root.scrollHeight - 2) mark(sections.at(-1).id);
+    };
+    root.addEventListener('scroll', onScroll, { passive: true });
   });
   return nav;
 }
@@ -56,13 +63,14 @@ const SECTIONS = [
   { id: 'set-output', titleKey: 'settings.output.title', icon: 'FolderOpen', make: ({ prefs }) => outputSection(prefs) },
   { id: 'set-appearance', titleKey: 'settings.appearance.title', icon: 'Monitor', make: ({ prefs }) => appearanceSection(prefs) },
   { id: 'set-tools', titleKey: 'settings.tools.title', icon: 'Sparkles', make: (ctx) => toolsSection(ctx) },
+  { id: 'set-data', titleKey: 'settings.data.title', icon: 'Library', make: (ctx) => dataSection(ctx) },
 ];
 
-export function renderSettings({ prefs, env, settings, inspector }) {
+export function renderSettings({ prefs, env, settings, series, inspector }) {
   // Vào màn thì kiểm tra công cụ (có cache 60s phía server nên không tốn)
   env.load();
   const sections = SECTIONS.map((s) => {
-    const el = s.make({ prefs, env, inspector });
+    const el = s.make({ prefs, env, series, inspector });
     el.id = s.id;
     return el;
   });

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { withPrefs, gotoReady, ENV_MISSING, QUOTAS } from './helpers.js';
+import { withPrefs, gotoReady, ENV_MISSING, QUOTAS, GD_SERIES, JEM_SERIES } from './helpers.js';
 
 test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
@@ -31,12 +31,34 @@ test('server thật: đổi giá trị lưu xuống settings.json, reload vẫn 
 test('Cài đặt: thanh mục cuộn tới mục, chỉ tiêu dẫn sang Thư viện', async ({ page }) => {
   await withPrefs(page, { quotas: QUOTAS });
   await gotoReady(page, '#/settings');
-  await expect(page.locator('.set-nav__link')).toHaveText(['Hồ sơ', 'Xuất', 'Giao diện', 'Công cụ']);
+  await expect(page.locator('.set-nav__link')).toHaveText(['Hồ sơ', 'Xuất', 'Giao diện', 'Công cụ', 'Dữ liệu']);
   await page.locator('.set-nav__link', { hasText: 'Công cụ' }).click();
   await expect(page.locator('.set-nav__link', { hasText: 'Công cụ' })).toHaveAttribute('aria-current', 'true');
   await expect(page.locator('#set-profile')).toContainText('4 phim · 30 video');
   await page.getByRole('button', { name: 'Mở Thư viện' }).click();
   await expect(page).toHaveURL(/#\/library$/);
+});
+
+test('Cài đặt › Dữ liệu: mở Finder, bỏ phim có xác nhận, xóa tên đã lưu', async ({ page }) => {
+  const { puts, seriesPuts } = await withPrefs(page, { quotas: QUOTAS, recentTitles: ['Gold Digger', 'Bound to the Italian Don'] }, { series: [GD_SERIES, JEM_SERIES] });
+  await gotoReady(page, '#/settings');
+  await page.locator('.set-nav__link', { hasText: 'Dữ liệu' }).click();
+  const rows = page.locator('#set-data tbody tr');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText('4');
+  await rows.first().getByRole('button', { name: 'Mở trong Finder' }).click();
+  await expect.poll(() => seriesPuts.find((p) => p.sub === 'reveal')?.body).toEqual({ videoDir: GD_SERIES.videoDir });
+
+  await rows.nth(1).getByRole('button', { name: 'Bỏ khỏi Thư viện' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Bỏ phim khỏi Thư viện?' });
+  await expect(dialog).toContainText("Jared's Estranged Mate");
+  await dialog.getByRole('button', { name: 'Bỏ khỏi Thư viện' }).click();
+  await expect(dialog).toBeHidden();
+  expect(seriesPuts.find((p) => p.sub === 'remove').body).toEqual({ videoDir: JEM_SERIES.videoDir });
+  await expect(rows).toHaveCount(1);
+
+  await page.getByRole('button', { name: 'Gold Digger ×' }).click();
+  await expect.poll(() => puts.findLast((p) => p.recentTitles)?.recentTitles).toEqual(['Bound to the Italian Don']);
 });
 
 test('thiếu ffmpeg/whisper/model, Claude chưa đăng nhập: hiện lệnh cài, badge vàng, không lỗi', async ({ page }) => {

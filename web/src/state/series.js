@@ -46,8 +46,11 @@ export function createSeriesState({ api, events }) {
     saveMapping: (id, episodes) => api(`/series/${encodeURIComponent(id)}/mapping`, { method: 'PUT', body: { episodes } }),
     saveMeta: (id, patch) => api(`/series/${encodeURIComponent(id)}`, { method: 'PUT', body: patch }),
     // Folder phim gợi ý trong ~/Downloads (server giữ 30s)
-    folders: () => api('/series/folders').then((r) => r.folders),
-    remove: (videoDir) => api('/series/remove', { method: 'POST', body: { videoDir } }),
+    folders: ({ refresh = false } = {}) => api(`/series/folders${refresh ? '?refresh=1' : ''}`).then((r) => r.folders),
+    // Mở folder phim trong Finder (server chỉ nhận folder đã có trong Thư viện)
+    reveal: (videoDir) => api('/series/reveal', { method: 'POST', body: { videoDir } }),
+    // Tải lại ngay, không đợi SSE (mất kết nối thì danh sách vẫn đúng)
+    remove: (videoDir) => api('/series/remove', { method: 'POST', body: { videoDir } }).then((r) => { load(); return r; }),
     // Hộp thoại chọn folder của macOS; bấm Hủy → null
     async pickFolder(promptKey) {
       const res = await api('/system/pick-folder', { method: 'POST', body: { prompt: t(promptKey) } });

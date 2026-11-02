@@ -1,5 +1,5 @@
-// S2 · Wizard tạo output, bước 1 (Nguồn). #/wizard: chưa chọn phim → chọn folder video rồi quét.
-// #/wizard/:id: phim đã quét → folder, tên/mã/loại, thước tập, cảnh báo, bảng ghép. Bước 2–4 làm ở F05.
+// S2 · Wizard tạo output, bước 1 (Nguồn). #/wizard: chọn phim (lịch sử mới nhất trước, series-picker.js).
+// #/wizard/:id: folder, tên/mã/loại, chỉ tiêu + chia body, thước tập, cảnh báo, bảng ghép. Bước 2–4 làm ở F05.
 import { h } from '../../lib/dom.js';
 import { formatDuration, cacheUrl } from '../../lib/format.js';
 import { navigate } from '../../router.js';
@@ -16,6 +16,11 @@ import { stepBar } from './steps.js';
 import { sourcePanel } from './source-panel.js';
 import { mappingTable } from './mapping-table.js';
 import { episodeInspector } from './episode-inspector.js';
+import { renderSeriesPicker } from './series-picker.js';
+import { quotaControl } from '../library/quota-control.js';
+import { findQuota, upsertQuota } from '../library/quota-model.js';
+
+const MAX_RECENT = 50;
 
 const SUMMARY_ORDER = ['fps', 'name-mismatch', 'srt-too-long', 'no-srt', 'dup-number', 'unlabeled', 'probe-failed', 'orphan'];
 
@@ -41,8 +46,17 @@ function footer(series) {
   ]);
 }
 
+// Ghi phim vừa mở lên đầu lịch sử (trang chọn phim xếp theo đây)
+function rememberOpen(prefs, id) {
+  const rest = prefs.get().recentSeries.filter((r) => r.id !== id);
+  prefs.set({ recentSeries: [{ id, at: new Date().toISOString() }, ...rest].slice(0, MAX_RECENT) });
+}
+
 export function renderWizard(ctx, { id } = {}) {
-  const { series: state, inspector } = ctx;
+  if (!id) return renderSeriesPicker(ctx);
+  const { series: state, inspector, prefs } = ctx;
+  const seriesName = h('span.wiz-series');
+  let remembered = false;
   const body = h('div.wiz-body');
   let current = null;
   let selected = null;
@@ -70,11 +84,24 @@ export function renderWizard(ctx, { id } = {}) {
     saveMeta: (patch) => state.saveMeta(current.id, patch).then((s) => { current = s; }),
   };
 
+  function quotaSection(series) {
+    const q = findQuota(prefs.get().quotas, { seriesId: series.id, title: series.title });
+    return h('div.wiz-quota', {}, quotaControl(q?.target ?? null, (n) => {
+      prefs.set({ quotas: upsertQuota(prefs.get().quotas, { title: q?.title ?? series.title, target: n, seriesId: series.id }) });
+    }, { titleKey: 'wizard.quota' }));
+  }
+
   function show(series) {
     current = series;
+    seriesName.textContent = series.title;
+    if (!remembered) {
+      remembered = true;
+      rememberOpen(prefs, series.id);
+    }
     table.set(series);
     body.replaceChildren(
       sourcePanel(series, on),
+      quotaSection(series),
       h('section.wiz-section', {}, [
         h('div.wiz-section__head', {}, [i18nText('library.insp.durations', 'h2'), h('span.mono', {}, formatDuration(series.episodes.reduce((s, e) => s + (e.dur ?? 0), 0)))]),
         episodeRuler({ episodes: series.episodes, thumbUrl: (ep) => cacheUrl(series.videoDir, ep.thumb) }),
@@ -95,27 +122,27 @@ export function renderWizard(ctx, { id } = {}) {
       show(await state.detail(id));
     } catch (err) {
       if (err.code !== 'SERIES_NOT_FOUND') return failToast(err);
-      body.replaceChildren(emptyState({ illustration: 'missing', titleKey: 'wizard.notFoundTitle', bodyKey: 'wizard.notFoundBody', actionKey: 'wizard.backToLibrary', onAction: () => navigate('library') }));
+      body.replaceChildren(emptyState({ illustration: 'missing', titleKey: 'wizard.notFoundTitle', bodyKey: 'wizard.notFoundBody', actionKey: 'wizard.pickOther', onAction: () => navigate('wizard') }));
     }
   }
 
   const el = h('div.sheet.wizard', {}, [
-    h('header.sheet__head', {}, [i18nText('screens.wizard.title', 'h1', { class: 'sheet__title' })]),
+    h('header.sheet__head', {}, [
+      i18nText('screens.wizard.title', 'h1', { class: 'sheet__title' }),
+      seriesName,
+      button({ labelKey: 'wizard.changeSeries', icon: 'ArrowUpDown', size: 'sm', variant: 'ghost', class: 'wiz-switch', onClick: () => navigate('wizard') }),
+    ]),
     stepBar('source'),
     scanStrip(state),
     body,
   ]);
 
-  if (id) {
-    body.replaceChildren(skeleton({ rows: 6 }));
-    load();
-    // Thumbnail làm xong / tab khác sửa map → tải lại phim đang mở
-    const off = state.onChange((d) => {
-      if (!el.isConnected) return off();
-      if (d.id === id) load();
-    });
-  } else {
-    body.replaceChildren(sourcePanel(null, on), emptyState({ illustration: 'library', titleKey: 'wizard.startTitle', bodyKey: 'wizard.startBody' }));
-  }
+  body.replaceChildren(skeleton({ rows: 6 }));
+  load();
+  // Thumbnail làm xong / tab khác sửa map → tải lại phim đang mở
+  const off = state.onChange((d) => {
+    if (!el.isConnected) return off();
+    if (d.id === id) load();
+  });
   return el;
 }

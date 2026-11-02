@@ -1,6 +1,6 @@
 // F04: Thư viện + Wizard bước 1 với dữ liệu quét thật của Gold Digger (server giả theo trang)
 import { test, expect } from '@playwright/test';
-import { withPrefs, gotoReady, QUOTAS, GD_SERIES } from './helpers.js';
+import { withPrefs, gotoReady, QUOTAS, GD_SERIES, JEM_SERIES } from './helpers.js';
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -19,7 +19,7 @@ test('Thư viện: phim đã quét + chỉ tiêu chưa có folder, Inspector có
   const insp = page.locator('.lib-insp');
   await expect(insp.locator('.ruler__seg')).toHaveCount(35);
   await expect(insp.locator('.ruler__seg.is-branch')).toHaveCount(1);
-  await expect(insp.locator('.ruler__mark-label')).toHaveText('24 fps →');
+  await expect(insp.locator('.ruler__run-label')).toHaveText('E1–E5 · 23.976 fps');
   await expect(insp.locator('.item')).toContainText(['E1–E5: 23.976 fps, khác 24 fps', 'E2.1: 2_A.mp4 → 2_2.srt, tên SRT lệch']);
 
   // Chọn hàng chỉ tiêu bằng phím ↓ → Inspector đổi sang "Quét folder"
@@ -84,6 +84,34 @@ test('Thêm series: gõ "gd" → Enter chọn folder gợi ý → 6 video → th
   await expect.poll(() => puts.findLast((p) => p.quotas)).toMatchObject({ quotas: [{ title: 'Gold Digger', target: 6, seriesId: 'gd' }], recentTitles: ['Gold Digger'] });
   await expect(page.locator('.dt tbody tr[aria-selected="true"]')).toContainText('Gold Digger');
   await expect(page.locator('.lib-insp .lib-quota__input')).toHaveValue('6');
+  // Toast có nút đi tiếp: mở Tạo output đúng phim, bước 1 hiện chỉ tiêu + chia body
+  await page.locator('.toast').getByRole('button', { name: 'Tạo output' }).click();
+  await expect(page).toHaveURL(/#\/wizard\/gd$/);
+  await expect(page.locator('.wiz-quota .lib-quota__input')).toHaveValue('6');
+  await expect(page.locator('.wiz-quota')).toContainText('2 body: B1 3:00–3:30 cho 3 video');
+});
+
+test('Tạo output ở thanh bên: danh sách phim, mở gần nhất trên cùng; đổi phim; nút trên hàng Thư viện', async ({ page }) => {
+  await withPrefs(page, { quotas: QUOTAS, recentSeries: [{ id: 'jem', at: '2026-11-01T08:00:00.000Z' }, { id: 'gd', at: '2026-10-31T08:00:00.000Z' }] }, { series: [GD_SERIES, JEM_SERIES] });
+  await gotoReady(page, '#/library');
+  await page.getByRole('link', { name: /Tạo output/ }).click();
+  await expect(page).toHaveURL(/#\/wizard$/);
+  const rows = page.locator('.dt tbody tr[data-key]');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText("Jared's Estranged Mate");
+  await expect(page.getByRole('button', { name: 'Thêm series' })).toHaveCount(0);
+  await rows.nth(1).click();
+  await expect(page).toHaveURL(/#\/wizard\/gd$/);
+  await expect(page.locator('.wiz-series')).toHaveText('Mistaken for a Gold Digger');
+
+  // Mở xong thì phim này lên đầu lịch sử
+  await page.getByRole('button', { name: 'Đổi phim' }).click();
+  await expect(rows.first()).toContainText('Mistaken for a Gold Digger');
+
+  // Thư viện: double click vẫn mở; nút Tạo output trên hàng cũng mở
+  await page.goto('/#/library');
+  await page.locator('tr', { hasText: "Jared's Estranged Mate" }).first().getByRole('button', { name: 'Tạo output' }).click();
+  await expect(page).toHaveURL(/#\/wizard\/jem$/);
 });
 
 test('Thêm series: tên mới không có folder → chỉ lưu chỉ tiêu; tên đã dùng hiện lại trong gợi ý', async ({ page }) => {

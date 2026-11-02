@@ -5,6 +5,8 @@ import { applyWarnings } from '../../server/src/services/scan/warnings.js';
 
 // Gold Digger quét thật ngày 02/11/2026 (fixtures/gd/series.json + thumbs/), 2_B đánh dấu nhánh phụ
 export const GD_SERIES = JSON.parse(fs.readFileSync('fixtures/gd/series.json', 'utf8'));
+// Phim thứ hai cho trang chọn phim: 3 tập đầu của Gold Digger dưới tên Jared (chỉ để có hai hàng)
+export const JEM_SERIES = { ...structuredClone(GD_SERIES), id: 'jem', title: "Jared's Estranged Mate", code: 'JEM', kind: 'supplied', videoDir: "/Users/trace/Downloads/6.🟢Jared's Estranged Mate/video", episodes: structuredClone(GD_SERIES.episodes.slice(7, 12)), scannedAt: '2026-11-03T02:10:00.000Z' };
 const THUMBS = 'fixtures/gd/thumbs';
 
 // Kết quả env-check cố định (đường dẫn thật của máy này) để ảnh chụp ổn định trên mọi máy
@@ -123,6 +125,16 @@ async function mockSeries(page, list, folders) {
     const req = route.request();
     const [id, sub] = new URL(req.url()).pathname.split('/').slice(3);
     if (id === 'folders') return route.fulfill({ json: { folders } });
+    if (id === 'reveal') {
+      puts.push({ sub: 'reveal', body: req.postDataJSON() });
+      return route.fulfill({ json: { ok: true } });
+    }
+    if (id === 'remove') {
+      const { videoDir } = req.postDataJSON();
+      puts.push({ sub: 'remove', body: { videoDir } });
+      data.splice(data.findIndex((x) => x.videoDir === videoDir), 1);
+      return route.fulfill({ json: { ok: true } });
+    }
     if (id === 'scan') {
       // Quét giả: folder Gold Digger trả dữ liệu thật, folder khác thành phim mới 3 tập
       const { videoDir } = req.postDataJSON();

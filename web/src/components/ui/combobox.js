@@ -36,9 +36,19 @@ export function combobox({ labelKey, placeholderKey, value = '', search, onPick,
     el?.scrollIntoView({ block: 'nearest' });
   }
 
+  // Trong modal: danh sách không được che chân hộp thoại (nút Thêm), cao tối đa tới sát mép trên của chân
+  const MAX_H = 320;
+  const MIN_H = 132;
+  function fit() {
+    const foot = input.closest('dialog')?.querySelector('.modal__foot');
+    const room = foot ? foot.getBoundingClientRect().top - input.getBoundingClientRect().bottom - 12 : MAX_H;
+    list.style.maxHeight = `${Math.max(MIN_H, Math.min(MAX_H, room))}px`;
+  }
+
   function open(isOpen) {
     list.hidden = !isOpen;
     input.setAttribute('aria-expanded', String(isOpen));
+    if (isOpen) fit();
   }
 
   function render() {
@@ -57,7 +67,7 @@ export function combobox({ labelKey, placeholderKey, value = '', search, onPick,
         group = it.groupKey;
         nodes.push(i18nText(group, 'div', { class: 'combo__group', role: 'presentation' }));
       }
-      nodes.push(h('div.combo__option', {
+      nodes.push(h(`div.combo__option${it.expand ? '.is-more' : ''}`, {
         id: optionId(i), role: 'option', 'aria-selected': 'false',
         // mousedown thay cho click: chặn ô mất focus trước khi kịp lấy
         onmousedown: (e) => { e.preventDefault(); pick(i); },
@@ -75,6 +85,12 @@ export function combobox({ labelKey, placeholderKey, value = '', search, onPick,
   function pick(i) {
     const it = items[i];
     if (!it) return;
+    // Dòng mở rộng ("Folder khác (5)"): không lấy làm giá trị, chỉ vẽ lại danh sách đầy đủ
+    if (it.expand) {
+      onPick(it);
+      render();
+      return;
+    }
     input.value = it.title;
     open(false);
     onPick(it);

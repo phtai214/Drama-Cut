@@ -301,3 +301,71 @@
     color: var(--accent);
   }
 }
+
+// Nút "Tạo output" trên từng hàng: hiện khi hàng đang chọn / rê chuột / có focus bên trong
+.lib-go-cell {
+  padding-left: 0;
+}
+
+.lib-go {
+  opacity: 0;
+  transition: opacity var(--d-fast) var(--ease-out);
+
+  tr:hover &,
+  tr[aria-selected='true'] &,
+  &:focus-visible {
+    opacity: 1;
+  }
+}
+
+// Tạo output: tên phim cạnh tiêu đề + nút đổi phim; chỉ tiêu dạng hàng gọn
+.wiz-series {
+  overflow: hidden;
+  font-size: var(--fs-16);
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &::before {
+    content: '· ';
+  }
+
+  &:empty {
+    display: none;
+  }
+}
+
+.wiz-switch {
+  margin-left: auto;
+}
+
+.wiz-quota .quota-ctl {
+  display: grid;
+  grid-template-columns: 136px auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-3);
+  padding-bottom: var(--sp-4);
+  border-bottom: 1px solid var(--line);
+
+  .lib-insp__section-head {
+    font-size: var(--fs-13);
+  }
+
+  .lib-quota__made {
+    display: none;
+  }
+
+  .lib-insp__rule {
+    font-size: var(--fs-13);
+  }
+}
+
+.pick-ago {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.pick-go {
+  color: var(--text-2);
+}

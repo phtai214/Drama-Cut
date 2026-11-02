@@ -436,6 +436,17 @@
   }
 }
 
+// Bảng Dữ liệu ở vùng hẹp: bỏ cột số tập + ngày quét (đã có ở Thư viện), đường dẫn ngắn lại
+@container (width < 760px) {
+  .set-data .is-opt {
+    display: none;
+  }
+
+  .set-data .set-data__path {
+    max-width: 160px;
+  }
+}
+
 // Mỗi mục cuộn tới thì chừa khoảng trên
 .settings__body > .set-section {
   scroll-margin-top: var(--sp-5);
@@ -488,5 +499,91 @@
   [aria-pressed='true'] > & {
     border-color: var(--accent);
     background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 10px no-repeat;
+  }
+}
+
+// Dữ liệu: bảng phim trong Thư viện + tên đã lưu
+.set-data {
+  td {
+    height: var(--row-h);
+    font-size: var(--fs-13);
+  }
+
+  th:first-child,
+  td:first-child {
+    padding-left: 0;
+  }
+
+  td.is-num {
+    color: var(--text-2);
+  }
+}
+
+.set-data__title {
+  display: block;
+  font-weight: var(--fw-medium);
+}
+
+.set-data__code {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.set-data__path {
+  display: block;
+  max-width: 220px;
+  overflow: hidden;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.set-data__actions {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.set-data__root {
+  font-size: var(--fs-13);
+}
+
+.set-titles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.set-title-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: 28px;
+  padding: 0 var(--sp-1) 0 var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  font-size: var(--fs-13);
+}
+
+.set-title-chip__x {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 20px;
+  block-size: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--line);
+    color: var(--text);
+  }
+
+  svg.lucide {
+    width: 12px;
+    height: 12px;
   }
 }
