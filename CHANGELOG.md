@@ -11,7 +11,13 @@
 - **Thêm series bằng hộp thoại** ngay trong Thư viện (nút hoặc phím N): gõ vài chữ ("gd", "italian") là ra folder phim có trong Downloads kèm số tập và folder SRT, cùng các tên đã dùng; chọn số video 4 / 6 / 10, xem luôn luật chia body; bấm Thêm & quét là xong, không phải sang trang khác.
 - Chỉ tiêu sửa ngay trong Thư viện (Inspector), menu "…" cho mở bảng ghép, quét lại, xóa chỉ tiêu, bỏ khỏi Thư viện.
 - Cài đặt gọn hơn: thanh mục bên trái, bỏ bảng chỉ tiêu và mục Dữ liệu (đã chuyển sang Thư viện), định dạng xuất thành một hàng nút bật/tắt.
-- Test: 224 unit test, 234 test Playwright (thêm `library.spec.js`, ảnh Thư viện / Wizard / hộp thoại Thêm series).
+- **Tạo output ở thanh bên** mở danh sách phim để chọn, phim mở gần nhất ở trên cùng; trong trang có nút Đổi phim và dòng Chỉ tiêu kèm cách chia body (lấy từ lúc thêm phim).
+- Thư viện: nút **Tạo output** trên từng hàng; thêm phim xong bấm luôn "Tạo output" trong thông báo.
+- Thước thời lượng tập gọn hơn: chỉ đánh dấu tập lệch fps (vd. "E9 · 50 fps"), không còn nhãn đè nhau.
+- Gợi ý tên phim không che nút Thêm; folder tư liệu không có SRT gom vào "Folder khác".
+- Cài đặt › **Dữ liệu** trở lại: mở folder trong Finder, quét lại, bỏ phim (có hỏi lại), quản lý tên đã lưu.
+- Chọn nhầm folder cha của phim thì tool tự quét folder con chứa các tập.
+- Test: 227 unit test, 272 test Playwright.
 
 ## F03b · Xuất Premiere XML + chọn định dạng (02/11/2026)
 - Builder xuất **Premiere XML** (FCP7 xmeml v4) cho mỗi body và creative, giống từng byte bản Python mới (trừ `<uuid>`). EDL giữ làm tùy chọn, ra đúng như bản cũ.

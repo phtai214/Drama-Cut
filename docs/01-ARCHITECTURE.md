@@ -107,11 +107,12 @@ dramacut-studio/
 | GET/PUT | /api/settings | editor name, ngôn ngữ, theme, display mode, density, nextExportId mặc định |
 | GET | /api/series | danh sách phim đã biết (đọc settings.knownSeries) |
 | GET | /api/series/folders | gợi ý folder phim trong ~/Downloads (sâu 2 cấp, ≥3 file tên theo số tập, chỉ đọc tên file; giữ 30s, `?refresh=1`) cho hộp thoại Thêm series |
-| POST | /api/series/scan | {videoDir, srtDir?} → series.json (map tập, mismatch); thiếu srtDir thì tự tìm folder SRT cạnh bên; thêm vào knownSeries; thumbnail chạy nền (SSE series-thumbs) |
+| POST | /api/series/scan | {videoDir, srtDir?} → series.json (map tập, mismatch); chọn nhầm folder cha thì quét folder con có tập; thiếu srtDir thì tự tìm folder SRT cạnh bên; thêm vào knownSeries; thumbnail chạy nền (SSE series-thumbs) |
 | GET | /api/series/:id | series + trạng thái phân tích từng tập |
 | PUT | /api/series/:id | sửa tên, mã, loại (original/supplied); id không đổi |
 | PUT | /api/series/:id/mapping | sửa map tập ↔ file ↔ srt |
 | POST | /api/series/remove | {videoDir} bỏ khỏi knownSeries (không xóa file) |
+| POST | /api/series/reveal | {videoDir} mở folder phim trong Finder, chỉ folder có trong knownSeries |
 | POST | /api/jobs | tạo job từ wizard → trả jobId, đưa vào hàng đợi |
 | GET | /api/jobs/:id | trạng thái |
 | POST | /api/jobs/:id/cancel · /retry | |

@@ -97,9 +97,16 @@
   - Chỉ tiêu chuyển về Thư viện: sửa tại chỗ trong Inspector, menu "…" (`ui/dropdown-menu.js`): mở bảng ghép, quét lại, xóa chỉ tiêu, bỏ khỏi Thư viện. Hàng chỉ tiêu "Quét folder" mở hộp thoại với tên + số + folder trùng tên chọn sẵn.
   - Cài đặt gọn: thanh mục trái (thành tab ngang khi hẹp), Hồ sơ chỉ còn tên editor + lối tắt chỉ tiêu, bỏ bảng chỉ tiêu và mục Dữ liệu, định dạng xuất thành nhóm nút bật/tắt một hàng. Phần Xuất giữ ở Cài đặt làm mặc định (user chốt 03/11/2026).
   - Component mới: `ui/modal.js` (dialog gốc), `ui/combobox.js`, `ui/dropdown-menu.js`.
+- **Bổ sung lần 2 (03/11/2026):**
+  - Tạo output từ thanh bên (`#/wizard`) là trang chọn phim (`screens/wizard/series-picker.js`): phim mở gần nhất lên đầu (`settings.recentSeries`), tìm theo tên/mã, không có nút Thêm series. Bước 1 có tên phim + "Đổi phim" và dòng **Chỉ tiêu** sửa được kèm luật chia body (`library/quota-control.js` dùng chung với Inspector).
+  - Thư viện: nút "Tạo output" trên từng hàng (double click giữ nguyên); toast thêm phim có nút "Tạo output" (`toast({ action })`).
+  - Thước tập gọn: chỉ đánh dấu đoạn lệch fps so với số đông bằng vạch vàng mảnh + nhãn "E9 · 50 fps", nhãn gần nhau chỉ giữ một (`fpsRuns`).
+  - Gợi ý Thêm series: danh sách không che nút ở chân hộp thoại; chưa gõ gì thì folder không có SRT gom vào "Folder khác (n)".
+  - Cài đặt › **Dữ liệu** trở lại: bảng phim (Mở Finder qua `POST /api/series/reveal`, Quét lại, Bỏ có hộp xác nhận), tên đã lưu, nơi tìm gợi ý + Tìm lại.
+  - Quét: chọn nhầm folder cha (vd. `6.🟢Jared's Estranged Mate`) thì tự quét folder con chứa tập (`episodeDir`). Thư viện thật của Trace còn một mục Jared trỏ vào folder cha (1 tập, id `jem`, chỉ tiêu đang gắn vào mục này): bỏ ở Cài đặt › Dữ liệu rồi sửa chỉ tiêu ở mục `…/video`.
 
 ## F04 · cách kiểm tra
-- `npm test` (224 unit test: thêm `scan`, `series-route`, `probe-sheets`, `folder-suggest`, `web/test/library`, `web/test/add-series`), `npm run lint`, `npm run e2e` (234 test: `library.spec.js` (gồm hộp thoại Thêm series) + ảnh `add-series-*-suggest/filled`, `shell-*` (Thư viện có dữ liệu), `wizard-*`, `library-empty-*`, `library-hover-*`, `wizard-episode-*` ở `web/test-results/shots/`).
+- `npm test` (227 unit test: thêm `scan`, `series-route`, `probe-sheets`, `folder-suggest`, `web/test/library`, `web/test/add-series`), `npm run lint`, `npm run e2e` (272 test, thêm ảnh `pick-*` (trang chọn phim); `library.spec.js` (gồm hộp thoại Thêm series) + ảnh `add-series-*-suggest/filled`, `shell-*` (Thư viện có dữ liệu), `wizard-*`, `library-empty-*`, `library-hover-*`, `wizard-episode-*` ở `web/test-results/shots/`).
 - **Folder thật (02/11/2026):** quét `~/Downloads/4. 🟢[실사]Mistaken for a Gold Digger/Video(영상)` mất 0,9s: 35 tập, SRT tự tìm ở `Subtitle(자막[srt])`, ghép đúng 2_↔2_0, 2_A↔2_2, 2_B↔2_1; E1–E5 báo 23.976 fps (số đông 24); 35 thumbnail + poster trong `.dramacut/thumbs/`; `story-bible.md` có sẵn không bị đụng. id của phim là `mgd` (mã đoán MGD lúc quét đầu, đã đổi mã thành GD; id giữ nguyên).
 - Tự kiểm: `npm run dev` → `#/library` → "Thêm series" → chọn folder video → bảng ghép; sửa SRT/nhánh phụ rồi reload vẫn còn.
 
