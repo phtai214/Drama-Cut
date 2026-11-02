@@ -120,3 +120,31 @@ for (const theme of ['light', 'dark']) {
     });
   }
 }
+
+// Hộp thoại Thêm series: danh sách gợi ý đang mở (gõ "i") và sau khi chọn (folder + luật body)
+for (const width of WIDTHS) {
+  for (const theme of ['light', 'dark']) {
+    for (const lang of ['vi', 'ko', 'en']) {
+      const name = `add-series-${width}-${theme}-${lang}`;
+      test(name, async ({ page }) => {
+        await page.setViewportSize({ width, height: HEIGHT[width] });
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await withPrefs(page, { theme, lang, quotas: QUOTAS, recentTitles: ["Dragon Girl's New Choice"] }, { series: [GD_SERIES] });
+        await gotoReady(page, '#/library');
+        await settle(page, 'shell');
+        await page.keyboard.press('n');
+        const combo = page.getByRole('combobox');
+        await combo.pressSequentially('i');
+        await page.locator('.combo__option').nth(1).waitFor();
+        expect(await overflowReport(page)).toEqual([]);
+        await page.screenshot({ path: `web/test-results/shots/${name}-suggest.png` });
+        await combo.fill('');
+        await combo.pressSequentially('italian');
+        await combo.press('Enter');
+        await page.locator('.modal .segmented__item', { hasText: '10' }).click();
+        await page.waitForTimeout(250); // đợi chuyển màu của nút chọn (100ms khi giảm chuyển động)
+        await page.screenshot({ path: `web/test-results/shots/${name}-filled.png` });
+      });
+    }
+  }
+}

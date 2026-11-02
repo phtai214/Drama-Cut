@@ -56,12 +56,79 @@ test('Thư viện: lọc có số đếm, tìm, xóa lọc, sắp xếp theo c�
   await expect(rows.first()).toContainText('Mistaken for a Gold Digger');
 });
 
-test('Thư viện trống: mời thêm series, nút mở Wizard', async ({ page }) => {
-  await withPrefs(page, {});
+test('Thêm series: gõ "gd" → Enter chọn folder gợi ý → 6 video → thêm & quét, không rời Thư viện', async ({ page }) => {
+  const { puts, seriesPuts } = await withPrefs(page, {});
   await gotoReady(page, '#/library');
   await page.getByRole('button', { name: 'Thêm series' }).click();
-  await expect(page).toHaveURL(/#\/wizard$/);
-  await expect(page.getByRole('button', { name: 'Chọn folder video' })).toBeVisible();
+  const dialog = page.getByRole('dialog', { name: 'Thêm series' });
+  const name = dialog.getByRole('combobox', { name: 'Tên phim' });
+  await expect(name).toBeFocused();
+  await name.pressSequentially('gd');
+  await expect(dialog.getByRole('option').first()).toContainText('Gold Digger');
+  await expect(dialog.getByRole('option')).toHaveCount(1);
+  await name.press('Enter');
+  await expect(name).toHaveValue('Gold Digger');
+  await expect(dialog.locator('.add-folder')).toContainText('35 tập');
+  // Đường dẫn macOS lưu chữ Hàn dạng NFD nên chỉ so phần ASCII
+  await expect(dialog.locator('.add-folder')).toContainText('SRT: Subtitle(');
+  await expect(dialog.getByLabel('Mã')).toHaveValue('GD');
+
+  await dialog.getByRole('radio', { name: '6' }).click();
+  await expect(dialog.locator('.add-count__rule')).toHaveText('2 body: B1 3:00–3:30 cho 3 video · B2 6:15–6:45 cho 3 video');
+  await dialog.getByRole('button', { name: 'Thêm & quét' }).click();
+
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/#\/library$/);
+  expect(seriesPuts[0]).toEqual({ sub: 'scan', body: { videoDir: GD_SERIES.videoDir } });
+  expect(seriesPuts[1]).toMatchObject({ id: 'gd', sub: 'meta', body: { title: 'Gold Digger', code: 'GD', kind: 'original' } });
+  await expect.poll(() => puts.findLast((p) => p.quotas)).toMatchObject({ quotas: [{ title: 'Gold Digger', target: 6, seriesId: 'gd' }], recentTitles: ['Gold Digger'] });
+  await expect(page.locator('.dt tbody tr[aria-selected="true"]')).toContainText('Gold Digger');
+  await expect(page.locator('.lib-insp .lib-quota__input')).toHaveValue('6');
+});
+
+test('Thêm series: tên mới không có folder → chỉ lưu chỉ tiêu; tên đã dùng hiện lại trong gợi ý', async ({ page }) => {
+  const { puts } = await withPrefs(page, { recentTitles: ['Dragon Girl\'s New Choice'] });
+  await gotoReady(page, '#/library');
+  await page.keyboard.press('n');
+  const dialog = page.getByRole('dialog', { name: 'Thêm series' });
+  const name = dialog.getByRole('combobox', { name: 'Tên phim' });
+  await name.pressSequentially('drag');
+  await expect(dialog.getByRole('option')).toHaveText(['Dragon Girl\'s New Choice']);
+  await expect(dialog.locator('.combo__group')).toHaveText(['Đã dùng']);
+  await name.fill('Phim lead mới');
+  await dialog.getByRole('spinbutton').fill('10');
+  await dialog.getByRole('button', { name: 'Thêm chỉ tiêu' }).click();
+  await expect(dialog).toBeHidden();
+  await expect.poll(() => puts.findLast((p) => p.quotas)?.quotas).toEqual([{ title: 'Phim lead mới', target: 10 }]);
+  await expect(page.locator('.dt tbody tr[aria-selected="true"]')).toContainText('Chưa chọn folder video');
+});
+
+test('Hàng chỉ tiêu chưa có folder: Quét folder mở hộp thoại với tên, số và folder trùng tên chọn sẵn', async ({ page }) => {
+  await withPrefs(page, { quotas: QUOTAS });
+  await gotoReady(page, '#/library');
+  await page.locator('tr', { hasText: 'Jared' }).getByRole('button', { name: 'Quét folder' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Thêm series' });
+  await expect(dialog.getByRole('combobox', { name: 'Tên phim' })).toHaveValue("Jared's Estranged Mate");
+  await expect(dialog.getByRole('spinbutton')).toHaveValue('6');
+  await expect(dialog.locator('.add-folder')).toContainText('40 tập');
+  await expect(dialog.locator('.add-notice')).toContainText('đã có chỉ tiêu 6 video');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});
+
+test('Inspector: sửa chỉ tiêu tại chỗ, menu … xóa chỉ tiêu', async ({ page }) => {
+  const { puts } = await withPrefs(page, { quotas: QUOTAS }, { series: [GD_SERIES] });
+  await gotoReady(page, '#/library');
+  const input = page.locator('.lib-insp .lib-quota__input');
+  await expect(input).toHaveValue('4');
+  await input.fill('5');
+  await expect(page.locator('.lib-insp__rule')).toContainText('2 body');
+  await input.press('Enter');
+  await expect.poll(() => puts.findLast((p) => p.quotas)?.quotas[0]).toEqual({ title: 'Mistaken for a Gold Digger', target: 5, seriesId: 'gd' });
+  await page.locator('.lib-insp').getByRole('button', { name: 'Thao tác khác' }).click();
+  await page.getByRole('menuitem', { name: 'Xóa chỉ tiêu' }).click();
+  await expect.poll(() => puts.findLast((p) => p.quotas)?.quotas.length).toBe(3);
 });
 
 test('Wizard bước 1: bảng ghép đúng, ô cảnh báo, sửa SRT và nhánh phụ gửi lên server', async ({ page }) => {

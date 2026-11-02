@@ -7,7 +7,6 @@ import { profileSection } from './profile-section.js';
 import { outputSection } from './output-section.js';
 import { appearanceSection } from './appearance-section.js';
 import { toolsSection } from './tools-section.js';
-import { dataSection } from './data-section.js';
 
 const SAVE_STATE = {
   loading: { key: 'settings.save.loading', icon: 'LoaderCircle' },
@@ -26,17 +25,49 @@ function saveStatus(settings) {
   return el;
 }
 
-export function renderSettings({ prefs, env, settings, series, inspector }) {
+// Thanh mục bên trái (shadcn Tabs dọc kiểu trang Cài đặt): bấm để cuộn tới mục, cuộn tới đâu mục đó sáng
+function sectionNav(sections) {
+  const links = sections.map(({ id, titleKey, icon: name }) => h('a.set-nav__link', {
+    href: `#${id}`,
+    dataset: { target: id },
+    onclick: (e) => {
+      e.preventDefault();
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+  }, [icon(name), i18nText(titleKey)]));
+  const nav = h('nav.set-nav', { dataset: { i18nAttr: 'aria-label:settings.navLabel' } }, links);
+  const mark = (id) => links.forEach((a) => a.setAttribute('aria-current', String(a.dataset.target === id)));
+  mark(sections[0].id);
+  // Mục nằm trong dải trên của vùng làm việc là mục đang xem
+  requestAnimationFrame(() => {
+    const root = nav.closest('.shell__main');
+    if (!root) return;
+    const io = new IntersectionObserver((entries) => {
+      const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+      if (hit) mark(hit.target.id);
+    }, { root, rootMargin: '0px 0px -70% 0px' });
+    sections.forEach(({ id }) => { const el = document.getElementById(id); if (el) io.observe(el); });
+  });
+  return nav;
+}
+
+const SECTIONS = [
+  { id: 'set-profile', titleKey: 'settings.profile.title', icon: 'Settings', make: ({ prefs }) => profileSection(prefs) },
+  { id: 'set-output', titleKey: 'settings.output.title', icon: 'FolderOpen', make: ({ prefs }) => outputSection(prefs) },
+  { id: 'set-appearance', titleKey: 'settings.appearance.title', icon: 'Monitor', make: ({ prefs }) => appearanceSection(prefs) },
+  { id: 'set-tools', titleKey: 'settings.tools.title', icon: 'Sparkles', make: (ctx) => toolsSection(ctx) },
+];
+
+export function renderSettings({ prefs, env, settings, inspector }) {
   // Vào màn thì kiểm tra công cụ (có cache 60s phía server nên không tốn)
   env.load();
+  const sections = SECTIONS.map((s) => {
+    const el = s.make({ prefs, env, inspector });
+    el.id = s.id;
+    return el;
+  });
   return h('div.sheet.settings', {}, [
     h('header.sheet__head', {}, [i18nText('screens.settings.title', 'h1', { class: 'sheet__title' }), saveStatus(settings)]),
-    h('div.settings__body', {}, [
-      profileSection(prefs),
-      outputSection(prefs),
-      appearanceSection(prefs),
-      toolsSection({ prefs, env, inspector }),
-      dataSection(series),
-    ]),
+    h('div.settings__layout', {}, [sectionNav(SECTIONS), h('div.settings__body', {}, sections)]),
   ]);
 }

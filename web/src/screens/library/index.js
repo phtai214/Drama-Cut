@@ -14,7 +14,10 @@ import { i18nText } from '../../components/ui/text.js';
 import { libraryRows, filterRows, sortRows, facetCounts } from './library-model.js';
 import { libraryColumns } from './library-columns.js';
 import { seriesInspector, quotaInspector, missingInspector } from './library-inspector.js';
-import { withButton, pickAndScan, linkQuota, failToast } from './series-actions.js';
+import { onShortcut } from '../../lib/shortcuts.js';
+import { withButton, failToast } from './series-actions.js';
+import { openAddSeries } from './add-series-dialog.js';
+import { upsertQuota, removeQuota, findQuota } from './quota-model.js';
 import { scanStrip } from './scan-strip.js';
 
 // Giữ lựa chọn khi quay lại màn (router dựng lại DOM mỗi lần)
@@ -34,13 +37,27 @@ export function renderLibrary(ctx) {
       toast({ messageKey: 'library.rescanned', tone: 'ok' });
     }),
     remove: (row) => series.remove(row.videoDir).then(() => toast({ messageKey: 'library.removed', tone: 'ok' }), failToast),
-    async scanForQuota(row, btn) {
-      const scanned = await pickAndScan(series, btn);
-      if (!scanned) return;
-      await linkQuota(ctx, row.quotaTitle, scanned);
-      navigate('wizard', { id: scanned.id });
+    // Hàng chỉ tiêu chưa có folder: mở hộp thoại với tên + số có sẵn, folder trùng tên được chọn sẵn
+    scanForQuota: (row) => openAddSeries(ctx, { title: row.title, target: row.quota }, select),
+    setQuota(row, target) {
+      const quotas = prefs.get().quotas;
+      const title = findQuota(quotas, { seriesId: row.id, title: row.quotaTitle ?? row.title })?.title ?? row.title;
+      prefs.set({ quotas: upsertQuota(quotas, { title, target, seriesId: row.id ?? null }) });
+    },
+    removeQuota(row) {
+      const quotas = prefs.get().quotas;
+      const q = findQuota(quotas, { seriesId: row.id, title: row.quotaTitle ?? row.title });
+      if (q) prefs.set({ quotas: removeQuota(quotas, q) });
     },
   };
+
+  const select = (key) => {
+    memory.selected = key;
+    render();
+  };
+  const addSeries = () => openAddSeries(ctx, {}, select);
+  // Phím N mở hộp thoại khi đang ở Thư viện (⌘N là của trình duyệt)
+  onShortcut('n', () => el.isConnected && !document.querySelector('dialog[open]') && addSeries());
 
   const posterOf = (row) => (row?.poster ? cacheUrl(row.videoDir, row.poster) : null);
 
@@ -88,7 +105,7 @@ export function renderLibrary(ctx) {
   const flagFilter = facetedFilter({ labelKey: 'library.filter.state', options: ['needsQuota', 'warnings', 'unscanned'].map((v) => ({ value: v, labelKey: `library.filter.${v}` })), onChange: (v) => { filters.flags = v; render(); } });
   const toolbar = tableToolbar({
     start: [search, kindFilter, flagFilter],
-    end: [button({ labelKey: 'library.addSeries', variant: 'primary', icon: 'Plus', onClick: () => navigate('wizard') })],
+    end: [button({ labelKey: 'library.addSeries', variant: 'primary', icon: 'Plus', onClick: addSeries })],
     onReset: () => {
       filters.query = memory.query = '';
       search.input.value = '';
@@ -116,7 +133,7 @@ export function renderLibrary(ctx) {
     if (!list) return body.replaceChildren(loading ? skeleton({ rows: 4 }) : '');
     if (!all.length) {
       toolbar.hidden = true;
-      return body.replaceChildren(emptyState({ illustration: 'library', titleKey: 'library.emptyTitle', bodyKey: 'library.emptyBody', actionKey: 'library.addSeries', actionIcon: 'Plus', onAction: () => navigate('wizard') }));
+      return body.replaceChildren(emptyState({ illustration: 'library', titleKey: 'library.emptyTitle', bodyKey: 'library.emptyBody', actionKey: 'library.addSeries', actionIcon: 'Plus', onAction: addSeries }));
     }
     toolbar.hidden = false;
     rows = sortRows(filterRows(all, filters), memory.sort);

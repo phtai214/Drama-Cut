@@ -171,18 +171,14 @@
     },
     "profile": {
       "title": "프로필",
-      "desc": "내보내기 파일명에 쓰이는 이름과 작품별 할당량.",
+      "desc": "내보내기 파일 이름에 들어가는 이름.",
       "editor": "에디터 이름",
       "editorHint": "내보낸 영상 파일명에 사용됩니다. 영문, 숫자, 점, 밑줄, 하이픈만 가능.",
       "editorInvalid": "파일명에 쓸 수 없는 문자가 있습니다",
-      "quota": "작품별 할당량",
-      "quotaHint": "작품마다 만들어야 할 영상 수. 사이드바 하단에 표시됩니다.",
-      "quotaSeries": "작품",
-      "quotaTarget": "영상 수",
-      "quotaActions": "작업",
-      "quotaRemove": "이 할당량 삭제",
-      "quotaEmpty": "할당량이 없습니다. 리드가 배정한 작품을 추가하세요.",
-      "quotaAdd": "작품 추가"
+      "quota": "작품별 할당",
+      "quotaMoved": "라이브러리에서 추가·수정하세요(시리즈 추가 또는 작품 선택).",
+      "openLibrary": "라이브러리 열기",
+      "quotaCount": "작품 {n}개 · 영상 {total}개"
     },
     "appearance": {
       "title": "화면",
@@ -228,14 +224,7 @@
       "srt": "SRT 자막",
       "srtHint": "타임라인에 맞게 시간을 다시 맞춘 자막."
     },
-    "data": {
-      "title": "데이터",
-      "desc": "라이브러리의 작품. 빼도 작품 폴더의 영상과 스캔 데이터는 지워지지 않습니다.",
-      "series": "작품",
-      "folder": "영상 폴더",
-      "actions": "작업",
-      "empty": "아직 작품이 없습니다."
-    }
+    "navLabel": "설정 항목"
   },
   "env": {
     "tool": "도구",
@@ -362,7 +351,6 @@
     "rescan": "다시 스캔",
     "scanFolder": "폴더 스캔",
     "removeFromLibrary": "라이브러리에서 빼기",
-    "quotaTag": "할당 {n}",
     "episodeCount": "{n}화",
     "state": {
       "missing": "폴더 없음",
@@ -383,11 +371,18 @@
       "allGood": "고칠 것이 없습니다.",
       "batches": "Batch",
       "noBatches": "아직 batch가 없습니다.",
-      "quotaOnly": "할당 {n}개. 영상 폴더를 골라 회차를 스캔하세요.",
+      "quotaOnly": "폴더 스캔을 누르면 Downloads에서 같은 이름의 폴더를 추천합니다.",
       "missingTitle": "작품 폴더를 찾을 수 없음",
       "missingBody": "외장 드라이브가 빠졌거나 폴더 이름이 바뀌었을 수 있습니다. 다시 연결 후 스캔하거나 라이브러리에서 빼세요.",
       "unscannedTitle": "아직 스캔하지 않음",
-      "unscannedBody": "목록에는 있지만 스캔 데이터가 없습니다. 다시 스캔을 누르세요."
+      "unscannedBody": "목록에는 있지만 스캔 데이터가 없습니다. 다시 스캔을 누르세요.",
+      "quota": "할당",
+      "quotaOnlyTitle": "영상 폴더 미선택"
+    },
+    "menu": {
+      "more": "더 보기",
+      "mapping": "회차 매칭표 열기",
+      "removeQuota": "할당 삭제"
     }
   },
   "wizard": {
@@ -445,5 +440,34 @@
     "notFoundBody": "이 작품은 더 이상 라이브러리에 없습니다. 돌아가서 다른 작품을 고르세요.",
     "startTitle": "영상 폴더에서 시작",
     "startBody": "회차 파일(1.mp4, 2_A.mp4…)이 있는 폴더를 고르세요. 길이와 fps를 재고 옆의 SRT 폴더를 찾습니다."
+  },
+  "addSeries": {
+    "heading": "시리즈 추가",
+    "desc": "작품명을 입력하고, 추천 폴더와 할당된 영상 수를 고르세요.",
+    "title": "작품명",
+    "titlePlaceholder": "이름이나 머리글자 입력. 예: gd, italian",
+    "groupFolders": "Downloads의 폴더",
+    "groupRecent": "사용한 이름",
+    "noSuggest": "추천이 없습니다. 새 이름을 입력하세요.",
+    "inLibrary": "추가됨",
+    "eps": "화",
+    "folder": "영상 폴더",
+    "pickFolder": "폴더 선택…",
+    "clearFolder": "지우기",
+    "noFolder": "선택 안 됨. 나중에 추가해도 됩니다.",
+    "folderEps": "{n}화",
+    "folderSrt": "SRT: {name}",
+    "folderNoSrt": "SRT 폴더 없음",
+    "count": "영상 수",
+    "videos": "개",
+    "ruleOne": "body 1개 {len}, 영상 {n}개 모두",
+    "ruleTwo": "body 2개: B1 {len1} 영상 {a}개 · B2 {len2} 영상 {b}개",
+    "exists": "이 작품은 이미 할당 {n}개가 있습니다. 저장하면 새 값으로 바뀝니다.",
+    "cancel": "취소",
+    "submitScan": "추가 후 스캔",
+    "submitQuota": "할당 추가",
+    "submitUpdate": "할당 업데이트",
+    "doneScan": "작품을 추가하고 스캔했습니다",
+    "doneQuota": "할당을 저장했습니다"
   }
 }

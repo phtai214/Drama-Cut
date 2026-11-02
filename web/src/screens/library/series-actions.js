@@ -1,4 +1,4 @@
-// Hành động dùng chung giữa Thư viện và Wizard: chọn folder rồi quét, quét lại, bỏ khỏi thư viện.
+// Hành động dùng chung giữa Thư viện và Wizard: chọn folder rồi quét, nút đang tải, báo lỗi.
 // Lỗi server (code) → câu i18n series.error.<CODE>; code lạ → câu chung.
 import { setLoading } from '../../components/ui/button.js';
 import { toast } from '../../components/ui/toast.js';
@@ -21,17 +21,10 @@ export async function withButton(btn, fn) {
   }
 }
 
-// Hộp thoại macOS chọn folder video → quét → (tùy chọn) gắn chỉ tiêu
-export async function pickAndScan(series, btn, { srtDir } = {}) {
+// Hộp thoại macOS chọn folder video → quét
+export async function pickAndScan(series, btn) {
   return withButton(btn, async () => {
     const videoDir = await series.pickFolder('series.pickVideo');
-    if (!videoDir) return null;
-    return series.scan(srtDir ? { videoDir, srtDir } : { videoDir });
+    return videoDir ? series.scan({ videoDir }) : null;
   });
-}
-
-// Chỉ tiêu chưa gắn phim: gắn seriesId, đặt tên phim theo tên chỉ tiêu (tên user tự gõ)
-export async function linkQuota({ prefs, series }, quotaTitle, scanned) {
-  prefs.set({ quotas: prefs.get().quotas.map((q) => (q.title === quotaTitle ? { ...q, seriesId: scanned.id } : q)) });
-  if (scanned.title !== quotaTitle) await series.saveMeta(scanned.id, { title: quotaTitle }).catch(failToast);
 }

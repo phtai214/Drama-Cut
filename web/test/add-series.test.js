@@ -1,0 +1,71 @@
+import { describe, it, expect } from 'vitest';
+import { matchScore, matchRange, normalize } from '../src/lib/fuzzy.js';
+import { bodyRule, upsertQuota, findQuota, rememberTitle, removeQuota } from '../src/screens/library/quota-model.js';
+import { suggestions } from '../src/screens/library/add-series-dialog.js';
+
+// Folder thật trong ~/Downloads của Trace (GET /api/series/folders, 03/11/2026)
+const FOLDERS = [
+  { videoDir: '/Users/trace/Downloads/4. 🟢[실사]Mistaken for a Gold Digger/Video(영상)', title: 'Mistaken for a Gold Digger', code: 'MGD', episodes: 35, srtDir: '/x/SRT' },
+  { videoDir: '/Users/trace/Downloads/8🟠Bound to the Italian Don/video', title: 'Bound to the Italian Don', code: 'BID', episodes: 45, srtDir: '/x/SRT' },
+  { videoDir: '/Users/trace/Downloads/video_hyperreels/kích thích', title: 'kích thích', code: 'KT', episodes: 4, srtDir: null },
+  { videoDir: "/Users/trace/Downloads/6.🟢Jared's Estranged Mate/video", title: "Jared's Estranged Mate", code: 'JEM', episodes: 40, srtDir: '/x/SRT', known: true },
+];
+
+describe('matchScore', () => {
+  it('đầu chuỗi > đầu từ > chữ đầu > nhiều từ > chứa', () => {
+    expect(matchScore('mis', 'Mistaken for a Gold Digger')).toBe(100);
+    expect(matchScore('gold', 'Mistaken for a Gold Digger')).toBe(80);
+    expect(matchScore('mgd', 'Mistaken for a Gold Digger')).toBe(70);
+    expect(matchScore('gd', 'Mistaken for a Gold Digger')).toBe(65);
+    expect(matchScore('gd', 'Gold Digger', 'GD')).toBe(70);
+    expect(matchScore('ital don', 'Bound to the Italian Don')).toBe(60);
+    expect(matchScore('igge', 'Mistaken for a Gold Digger')).toBe(40);
+    expect(matchScore('zzz', 'Mistaken for a Gold Digger')).toBe(0);
+  });
+
+  it('bỏ dấu, không phân biệt hoa thường; chuỗi rỗng khớp hết', () => {
+    expect(normalize('Kích Thích đẹp')).toBe('kich thich dep');
+    expect(matchScore('kich', 'kích thích')).toBe(100);
+    expect(matchScore('', 'bất kỳ')).toBe(1);
+    expect(matchRange('gold', 'Mistaken for a Gold Digger')).toEqual([15, 19]);
+    expect(matchRange('gd', 'Mistaken for a Gold Digger')).toBeNull();
+  });
+});
+
+describe('suggestions', () => {
+  it('"gd" ra Gold Digger trước; folder đã có trong Thư viện xếp sau; tên đã dùng thành nhóm riêng', () => {
+    const out = suggestions('gd', { folders: FOLDERS, recent: ["Dragon Girl's New Choice", 'Gold Digger Season 2'] });
+    expect(out.map((s) => s.title)).toEqual(['Mistaken for a Gold Digger', 'Gold Digger Season 2']);
+    expect(out.map((s) => s.groupKey)).toEqual(['addSeries.groupFolders', 'addSeries.groupRecent']);
+    expect(out[0].data.folder.episodes).toBe(35);
+  });
+
+  it('gõ rỗng: folder có SRT trước folder tư liệu, folder đã thêm xuống cuối nhóm; tên trùng folder không lặp', () => {
+    const out = suggestions('', { folders: FOLDERS, recent: ['Bound to the Italian Don', 'Phim cũ'] });
+    expect(out.map((s) => s.title)).toEqual(['Mistaken for a Gold Digger', 'Bound to the Italian Don', 'kích thích', "Jared's Estranged Mate", 'Phim cũ']);
+  });
+});
+
+describe('quota-model', () => {
+  it('luật body theo số video (body-plan.js của server)', () => {
+    expect(bodyRule(4)).toEqual({ key: 'addSeries.ruleOne', vars: { n: 4, len: '3:45–4:15' } });
+    expect(bodyRule(5)).toEqual({ key: 'addSeries.ruleTwo', vars: { a: 3, b: 2, len1: '3:00–3:30', len2: '6:15–6:45' } });
+    expect(bodyRule(0)).toBeNull();
+  });
+
+  it('thêm / sửa chỉ tiêu theo phim hoặc tên, giữ seriesId đã gắn', () => {
+    let q = upsertQuota([], { title: 'Gold Digger', target: 4, seriesId: null });
+    expect(q).toEqual([{ title: 'Gold Digger', target: 4 }]);
+    q = upsertQuota(q, { title: 'GOLD digger', target: 6, seriesId: 'gd' });
+    expect(q).toEqual([{ title: 'GOLD digger', target: 6, seriesId: 'gd' }]);
+    q = upsertQuota(q, { title: 'Tên mới', target: 8, seriesId: 'gd' });
+    expect(q).toEqual([{ title: 'Tên mới', target: 8, seriesId: 'gd' }]);
+    expect(findQuota(q, { seriesId: 'gd' }).target).toBe(8);
+    expect(removeQuota(q, q[0])).toEqual([]);
+  });
+
+  it('tên vừa dùng lên đầu, không trùng, tối đa 50', () => {
+    expect(rememberTitle(['A', 'gold digger', 'B'], 'Gold Digger')).toEqual(['Gold Digger', 'A', 'B']);
+    expect(rememberTitle(Array.from({ length: 60 }, (_, i) => `P${i}`), 'Mới')).toHaveLength(50);
+  });
+});

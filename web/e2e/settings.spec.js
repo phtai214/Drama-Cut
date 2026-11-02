@@ -15,15 +15,9 @@ test('server thật: đổi giá trị lưu xuống settings.json, reload vẫn 
   await editor.press('Enter');
   await page.locator('.settings').getByRole('radio', { name: 'Tối' }).click();
   await page.locator('.settings').getByRole('radio', { name: 'Gọn' }).click();
-  await page.getByRole('button', { name: 'Thêm phim' }).click();
-  await page.keyboard.type('Mistaken for a Gold Digger');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('ControlOrMeta+a');
-  await page.keyboard.type('4');
-  await page.keyboard.press('Tab');
 
   await expect.poll(async () => (await page.request.get('/api/settings')).json())
-    .toMatchObject({ editor: 'trace', theme: 'dark', density: 'compact', quotas: [{ title: 'Mistaken for a Gold Digger', target: 4 }], stored: true });
+    .toMatchObject({ editor: 'trace', theme: 'dark', density: 'compact', stored: true });
 
   // Xóa cache trình duyệt: giá trị phải đến từ server
   await page.evaluate(() => localStorage.clear());
@@ -32,7 +26,17 @@ test('server thật: đổi giá trị lưu xuống settings.json, reload vẫn 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.locator('html')).toHaveAttribute('data-density', 'compact');
   await expect(page.getByLabel('Tên editor')).toHaveValue('trace');
-  await expect(page.locator('.side__quota-row')).toHaveText(['Mistaken for a Gold Digger–/4']);
+});
+
+test('Cài đặt: thanh mục cuộn tới mục, chỉ tiêu dẫn sang Thư viện', async ({ page }) => {
+  await withPrefs(page, { quotas: QUOTAS });
+  await gotoReady(page, '#/settings');
+  await expect(page.locator('.set-nav__link')).toHaveText(['Hồ sơ', 'Xuất', 'Giao diện', 'Công cụ']);
+  await page.locator('.set-nav__link', { hasText: 'Công cụ' }).click();
+  await expect(page.locator('.set-nav__link', { hasText: 'Công cụ' })).toHaveAttribute('aria-current', 'true');
+  await expect(page.locator('#set-profile')).toContainText('4 phim · 30 video');
+  await page.getByRole('button', { name: 'Mở Thư viện' }).click();
+  await expect(page).toHaveURL(/#\/library$/);
 });
 
 test('thiếu ffmpeg/whisper/model, Claude chưa đăng nhập: hiện lệnh cài, badge vàng, không lỗi', async ({ page }) => {
@@ -160,12 +164,12 @@ test.describe('mục Xuất', () => {
   test('định dạng: mặc định XML + SRT, luôn giữ ít nhất một timeline', async ({ page }) => {
     const { puts } = await withPrefs(page, {});
     await gotoReady(page, '#/settings');
-    const xml = page.getByRole('switch', { name: 'XML (Premiere)' });
-    const edl = page.getByRole('switch', { name: 'EDL (CMX3600)' });
-    const srt = page.getByRole('switch', { name: 'SRT phụ đề' });
-    await expect(xml).toHaveAttribute('aria-checked', 'true');
-    await expect(edl).toHaveAttribute('aria-checked', 'false');
-    await expect(srt).toHaveAttribute('aria-checked', 'true');
+    const xml = page.getByRole('button', { name: 'XML (Premiere)' });
+    const edl = page.getByRole('button', { name: 'EDL (CMX3600)' });
+    const srt = page.getByRole('button', { name: 'SRT phụ đề' });
+    await expect(xml).toHaveAttribute('aria-pressed', 'true');
+    await expect(edl).toHaveAttribute('aria-pressed', 'false');
+    await expect(srt).toHaveAttribute('aria-pressed', 'true');
     await expect(xml).toBeDisabled();
 
     await edl.click();

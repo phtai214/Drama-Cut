@@ -12,6 +12,7 @@ import {
   CircleCheck,
   Clapperboard,
   Copy,
+  Ellipsis,
   ExternalLink,
   FileText,
   FolderOpen,
@@ -25,6 +26,7 @@ import {
   Monitor,
   Moon,
   PanelLeft,
+  Pencil,
   PanelRight,
   Plus,
   RefreshCw,
@@ -41,8 +43,8 @@ import {
 
 const ICONS = {
   ArrowDown, ArrowUp, ArrowUpDown, ChartColumn, Check, ChevronDown, ChevronRight, CircleAlert, CircleCheck,
-  Clapperboard, Copy, ExternalLink, FileText, FolderOpen, FolderSearch, GitBranch, ImageOff, Info, Library,
-  ListOrdered, LoaderCircle, Monitor, Moon, PanelLeft, PanelRight, Plus, RefreshCw, Search, Settings,
+  Clapperboard, Copy, Ellipsis, ExternalLink, FileText, FolderOpen, FolderSearch, GitBranch, ImageOff, Info, Library,
+  ListOrdered, LoaderCircle, Monitor, Moon, PanelLeft, PanelRight, Pencil, Plus, RefreshCw, Search, Settings,
   SlidersHorizontal, Sparkles, SquarePlus, Sun, Trash2, TriangleAlert, X,
 };
 

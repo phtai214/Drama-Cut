@@ -171,18 +171,14 @@
     },
     "profile": {
       "title": "Hồ sơ",
-      "desc": "Tên của bạn trong tên file export và chỉ tiêu lead giao theo phim.",
+      "desc": "Tên của bạn trong tên file export.",
       "editor": "Tên editor",
       "editorHint": "Dùng trong tên video export. Chỉ chữ không dấu, số, dấu chấm, gạch dưới, gạch ngang.",
       "editorInvalid": "Tên có ký tự không dùng được trong tên file",
       "quota": "Chỉ tiêu theo phim",
-      "quotaHint": "Số video cần làm cho mỗi phim. Hiện ở cuối thanh bên.",
-      "quotaSeries": "Phim",
-      "quotaTarget": "Số video",
-      "quotaActions": "Thao tác",
-      "quotaRemove": "Bỏ chỉ tiêu này",
-      "quotaEmpty": "Chưa có chỉ tiêu. Thêm phim lead vừa giao.",
-      "quotaAdd": "Thêm phim"
+      "quotaMoved": "Thêm và sửa ở Thư viện (nút Thêm series, hoặc chọn phim).",
+      "openLibrary": "Mở Thư viện",
+      "quotaCount": "{n} phim · {total} video"
     },
     "appearance": {
       "title": "Giao diện",
@@ -228,14 +224,7 @@
       "srt": "SRT phụ đề",
       "srtHint": "Phụ đề đã căn lại thời gian theo timeline."
     },
-    "data": {
-      "title": "Dữ liệu",
-      "desc": "Các phim trong Thư viện. Bỏ khỏi Thư viện không xóa video hay dữ liệu quét trong folder phim.",
-      "series": "Phim",
-      "folder": "Folder video",
-      "actions": "Thao tác",
-      "empty": "Chưa có phim nào."
-    }
+    "navLabel": "Các mục cài đặt"
   },
   "env": {
     "tool": "Công cụ",
@@ -362,7 +351,6 @@
     "rescan": "Quét lại",
     "scanFolder": "Quét folder",
     "removeFromLibrary": "Bỏ khỏi Thư viện",
-    "quotaTag": "Chỉ tiêu {n}",
     "episodeCount": "{n} tập",
     "state": {
       "missing": "Không thấy folder",
@@ -383,11 +371,18 @@
       "allGood": "Không có gì cần sửa.",
       "batches": "Batch",
       "noBatches": "Chưa có batch nào.",
-      "quotaOnly": "Chỉ tiêu {n} video. Chọn folder video để tool quét tập.",
+      "quotaOnly": "Bấm Quét folder để chọn folder, tool tự gợi ý folder trùng tên trong Downloads.",
       "missingTitle": "Không thấy folder phim",
       "missingBody": "Folder có thể nằm trên ổ rời đã rút hoặc đã đổi tên. Cắm lại ổ rồi quét lại, hoặc bỏ khỏi Thư viện.",
       "unscannedTitle": "Phim chưa quét",
-      "unscannedBody": "Folder có trong danh sách nhưng chưa có dữ liệu quét. Bấm Quét lại."
+      "unscannedBody": "Folder có trong danh sách nhưng chưa có dữ liệu quét. Bấm Quét lại.",
+      "quota": "Chỉ tiêu",
+      "quotaOnlyTitle": "Chưa chọn folder video"
+    },
+    "menu": {
+      "more": "Thao tác khác",
+      "mapping": "Mở bảng ghép tập",
+      "removeQuota": "Xóa chỉ tiêu"
     }
   },
   "wizard": {
@@ -445,5 +440,34 @@
     "notFoundBody": "Phim này không còn trong Thư viện. Quay lại để chọn phim khác.",
     "startTitle": "Bắt đầu từ folder video",
     "startBody": "Chọn folder chứa các tập (1.mp4, 2_A.mp4…). Tool đo thời lượng, fps và tự tìm folder SRT bên cạnh."
+  },
+  "addSeries": {
+    "heading": "Thêm series",
+    "desc": "Gõ tên phim, chọn folder gợi ý và số video lead giao.",
+    "title": "Tên phim",
+    "titlePlaceholder": "Gõ tên hoặc chữ đầu, vd. gd, italian",
+    "groupFolders": "Folder trong Downloads",
+    "groupRecent": "Đã dùng",
+    "noSuggest": "Không có gợi ý. Cứ gõ tên mới.",
+    "inLibrary": "Đã có",
+    "eps": "tập",
+    "folder": "Folder video",
+    "pickFolder": "Chọn folder…",
+    "clearFolder": "Bỏ",
+    "noFolder": "Chưa chọn. Có thể thêm sau.",
+    "folderEps": "{n} tập",
+    "folderSrt": "SRT: {name}",
+    "folderNoSrt": "Chưa thấy folder SRT",
+    "count": "Số video",
+    "videos": "video",
+    "ruleOne": "1 body {len} cho cả {n} video",
+    "ruleTwo": "2 body: B1 {len1} cho {a} video · B2 {len2} cho {b} video",
+    "exists": "Phim này đã có chỉ tiêu {n} video. Lưu sẽ cập nhật số mới.",
+    "cancel": "Hủy",
+    "submitScan": "Thêm & quét",
+    "submitQuota": "Thêm chỉ tiêu",
+    "submitUpdate": "Cập nhật chỉ tiêu",
+    "doneScan": "Đã thêm phim và quét xong",
+    "doneQuota": "Đã lưu chỉ tiêu"
   }
 }

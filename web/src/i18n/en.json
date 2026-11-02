@@ -171,18 +171,14 @@
     },
     "profile": {
       "title": "Profile",
-      "desc": "Your name in export file names and the per-series quota from your lead.",
+      "desc": "Your name in exported file names.",
       "editor": "Editor name",
       "editorHint": "Used in exported video file names. Letters, digits, dot, underscore and hyphen only.",
       "editorInvalid": "Contains characters that cannot be used in a file name",
       "quota": "Quota per series",
-      "quotaHint": "How many videos each series needs. Shown at the bottom of the sidebar.",
-      "quotaSeries": "Series",
-      "quotaTarget": "Videos",
-      "quotaActions": "Actions",
-      "quotaRemove": "Remove this quota",
-      "quotaEmpty": "No quota yet. Add the series your lead assigned.",
-      "quotaAdd": "Add series"
+      "quotaMoved": "Add and edit in the Library (Add series, or select a series).",
+      "openLibrary": "Open Library",
+      "quotaCount": "{n} series · {total} videos"
     },
     "appearance": {
       "title": "Appearance",
@@ -228,14 +224,7 @@
       "srt": "SRT subtitles",
       "srtHint": "Subtitles re-timed to the timeline."
     },
-    "data": {
-      "title": "Data",
-      "desc": "Series in the Library. Removing one never deletes videos or scan data in the series folder.",
-      "series": "Series",
-      "folder": "Video folder",
-      "actions": "Actions",
-      "empty": "No series yet."
-    }
+    "navLabel": "Settings sections"
   },
   "env": {
     "tool": "Tool",
@@ -362,7 +351,6 @@
     "rescan": "Rescan",
     "scanFolder": "Scan folder",
     "removeFromLibrary": "Remove from Library",
-    "quotaTag": "Quota {n}",
     "episodeCount": "{n} eps",
     "state": {
       "missing": "Folder not found",
@@ -383,11 +371,18 @@
       "allGood": "Nothing to fix.",
       "batches": "Batches",
       "noBatches": "No batches yet.",
-      "quotaOnly": "Quota of {n} videos. Pick the video folder to scan episodes.",
+      "quotaOnly": "Click Scan folder to pick one. The tool suggests a matching folder in Downloads.",
       "missingTitle": "Series folder not found",
       "missingBody": "The folder may be on an unplugged drive or renamed. Plug it back in and rescan, or remove it from the Library.",
       "unscannedTitle": "Not scanned yet",
-      "unscannedBody": "This folder is listed but has no scan data. Click Rescan."
+      "unscannedBody": "This folder is listed but has no scan data. Click Rescan.",
+      "quota": "Quota",
+      "quotaOnlyTitle": "No video folder yet"
+    },
+    "menu": {
+      "more": "More actions",
+      "mapping": "Open episode mapping",
+      "removeQuota": "Remove quota"
     }
   },
   "wizard": {
@@ -445,5 +440,34 @@
     "notFoundBody": "This series is no longer in the Library. Go back and pick another one.",
     "startTitle": "Start from the video folder",
     "startBody": "Pick the folder with the episodes (1.mp4, 2_A.mp4…). The tool measures duration and fps and finds the SRT folder next to it."
+  },
+  "addSeries": {
+    "heading": "Add series",
+    "desc": "Type the title, pick a suggested folder and the number of videos assigned.",
+    "title": "Series title",
+    "titlePlaceholder": "Type a title or initials, e.g. gd, italian",
+    "groupFolders": "Folders in Downloads",
+    "groupRecent": "Used before",
+    "noSuggest": "No suggestions. Just type a new title.",
+    "inLibrary": "In Library",
+    "eps": "eps",
+    "folder": "Video folder",
+    "pickFolder": "Choose folder…",
+    "clearFolder": "Clear",
+    "noFolder": "Not chosen. You can add it later.",
+    "folderEps": "{n} episodes",
+    "folderSrt": "SRT: {name}",
+    "folderNoSrt": "No SRT folder found",
+    "count": "Videos",
+    "videos": "videos",
+    "ruleOne": "1 body {len} for all {n} videos",
+    "ruleTwo": "2 bodies: B1 {len1} for {a} videos · B2 {len2} for {b} videos",
+    "exists": "This series already has a quota of {n} videos. Saving updates it.",
+    "cancel": "Cancel",
+    "submitScan": "Add & scan",
+    "submitQuota": "Add quota",
+    "submitUpdate": "Update quota",
+    "doneScan": "Series added and scanned",
+    "doneQuota": "Quota saved"
   }
 }

@@ -45,6 +45,8 @@ export function createSeriesState({ api, events }) {
     },
     saveMapping: (id, episodes) => api(`/series/${encodeURIComponent(id)}/mapping`, { method: 'PUT', body: { episodes } }),
     saveMeta: (id, patch) => api(`/series/${encodeURIComponent(id)}`, { method: 'PUT', body: patch }),
+    // Folder phim gợi ý trong ~/Downloads (server giữ 30s)
+    folders: () => api('/series/folders').then((r) => r.folders),
     remove: (videoDir) => api('/series/remove', { method: 'POST', body: { videoDir } }),
     // Hộp thoại chọn folder của macOS; bấm Hủy → null
     async pickFolder(promptKey) {

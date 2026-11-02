@@ -33,7 +33,7 @@ export function libraryColumns({ scanForQuota }) {
     {
       id: 'analyzed', labelKey: 'library.col.analyzed', sortable: true, width: '144px',
       render: (r) => {
-        if (r.state === 'quota') return button({ labelKey: 'library.scanFolder', variant: 'ghost', size: 'sm', icon: 'FolderSearch', class: 'lib-scan', onClick: (e) => { e.stopPropagation(); scanForQuota(r, e.currentTarget); } });
+        if (r.state === 'quota') return button({ labelKey: 'library.scanFolder', variant: 'ghost', size: 'sm', icon: 'FolderSearch', class: 'lib-scan', onClick: (e) => { e.stopPropagation(); scanForQuota(r); } });
         return r.state === 'ready' ? progress({ value: r.analyzed, max: r.episodes, labelKey: 'library.col.analyzed' }) : dash();
       },
     },

@@ -1,0 +1,56 @@
+@use '../tokens/glass';
+
+// Modal: kính nổi bo 24px (docs/03), nền phía sau tối + mờ nhẹ. Nội dung căn trái, footer nút phải.
+.modal {
+  @include glass.glass-float;
+
+  width: min(560px, calc(100vw - var(--sp-7)));
+  max-height: calc(100vh - var(--sp-7) * 2);
+  padding: 0;
+  overflow: visible;
+  border-radius: var(--r-xl);
+  color: var(--text);
+
+  &::backdrop {
+    background: rgb(11 15 25 / 32%);
+    backdrop-filter: blur(4px);
+  }
+
+  &.modal--lg {
+    width: min(720px, calc(100vw - var(--sp-7)));
+  }
+}
+
+.modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-5) var(--sp-5) var(--sp-4);
+}
+
+.modal__title {
+  font-size: var(--fs-20);
+}
+
+.modal__desc {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-13);
+  color: var(--text-2);
+}
+
+.modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: 0 var(--sp-5) var(--sp-5);
+}
+
+.modal__foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  padding: var(--sp-4) var(--sp-5);
+  border-top: 1px solid var(--line);
+}

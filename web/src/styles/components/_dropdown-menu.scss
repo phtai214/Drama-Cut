@@ -1,0 +1,53 @@
+// Menu hành động "…": cùng dáng với menu chọn, mục nguy hiểm màu --err
+.menu {
+  min-width: 200px;
+  padding: var(--sp-1);
+
+  &:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &.is-above {
+    transform-origin: bottom right;
+  }
+}
+
+.menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: var(--control-h);
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  font: inherit;
+  font-size: var(--fs-13);
+  color: var(--text);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+
+  svg.lucide {
+    color: var(--text-2);
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: var(--accent-soft);
+    outline: none;
+  }
+
+  &.is-danger,
+  &.is-danger svg.lucide {
+    color: var(--err);
+  }
+}
+
+.menu__sep {
+  height: 1px;
+  margin: var(--sp-1) 0;
+  background: var(--line);
+}

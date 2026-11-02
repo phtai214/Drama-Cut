@@ -178,3 +178,126 @@
     width: 100%;
   }
 }
+
+.lib-insp__title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-2);
+
+  .dropdown {
+    margin: -2px calc(var(--sp-2) * -1) 0 0;
+  }
+}
+
+// Chỉ tiêu trong Inspector: ô số + "video" + đã làm/chỉ tiêu, câu luật body bên dưới
+.lib-quota {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.lib-quota__input {
+  width: 72px;
+}
+
+.lib-quota__made {
+  margin-left: auto;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.lib-insp__rule {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+// Hộp thoại Thêm series
+.add-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.add-folder {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 52px;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+
+  > svg.lucide {
+    color: var(--text-2);
+  }
+}
+
+.add-folder__info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.add-folder__path {
+  overflow: hidden;
+  font-size: var(--fs-13);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.add-folder__meta {
+  display: flex;
+  gap: var(--sp-3);
+  font-size: var(--fs-12);
+  color: var(--text-2);
+
+  .is-warn {
+    color: var(--warn-text);
+  }
+}
+
+.add-folder__empty {
+  font-size: var(--fs-13);
+  color: var(--text-2);
+}
+
+.add-folder__actions {
+  display: flex;
+  gap: var(--sp-1);
+}
+
+.add-count {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.add-count__input {
+  width: 72px;
+}
+
+.add-count__rule {
+  min-height: 1lh;
+}
+
+.add-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--sp-4);
+}
+
+.add-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-13);
+  color: var(--text-2);
+
+  svg.lucide {
+    color: var(--accent);
+  }
+}
