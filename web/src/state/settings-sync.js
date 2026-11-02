@@ -1,6 +1,7 @@
 // Đồng bộ prefs ↔ /api/settings.
 // - Khởi động: kéo settings về. Server chưa có file (stored=false) → đẩy lựa chọn F01 đang ở localStorage lên.
 // - Đổi ở web: gom các trường đổi, PUT sau debounce. Lỗi → trạng thái 'error', lần đổi sau hoặc khi SSE nối lại thì gửi lại.
+// - Server từ chối trường nào (400 kèm fields) → bỏ hẳn trường đó, trả về giá trị server đang giữ, không gửi lại mãi.
 // - Tab khác đổi (SSE 'settings') hoặc SSE nối lại → áp bản của server, trừ trường đang chờ gửi.
 // - Phần chưa gửi được ghi tạm vào localStorage: reload/đóng trang giữa chừng thì lần mở sau gửi tiếp.
 import { createStore } from './store.js';
@@ -36,15 +37,20 @@ export function connectSettings(prefs, { api, events, debounceMs = 300, schedule
   let pending = readPending(storage);
   let timer = null;
   let applying = false;
+  let lastServer = null;
+
+  function setQuietly(patch) {
+    applying = true;
+    prefs.set(patch);
+    applying = false;
+  }
 
   function applyServer(server) {
+    lastServer = server;
     const fresh = pick(sanitizePrefs({ ...prefs.get(), ...server }), SYNC_KEYS);
     for (const key of Object.keys(pending)) delete fresh[key];
     const changed = Object.fromEntries(Object.entries(fresh).filter(([k, v]) => !same(v, prefs.get()[k])));
-    if (!Object.keys(changed).length) return;
-    applying = true;
-    prefs.set(changed);
-    applying = false;
+    if (Object.keys(changed).length) setQuietly(changed);
   }
 
   async function flush({ keepalive = false } = {}) {
@@ -59,9 +65,14 @@ export function connectSettings(prefs, { api, events, debounceMs = 300, schedule
       writePending(storage, pending);
       status.set({ state: Object.keys(pending).length ? 'saving' : 'saved', error: null });
     } catch (err) {
-      // Giữ lại để gửi lần sau, không ghi đè thay đổi mới hơn của user
-      pending = { ...patch, ...pending };
+      const rejected = err.status === 400 && Array.isArray(err.body?.fields) ? err.body.fields : [];
+      // Giữ lại để gửi lần sau (trừ trường bị từ chối), không ghi đè thay đổi mới hơn của user
+      pending = { ...Object.fromEntries(Object.entries(patch).filter(([k]) => !rejected.includes(k))), ...pending };
+      writePending(storage, pending);
+      if (rejected.length && lastServer) setQuietly(pick(sanitizePrefs({ ...prefs.get(), ...lastServer }), rejected));
       status.set({ state: 'error', error: err.code || 'OFFLINE' });
+      // Cả PUT bị từ chối vì một trường: phần còn lại hợp lệ thì gửi lại ngay
+      if (rejected.length && Object.keys(pending).length) timer = schedule(flush, debounceMs);
     }
   }
 
