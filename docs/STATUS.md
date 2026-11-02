@@ -68,7 +68,7 @@
 - Màn Cài đặt: mục **Xuất** giữa Hồ sơ và Giao diện (đường dẫn, Đổi thư mục, Mở trong Finder, cảnh báo vàng non-ASCII, lỗi không ghi được, 3 công tắc định dạng).
 
 ## F03b · cách kiểm tra
-- `npm test` (148 unit test), `npm run lint`, `npm run e2e` (153 test; ảnh mới `settings-output-*` ở `web/test-results/shots/`).
+- `npm test` (146 unit test), `npm run lint`, `npm run e2e` (153 test; ảnh mới `settings-output-*` ở `web/test-results/shots/`).
 - `npm run golden:update` rồi `git status fixtures/` phải sạch. Sau khi chuyển: mọi `.edl` và `.srt` cũ không đổi một byte (đã kiểm), chỉ CutPlan/Report đổi nhãn và có thêm `.xml`.
 - E2E đặt `DRAMACUT_OUTPUT_ROOT` vào thư mục tạm, không tạo `~/Downloads/claude_output` thật.
 - **Chưa kiểm (cần Trace):** import `GD_B1.xml` do tool xuất vào Premiere 26.5: 3 clip 9 → 10 → 11, kết thúc 00:03:23:21, kéo `.srt` vào khớp sub. Builder JS cho đúng nội dung như `fixtures/expected/gd_batch03/GD_B1/GD_B1.xml` (trừ uuid).
