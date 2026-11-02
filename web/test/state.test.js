@@ -29,6 +29,12 @@ describe('prefs', () => {
     expect(sanitizePrefs(null)).toEqual(DEFAULT_PREFS);
   });
 
+  it('định dạng xuất: mặc định XML + SRT, bỏ giá trị lạ hoặc thiếu timeline', () => {
+    expect(DEFAULT_PREFS.exportFormats).toEqual(['xml', 'srt']);
+    expect(sanitizePrefs({ exportFormats: ['edl', 'srt'], outputRoot: '/Users/t/out' })).toMatchObject({ exportFormats: ['edl', 'srt'], outputRoot: '/Users/t/out' });
+    for (const bad of [['srt'], ['mov'], 'xml']) expect(sanitizePrefs({ exportFormats: bad }).exportFormats).toEqual(['xml', 'srt']);
+  });
+
   it('đọc từ storage, ghi lại khi đổi', () => {
     const storage = memoryStorage({ 'dramacut.prefs': JSON.stringify({ theme: 'dark' }) });
     const prefs = createPrefs(storage);
