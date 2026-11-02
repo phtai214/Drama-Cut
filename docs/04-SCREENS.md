@@ -64,6 +64,7 @@
 
 ## S7 · Cài đặt (#/settings)
 - Hồ sơ: tên editor (dùng trong tên file), chỉ tiêu theo phim.
+- Xuất (F03b): thư mục xuất (mặc định `~/Downloads/claude_output`, nút Đổi thư mục + Mở trong Finder, cảnh báo vàng khi đường dẫn có ký tự ngoài ASCII), định dạng XML / EDL / SRT (mặc định XML + SRT, luôn giữ ít nhất XML hoặc EDL).
 - Giao diện: theme, ngôn ngữ, chế độ hiển thị (Glass/Clean/Solid), thanh trượt độ trong suốt, giảm độ trong suốt, mật độ, giảm chuyển động.
 - Công cụ: trạng thái ffmpeg / whisper-cli + model / claude CLI (đăng nhập?) với nút kiểm tra lại và hướng dẫn cài; timeout Claude; model Whisper.
 - Dữ liệu: danh sách phim đã biết, xóa cache phân tích của một phim (chỉ trong `.dramacut/`, có xác nhận).

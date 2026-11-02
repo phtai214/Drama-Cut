@@ -1,5 +1,12 @@
 # Changelog
 
+## F03b · Xuất Premiere XML + chọn định dạng (02/11/2026)
+- Builder xuất **Premiere XML** (FCP7 xmeml v4) cho mỗi body và creative, giống từng byte bản Python mới (trừ `<uuid>`). EDL giữ làm tùy chọn, ra đúng như bản cũ.
+- Chọn định dạng xuất XML / EDL / SRT trong Cài đặt, mặc định XML + SRT.
+- Thư mục xuất mặc định `~/Downloads/claude_output` (tên ASCII vì Premiere lỗi với đường dẫn có emoji/chữ Hàn): đổi bằng hộp thoại macOS, mở trong Finder, cảnh báo khi đường dẫn có ký tự lạ, báo lỗi khi không ghi được.
+- Golden chuyển sang `build_cuts.py` bản XML, thêm plan `gd_batch03` (Batch03 thật); báo cáo đổi "EDL length" thành "Timeline length".
+- Test: 148 unit test, 153 test Playwright (thêm 18 ảnh mục Xuất).
+
 ## F03 · Builder EDL/SRT + kiểm plan (02/11/2026)
 - Builder JS `server/src/services/builder/` (timecode, srt, edl, report, index) port 1-1 từ `engine-reference/build_cuts.py`: fps theo từng clip, khoảng trống đầu cho hook AI loại C, body B1/B2, scenario, xuống dòng sub không mồ côi, cảnh báo CLIPPED / dropped sliver / body ngoài min–max. Dựng trong bộ nhớ, lỗi thì dừng trước khi ghi file nào.
 - Golden test: 4 plan mẫu Gold Digger (2 legacy, mixed fps, A/B/C + B1/B2 sub 1 dòng) ra EDL (CRLF), SRT (UTF-8), CutPlan.md, Report.csv (BOM) khớp từng byte với bản Python. `npm run golden:update` sinh lại đáp án bằng python3.

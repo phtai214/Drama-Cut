@@ -5,7 +5,7 @@
 | F01 Nền tảng + design system + shell | ✅ xong, đã merge vào main 01/11/2026 | Hướng "Sổ dựng". Xem chi tiết bên dưới. |
 | F02 Server + Cài đặt + env | ✅ xong, đã merge vào main 01/11/2026 | Xem chi tiết bên dưới. |
 | F03 Builder EDL/SRT + validator | ✅ xong, đã merge vào main 02/11/2026 | Chỉ server, không có màn hình. Xem chi tiết bên dưới. |
-| F03b Builder xuất XML (thay EDL) | ⬜ | Quyết định 02/11/2026, xem `docs/features/F03b-xml-export.md`. Làm trước F04. |
+| F03b Builder xuất XML (thay EDL) | 🟨 xong trên nhánh `feat/F03b-xml-export`, chờ duyệt + Trace import thử vào Premiere | Thêm chọn định dạng XML/EDL/SRT (user yêu cầu 02/11/2026). Xem chi tiết bên dưới. |
 | F04 Quét series + Thư viện | ⬜ | |
 | F05 Wizard + job.json | ⬜ | |
 | F06 Pipeline phân tích + Hàng đợi | ⬜ | |
@@ -59,6 +59,20 @@
 - Skill `drama-ua-cut` v6 (`skills-src/`, đã chép vào `.claude/skills/`) xuất XML + SRT. Bản Python tham chiếu: `engine-reference/build_cuts_xml.py`, đáp án `fixtures/expected-xml/`.
 - Builder JS (F03) vẫn xuất EDL cho tới khi xong F03b.
 
+## F03b · đã làm
+- `builder/xml.js`: port `write_xml` (FCP7 xmeml v4, 1 track hình + 2 track tiếng mono có link, `<file>` khai báo một lần, pathurl percent-encode như `urllib.quote`, record mixed fps đổi sang fps sequence, loại C bắt đầu ở `round(ai_len*fps)`).
+- `buildPlan(plan, { formats })`: định dạng `xml` / `edl` / `srt`; không truyền thì như Python (XML + SRT, EDL khi `plan.edl`). Thiếu `srcdir` mà cần XML thì `BuildError`. `warnings: ['non-ascii-path']` khi `srcdir`/`outdir` có ký tự ngoài ASCII. Nhãn báo cáo "EDL length" → "Timeline length", `summary.edlLen` → `timelineLen`.
+- Schema plan: `srcdir` bắt buộc, `frames`, `width`, `height`, `samplerate`, `edl`.
+- `engine-reference/build_cuts.py` giờ là bản XML (bản EDL cũ trong lịch sử git). 5 plan mẫu ở `fixtures/plans/` (4 plan cũ có `srcdir` + `"edl": true`, thêm `gd_batch03`), đáp án gộp về `fixtures/expected/`. `golden:update` ghi `<uuid></uuid>` để sinh lại không làm đổi file.
+- Settings: `outputRoot` (mặc định `~/Downloads/claude_output`, đổi thì server tạo thư mục và kiểm ghi được, không được → 400 `notWritable`), `exportFormats` (mặc định `["xml","srt"]`). `POST /api/system/reveal` chỉ mở đúng `outputRoot` trong Finder.
+- Màn Cài đặt: mục **Xuất** giữa Hồ sơ và Giao diện (đường dẫn, Đổi thư mục, Mở trong Finder, cảnh báo vàng non-ASCII, lỗi không ghi được, 3 công tắc định dạng).
+
+## F03b · cách kiểm tra
+- `npm test` (148 unit test), `npm run lint`, `npm run e2e` (153 test; ảnh mới `settings-output-*` ở `web/test-results/shots/`).
+- `npm run golden:update` rồi `git status fixtures/` phải sạch. Sau khi chuyển: mọi `.edl` và `.srt` cũ không đổi một byte (đã kiểm), chỉ CutPlan/Report đổi nhãn và có thêm `.xml`.
+- E2E đặt `DRAMACUT_OUTPUT_ROOT` vào thư mục tạm, không tạo `~/Downloads/claude_output` thật.
+- **Chưa kiểm (cần Trace):** import `GD_B1.xml` do tool xuất vào Premiere 26.5: 3 clip 9 → 10 → 11, kết thúc 00:03:23:21, kéo `.srt` vào khớp sub. Builder JS cho đúng nội dung như `fixtures/expected/gd_batch03/GD_B1/GD_B1.xml` (trừ uuid).
+
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
 - **F04**: thêm folder phim vào `settings.knownSeries` khi quét series (F02 chỉ đọc danh sách này để chặn `/api/media`). Mục "Dữ liệu" của Cài đặt (danh sách phim đã biết, xóa cache `.dramacut/` có xác nhận) chưa làm. Chỉ tiêu đang ghi theo tên phim tự gõ, nên nối với id series khi đã có.
@@ -69,6 +83,10 @@
 - Component trong `docs/03` chưa làm ở F01 (thuộc feature dùng chúng): RangeDual, Donut A:B:C, Table, Modal, Command palette, Progress, Timeline track, Player controls.
 - Ma trận ảnh chỉ chụp Kính và Đặc theo spec F01; chế độ Trong chưa có ảnh.
 - Kính/Trong/Đặc chỉ áp cho khung và lớp nổi; tấm nội dung luôn đặc (user chọn giữ, 01/11/2026).
+- **F05**: wizard lấy `settings.exportFormats` làm mặc định và cho đổi theo job; `job.outDir = <outputRoot>/<SHOW>_Batch<NN>`; cảnh báo vàng khi folder video có ký tự ngoài ASCII (Cài đặt chưa có ô folder video).
+- **F06**: đo `clips[*].frames` bằng ffprobe `-count_packets` (thiếu thì builder tính từ `dur × fps` như Python).
+- **F09**: xuất MOV (user hỏi 02/11/2026, chốt để sau): làm cùng phần render, F03b chưa làm.
+- Lưu settings qua hàng đợi (F02) giữ lại trường bị server từ chối (400) để gửi lại mãi; mục Xuất tránh bằng cách PUT thẳng `outputRoot`. Nếu sau này có trường khác server có thể từ chối thì sửa `settings-sync.js` bỏ trường lỗi.
 - **F07**: claude-runner gọi `validatePlan(plan, {request: job.request})`, sai thì gửi `formatErrors()` lại Claude một lần.
 - **F08/F09**: route `/api/results/:jobId` (build + summary + cảnh báo) và export dùng `buildPlan` / `writeBuild`; chưa có route nào ở F03.
 - **F05/F06**: validator chưa biết tập nào là nhánh (`branch` trong series.json) nên chưa chặn tập nhánh vào body; thứ tự tập đang đọc từ số trong label.

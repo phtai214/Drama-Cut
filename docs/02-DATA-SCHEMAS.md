@@ -113,10 +113,11 @@ Trùng schema của `engine-reference/build_cuts.py`, thêm vài trường mô t
 - **EDL (tùy chọn, `plan.edl`)**: CMX3600, `FCM: NON-DROP FRAME`, 1 track `B`, source TC từ 00:00:00:00 theo frame **gốc của clip** (clip fps), record theo `seqFps`, dòng `* FROM CLIP NAME: <file thật>`. Loại C: record bắt đầu ở `ai_len` giây. CRLF.
 - **SRT**: re-time theo record (giây = frame/seqFps), wrap không mồ côi (mỗi dòng ≥2 chữ, ≤`max_chars`, tối đa 2 dòng, tránh kết dòng bằng the/of/to…, câu dài tách cue theo tỉ lệ ký tự). UTF-8.
 - **Report.csv** (UTF-8 BOM): Output, Type, Scenario, Body, Hook, Hook ep, Body eps, Body length, EDL length (đổi thành "Timeline length" ở F03b), Cliffhanger.
-- Golden test: `fixtures/expected/` sinh từ `engine-reference/build_cuts.py`; builder JS phải khớp từng byte (trừ dòng kết thúc file).
+- Golden test: `fixtures/plans/*.json` → `fixtures/expected/<tên>/`, sinh bằng `npm run golden:update` (chạy `engine-reference/build_cuts.py`, bản XML từ F03b). Builder JS khớp từng byte; riêng `.xml` so sau khi bỏ `<uuid>` (ngẫu nhiên, script ghi rỗng vào đáp án).
+- Định dạng timeline ghi ra theo `settings.exportFormats` (mặc định `xml` + `srt`, có thể thêm `edl`). Plan không quy định thì như Python: XML + SRT, EDL khi `plan.edl`. CutPlan.md + Report.csv luôn có.
 
 ## Tên video export
 `video<ID>_hypereels_en_<giây làm tròn>s_1080x1920_<editor>_<ddmmyy>.mp4`, ID tăng từ `nextExportId`. Xếp thứ tự theo số Output trong tên file gốc (sort tự nhiên, bỏ dấu `_`). Đổi bằng "không ghi đè", hiện bảng xem trước, user xác nhận mới đổi. Ghi lịch sử vào story bible.
 
 ## Settings (`~/Library/Application Support/DramaCut/settings.json`)
-`{ editor, lang: "vi|ko|en", theme: "light|dark|system", display: "glass|clean|solid", density: "comfy|compact", transparency: 0–100, reduceTransparency, knownSeries: [videoDir…], whisperModel, claudeTimeoutMin }`
+`{ editor, lang: "vi|ko|en", theme: "light|dark|system", display: "glass|clean|solid", density: "comfy|compact", transparency: 0–100, reduceTransparency, knownSeries: [videoDir…], whisperModel, claudeTimeoutMin, outputRoot: "/Users/…/Downloads/claude_output", exportFormats: ["xml","edl","srt"] (tập con, cần xml hoặc edl, mặc định ["xml","srt"]) }`
