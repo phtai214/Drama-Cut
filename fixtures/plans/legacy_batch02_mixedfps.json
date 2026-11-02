@@ -5,6 +5,8 @@
   1
  ],
  "outdir": "fixtures/expected/legacy_batch02",
+ "srcdir": "/Users/tracenguyen/Downloads/4. 🟢[실사]Mistaken for a Gold Digger/Video(영상)",
+ "edl": true,
  "clips": {
   "3.mp4": {
    "srt": "fixtures/gd/srt/3.srt",

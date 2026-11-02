@@ -17,7 +17,7 @@
 | 12 | 9.mp4 | E9 | 00:00:00:00 | 00:00:23:05 | 00:05:38:06 | 00:06:01:11 | 23.21 |
 | 13 | 9.mp4 | E9 | 00:00:29:16 | 00:01:24:11 | 00:06:01:11 | 00:06:56:06 | 54.79 |
 
-## GD_V7_E5-9  (loại A · Pay Off E7 + Time + E5 · EDL 7:02.88 · body 6:56.25)
+## GD_V7_E5-9  (loại A · Pay Off E7 + Time + E5 · timeline 7:02.88 · body 6:56.25)
 - Hook: Payoff E7: bị gạt ngã xuống hồ
 - Cliffhanger: bình hoa rơi
 - Tập dùng: E7, E5, E6, E8, E9
@@ -40,7 +40,7 @@
 | 14 | 9.mp4 | E9 | 00:00:29:16 | 00:01:24:11 | 00:06:08:02 | 00:07:02:21 | 54.79 |
 
 
-## GD_V8_E5-9  (loại B · Pay Off E10 + Time + E5 · EDL 7:10.75 · body 6:56.25)
+## GD_V8_E5-9  (loại B · Pay Off E10 + Time + E5 · timeline 7:10.75 · body 6:56.25)
 - Hook: Hook E10: ca sĩ ngất, Daniel chỉ Sophia
 - Cliffhanger: 
 - Tập dùng: E10, E5, E6, E7, E8, E9
@@ -63,7 +63,7 @@
 | 14 | 9.mp4 | E9 | 00:00:29:16 | 00:01:24:11 | 00:06:15:23 | 00:07:10:18 | 54.79 |
 
 
-## GD_V9_E5-9  (loại C · Hook AI + Time + E5 · EDL 7:04.25 · body 6:56.25)
+## GD_V9_E5-9  (loại C · Hook AI + Time + E5 · timeline 7:04.25 · body 6:56.25)
 - Hook: AI hook: giường y tế (để trống 8s đầu timeline cho hook AI)
 - Cliffhanger: 
 - Tập dùng: E5, E6, E7, E8, E9

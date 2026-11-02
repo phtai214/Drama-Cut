@@ -1,13 +1,18 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "dramacut/plan.schema.json",
-  "title": "plan.json (docs/02), cùng schema với engine-reference/build_cuts.py",
+  "title": "plan.json (docs/02), cùng schema với engine-reference/build_cuts.py (bản XML, F03b)",
   "type": "object",
-  "required": ["show", "fps", "clips", "outputs"],
+  "required": ["show", "fps", "srcdir", "clips", "outputs"],
   "properties": {
     "show": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
     "fps": { "$ref": "#/definitions/fps" },
     "outdir": { "type": "string" },
+    "srcdir": { "type": "string", "pattern": "^/" },
+    "width": { "type": "integer", "minimum": 1 },
+    "height": { "type": "integer", "minimum": 1 },
+    "samplerate": { "type": "integer", "minimum": 1 },
+    "edl": { "type": "boolean" },
     "timer": { "type": "boolean" },
     "body_min": { "type": "number", "exclusiveMinimum": 0 },
     "body_max": { "type": "number", "exclusiveMinimum": 0 },
@@ -27,6 +32,7 @@
         "properties": {
           "srt": { "type": "string" },
           "dur": { "type": "number", "exclusiveMinimum": 0 },
+          "frames": { "type": "integer", "minimum": 1 },
           "label": { "type": "string", "minLength": 1 },
           "fps": { "$ref": "#/definitions/fps" }
         }

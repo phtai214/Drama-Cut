@@ -1,4 +1,5 @@
 // Golden: builder JS phải cho ra đúng từng byte như engine-reference/build_cuts.py trên mọi plan mẫu.
+// XML so sau khi bỏ <uuid> (Python sinh ngẫu nhiên mỗi lần).
 // Sinh lại đáp án: npm run golden:update (cần python3).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,6 +16,8 @@ function listFiles(dir, base = dir) {
     return e.isDirectory() ? listFiles(p, base) : [path.relative(base, p)];
   });
 }
+
+const noUuid = (rel, buf) => (rel.endsWith('.xml') ? Buffer.from(buf.toString('utf8').replace(/<uuid>[^<]*<\/uuid>/, '<uuid></uuid>')) : buf);
 
 // Báo dòng đầu tiên khác thay vì dump cả file
 function firstDiff(actual, expected) {
@@ -33,8 +36,8 @@ describe('builder golden', () => {
       const { files } = buildPlan(plan, { baseDir: ROOT });
       expect(files.map((f) => f.rel).sort()).toEqual(listFiles(expectedDir).sort());
       for (const f of files) {
-        const actual = Buffer.from(f.data, 'utf8');
-        const expected = fs.readFileSync(path.join(expectedDir, f.rel));
+        const actual = noUuid(f.rel, Buffer.from(f.data, 'utf8'));
+        const expected = noUuid(f.rel, fs.readFileSync(path.join(expectedDir, f.rel)));
         if (!actual.equals(expected)) expect.fail(`${f.rel} differs at ${firstDiff(actual, expected)}`);
       }
     });

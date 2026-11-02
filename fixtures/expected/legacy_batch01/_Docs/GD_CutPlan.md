@@ -1,4 +1,4 @@
-## GD_V1_E1-3  (loại - · Ep1 · EDL 3:56.88 · body 3:56.88)
+## GD_V1_E1-3  (loại - · Ep1 · timeline 3:56.88 · body 3:56.88)
 - Hook: Tập 1 @12.9: phòng 335, Greg/Mark 'new girl'
 - Cliffhanger: Tập 3 @82.6: Victoria (hôn thê) xuất hiện kèm thẻ tên
 - Tập dùng: Ep1, Ep2, Ep2.1, Ep3
@@ -16,7 +16,7 @@
 | 9 | 3.mp4 | Ep3 | 00:01:02:00 | 00:01:22:12 | 00:03:36:09 | 00:03:56:21 | 20.50 |
 
 
-## GD_V2_E2-3  (loại - · Ep2 · EDL 3:51.92 · body 3:51.92)
+## GD_V2_E2-3  (loại - · Ep2 · timeline 3:51.92 · body 3:51.92)
 - Hook: Tập 2 @0: Alexander ngã đè lên Sophia, mặt sát mặt
 - Cliffhanger: Tập 3 @133: bị xé áo, 'Someone please help me'
 - Tập dùng: Ep2, Ep2.1, Ep3
@@ -31,7 +31,7 @@
 | 6 | 3.mp4 | Ep3 | 00:01:02:00 | 00:02:12:21 | 00:02:41:01 | 00:03:51:22 | 70.88 |
 
 
-## GD_V3_E2.1-4  (loại - · Ep2.1 · EDL 3:57.29 · body 3:57.29)
+## GD_V3_E2.1-4  (loại - · Ep2.1 · timeline 3:57.29 · body 3:57.29)
 - Hook: Tập 2.1 @44.7: Greg sờ Sophia → Alexander bẻ cổ tay
 - Cliffhanger: Tập 4 @75: áo vest rơi trước mặt Alexander
 - Tập dùng: Ep2.1, Ep3, Ep4

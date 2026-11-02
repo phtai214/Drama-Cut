@@ -2,6 +2,8 @@
  "show": "GD",
  "fps": [24, 1],
  "outdir": "fixtures/expected/abc_b1_b2_single",
+ "srcdir": "/Users/tracenguyen/Downloads/4. 🟢[실사]Mistaken for a Gold Digger/Video(영상)",
+ "edl": true,
  "timer": false,
  "body_min": 210,
  "body_max": 360,
