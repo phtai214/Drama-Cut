@@ -58,14 +58,14 @@ Sau đó `/exit` và mở lại `claude` trong thư mục repo.
 - `/plugin` → thấy `agent-skills` đã bật.
 - `/mcp` → thấy `codegraph` trạng thái connected.
 - Gõ `/` → danh sách có `/plan`, `/build`, `/test`, `/review`, `/code-simplify`.
-- Hỏi: "Liệt kê các skill bạn đang có" → thấy `frontend-design`, `drama-ua-cut` (nằm trong `.claude/skills/` của repo) và các skill của agent-skills.
+- Hỏi: "Liệt kê các skill bạn đang có" → thấy `frontend-design`, `shadcn-patterns`, `drama-ua-cut` (nằm trong `.claude/skills/` của repo) và các skill của agent-skills.
 
 ## Phần D · Build từng feature
 
 ### D0. Dùng tab Code trong app Claude
 - **Phiên (session)** = một cuộc trò chuyện. Mở bằng **New session** ở thanh bên trái → **Local** → **Open folder…** → `Desktop/dramacut-studio`. **Mỗi feature một phiên mới** (thay cho `/clear`).
 - **Chế độ** chọn ngay dưới khung nhập: **Plan** khi lập kế hoạch (Claude không sửa file), **Accept edits** khi code/test/sửa.
-- Skill trong repo (`drama-ua-cut`, `frontend-design`) tự nạp. Lệnh plugin `/plan`, `/build`… có thể không hiện trong tab Code (lỗi đã biết của app), nên `docs/PROMPTS.md` viết bằng câu thường + chế độ Plan, chạy được trong cả hai trường hợp.
+- Skill trong repo (`drama-ua-cut`, `frontend-design`, `shadcn-patterns`) tự nạp. Lệnh plugin `/plan`, `/build`… có thể không hiện trong tab Code (lỗi đã biết của app), nên `docs/PROMPTS.md` viết bằng câu thường + chế độ Plan, chạy được trong cả hai trường hợp.
 - Tab Code không thấy cuộc trò chuyện mở bằng Terminal (và ngược lại), nhưng dùng chung repo. Đổi qua lại thì dùng prompt mục 3 trong PROMPTS.md. Không chạy cả hai cùng lúc.
 - Xem app: nhờ Claude chạy `npm run dev` và mở Preview, hoặc tự mở http://localhost:5173.
 
