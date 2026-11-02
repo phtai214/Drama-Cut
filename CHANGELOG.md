@@ -8,7 +8,10 @@
 - **Tạo output · bước 1**: chọn folder video/SRT bằng hộp thoại macOS, sửa tên / mã / loại, bảng ghép tập với ô vàng đúng chỗ lỗi, đổi SRT, đánh dấu nhánh phụ, Inspector giải thích từng cảnh báo.
 - Cài đặt › Dữ liệu: danh sách phim, bỏ khỏi Thư viện (không xóa file).
 - Component mới theo mẫu shadcn/ui viết lại bằng JS thuần (skill `shadcn-patterns`): bảng dữ liệu, thanh lọc, hover card, Item, Alert, Progress. Menu xổ lật lên khi gần mép dưới.
-- Test: 213 unit test, 212 test Playwright (thêm `library.spec.js` và ảnh Thư viện / Wizard).
+- **Thêm series bằng hộp thoại** ngay trong Thư viện (nút hoặc phím N): gõ vài chữ ("gd", "italian") là ra folder phim có trong Downloads kèm số tập và folder SRT, cùng các tên đã dùng; chọn số video 4 / 6 / 10, xem luôn luật chia body; bấm Thêm & quét là xong, không phải sang trang khác.
+- Chỉ tiêu sửa ngay trong Thư viện (Inspector), menu "…" cho mở bảng ghép, quét lại, xóa chỉ tiêu, bỏ khỏi Thư viện.
+- Cài đặt gọn hơn: thanh mục bên trái, bỏ bảng chỉ tiêu và mục Dữ liệu (đã chuyển sang Thư viện), định dạng xuất thành một hàng nút bật/tắt.
+- Test: 224 unit test, 234 test Playwright (thêm `library.spec.js`, ảnh Thư viện / Wizard / hộp thoại Thêm series).
 
 ## F03b · Xuất Premiere XML + chọn định dạng (02/11/2026)
 - Builder xuất **Premiere XML** (FCP7 xmeml v4) cho mỗi body và creative, giống từng byte bản Python mới (trừ `<uuid>`). EDL giữ làm tùy chọn, ra đúng như bản cũ.

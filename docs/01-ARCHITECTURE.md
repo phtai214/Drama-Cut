@@ -106,6 +106,7 @@ dramacut-studio/
 | POST | /api/system/pick-folder | mở hộp thoại macOS, trả đường dẫn |
 | GET/PUT | /api/settings | editor name, ngôn ngữ, theme, display mode, density, nextExportId mặc định |
 | GET | /api/series | danh sách phim đã biết (đọc settings.knownSeries) |
+| GET | /api/series/folders | gợi ý folder phim trong ~/Downloads (sâu 2 cấp, ≥3 file tên theo số tập, chỉ đọc tên file; giữ 30s, `?refresh=1`) cho hộp thoại Thêm series |
 | POST | /api/series/scan | {videoDir, srtDir?} → series.json (map tập, mismatch); thiếu srtDir thì tự tìm folder SRT cạnh bên; thêm vào knownSeries; thumbnail chạy nền (SSE series-thumbs) |
 | GET | /api/series/:id | series + trạng thái phân tích từng tập |
 | PUT | /api/series/:id | sửa tên, mã, loại (original/supplied); id không đổi |

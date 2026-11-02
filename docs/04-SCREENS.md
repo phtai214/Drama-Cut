@@ -24,7 +24,8 @@
 ## S1 · Thư viện series (#/library)
 - **Bảng phim** (hướng Sổ dựng, chốt ở F04 thay cho lưới thẻ): poster nhỏ + tên + "GD · Original · 35 tập", thanh "đã phân tích x/y", thời lượng, số tập cảnh báo, creative / chỉ tiêu, ngày cập nhật (ẩn khi vùng làm việc hẹp). Chỉ tiêu chưa có folder là một hàng "Chưa chọn folder video" + nút "Quét folder". Folder mất (ổ rời) vẫn hiện, có cảnh báo.
 - Thanh công cụ (mẫu shadcn Data Table Toolbar): tìm, lọc nhiều lựa chọn có số đếm (Loại: original/supplied; Trạng thái: thiếu chỉ tiêu / cần chú ý / chưa quét), Xóa lọc + "x / y". Sắp xếp bằng bấm tiêu đề cột (tăng → giảm → bỏ). Hạn chót (deadline) chưa có dữ liệu.
-- Nút chính "Thêm series" → mở Wizard bước 1.
+- Nút chính "Thêm series" (hoặc phím N) → **hộp thoại** (không chuyển trang): Tên phim là ô gõ có gợi ý (folder phim trong `~/Downloads` kèm số tập + tên đã dùng; tìm theo chữ đầu "gd", theo từ, không dấu; ↑↓ Enter), Folder video (tự điền từ gợi ý, kèm folder SRT; hoặc Chọn folder…, hoặc để sau), Số video (4 / 6 / 10 hoặc gõ, hiện luật body ngay dưới), Mã + Loại. Nút "Thêm & quét" / "Thêm chỉ tiêu" / "Cập nhật chỉ tiêu". Xong ở lại Thư viện, chọn sẵn hàng vừa thêm.
+- Chỉ tiêu sửa tại chỗ trong Inspector; menu "…" có Mở bảng ghép tập, Quét lại, Xóa chỉ tiêu, Bỏ khỏi Thư viện. Hàng chỉ tiêu chưa có folder → "Quét folder" mở hộp thoại với tên + số sẵn, folder trùng tên chọn sẵn.
 - Chọn hàng → Inspector: đường dẫn, mã + loại, thước thời lượng tập (rê chuột lên một tập → hover card: thumbnail, file, thời lượng, fps, SRT), "Cần chú ý" (fps lệch liền nhau gộp một dòng), batch đã làm, nút "Tạo output" + "Quét lại".
 - Nền: poster phim đang hover (hoặc đang chọn) làm mờ 60px, lộ qua lớp kính.
 - Trống: minh họa line-art + "Thêm series đầu tiên".
@@ -63,11 +64,12 @@
 - Tab **Thống kê**: biểu đồ cột A/B/C theo phim, số video theo tuần, tiến độ chỉ tiêu.
 
 ## S7 · Cài đặt (#/settings)
-- Hồ sơ: tên editor (dùng trong tên file), chỉ tiêu theo phim.
-- Xuất (F03b): thư mục xuất (mặc định `~/Downloads/claude_output`, nút Đổi thư mục + Mở trong Finder, cảnh báo vàng khi đường dẫn có ký tự ngoài ASCII), định dạng XML / EDL / SRT (mặc định XML + SRT, luôn giữ ít nhất XML hoặc EDL).
+- Thanh mục bên trái (Hồ sơ · Xuất · Giao diện · Công cụ), bấm để cuộn tới, mục đang xem sáng; vùng làm việc hẹp thì thành hàng tab ngang dính trên.
+- Hồ sơ: tên editor (dùng trong tên file); chỉ tiêu chỉ còn số tóm tắt + nút Mở Thư viện (quản lý ở Thư viện từ 03/11/2026).
+- Xuất (F03b): mặc định chung. Thư mục xuất (mặc định `~/Downloads/claude_output`, nút Đổi thư mục + Mở trong Finder, cảnh báo vàng khi đường dẫn có ký tự ngoài ASCII), định dạng XML · EDL · SRT là một nhóm nút bật/tắt trên một hàng (mặc định XML + SRT, luôn giữ ít nhất XML hoặc EDL). Đổi riêng cho từng batch ở dòng "Xuất vào … [Đổi]" lúc xuất (Wizard bước 4, Studio).
 - Giao diện: theme, ngôn ngữ, chế độ hiển thị (Glass/Clean/Solid), thanh trượt độ trong suốt, giảm độ trong suốt, mật độ, giảm chuyển động.
 - Công cụ: trạng thái ffmpeg / whisper-cli + model / claude CLI (đăng nhập?) với nút kiểm tra lại và hướng dẫn cài; timeout Claude; model Whisper.
-- Dữ liệu: danh sách phim đã biết, xóa cache phân tích của một phim (chỉ trong `.dramacut/`, có xác nhận).
+- Bỏ phim khỏi Thư viện: menu "…" ở Thư viện. Xóa cache phân tích (F06) cũng đặt ở menu đó.
 
 ## Thành phần toàn cục
 Command palette (⌘K: "tạo output Jared", "mở batch 03", "đổi tối", "copy scenario"), toast góc phải dưới, thông báo macOS khi job xong, bảng phím tắt (`?`), skeleton khi tải, empty state có hướng dẫn, autosave nháp wizard.

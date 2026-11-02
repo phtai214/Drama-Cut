@@ -6,7 +6,7 @@
 | F02 Server + Cài đặt + env | ✅ xong, đã merge vào main 01/11/2026 | Xem chi tiết bên dưới. |
 | F03 Builder EDL/SRT + validator | ✅ xong, đã merge vào main 02/11/2026 | Chỉ server, không có màn hình. Xem chi tiết bên dưới. |
 | F03b Builder xuất XML (thay EDL) | ✅ xong, đã merge vào main 02/11/2026 | Thêm chọn định dạng XML/EDL/SRT (user yêu cầu 02/11/2026). Xem chi tiết bên dưới. |
-| F04 Quét series + Thư viện | ✅ xong trên nhánh `feat/F04`, chờ duyệt | Giao diện thêm mẫu shadcn (bản JS thuần, user yêu cầu 02/11/2026). Xem chi tiết bên dưới. |
+| F04 Quét series + Thư viện | ✅ xong trên nhánh `feat/F04`, chờ duyệt | Giao diện thêm mẫu shadcn (bản JS thuần, user yêu cầu 02/11/2026); hộp thoại Thêm series + Cài đặt gọn (03/11/2026). Xem chi tiết bên dưới. |
 | F05 Wizard + job.json | ⬜ | |
 | F06 Pipeline phân tích + Hàng đợi | ⬜ | |
 | F07 Claude runner (JOB mode) | ⬜ | |
@@ -92,20 +92,27 @@
 - Cài đặt › **Dữ liệu**: danh sách phim đã biết, Bỏ khỏi Thư viện (không xóa file).
 - Fixture `fixtures/gd/series.json` + `fixtures/gd/thumbs/` lấy từ lần quét thật (đường dẫn đổi sang `/Users/trace/…`, 2_B đánh dấu nhánh phụ).
 
+- **Bổ sung sau góp ý (03/11/2026):**
+  - Hộp thoại **Thêm series** ở Thư viện (nút hoặc phím N) thay cho việc sang Wizard: ô tên có gợi ý (`ui/combobox.js`, `lib/fuzzy.js`) gồm folder phim trong `~/Downloads` (`services/folder-suggest.js`, `GET /api/series/folders`: ≥3 file tên theo số tập, bỏ folder xuất/poster/app, folder đã quét dùng lại tên/mã trong series.json) và tên đã dùng (`settings.recentTitles`); số video 4/6/10 + luật body lấy từ `body-plan.js`; mã + loại; thêm xong ở lại Thư viện.
+  - Chỉ tiêu chuyển về Thư viện: sửa tại chỗ trong Inspector, menu "…" (`ui/dropdown-menu.js`): mở bảng ghép, quét lại, xóa chỉ tiêu, bỏ khỏi Thư viện. Hàng chỉ tiêu "Quét folder" mở hộp thoại với tên + số + folder trùng tên chọn sẵn.
+  - Cài đặt gọn: thanh mục trái (thành tab ngang khi hẹp), Hồ sơ chỉ còn tên editor + lối tắt chỉ tiêu, bỏ bảng chỉ tiêu và mục Dữ liệu, định dạng xuất thành nhóm nút bật/tắt một hàng. Phần Xuất giữ ở Cài đặt làm mặc định (user chốt 03/11/2026).
+  - Component mới: `ui/modal.js` (dialog gốc), `ui/combobox.js`, `ui/dropdown-menu.js`.
+
 ## F04 · cách kiểm tra
-- `npm test` (213 unit test: thêm `scan`, `series-route`, `probe-sheets`, `web/test/library`), `npm run lint`, `npm run e2e` (212 test: `library.spec.js` + ảnh `shell-*` (Thư viện có dữ liệu), `wizard-*`, `library-empty-*`, `library-hover-*`, `wizard-episode-*` ở `web/test-results/shots/`).
+- `npm test` (224 unit test: thêm `scan`, `series-route`, `probe-sheets`, `folder-suggest`, `web/test/library`, `web/test/add-series`), `npm run lint`, `npm run e2e` (234 test: `library.spec.js` (gồm hộp thoại Thêm series) + ảnh `add-series-*-suggest/filled`, `shell-*` (Thư viện có dữ liệu), `wizard-*`, `library-empty-*`, `library-hover-*`, `wizard-episode-*` ở `web/test-results/shots/`).
 - **Folder thật (02/11/2026):** quét `~/Downloads/4. 🟢[실사]Mistaken for a Gold Digger/Video(영상)` mất 0,9s: 35 tập, SRT tự tìm ở `Subtitle(자막[srt])`, ghép đúng 2_↔2_0, 2_A↔2_2, 2_B↔2_1; E1–E5 báo 23.976 fps (số đông 24); 35 thumbnail + poster trong `.dramacut/thumbs/`; `story-bible.md` có sẵn không bị đụng. id của phim là `mgd` (mã đoán MGD lúc quét đầu, đã đổi mã thành GD; id giữ nguyên).
 - Tự kiểm: `npm run dev` → `#/library` → "Thêm series" → chọn folder video → bảng ghép; sửa SRT/nhánh phụ rồi reload vẫn còn.
 
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
 - **F11**: số creative đã làm trong chỉ tiêu (sidebar đang hiện `–/4`, Thư viện hiện `0/4`); cột Batch ở Thư viện bỏ tới khi có batch (F05+), Inspector đã có mục Batch.
-- **F05**: Wizard bước 2–4 + lưu nháp tự động; bước 1 hiện đã đủ. Validator/wizard dùng `branch` trong series.json để loại tập nhánh khỏi body.
-- **F06**: Cài đặt › Dữ liệu thêm "Xóa cache phân tích" (có xác nhận) khi đã có cache; poster/thumbnail chọn frame đẹp thay cho frame ở 40% (`analyze/sheets.js`).
+- **F05**: Wizard bước 2–4 + lưu nháp tự động; bước 1 hiện đã đủ. Bước 3 lấy **số video = chỉ tiêu** của phim làm mặc định; nút Tạo output nhảy thẳng tới bước 2 khi bước 1 không còn cảnh báo. Bước 4 có dòng "Xuất vào `<outputRoot>/<SHOW>_BatchNN` · XML + SRT [Đổi]" để đổi riêng cho batch (mặc định vẫn ở Cài đặt › Xuất).
+- **F09**: nút Xuất trong Studio hiện cùng dòng "Xuất vào … [Đổi]" như Wizard bước 4. Validator/wizard dùng `branch` trong series.json để loại tập nhánh khỏi body.
+- **F06**: menu "…" ở Thư viện thêm "Xóa cache phân tích" (có xác nhận) khi đã có cache; poster/thumbnail chọn frame đẹp thay cho frame ở 40% (`analyze/sheets.js`).
 - Id phim lấy từ mã lúc quét đầu và không đổi khi sửa mã (URL ổn định): Gold Digger thật có id `mgd`.
 - `live()` trong `screens/settings/parts.js` tự hủy nếu store đổi trước khi màn gắn vào trang; màn mới dùng `lib/watch.js`. Các mục Cài đặt cũ chưa gặp ca này nên giữ nguyên.
 - **F06**: chấm trạng thái job trên top bar chưa nối SSE.
-- **F12**: ô tìm ⌘K chỉ giữ chỗ (chưa có command palette); bảng phím tắt `?` chưa có.
+- **F12**: ô tìm ⌘K chỉ giữ chỗ (chưa có command palette); bảng phím tắt `?` chưa có (nên ghi phím N = Thêm series). Combobox của hộp thoại Thêm series dùng lại được cho palette.
 - Component trong `docs/03` chưa làm ở F01 (thuộc feature dùng chúng): RangeDual, Donut A:B:C, Table, Modal, Command palette, Progress, Timeline track, Player controls.
 - Ma trận ảnh chỉ chụp Kính và Đặc theo spec F01; chế độ Trong chưa có ảnh.
 - Kính/Trong/Đặc chỉ áp cho khung và lớp nổi; tấm nội dung luôn đặc (user chọn giữ, 01/11/2026).
