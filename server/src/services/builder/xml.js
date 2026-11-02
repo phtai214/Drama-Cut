@@ -22,14 +22,21 @@ const xtc = (f) => `<timecode>${xrate(f)}<string>00:00:00:00</string><frame>0</f
 
 const LINKS = [['clipitem-v', 'video', 1], ['clipitem-a1', 'audio', 1], ['clipitem-a2', 'audio', 2]];
 
+const XHEAD = '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE xmeml>\n<xmeml version="4">\n';
+// Trạng thái dùng chung trong một file XML: file video khai báo một lần; batch thì id clip có thêm số sequence cho khỏi trùng
+const xmlState = (batch = false) => ({ seq: 0, fid: new Map(), batch });
+
 // segs đã gộp (merge) như EDL. ctx: { FPS, cfps(c), nframes(c), width, height, samplerate, srcdir }
-export function timelineXml(name, segs, leadIn, ctx, uuid = randomUUID()) {
+function sequenceXml(name, segs, leadIn, ctx, xs, uuid) {
   const { FPS, cfps, nframes, width: XW, height: XH, samplerate, srcdir } = ctx;
+  xs.seq += 1;
+  const q = xs.seq;
+  const cid = xs.batch ? (p, n) => `${p}-${q}-${n}` : (p, n) => `${p}-${n}`;
+  const { fid } = xs;
   let rec = roundHalfEven(leadIn * FPS);
   const V = [];
   const A1 = [];
   const A2 = [];
-  const fid = new Map();
   segs.forEach(([c, s, e], idx) => {
     const n = idx + 1;
     const f = cfps(c);
@@ -51,13 +58,13 @@ export function timelineXml(name, segs, leadIn, ctx, uuid = randomUUID()) {
       `<start>${rec}</start><end>${rec + d}</end><in>${i}</in><out>${o}</out>`;
     const lk = LINKS.map(
       ([p, mt, ti]) =>
-        `<link><linkclipref>${p}-${n}</linkclipref><mediatype>${mt}</mediatype><trackindex>${ti}</trackindex><clipindex>${n}</clipindex>` +
+        `<link><linkclipref>${cid(p, n)}</linkclipref><mediatype>${mt}</mediatype><trackindex>${ti}</trackindex><clipindex>${n}</clipindex>` +
         `${mt === 'audio' ? '<groupindex>1</groupindex>' : ''}</link>`,
     ).join('');
-    V.push(`<clipitem id="clipitem-v-${n}">${base}<alphatype>none</alphatype>${fe}${lk}</clipitem>`);
+    V.push(`<clipitem id="${cid('clipitem-v', n)}">${base}<alphatype>none</alphatype>${fe}${lk}</clipitem>`);
     for (const [ch, L] of [[1, A1], [2, A2]]) {
       L.push(
-        `<clipitem id="clipitem-a${ch}-${n}" premiereChannelType="mono">${base}<file id="${k}"/>` +
+        `<clipitem id="${cid(`clipitem-a${ch}`, n)}" premiereChannelType="mono">${base}<file id="${k}"/>` +
           `<sourcetrack><mediatype>audio</mediatype><trackindex>${ch}</trackindex></sourcetrack>${lk}</clipitem>`,
       );
     }
@@ -67,14 +74,27 @@ export function timelineXml(name, segs, leadIn, ctx, uuid = randomUUID()) {
   const trk = (items, extra = '') => `<track${extra}>${items.join('')}<enabled>TRUE</enabled><locked>FALSE</locked></track>`;
   const st = (i) => ` PannerIsInverted="true" premiereTrackType="Stereo" currentExplodedTrackIndex="${i}" totalExplodedTrackCount="2"`;
   return (
-    '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE xmeml>\n<xmeml version="4">\n' +
-    `<sequence id="sequence-1"><uuid>${uuid}</uuid><duration>${rec}</duration>${sr}<name>${escapeXml(name)}</name>` +
+    `<sequence id="sequence-${q}"><uuid>${uuid}</uuid><duration>${rec}</duration>${sr}<name>${escapeXml(name)}</name>` +
     `<media><video><format><samplecharacteristics>${sr}<codec><name>Apple ProRes 422</name></codec><width>${XW}</width><height>${XH}</height>` +
     '<anamorphic>FALSE</anamorphic><pixelaspectratio>square</pixelaspectratio><fielddominance>none</fielddominance><colordepth>24</colordepth>' +
     `</samplecharacteristics></format>${trk(V)}</video>` +
     '<audio><numOutputChannels>2</numOutputChannels><format><samplecharacteristics><depth>16</depth><samplerate>48000</samplerate></samplecharacteristics></format>' +
     '<outputs><group><index>1</index><numchannels>1</numchannels><downmix>0</downmix><channel><index>1</index></channel></group>' +
     '<group><index>2</index><numchannels>1</numchannels><downmix>0</downmix><channel><index>2</index></channel></group></outputs>' +
-    `${trk(A1, st(0))}${trk(A2, st(1))}</audio></media>${xtc(FPS)}</sequence>\n</xmeml>\n`
+    `${trk(A1, st(0))}${trk(A2, st(1))}</audio></media>${xtc(FPS)}</sequence>`
   );
+}
+
+export const timelineXml = (name, segs, leadIn, ctx, uuid = randomUUID()) =>
+  `${XHEAD}${sequenceXml(name, segs, leadIn, ctx, xmlState(), uuid)}\n</xmeml>\n`;
+
+// Cả batch một file: mỗi body một bin (body chung + các creative dùng nó), creative không có body để ngoài.
+// groups: [{ bin: tên | null, timelines: [{ name, segs, leadIn }] }]
+export function batchXml(show, groups, ctx, newUuid = randomUUID) {
+  const xs = xmlState(true);
+  const kids = groups.map(({ bin, timelines }) => {
+    const seqs = timelines.map((t) => sequenceXml(t.name, t.segs, t.leadIn, ctx, xs, newUuid())).join('');
+    return bin ? `<bin><name>${escapeXml(bin)}</name><children>${seqs}</children></bin>` : seqs;
+  });
+  return `${XHEAD}<project><name>${escapeXml(show)}_All</name><children>${kids.join('')}</children></project>\n</xmeml>\n`;
 }

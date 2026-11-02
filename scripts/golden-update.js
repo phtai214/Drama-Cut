@@ -22,6 +22,6 @@ for (const file of fs.readdirSync(PLANS).filter((f) => f.endsWith('.json')).sort
   const { outdir } = JSON.parse(fs.readFileSync(path.join(PLANS, file), 'utf8'));
   for (const rel of fs.readdirSync(path.join(ROOT, outdir), { recursive: true }).filter((f) => f.endsWith('.xml'))) {
     const xml = path.join(ROOT, outdir, rel);
-    fs.writeFileSync(xml, fs.readFileSync(xml, 'utf8').replace(/<uuid>[^<]*<\/uuid>/, '<uuid></uuid>'));
+    fs.writeFileSync(xml, fs.readFileSync(xml, 'utf8').replace(/<uuid>[^<]*<\/uuid>/g, '<uuid></uuid>'));
   }
 }

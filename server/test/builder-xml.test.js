@@ -57,6 +57,38 @@ describe('timeline xml', () => {
   });
 });
 
+describe('batch xml', () => {
+  const batchOf = (plan) => buildPlan(plan, { baseDir: ROOT }).files.find((f) => f.rel === 'GD_All.xml').data;
+
+  it('one bin per body holding the body master and its creatives', () => {
+    const xml = batchOf(load('abc_b1_b2_single.json'));
+    const bins = [...xml.matchAll(/<bin><name>([^<]+)<\/name><children>(.*?)<\/children><\/bin>/g)].map(([, name, body]) => [name, all(body, /<\/rate><name>([^<]+)<\/name><media>/g)]);
+    expect(bins).toEqual([
+      ['GD_B1', ['GD_B1', 'GD_V11_E5-8', 'GD_V13_E5-8']],
+      ['GD_B2', ['GD_B2', 'GD_V10_E6-9', 'GD_V12_E6-9']],
+    ]);
+  });
+
+  it('declares each video once and keeps ids unique across sequences', () => {
+    const xml = batchOf(load('gd_batch03.json'));
+    expect(all(xml, /<file id="(file-\d)"><name>/g)).toEqual(['file-1', 'file-2', 'file-3', 'file-4']);
+    const ids = all(xml, /<clipitem id="([^"]+)"/g);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(all(xml, /<sequence id="([^"]+)"/g)).toEqual(['sequence-1', 'sequence-2', 'sequence-3', 'sequence-4']);
+  });
+
+  it('legacy plans without bodies put every sequence at the top level', () => {
+    const xml = batchOf(load('legacy_batch01_24fps.json'));
+    expect(xml).not.toContain('<bin>');
+    expect(all(xml, /<sequence id="([^"]+)"/g)).toHaveLength(3);
+  });
+
+  it('is only written with XML', () => {
+    const files = buildPlan(load('gd_batch03.json'), { baseDir: ROOT, formats: ['edl', 'srt'] }).files.map((f) => f.rel);
+    expect(files).not.toContain('GD_All.xml');
+  });
+});
+
 describe('formats', () => {
   const plan = load('gd_batch03.json');
   const rels = (opts) => buildPlan(plan, { baseDir: ROOT, ...opts }).files.map((f) => f.rel).filter((r) => r.startsWith('GD_B1/'));

@@ -17,7 +17,7 @@ function listFiles(dir, base = dir) {
   });
 }
 
-const noUuid = (rel, buf) => (rel.endsWith('.xml') ? Buffer.from(buf.toString('utf8').replace(/<uuid>[^<]*<\/uuid>/, '<uuid></uuid>')) : buf);
+const noUuid = (rel, buf) => (rel.endsWith('.xml') ? Buffer.from(buf.toString('utf8').replace(/<uuid>[^<]*<\/uuid>/g, '<uuid></uuid>')) : buf);
 
 // Báo dòng đầu tiên khác thay vì dump cả file
 function firstDiff(actual, expected) {

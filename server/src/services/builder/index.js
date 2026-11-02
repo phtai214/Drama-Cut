@@ -8,7 +8,7 @@ import { edlEvent, edlHeader, edlText, stem } from './edl.js';
 import { bodySection, outputSection, reportCsv, reportRow, scenario } from './report.js';
 import { parseSrt, wrapCue } from './srt.js';
 import { fixed, fmtSrt, hms, pyFloat, roundHalfEven, tc, toFrames } from './timecode.js';
-import { timelineXml } from './xml.js';
+import { batchXml, timelineXml } from './xml.js';
 import { hasNonAscii } from '../path-ascii.js';
 
 export class BuildError extends Error {}
@@ -122,6 +122,8 @@ export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.
   const md = [];
   const report = [];
   const summary = [];
+  // XML gộp cả batch: bin theo body, creative không có body (plan legacy) để ngoài cùng
+  const groups = new Map();
   const { body_min: DMIN, body_max: DMAX } = plan;
   for (const [bn, bs] of Object.entries(plan.bodies ?? {})) {
     const name = `${plan.show}_${bn}`;
@@ -129,6 +131,7 @@ export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.
     const warnings = [...W];
     if (DMIN && T < DMIN) warnings.push(`BODY ${hms(T)} < min ${hms(DMIN)}`);
     if (DMAX && T > DMAX) warnings.push(`BODY ${hms(T)} > max ${hms(DMAX)}`);
+    groups.set(bn, { bin: name, timelines: [{ name, segs: merge(bs), leadIn: 0 }] });
     summary.push({ name, kind: 'body', eps: eps(bs), timelineLen: T, bodyLen: T, cues, warnings });
     md.push(...bodySection(name, T, eps(bs), rows));
   }
@@ -145,10 +148,13 @@ export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.
     const bodyEps = eps(body);
     const scen = scenario(type, hookEps, bodyEps, plan.timer);
     const used = eps([...hsegs, ...body]);
+    if (!groups.has(o.body)) groups.set(o.body, { bin: null, timelines: [] });
+    groups.get(o.body).timelines.push({ name: o.name, segs: merge([...hsegs, ...body]), leadIn: lead });
     summary.push({ name: o.name, kind: 'output', type, scenario: scen, timelineLen: T, bodyLen: bodyT, cues, warnings: W });
     report.push(reportRow(o, { type, scen, hook, hookEps, bodyEps, T, bodyT }));
     md.push(...outputSection(o, { type, scen, T, bodyT, hook, lead, used, rows }));
   }
+  if (want.has('xml')) files.push({ rel: `${plan.show}_All.xml`, data: batchXml(plan.show, [...groups.values()], xmlCtx, uuid && (() => uuid)) });
   files.push({ rel: `_Docs/${plan.show}_CutPlan.md`, data: md.join('\n') });
   if (report.length) files.push({ rel: `_Docs/${plan.show}_Report.csv`, data: reportCsv(report) });
   const warnings = [plan.srcdir, plan.outdir].some(hasNonAscii) ? ['non-ascii-path'] : [];
