@@ -1,11 +1,11 @@
 ---
-name: drama-ua-cut
-description: Cut HypeReels short-drama UA ads from episode videos + SRT into N creatives (A/B/C hook + shared body), delivering Premiere-ready EDL + clean re-timed SRT + scenario report + AI-hook briefs, remembering the story across episodes. Works in Cowork, local Claude Code, and JOB mode for DramaCut Studio.
+name: "drama-ua-cut"
+description: "Cut HypeReels short-drama UA ads from episode videos + SRT into N creatives (A/B/C hook + shared body), delivering Premiere-ready XML (FCP7) + clean re-timed SRT + scenario report + AI-hook briefs, remembering the story across episodes. Works in Cowork, local Claude Code, and JOB mode for DramaCut Studio."
 ---
 
-# Drama UA Cut: EDL + SRT cho Premiere
+# Drama UA Cut: XML + SRT cho Premiere
 
-Trace gửi (hoặc chỉ định folder) video tập + SRT (+ bảng phân cảnh md nếu có) và nói yêu cầu (ví dụ "Jared's Estranged Mate: 6 video, body 3:30–6:00, body tập 1–15, hook trả phí tập 20–25"). Mình trả về: **2 body chung** + N creative theo tỉ lệ **A:B:C**. Mỗi creative có 1 file `.edl` + 1 file `.srt` khớp timecode (sub sạch, không chữ mồ côi), kèm báo cáo scenario và brief hook AI có ảnh tham chiếu. Giao tiếp tiếng Việt, giọng thoải mái.
+Trace gửi (hoặc chỉ định folder) video tập + SRT (+ bảng phân cảnh md nếu có) và nói yêu cầu (ví dụ "Jared's Estranged Mate: 6 video, body 3:30–6:00, body tập 1–15, hook trả phí tập 20–25"). Mình trả về: **2 body chung** + N creative theo tỉ lệ **A:B:C**. Mỗi creative có 1 file `.xml` (Premiere import thẳng, giữ đúng điểm cắt) + 1 file `.srt` khớp timecode (sub sạch, không chữ mồ côi), kèm báo cáo scenario và brief hook AI có ảnh tham chiếu. Giao tiếp tiếng Việt, giọng thoải mái.
 
 ## Môi trường chạy (đọc trước): Cowork, Claude Code local, và JOB (mục riêng bên dưới)
 | | **Cowork** (cloud + máy user qua bridge) | **Claude Code local** (chạy thẳng trên Mac) |
@@ -13,16 +13,18 @@ Trace gửi (hoặc chỉ định folder) video tập + SRT (+ bảng phân cả
 | Lệnh ffmpeg/ffprobe | `mcp__remote-devices__device_bash`, folder ở `$HOME/mnt/<Folder>` | Bash bình thường, dùng path thật của folder |
 | Xem ảnh contact sheet | ghi ảnh vào `<folder>/_claude_tmp/` → `device_stage_files` → `cp` sang `/home/claude/...` → Read | Read thẳng file ảnh |
 | Chạy `build_cuts.py` | cloud Bash (SRT upload nằm ở `/root/.claude/uploads/...`) | Bash local |
-| Giao file | ghi `/mnt/user-data/outputs/...` → `device_commit_files` vào folder user | ghi thẳng vào folder user |
+| Giao file | ghi `/mnt/user-data/outputs/...` → `device_commit_files` vào `~/Downloads/claude_output/` | ghi thẳng vào `~/Downloads/claude_output/` |
 | Bộ nhớ truyện | Project: `claude/story-bible/<SHOW>-<slug>.md` **và** bản sao `.dramacut/story-bible.md` trong folder video | `.dramacut/story-bible.md` trong folder video (đọc cả Project nếu có tool Projects) |
 | Hỏi user | AskUserQuestion | AskUserQuestion nếu có, không thì hỏi bằng chữ |
+
+**Thư mục xuất (bắt buộc):** mọi file giao cho user để ở `~/Downloads/claude_output/<SHOW>_Batch<NN>/` (tên folder chỉ chữ Latin, không emoji/chữ Hàn). Lý do: Premiere báo "File Import Failure" khi import XML nằm trong đường dẫn có emoji/chữ Hàn. Chưa nối folder này thì nhờ user Add folder. Video gốc vẫn để nguyên chỗ cũ (XML trỏ tới bằng `srcdir`).
 
 Mẹo Cowork: chưa có folder video → nhờ user bấm "Add folder". Tên folder có ký tự Hàn/emoji → `cd "$HOME/mnt/"Video*/` (glob); file stage về có thể nằm ở path unicode lạ → `cp /mnt/user-data/uploads/<Folder>*/...`. Không chạy job nền trên device (bị kill khi lệnh kết thúc): chạy song song bằng `&` + `wait` trong cùng 1 lệnh, mỗi lệnh dưới 180s. Không xóa được file trên máy user → nhắc user xóa `_claude_tmp/`.
 
 ## Chế độ JOB (DramaCut Studio gọi ngầm)
 Nhận diện: tham số bắt đầu bằng `JOB <đường dẫn job.json>` (có thể kèm `FIX <errors.json>`). Ví dụ server chạy: `claude -p "/drama-ua-cut JOB /…/.dramacut/jobs/<id>/job.json"`.
 - **Không tương tác:** không hỏi user, không chờ. Gì chưa rõ thì tự quyết hợp lý và ghi vào `plan.assumptions`.
-- **Không chạy máy móc:** tool đã đo sẵn (scene, đầu/đuôi tập, contact sheet, transcript) và sẽ tự build EDL/SRT. Không chạy ffmpeg, Whisper, `build_cuts.py`, không ghi `EDL_Cuts/`. Chỉ ghi trong `cacheDir` (`.dramacut/`).
+- **Không chạy máy móc:** tool đã đo sẵn (scene, đầu/đuôi tập, contact sheet, transcript) và sẽ tự build XML/SRT. Không chạy ffmpeg, Whisper, `build_cuts.py`, không ghi `claude_output/`. Chỉ ghi trong `cacheDir` (`.dramacut/`).
 - **Đầu vào:** `job.json` (request: count, ratio A/B/C, bodyMin/bodyMax, bodyRange, hookRange, aiHookLen, timer, sub, intensityMax, notes; episodesToRead, episodesToView, show, batch, nextV, seqFps, outDir), `series.json`, `episodes/<E>.json` (cues, scenes, edges.headIn/tailOut/freeze/black/silence, sheets), `story-bible.md`. Định dạng chuẩn: `docs/02-DATA-SCHEMAS.md` của repo DramaCut Studio.
 - **Các bước:**
   1. Đọc `story-bible.md` + `series.json` (tránh trùng hook/creative đã giao, lấy nhân vật, trang phục).
@@ -30,7 +32,7 @@ Nhận diện: tham số bắt đầu bằng `JOB <đường dẫn job.json>` (c
   3. Xem contact sheet các tập trong `episodesToView` (Read ảnh). Tập body: ghi `beats` (`payoff`/`cliff`/`hook`/`dead`/`recap`, điểm 1–10, mô tả). Tập hook trả phí: chỉ 2–4 beat cao trào nhất (6–15s, đứng được một mình).
   4. Lên **B1, B2** theo LUẬT CỨNG (chỉ trong bodyRange, tập đi tới, trong [bodyMin, bodyMax]), dùng `edges.headIn/tailOut` để cắt đầu/đuôi tập, bám `scenes` (OUT sớm ≥0.1s, IN muộn ≥0.05s), không cắt ngang câu trong `cues`.
   5. Chia creative đúng `ratio`, xen kẽ B1/B2, tên `<show>_V<nextV…>_E<từ>-<đến>`. A: payoff trong bodyRange. B: beat trong hookRange. C: `ai_len = aiHookLen`, mức gợi cảm ≤ `intensityMax`.
-  6. Ghi `<jobDir>/plan.json` (schema của `build_cuts.py` + `assumptions`, `edgeTrims`; `outdir` = `outDir`; `clips[*].srt` = đường dẫn tuyệt đối; label tập dạng `E3`; `fps` = seqFps, clip lệch fps có `fps` riêng; `timer`, `sub`, `body_min`, `body_max` từ request).
+  6. Ghi `<jobDir>/plan.json` (schema của `build_cuts.py` + `assumptions`, `edgeTrims`; `outdir` = `outDir`; `srcdir` = folder video tuyệt đối (`series.json`); `clips[*].frames` từ `episodes/<E>.json`; `clips[*].srt` = đường dẫn tuyệt đối; label tập dạng `E3`; `fps` = seqFps, clip lệch fps có `fps` riêng; `timer`, `sub`, `body_min`, `body_max` từ request).
   7. Ghi `<jobDir>/hooks.json`: A/B (`source` tập @ giây, `why`), C (brief đủ mục ở Bước 6, `refs` = nhân vật/bối cảnh + tập @ giây, chưa xuất ảnh).
   8. Cập nhật `story-bible.md` (tóm tắt tập, beats chính, kế hoạch batch).
   9. Dòng cuối cùng in ra đúng: `PLAN_OK <đường dẫn plan.json>`. Lỗi không thể làm: `PLAN_FAIL <lý do ngắn>`.
@@ -56,7 +58,7 @@ Nhận diện: tham số bắt đầu bằng `JOB <đường dẫn job.json>` (c
 
 ## Bước 0: Đọc bộ nhớ truyện
 - Tìm story bible của phim (Project và/hoặc `.dramacut/story-bible.md`). Nếu folder đã có cache của DramaCut Studio (`.dramacut/series.json`, `episodes/*.json`, `sheets/`) thì dùng lại luôn, không đo lại tập đã có. Có rồi thì dùng lại: map tập/file/sub/fps, nhịp truyện, shot cut, ứng viên hook/cliff, body và creative đã giao, ID file kế tiếp, hook AI đã đề xuất (để không trùng).
-- User hỏi "ghép các tập trước làm output mới" → làm từ story bible, chỉ phân tích thêm tập mới. SRT tập cũ không còn trong session → tìm trong folder SRT/`EDL_Cuts/` hoặc xin user gửi lại.
+- User hỏi "ghép các tập trước làm output mới" → làm từ story bible, chỉ phân tích thêm tập mới. SRT tập cũ không còn trong session → tìm trong folder SRT/`claude_output/`/`EDL_Cuts/` (batch cũ) hoặc xin user gửi lại.
 
 ## Bước 1: Xác nhận đầu vào (gom 1 lần hỏi)
 - Folder video, folder SRT (nếu khác), **khoảng tập body**, **khoảng tập hook trả phí**, số creative (→ tỉ lệ A:B:C), **body min/max**, độ dài hook AI dự kiến, có overlay timer ("Time") không.
@@ -91,15 +93,18 @@ Xem contact sheet (Cowork: stage rồi Read). Với **tập body**: shot nào �
 - Viết `plan.json` theo schema ở đầu script.
 
 ## Bước 4: Build
-Lưu script dưới đây thành `build_cuts.py`, chạy `python3 build_cuts.py plan.json`. Script tạo: `<SHOW>_B1/`, `<SHOW>_B2/` (EDL + SRT body chung) và mỗi creative 1 thư mục (EDL + SRT có sẵn hook A/B; loại C có khoảng trống đầu), `_Docs/<SHOW>_CutPlan.md`, `_Docs/<SHOW>_Report.csv`. In ra: scenario, độ dài body/EDL, warnings. Có `CLIPPED` hay `BODY ... < min / > max` thì sửa plan rồi chạy lại.
+Lưu script dưới đây thành `build_cuts.py`, chạy `python3 build_cuts.py plan.json`. Plan cần thêm `srcdir` (đường dẫn tuyệt đối folder video trên Mac) và `frames` mỗi clip (`ffprobe -count_packets`). Script tạo: `<SHOW>_B1/`, `<SHOW>_B2/` (XML + SRT body chung) và mỗi creative 1 thư mục (XML + SRT có sẵn hook A/B; loại C có khoảng trống đầu), `_Docs/<SHOW>_CutPlan.md`, `_Docs/<SHOW>_Report.csv`. In ra: scenario, độ dài body/timeline, warnings. Có `CLIPPED` hay `BODY ... < min / > max` thì sửa plan rồi chạy lại.
 ```python
 #!/usr/bin/env python3
-"""drama-ua-cut builder: plan.json -> per-output EDL (CMX3600) + re-timed, re-wrapped SRT + CutPlan.md + Report.csv
+"""drama-ua-cut builder: plan.json -> per-output Premiere XML (FCP7 xmeml v4) + re-timed, re-wrapped SRT + CutPlan.md + Report.csv
 plan.json = {
  "show": "GD", "fps": [24,1], "outdir": "out",
+ "srcdir": "/Users/<user>/Videos/GD",                  # ABSOLUTE folder of episode videos on the editor's Mac (for <pathurl>)
+ "width": 1080, "height": 1920,                       # optional
+ "edl": false,                                        # optional: also write legacy CMX3600 .edl
  "sub": {"max_chars": 32, "single_line": false},      # optional; no-orphan wrapping is always on
  "timer": true,                                       # adds "+ Time" to scenario strings
- "clips": {"1.mp4": {"srt": "subs/1.srt", "dur": 87.40, "label": "E1", "fps": [24000,1001]}, ...},
+ "clips": {"1.mp4": {"srt": "subs/1.srt", "dur": 87.40, "frames": 2096, "label": "E1", "fps": [24000,1001]}, ...},  # frames = ffprobe -count_packets
  "bodies": {"B1": [["1.mp4", 12.90, 23.48], ...], "B2": [...]},
  "outputs": [
    {"name": "GD_V7_E1-5", "type": "A", "body": "B1",
@@ -112,7 +117,8 @@ Times are source seconds. Per-clip "fps" for mixed-fps footage (source frames us
 fps -> user must Interpret Footage those clips to the sequence fps in Premiere).
 Legacy plans with "segments" directly on an output (no bodies/type) still work.
 Prints durations + warnings (CLIPPED = cue cut mid-line by an edit)."""
-import json, re, sys, os, csv
+import json, re, sys, os, csv, uuid, urllib.parse
+from xml.sax.saxutils import escape
 P = json.load(open(sys.argv[1])); FPS = P["fps"][0] / P["fps"][1]
 NB = round(FPS)
 out = P.get("outdir", "out"); os.makedirs(out, exist_ok=True)
@@ -179,6 +185,8 @@ def wrap_cue(x, y, text):
         res.append((t, t + d, s)); t += d
     return res
 
+if not P.get("srcdir"): sys.exit("plan.srcdir (absolute video folder on the Mac) is required for XML")
+if any(ord(ch) > 127 for ch in P["srcdir"] + P.get("outdir", "")): print("WARNING: srcdir/outdir has emoji/non-ASCII chars - Premiere XML import may fail; prefer ~/Downloads/claude_output")
 CUES = {c: parse(v["srt"]) for c, v in P["clips"].items() if v.get("srt")}
 def merge(segs):
     m = []
@@ -186,8 +194,51 @@ def merge(segs):
         if m and m[-1][0] == c and abs(m[-1][2] - a) < 1e-6: m[-1][2] = b
         else: m.append([c, a, b])
     return m
+
+# ---------- Premiere XML (FCP7 xmeml v4, same layout as Premiere's own export) ----------
+XW, XH = P.get("width", 1080), P.get("height", 1920)
+def xrate(f): return f"<rate><timebase>{round(f)}</timebase><ntsc>{'TRUE' if abs(f-round(f))>0.001 else 'FALSE'}</ntsc></rate>"
+def xtc(f): return f"<timecode>{xrate(f)}<string>00:00:00:00</string><frame>0</frame><displayformat>NDF</displayformat></timecode>"
+def xurl(c): return "file://localhost" + urllib.parse.quote(os.path.join(P["srcdir"], c), safe="/")
+def nframes(c):
+    v = P["clips"][c]; return v.get("frames") or round(v["dur"] * cfps(c))
+def write_xml(name, segs, lead_in, od):
+    rec = round(lead_in * FPS); V, A1, A2, seen, fid = [], [], [], set(), {}
+    for n, (c, s, e) in enumerate(merge(segs), 1):
+        f = cfps(c); i, o = fr(s, f), fr(e, f); d = round((o - i) * FPS / f)
+        fid.setdefault(c, f"file-{len(fid)+1}"); k = fid[c]
+        if k in seen: fe = f'<file id="{k}"/>'
+        else:
+            seen.add(k)
+            fe = (f'<file id="{k}"><name>{escape(c)}</name><pathurl>{xurl(c)}</pathurl>{xrate(f)}<duration>{nframes(c)}</duration>{xtc(f)}'
+                  f'<media><video><samplecharacteristics>{xrate(f)}<width>{XW}</width><height>{XH}</height><anamorphic>FALSE</anamorphic>'
+                  f'<pixelaspectratio>square</pixelaspectratio><fielddominance>none</fielddominance></samplecharacteristics></video>'
+                  f'<audio><samplecharacteristics><depth>16</depth><samplerate>{P.get("samplerate", 44100)}</samplerate></samplecharacteristics><channelcount>2</channelcount></audio></media></file>')
+        base = (f'<masterclipid>masterclip-{k[5:]}</masterclipid><name>{escape(c)}</name><enabled>TRUE</enabled><duration>{nframes(c)}</duration>{xrate(f)}'
+                f'<start>{rec}</start><end>{rec+d}</end><in>{i}</in><out>{o}</out>')
+        lk = "".join(f'<link><linkclipref>{p}-{n}</linkclipref><mediatype>{mt}</mediatype><trackindex>{ti}</trackindex><clipindex>{n}</clipindex>'
+                     + ('<groupindex>1</groupindex>' if mt == 'audio' else '') + '</link>'
+                     for p, mt, ti in (("clipitem-v", "video", 1), ("clipitem-a1", "audio", 1), ("clipitem-a2", "audio", 2)))
+        V.append(f'<clipitem id="clipitem-v-{n}">{base}<alphatype>none</alphatype>{fe}{lk}</clipitem>')
+        for ch, L in ((1, A1), (2, A2)):
+            L.append(f'<clipitem id="clipitem-a{ch}-{n}" premiereChannelType="mono">{base}<file id="{k}"/>'
+                     f'<sourcetrack><mediatype>audio</mediatype><trackindex>{ch}</trackindex></sourcetrack>{lk}</clipitem>')
+        rec += d
+    sr = xrate(FPS)
+    trk = lambda items, extra="": f'<track{extra}>{"".join(items)}<enabled>TRUE</enabled><locked>FALSE</locked></track>'
+    st = lambda i: f' PannerIsInverted="true" premiereTrackType="Stereo" currentExplodedTrackIndex="{i}" totalExplodedTrackCount="2"'
+    x = ('<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE xmeml>\n<xmeml version="4">\n'
+         f'<sequence id="sequence-1"><uuid>{uuid.uuid4()}</uuid><duration>{rec}</duration>{sr}<name>{escape(name)}</name>'
+         f'<media><video><format><samplecharacteristics>{sr}<codec><name>Apple ProRes 422</name></codec><width>{XW}</width><height>{XH}</height>'
+         f'<anamorphic>FALSE</anamorphic><pixelaspectratio>square</pixelaspectratio><fielddominance>none</fielddominance><colordepth>24</colordepth>'
+         f'</samplecharacteristics></format>{trk(V)}</video>'
+         f'<audio><numOutputChannels>2</numOutputChannels><format><samplecharacteristics><depth>16</depth><samplerate>48000</samplerate></samplecharacteristics></format>'
+         f'<outputs><group><index>1</index><numchannels>1</numchannels><downmix>0</downmix><channel><index>1</index></channel></group>'
+         f'<group><index>2</index><numchannels>1</numchannels><downmix>0</downmix><channel><index>2</index></channel></group></outputs>'
+         f'{trk(A1, st(0))}{trk(A2, st(1))}</audio></media>{xtc(FPS)}</sequence>\n</xmeml>\n')
+    open(f"{od}/{name}.xml", "w", encoding="utf-8").write(x)
 def build(name, segs, lead_in=0.0):
-    """write EDL+SRT for one timeline; lead_in = empty seconds at start (AI hook slot)"""
+    """write XML (+EDL if plan.edl) + SRT for one timeline; lead_in = empty seconds at start (AI hook slot)"""
     rec = round(lead_in * FPS); E = ["TITLE: " + name, "FCM: NON-DROP FRAME", ""]; S = []; W = []; rows = []
     for i, (c, a, b) in enumerate(merge(segs), 1):
         d0 = P["clips"][c].get("dur")
@@ -204,7 +255,8 @@ def build(name, segs, lead_in=0.0):
         rows.append(f"| {i} | {c} | {lab(c)} | {tc(fa)} | {tc(fb)} | {tc(rec)} | {tc(rec+n)} | {n/FPS:.2f} |")
         rec += n
     od = f"{out}/{name}"; os.makedirs(od, exist_ok=True)
-    open(f"{od}/{name}.edl", "w", newline="\r\n").write("\n".join(E))
+    write_xml(name, segs, lead_in, od)
+    if P.get("edl"): open(f"{od}/{name}.edl", "w", newline="\r\n").write("\n".join(E))
     S.sort()
     with open(f"{od}/{name}.srt", "w", encoding="utf-8") as f:
         for k, (x, y, t) in enumerate(S, 1): f.write(f"{k}\n{fmt(x)} --> {fmt(y)}\n{t}\n\n")
@@ -236,12 +288,12 @@ for o in P["outputs"]:
     elif typ in ("A", "B") and hsegs: scen = f"Pay Off {eps(hsegs)[0]}{time} + {eps(body)[0]}"
     else: scen = f"{eps(body)[0]}"
     used = eps(hsegs + body)
-    print(f"{o['name']}: type {typ or '-'} | {scen} | total EDL {hms(T)} (body {hms(bodyT)}) | {nc} cues | warnings={W}")
+    print(f"{o['name']}: type {typ or '-'} | {scen} | timeline {hms(T)} (body {hms(bodyT)}) | {nc} cues | warnings={W}")
     report.append({"Output": o["name"], "Type": typ, "Scenario": scen, "Body": o.get("body", ""),
                    "Hook": hook.get("desc", ""), "Hook ep": ", ".join(eps(hsegs)) or ("AI" if typ == "C" else ""),
                    "Body eps": f"{eps(body)[0]}–{eps(body)[-1]} ({', '.join(eps(body))})", "Body length": hms(bodyT),
-                   "EDL length": hms(T), "Cliffhanger": o.get("cliff", "")})
-    md += [f"## {o['name']}  (loại {typ or '-'} · {scen} · EDL {hms(T)} · body {hms(bodyT)})",
+                   "Timeline length": hms(T), "Cliffhanger": o.get("cliff", "")})
+    md += [f"## {o['name']}  (loại {typ or '-'} · {scen} · timeline {hms(T)} · body {hms(bodyT)})",
            f"- Hook: {hook.get('desc','')}" + (f" (để trống {lead:.0f}s đầu timeline cho hook AI)" if lead else ""),
            f"- Cliffhanger: {o.get('cliff','')}", f"- Tập dùng: {', '.join(used)}", "",
            "| # | File | Tập | Src IN | Src OUT | Rec IN | Rec OUT | s |", "|---|---|---|---|---|---|---|---|"] + rows + [""] + [f"- {n}" for n in o.get("notes", [])] + [""]
@@ -251,7 +303,9 @@ if report:
     with open(f"{out}/_Docs/{P['show']}_Report.csv", "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=list(report[0])); w.writeheader(); w.writerows(report)
 ```
-EDL: CMX3600, NON-DROP, 1 track B (video + audio), TC nguồn bắt đầu 00:00:00:00, có `* FROM CLIP NAME: <file thật>` để Premiere relink.
+XML: FCP7 xmeml v4 theo đúng bố cục Premiere tự xuất (1 track video + 2 track audio mono của clip stereo, có link). `<in>/<out>` tính theo frame từ đầu file, `<pathurl>` = `file://localhost` + đường dẫn tuyệt đối (percent-encode). Đã kiểm chứng trên Premiere 26.5.2 (02/11/2026).
+**Không dùng EDL nữa:** Premiere 26.5 import EDL → Link Media thì clip chạy từ đầu file (Media Start của clip offline = source IN), tick Align Timecode cũng không sửa được → lệch sub. Chỉ xuất `.edl` khi user yêu cầu (`"edl": true`).
+**Dự phòng khi XML vẫn lỗi:** render sẵn mỗi output thành `.mov` (từng segment: `ffmpeg -ss <IN-0.004> -i <tập> -frames:v <N> -t <N/fps> -c:v libx264 -preset veryfast -crf 14 -pix_fmt yuv420p -r <fps> -c:a pcm_s16le -ar 48000 -ac 2`, rồi `-f concat -c copy`), đếm frame kiểm tra, đặt cạnh `.srt` cùng tên. Cowork: segment để ở `$HOME/parts` (ngoài mnt), chạy song song `&` + `wait`, mỗi lệnh dưới 180s.
 
 ## Bước 5: Soi điểm cut (bắt buộc)
 Xuất frame ở mọi IN và OUT trừ 1 frame (0.04s), ghép tấm, xem:
@@ -263,7 +317,7 @@ ffmpeg -nostats -loglevel error -y -pattern_type glob -i "_claude_tmp/C_*.jpg" -
 OUT đã sang shot sau / IN còn dính shot trước → chỉnh rồi build lại. Frame đen/trắng ở IN → soi từng 0.3s. Dissolve không detect được → soi bằng frame. Kiểm tra frame cuối đúng cliffhanger, đuôi tập không còn hình đứng lâu.
 Khi nghi sub lệch: dựng preview thấp (trim theo frame + `setpts=N/<fps>/TB` + `atempo` nếu interpret fps, `subtitles=` burn SRT) rồi xem frame ở vài câu thoại.
 
-## Bước 6: Hook AI cho loại C (sau khi xong EDL + SRT)
+## Bước 6: Hook AI cho loại C (sau khi xong XML + SRT)
 Mỗi creative loại C có 1 brief, độ dài ~`ai_len` giây:
 - **Frame 0 đã là cao trào**, có 1 câu thoại đắt và 1 cú lật ở giây cuối. Dùng pattern thắng: cặp đôi quyền lực cấm kỵ, câu chiếm hữu, UI (livestream, đồng hồ đếm ngược…), lộ thân phận, tiền/hợp đồng, bị bắt quả tang. Kết hook bằng nhịp bị gián đoạn hoặc bị bắt gặp rồi cắt thẳng vào frame đầu của body.
 - **Gợi cảm có kiểm soát** (feedback lead: creative quá nhạy cảm kéo click nhưng hại retention và payment). Có thể dùng cảnh nóng giữa nam chính và nữ chính (nhân vật trưởng thành, intimacy ngầm), nhưng hook luôn dựa trên nhân vật và tình huống có thật trong phim, đúng trang phục/đạo cụ/địa điểm. Gắn tag mức độ: `romance` / `hot` / `very hot`. Không khoả thân lộ liễu.
@@ -279,12 +333,12 @@ ffmpeg -nostats -loglevel error -y -ss <giây> -i <tập>.mp4 -frames:v 1 "<batc
 
 ## Bước 7: Thư mục, giao file, báo cáo, ghi nhớ
 ```
-<folder video>/EDL_Cuts/<SHOW>_Batch<NN>/
-  <SHOW>_B1/  <SHOW>_B2/            ← body chung (EDL + SRT), dựng 1 lần trong Premiere
-  <SHOW>_V7_E1-6/  …                ← mỗi creative: .edl  .srt  (_Hook.md nếu loại C)
+~/Downloads/claude_output/<SHOW>_Batch<NN>/
+  <SHOW>_B1/  <SHOW>_B2/            ← body chung (XML + SRT), dựng 1 lần trong Premiere
+  <SHOW>_V7_E1-6/  …                ← mỗi creative: .xml  .srt  (_Hook.md nếu loại C; .mov nếu phải render dự phòng)
   _Refs/                             ← ảnh nhân vật + bối cảnh cho hook AI
   _Docs/  <SHOW>_CutPlan.md  <SHOW>_Report.csv  <SHOW>_Hook_Ideas.md
-<folder video>/EDL_Cuts/_archive_old_names/   ← file cũ chuyển vào bằng `mv -n`, không xóa
+~/Downloads/claude_output/_archive_old_names/   ← file cũ chuyển vào bằng `mv -n`, không xóa
 <folder video>/.dramacut/story-bible.md        ← bộ nhớ truyện (bản local)
 ```
 - Cowork: build ở `/home/claude/<SHOW>_Batch<NN>` → copy `/mnt/user-data/outputs/<SHOW>_Batch<NN>/` → `device_commit_files` từng file. Ảnh `_Refs` xuất thẳng trên máy user bằng device_bash. Claude Code local: build thẳng vào folder.
@@ -294,4 +348,4 @@ ffmpeg -nostats -loglevel error -y -ss <giây> -i <tập>.mp4 -frames:v 1 "<batc
 - Nhắc user xóa `_claude_tmp/`.
 
 ## Import vào Premiere (nhắc khi cần)
-(FPS lệch: Interpret Footage về fps sequence trước.) Sequence 1080x1920 đúng fps → File > Import `.edl` → Link Media tới folder video → kéo `.srt` cùng tên vào timeline, đầu file ở 00:00:00:00. Loại C: timeline đã chừa `ai_len` giây đầu, đặt hook AI vào đó.
+File > Import `<tên>.xml` → Premiere tạo sẵn sequence đúng fps/kích thước, clip đã cắt đúng → kéo `.srt` cùng tên vào timeline, đầu file ở 00:00:00:00. Báo thiếu media → Locate 1 file tập, các tập khác tự nối, vẫn giữ điểm cắt. FPS lệch: Interpret Footage về fps sequence trước khi import. Loại C: timeline đã chừa `ai_len` giây đầu, đặt hook AI vào đó.

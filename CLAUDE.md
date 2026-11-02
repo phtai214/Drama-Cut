@@ -1,6 +1,6 @@
 # DramaCut Studio: quy tắc làm việc cho Claude Code
 
-Tool local trên macOS giúp editor HypeReels cắt creative UA cho phim ngắn nhiều tập: chọn phim, chọn tập, ra **EDL + SRT dựng thẳng trong Premiere**, báo cáo scenario, brief hook AI. Đọc `docs/00-OVERVIEW.md` trước tiên.
+Tool local trên macOS giúp editor HypeReels cắt creative UA cho phim ngắn nhiều tập: chọn phim, chọn tập, ra **Premiere XML + SRT dựng thẳng trong Premiere** (EDL chỉ là tùy chọn, xem `docs/features/F03b-xml-export.md`), báo cáo scenario, brief hook AI. Đọc `docs/00-OVERVIEW.md` trước tiên.
 
 ## Quy trình bắt buộc cho MỖI feature
 1. **Đọc** (dùng codegraph cho phần code đã có): `docs/00-OVERVIEW.md`, `docs/01-ARCHITECTURE.md`, `docs/02-DATA-SCHEMAS.md`, `docs/03-DESIGN-SYSTEM.md`, `docs/04-SCREENS.md` (phần liên quan) và file `docs/features/Fxx-*.md` đang làm. Xem `docs/STATUS.md` để biết feature nào đã xong.
@@ -29,7 +29,8 @@ Tool local trên macOS giúp editor HypeReels cắt creative UA cho phim ngắn 
 - Body chỉ dùng tập trong khoảng body user chọn, **tập chỉ đi tới**. Hook loại B chỉ lấy từ khoảng tập trả phí user chọn.
 - Thời lượng user nhập là **của body**. Mỗi phim **2 body** (B1, B2). Tỉ lệ A:B:C mặc định 4:3:3.
 - Không bao giờ cắt ngang câu thoại. Sub không chữ mồ côi. Cắt bỏ frame đứng hình/đen/lặng ở đầu đuôi tập.
-- Builder EDL/SRT phải cho **kết quả giống hệt** `engine-reference/build_cuts.py` trên cùng plan (golden test).
+- Builder XML/SRT phải cho **kết quả giống hệt** bản Python tham chiếu trên cùng plan (golden test). Đang chuyển: `build_cuts.py` (EDL) → `build_cuts_xml.py` (XML), xem F03b.
+- Thư mục xuất mặc định `~/Downloads/claude_output/` (tên ASCII). Premiere lỗi khi import XML nằm trong đường dẫn có emoji/chữ Hàn.
 - Không xóa file của user. Đổi tên bằng "không ghi đè". Video gốc chỉ đọc.
 
 ## Gọn gàng

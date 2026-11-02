@@ -98,7 +98,8 @@ Dán prompt **"0. Lần đầu"** trong `docs/PROMPTS.md`. Claude đọc spec, k
 **Mốc kiểm tra quan trọng:**
 - Sau **F03**: chạy `npm test`, phần golden test phải xanh hết (EDL/SRT giống hệt bản Python đã dùng cho Gold Digger).
 - Sau **F07**: chạy thử một job thật với Gold Digger, mở EDL vào Premiere xem có khớp không.
-- Sau **F09**: import EDL + SRT xuất từ tool vào Premiere, ghi kết quả vào `docs/STATUS.md`.
+- Sau **F03b**: import `GD_B1.xml` + `.srt` vào Premiere (File > Import, không Link Media) xem có khớp không.
+- Sau **F09**: import XML + SRT xuất từ tool vào Premiere, ghi kết quả vào `docs/STATUS.md`.
 
 ## Phần E · Mẹo tiết kiệm token
 - Phiên mới (hoặc `/clear`) giữa các feature; `/compact` khi một feature kéo dài.

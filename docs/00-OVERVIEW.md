@@ -25,7 +25,7 @@ Editor nhận chỉ tiêu theo phim (ví dụ: Gold Digger 4 video, Jared's Estr
    4. Xem lại: số tập sẽ phân tích (chỉ tập đã chọn), ước tính thời gian và quota Claude, cảnh báo (body không đủ dài, fps lệch, thiếu SRT).
 3. **Hàng đợi phân tích**: đọc SRT cả bộ (rẻ) → đo + cắt frame + phát hiện đầu/đuôi các tập đã chọn → Whisper chỉ cho tập thiếu SRT → Claude Code (chạy ngầm, skill `drama-ua-cut` chế độ JOB) lên plan B1/B2 + creative + hook brief.
 4. **Studio kết quả**: timeline, preview có sub, so sánh B1/B2, chỉnh điểm cắt (bám điểm đổi shot), undo/redo, build lại.
-5. **Xuất**: EDL + SRT mỗi creative và 2 body chung, CutPlan, Report.csv, ảnh tham chiếu → folder `EDL_Cuts/<SHOW>_Batch<NN>/`.
+5. **Xuất**: Premiere XML + SRT mỗi creative và 2 body chung (EDL tùy chọn), CutPlan, Report.csv, ảnh tham chiếu → folder `~/Downloads/claude_output/<SHOW>_Batch<NN>/` (đổi được trong Cài đặt, tên phải ASCII).
 6. **Hook Lab**: brief hook (loại C), tag mức độ, trạng thái, copy prompt.
 7. **Báo cáo & Export**: bảng scenario, copy cột, CSV; đổi tên video export `video<ID>_hypereels_en_<s>s_1080x1920_<editor>_<ddmmyy>.mp4`; quét ngược video export để nhận diện scenario.
 

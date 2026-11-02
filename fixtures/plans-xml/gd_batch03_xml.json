@@ -1,0 +1,14 @@
+{"show":"GD","fps":[24,1],"outdir":"fixtures/expected-xml/gd_batch03","timer":true,"body_min":180,"body_max":375,
+"srcdir":"/Users/tracenguyen/Downloads/4. 🟢[실사]Mistaken for a Gold Digger/Video(영상)",
+"sub":{"max_chars":32},
+"clips":{
+"8.mp4":{"srt":"fixtures/gd/srt/8.srt","dur":122.28,"frames":2934,"label":"E8"},
+"9.mp4":{"srt":"fixtures/gd/srt/9.srt","dur":84.50,"frames":2027,"label":"E9"},
+"10.mp4":{"srt":"fixtures/gd/srt/10.srt","dur":108.20,"frames":2596,"label":"E10"},
+"11.mp4":{"srt":"fixtures/gd/srt/11.srt","dur":78.25,"frames":1877,"label":"E11"}},
+"bodies":{
+"B1":[["9.mp4",43.68,84.45],["10.mp4",0.75,108.15],["11.mp4",0.40,56.10]],
+"B2":[["8.mp4",0.0,80.30],["8.mp4",108.00,122.20],["9.mp4",0.0,84.45],["10.mp4",0.75,108.15],["11.mp4",0.40,76.25]]},
+"outputs":[
+{"name":"GD_V7_E9-11","type":"A","body":"B1","hook":{"segments":[["8.mp4",9.09,24.74]],"desc":"Pay Off E8: Alexander nhảy xuống hồ cứu Sophia"},"cliff":"E11@56.1 'This voice.'"},
+{"name":"GD_V11_E8-11","type":"C","body":"B2","hook":{"ai_len":8,"desc":"AI hook (mẫu test lead-in)"},"cliff":"E11@76.25"}]}

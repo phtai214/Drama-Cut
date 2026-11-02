@@ -1,6 +1,6 @@
 # DramaCut Studio
 
-Tool local (macOS) cắt creative UA cho phim ngắn nhiều tập → EDL + SRT dựng thẳng trong Premiere, báo cáo scenario, brief hook AI. Phân tích bằng ffmpeg + Whisper + Claude Code (tài khoản của bạn).
+Tool local (macOS) cắt creative UA cho phim ngắn nhiều tập → Premiere XML + SRT dựng thẳng trong Premiere, báo cáo scenario, brief hook AI. Phân tích bằng ffmpeg + Whisper + Claude Code (tài khoản của bạn).
 
 ## Bắt đầu
 Đọc **`docs/SETUP-GUIDE.md`** (hướng dẫn từng bước cài công cụ, plugin agent-skills, codegraph, và quy trình build 12 feature).

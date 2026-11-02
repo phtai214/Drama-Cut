@@ -5,6 +5,7 @@
 | F01 Nền tảng + design system + shell | ✅ xong, đã merge vào main 01/11/2026 | Hướng "Sổ dựng". Xem chi tiết bên dưới. |
 | F02 Server + Cài đặt + env | ✅ xong, đã merge vào main 01/11/2026 | Xem chi tiết bên dưới. |
 | F03 Builder EDL/SRT + validator | ✅ xong, đã merge vào main 02/11/2026 | Chỉ server, không có màn hình. Xem chi tiết bên dưới. |
+| F03b Builder xuất XML (thay EDL) | ⬜ | Quyết định 02/11/2026, xem `docs/features/F03b-xml-export.md`. Làm trước F04. |
 | F04 Quét series + Thư viện | ⬜ | |
 | F05 Wizard + job.json | ⬜ | |
 | F06 Pipeline phân tích + Hàng đợi | ⬜ | |
@@ -51,6 +52,12 @@
 - `npm test` (122 unit test, gồm `builder-golden`, `builder-srt`, `builder-timecode`, `plan-validate`), `npm run lint`.
 - `npm run golden:update` rồi `git status fixtures/` phải sạch: bản Python hiện tại vẫn cho cùng đáp án.
 - Không có giao diện nên không có ảnh Playwright cho F03.
+
+## Quyết định 02/11/2026: đầu ra chính là Premiere XML, không còn là EDL
+- Premiere 26.5.2 import EDL rồi Link Media thì clip chạy từ đầu file, sub lệch. XML (FCP7) import đúng, đã thử thật với GD Batch03.
+- Đường dẫn có emoji/chữ Hàn làm Premiere lỗi khi import XML, nên thư mục xuất mặc định là `~/Downloads/claude_output/` (tên ASCII).
+- Skill `drama-ua-cut` v6 (`skills-src/`, đã chép vào `.claude/skills/`) xuất XML + SRT. Bản Python tham chiếu: `engine-reference/build_cuts_xml.py`, đáp án `fixtures/expected-xml/`.
+- Builder JS (F03) vẫn xuất EDL cho tới khi xong F03b.
 
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)

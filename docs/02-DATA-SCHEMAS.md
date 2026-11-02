@@ -48,7 +48,7 @@ Mọi thời gian trong JSON là **giây nguồn** (float, 2–3 số lẻ) tr�
 {
   "jobId": "2026-11-03_GD_b03", "createdAt": "2026-11-03T09:12:00+07:00",
   "seriesDir": "/Users/…/Video(영상)", "cacheDir": "/Users/…/Video(영상)/.dramacut",
-  "outDir": "/Users/…/Video(영상)/EDL_Cuts/GD_Batch03",
+  "outDir": "/Users/…/Downloads/claude_output/GD_Batch03",
   "show": "GD", "batch": "Batch03", "nextV": 7, "seqFps": [24, 1],
   "request": {
     "count": 4, "ratio": { "A": 2, "B": 1, "C": 1 },
@@ -102,16 +102,17 @@ Trùng schema của `engine-reference/build_cuts.py`, thêm vài trường mô t
 
 ## Output (giống batch đã giao, docs/00)
 ```
-EDL_Cuts/<SHOW>_Batch<NN>/
-  <SHOW>_B1/ <SHOW>_B1.edl  <SHOW>_B1.srt
+~/Downloads/claude_output/<SHOW>_Batch<NN>/      (đường dẫn ASCII; batch cũ ở <folder video>/EDL_Cuts/)
+  <SHOW>_B1/ <SHOW>_B1.xml  <SHOW>_B1.srt  (.edl nếu plan.edl)
   <SHOW>_B2/ …
-  <SHOW>_V7_E3-7/ <name>.edl  <name>.srt  (<name>_Hook.md nếu loại C)
+  <SHOW>_V7_E3-7/ <name>.xml  <name>.srt  (<name>_Hook.md nếu loại C)
   _Refs/ <Nhan_vat>_E8_110.5.png …
   _Docs/ <SHOW>_CutPlan.md  <SHOW>_Report.csv  <SHOW>_Hook_Ideas.md
 ```
-- **EDL**: CMX3600, `FCM: NON-DROP FRAME`, 1 track `B`, source TC từ 00:00:00:00 theo frame **gốc của clip** (clip fps), record theo `seqFps`, dòng `* FROM CLIP NAME: <file thật>`. Loại C: record bắt đầu ở `ai_len` giây. CRLF.
+- **XML (đầu ra chính, từ F03b)**: FCP7 xmeml v4 theo bố cục Premiere tự xuất. 1 track video + 2 track audio mono có link. `<in>/<out>` theo frame gốc của clip tính từ đầu file, record theo `seqFps`, `<pathurl>` = `file://localhost` + đường dẫn tuyệt đối percent-encode. Plan cần `srcdir` và `clips[*].frames`. Chi tiết: `docs/features/F03b-xml-export.md`.
+- **EDL (tùy chọn, `plan.edl`)**: CMX3600, `FCM: NON-DROP FRAME`, 1 track `B`, source TC từ 00:00:00:00 theo frame **gốc của clip** (clip fps), record theo `seqFps`, dòng `* FROM CLIP NAME: <file thật>`. Loại C: record bắt đầu ở `ai_len` giây. CRLF.
 - **SRT**: re-time theo record (giây = frame/seqFps), wrap không mồ côi (mỗi dòng ≥2 chữ, ≤`max_chars`, tối đa 2 dòng, tránh kết dòng bằng the/of/to…, câu dài tách cue theo tỉ lệ ký tự). UTF-8.
-- **Report.csv** (UTF-8 BOM): Output, Type, Scenario, Body, Hook, Hook ep, Body eps, Body length, EDL length, Cliffhanger.
+- **Report.csv** (UTF-8 BOM): Output, Type, Scenario, Body, Hook, Hook ep, Body eps, Body length, EDL length (đổi thành "Timeline length" ở F03b), Cliffhanger.
 - Golden test: `fixtures/expected/` sinh từ `engine-reference/build_cuts.py`; builder JS phải khớp từng byte (trừ dòng kết thúc file).
 
 ## Tên video export
