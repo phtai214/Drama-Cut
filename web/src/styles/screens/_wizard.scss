@@ -1,0 +1,241 @@
+// S2 · Wizard bước 1: thanh bước, nguồn (folder + tên/mã/loại), thước tập, Alert, bảng ghép, chân trang
+.steps {
+  display: flex;
+  gap: var(--sp-1);
+  margin: 0 0 var(--sp-5);
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.steps__item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-3) var(--sp-3) 0;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  font-size: var(--fs-13);
+  color: var(--text-2);
+
+  &.is-current {
+    border-bottom-color: var(--accent);
+    color: var(--text);
+  }
+
+  &[aria-disabled='true'] {
+    opacity: 0.6;
+  }
+}
+
+.steps__num {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 20px;
+  block-size: 20px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: 11px;
+
+  .is-current & {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}
+
+.wiz-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.src {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.src-folders {
+  border-top: 1px solid var(--line);
+}
+
+.src-row {
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--row-h);
+  border-bottom: 1px solid var(--line);
+}
+
+.src-row__label {
+  font-size: var(--fs-13);
+  color: var(--text-2);
+}
+
+.src-row__path {
+  overflow: hidden;
+  font-size: var(--fs-13);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &.is-empty {
+    color: var(--text-2);
+  }
+}
+
+.src-row__actions {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.src-meta {
+  display: grid;
+  grid-template-columns: minmax(200px, 2fr) minmax(120px, 1fr) auto;
+  align-items: start;
+  gap: var(--sp-4);
+}
+
+.wiz-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.wiz-section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+
+  h2 {
+    font-size: var(--fs-12);
+    font-weight: var(--fw-medium);
+  }
+}
+
+.alert__part:not(:last-child)::after {
+  content: ' · ';
+}
+
+// Bảng ghép: ô cảnh báo tô vàng đúng ô
+.map-table {
+  td {
+    height: 56px;
+    padding-block: var(--sp-1);
+  }
+
+  td.map-warn {
+    background: var(--warn-soft);
+  }
+}
+
+.map-thumb {
+  display: block;
+  inline-size: 24px;
+  block-size: 42px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  object-fit: cover;
+}
+
+.map-label {
+  width: 72px;
+  height: var(--control-h-sm);
+  padding-inline: var(--sp-2);
+  border-color: transparent;
+  background: transparent;
+
+  &:hover {
+    border-color: var(--line);
+  }
+}
+
+.map-file {
+  display: block;
+  overflow: hidden;
+  font-size: var(--fs-13);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map-srt .menu-select__trigger {
+  width: 144px;
+  height: var(--control-h-sm);
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+}
+
+.map-branch {
+  inline-size: 16px;
+  block-size: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.map-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: var(--fs-12);
+  white-space: nowrap;
+
+  svg.lucide {
+    width: 14px;
+    height: 14px;
+  }
+
+  &.is-warn {
+    color: var(--warn-text);
+  }
+
+  &.is-ok {
+    color: var(--ok);
+  }
+
+  &.is-muted {
+    color: var(--text-2);
+  }
+}
+
+.wiz-foot {
+  position: sticky;
+  bottom: calc(var(--sp-7) * -1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.wiz-foot__summary {
+  font-size: var(--fs-13);
+  color: var(--text-2);
+}
+
+.wiz-foot__actions {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+// Inspector một tập
+.ep-insp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.ep-insp__thumb {
+  display: grid;
+  place-items: center;
+  inline-size: 144px;
+  block-size: 256px;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  object-fit: cover;
+  color: var(--text-2);
+}

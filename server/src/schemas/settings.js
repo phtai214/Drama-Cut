@@ -11,6 +11,7 @@ export const SETTINGS_OPTIONS = {
 
 export const CLAUDE_TIMEOUT = { min: 5, max: 60 };
 const MAX_QUOTAS = 50;
+const MAX_RECENT = 50;
 
 export const defaultSettings = (whisperModel = '', outputRoot = '') => ({
   editor: '',
@@ -23,6 +24,8 @@ export const defaultSettings = (whisperModel = '', outputRoot = '') => ({
   reduceMotion: false,
   quotas: [],
   knownSeries: [],
+  recentTitles: [],
+  recentSeries: [],
   whisperModel,
   claudeTimeoutMin: 15,
   outputRoot,
@@ -51,9 +54,14 @@ const FIELDS = {
   reduceMotion: (v) => (typeof v === 'boolean' ? v : undefined),
   quotas: (v) => {
     if (!Array.isArray(v) || v.length > MAX_QUOTAS) return undefined;
-    const ok = v.every((q) => q && isStr(q.title, 200) && q.title.trim() && isInt(q.target, 1, 999));
-    return ok ? v.map((q) => ({ title: q.title.trim(), target: q.target })) : undefined;
+    // seriesId (F04): chỉ tiêu đã gắn với phim trong Thư viện; chưa gắn thì ghép theo tên
+    const ok = v.every((q) => q && isStr(q.title, 200) && q.title.trim() && isInt(q.target, 1, 999) && (q.seriesId == null || isStr(q.seriesId, 40)));
+    return ok ? v.map((q) => ({ title: q.title.trim(), target: q.target, ...(q.seriesId ? { seriesId: q.seriesId } : {}) })) : undefined;
   },
+  // Tên phim đã nhập (gợi ý ở hộp thoại Thêm series), mới nhất trước
+  recentTitles: (v) => (Array.isArray(v) && v.length <= MAX_RECENT && v.every((s) => isStr(s, 200) && s.trim()) ? [...new Set(v.map((s) => s.trim()))] : undefined),
+  // Phim mở ở Tạo output gần đây [{ id, at }], mới nhất trước (trang chọn phim)
+  recentSeries: (v) => (Array.isArray(v) && v.length <= MAX_RECENT && v.every((r) => r && isStr(r.id, 40) && isStr(r.at, 40)) ? v.map((r) => ({ id: r.id, at: r.at })) : undefined),
   knownSeries: (v) => (Array.isArray(v) && v.every((p) => isStr(p) && p.startsWith('/')) ? [...new Set(v)] : undefined),
   whisperModel: (v) => (isStr(v) && (v === '' || v.startsWith('/')) ? v.trim() : undefined),
   claudeTimeoutMin: (v) => (isInt(v, CLAUDE_TIMEOUT.min, CLAUDE_TIMEOUT.max) ? v : undefined),

@@ -1,5 +1,24 @@
 # Changelog
 
+## F04 · Quét series + Thư viện + Wizard bước 1 (02/11/2026)
+- Quét folder phim: đọc số tập từ tên file (`2_.mp4` → E2, `2_A` → E2.1, `2_B` → E2.2), đo thời lượng / fps / kích thước bằng ffprobe (3 file cùng lúc), tự tìm folder SRT cạnh bên và ghép theo số tập. Tên SRT bị đặt ngược (Gold Digger `2_A` dùng `2_2.srt`) vẫn ghép đúng nhờ so độ dài thoại với độ dài video.
+- Cảnh báo: thiếu SRT, tên SRT lệch, SRT dài hơn video, fps khác số đông, trùng số tập, file không có số, file không đọc được, SRT thừa. Quét lại giữ những gì user đã sửa.
+- Kết quả lưu `<folder video>/.dramacut/series.json` + thumbnail mỗi tập + poster; folder được thêm vào Thư viện.
+- **Thư viện** dạng bảng: tìm, lọc có số đếm, sắp xếp theo cột, chỉ tiêu chưa có folder có nút "Quét folder", Inspector có thước thời lượng tập (rê chuột xem từng tập), danh sách cần chú ý, nền poster mờ.
+- **Tạo output · bước 1**: chọn folder video/SRT bằng hộp thoại macOS, sửa tên / mã / loại, bảng ghép tập với ô vàng đúng chỗ lỗi, đổi SRT, đánh dấu nhánh phụ, Inspector giải thích từng cảnh báo.
+- Cài đặt › Dữ liệu: danh sách phim, bỏ khỏi Thư viện (không xóa file).
+- Component mới theo mẫu shadcn/ui viết lại bằng JS thuần (skill `shadcn-patterns`): bảng dữ liệu, thanh lọc, hover card, Item, Alert, Progress. Menu xổ lật lên khi gần mép dưới.
+- **Thêm series bằng hộp thoại** ngay trong Thư viện (nút hoặc phím N): gõ vài chữ ("gd", "italian") là ra folder phim có trong Downloads kèm số tập và folder SRT, cùng các tên đã dùng; chọn số video 4 / 6 / 10, xem luôn luật chia body; bấm Thêm & quét là xong, không phải sang trang khác.
+- Chỉ tiêu sửa ngay trong Thư viện (Inspector), menu "…" cho mở bảng ghép, quét lại, xóa chỉ tiêu, bỏ khỏi Thư viện.
+- Cài đặt gọn hơn: thanh mục bên trái, bỏ bảng chỉ tiêu và mục Dữ liệu (đã chuyển sang Thư viện), định dạng xuất thành một hàng nút bật/tắt.
+- **Tạo output ở thanh bên** mở danh sách phim để chọn, phim mở gần nhất ở trên cùng; trong trang có nút Đổi phim và dòng Chỉ tiêu kèm cách chia body (lấy từ lúc thêm phim).
+- Thư viện: nút **Tạo output** trên từng hàng; thêm phim xong bấm luôn "Tạo output" trong thông báo.
+- Thước thời lượng tập gọn hơn: chỉ đánh dấu tập lệch fps (vd. "E9 · 50 fps"), không còn nhãn đè nhau.
+- Gợi ý tên phim không che nút Thêm; folder tư liệu không có SRT gom vào "Folder khác".
+- Cài đặt › **Dữ liệu** trở lại: mở folder trong Finder, quét lại, bỏ phim (có hỏi lại), quản lý tên đã lưu.
+- Chọn nhầm folder cha của phim thì tool tự quét folder con chứa các tập.
+- Test: 227 unit test, 272 test Playwright.
+
 ## F03b · Xuất Premiere XML + chọn định dạng (02/11/2026)
 - Builder xuất **Premiere XML** (FCP7 xmeml v4) cho mỗi body và creative, giống từng byte bản Python mới (trừ `<uuid>`). EDL giữ làm tùy chọn, ra đúng như bản cũ.
 - Chọn định dạng xuất XML / EDL / SRT trong Cài đặt, mặc định XML + SRT.

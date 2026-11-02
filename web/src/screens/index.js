@@ -1,5 +1,7 @@
 import { renderPlaceholder, renderNotFound } from './placeholder.js';
 import { renderSettings } from './settings/index.js';
+import { renderLibrary } from './library/index.js';
+import { renderWizard } from './wizard/index.js';
 
 // route → node. Trang dev nạp lười để không vào bundle chính của người dùng.
 export async function renderScreen(route, ctx) {
@@ -9,5 +11,7 @@ export async function renderScreen(route, ctx) {
   }
   if (route.name === 'not-found') return renderNotFound(route.params.path);
   if (route.name === 'settings') return renderSettings(ctx);
+  if (route.name === 'library') return renderLibrary(ctx);
+  if (route.name === 'wizard') return renderWizard(ctx, route.params);
   return renderPlaceholder(route.name);
 }

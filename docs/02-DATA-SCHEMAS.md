@@ -14,12 +14,20 @@ Mọi thời gian trong JSON là **giây nguồn** (float, 2–3 số lẻ) tr�
   "episodes": [
     { "label": "E1", "n": 1, "file": "1.mp4", "srt": "1.srt", "dur": 87.40,
       "fps": [24000, 1001], "w": 1080, "h": 1920,
-      "branch": false,                       // true = nhánh bad ending, loại khỏi body
-      "warn": [],                            // ["name-mismatch", "fps-differs", "no-srt"]
+      "branch": false,                       // true = nhánh bad ending, loại khỏi body (user đánh dấu)
+      "thumb": "thumbs/1.jpg",               // 144x256, frame ở 40% tập (F04, tạm tới F06)
+      "size": 172407180, "mtimeMs": 1783876116000,   // file không đổi thì quét lại không đo lại
+      "labelManual": false, "srtManual": false,       // user sửa tay: quét lại giữ nguyên
+      "warn": [],                            // unlabeled | dup-number | probe-failed | no-srt | name-mismatch | srt-too-long | fps-differs
       "status": { "probe": true, "scenes": false, "edges": false, "sheets": false, "transcript": "srt", "understood": false } }
-  ]
+  ],
+  "srtFiles": [ { "file": "2_2.srt", "label": "E2.2", "lastEnd": 86.377 } ],   // mọi SRT trong srtDir + câu thoại cuối
+  "orphanSrts": [],                          // SRT không ghép với tập nào
+  "poster": "thumbs/poster.jpg", "scannedAt": "2026-11-02T16:48:43.881Z", "version": 1
 }
 ```
+- Nhãn từ tên file: `1`→E1, `2_`/`2_0`→E2, `2_A`/`2_1`→E2.1, `2_B`/`2_2`→E2.2 (bỏ tiền tố E/EP/Episode, số 0 đầu). Tên khác (`trailer`, `1_eng`) không có nhãn.
+- Ghép SRT: theo số tập; trong một nhóm cùng số thử mọi cách ghép, chọn cách mà câu thoại cuối không vượt thời lượng video quá 1s (Gold Digger: `2_A.mp4` ↔ `2_2.srt`, `2_B.mp4` ↔ `2_1.srt`), hòa thì ưu tiên đúng nhãn. `name-mismatch` khi nhãn đọc từ tên SRT khác nhãn tập. `seqFps` = fps nhiều tập nhất. Schema: `server/src/schemas/series.schema.json`.
 
 ## episodes/E3.json
 ```json
@@ -124,4 +132,4 @@ Trùng schema của `engine-reference/build_cuts.py`, thêm vài trường mô t
 `video<ID>_hypereels_en_<giây làm tròn>s_1080x1920_<editor>_<ddmmyy>.mp4`, ID tăng từ `nextExportId`. Xếp thứ tự theo số Output trong tên file gốc (sort tự nhiên, bỏ dấu `_`). Đổi bằng "không ghi đè", hiện bảng xem trước, user xác nhận mới đổi. Ghi lịch sử vào story bible.
 
 ## Settings (`~/Library/Application Support/DramaCut/settings.json`)
-`{ editor, lang: "vi|ko|en", theme: "light|dark|system", display: "glass|clean|solid", density: "comfy|compact", transparency: 0–100, reduceTransparency, knownSeries: [videoDir…], whisperModel, claudeTimeoutMin, outputRoot: "/Users/…/Downloads/claude_output", exportFormats: ["xml","edl","srt"] (tập con, cần xml hoặc edl, mặc định ["xml","srt"]) }`
+`{ editor, quotas: [{ title, target, seriesId? }] (thêm/sửa ở Thư viện; seriesId gắn khi có folder, chưa gắn thì ghép theo tên), recentTitles: [tên phim đã nhập, mới nhất trước, ≤50], recentSeries: [{ id, at }] (phim mở ở Tạo output, mới nhất trước, ≤50), lang: "vi|ko|en", theme: "light|dark|system", display: "glass|clean|solid", density: "comfy|compact", transparency: 0–100, reduceTransparency, knownSeries: [videoDir…], whisperModel, claudeTimeoutMin, outputRoot: "/Users/…/Downloads/claude_output", exportFormats: ["xml","edl","srt"] (tập con, cần xml hoặc edl, mặc định ["xml","srt"]) }`

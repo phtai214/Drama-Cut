@@ -37,7 +37,9 @@ dramacut-studio/
 │  │  ├─ services/
 │  │  │  ├─ env-check.js         kiểm tra ffmpeg, ffprobe, whisper-cli, model, claude CLI + đăng nhập
 │  │  │  ├─ folder-picker.js     hộp thoại chọn folder macOS (osascript)
-│  │  │  ├─ scan.js              quét folder video/SRT, ghép tập, phát hiện tên lệch, nhánh phụ
+│  │  │  ├─ scan/                quét folder: labels.js (tên → E2.1), pair-srt.js (ghép theo độ dài thoại), warnings.js, index.js
+│  │  │  ├─ series-store.js      đọc/ghi .dramacut/series.json (ajv, hàng đợi theo folder)
+│  │  │  ├─ series-service.js    quét + đăng ký knownSeries + sửa map + thumbnail nền
 │  │  │  ├─ probe.js             ffprobe (thời lượng, fps, kích thước)
 │  │  │  ├─ analyze/
 │  │  │  │  ├─ scenes.js         scene detect
@@ -66,7 +68,7 @@ dramacut-studio/
    ├─ vite.config.js             proxy /api → 4317
    └─ src/
       ├─ main.js                 khởi động, theme, i18n, router
-      ├─ router.js               hash router: #/library #/wizard #/queue #/studio/:batch #/hooks #/reports #/settings
+      ├─ router.js               hash router: #/library #/wizard #/wizard/:seriesId #/queue #/studio/:batch #/hooks #/reports #/settings
       ├─ state/                  store nhỏ (pub/sub), undo-redo.js, drafts.js (autosave localStorage)
       ├─ lib/                    api.js · sse.js · motion.js · shortcuts.js · format.js · i18n.js · theme.js
       ├─ i18n/                   vi.json · ko.json · en.json
@@ -104,13 +106,17 @@ dramacut-studio/
 | POST | /api/system/pick-folder | mở hộp thoại macOS, trả đường dẫn |
 | GET/PUT | /api/settings | editor name, ngôn ngữ, theme, display mode, density, nextExportId mặc định |
 | GET | /api/series | danh sách phim đã biết (đọc settings.knownSeries) |
-| POST | /api/series/scan | {videoDir, srtDir} → series.json (map tập, mismatch) |
+| GET | /api/series/folders | gợi ý folder phim trong ~/Downloads (sâu 2 cấp, ≥3 file tên theo số tập, chỉ đọc tên file; giữ 30s, `?refresh=1`) cho hộp thoại Thêm series |
+| POST | /api/series/scan | {videoDir, srtDir?} → series.json (map tập, mismatch); chọn nhầm folder cha thì quét folder con có tập; thiếu srtDir thì tự tìm folder SRT cạnh bên; thêm vào knownSeries; thumbnail chạy nền (SSE series-thumbs) |
 | GET | /api/series/:id | series + trạng thái phân tích từng tập |
+| PUT | /api/series/:id | sửa tên, mã, loại (original/supplied); id không đổi |
 | PUT | /api/series/:id/mapping | sửa map tập ↔ file ↔ srt |
+| POST | /api/series/remove | {videoDir} bỏ khỏi knownSeries (không xóa file) |
+| POST | /api/series/reveal | {videoDir} mở folder phim trong Finder, chỉ folder có trong knownSeries |
 | POST | /api/jobs | tạo job từ wizard → trả jobId, đưa vào hàng đợi |
 | GET | /api/jobs/:id | trạng thái |
 | POST | /api/jobs/:id/cancel · /retry | |
-| GET | /api/events | SSE: {type: progress/log/done/error, jobId, step, ep, pct} |
+| GET | /api/events | SSE: {type: progress/log/done/error, jobId, step, ep, pct}; F04 thêm series, series-scan, series-thumbs |
 | GET | /api/results/:jobId | plan + build summary + warnings |
 | PUT | /api/results/:jobId/plan | lưu plan đã chỉnh (studio) → build lại |
 | POST | /api/results/:jobId/preview/:name | render preview |

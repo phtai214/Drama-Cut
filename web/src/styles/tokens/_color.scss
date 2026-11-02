@@ -15,6 +15,7 @@ $light: (
   ok: #16A34A,
   warn: #D97706,
   warn-text: #B45309, // #D97706 trên nền trắng chỉ 3.2:1, chữ cảnh báo cần 4.5:1
+  warn-soft: rgb(217 119 6 / 10%), // nền ô có cảnh báo (bảng ghép tập)
   err: #DC2626,
   hook-b: #0EA5E9,
   mesh-a: rgb(37 99 235 / 26%),
@@ -35,6 +36,7 @@ $dark: (
   ok: #22C55E,
   warn: #F59E0B,
   warn-text: #FBBF24,
+  warn-soft: rgb(245 158 11 / 12%),
   err: #F87171,
   hook-b: #38BDF8,
   mesh-a: rgb(37 99 235 / 32%),

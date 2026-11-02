@@ -171,18 +171,14 @@
     },
     "profile": {
       "title": "Hồ sơ",
-      "desc": "Tên của bạn trong tên file export và chỉ tiêu lead giao theo phim.",
+      "desc": "Tên của bạn trong tên file export.",
       "editor": "Tên editor",
       "editorHint": "Dùng trong tên video export. Chỉ chữ không dấu, số, dấu chấm, gạch dưới, gạch ngang.",
       "editorInvalid": "Tên có ký tự không dùng được trong tên file",
       "quota": "Chỉ tiêu theo phim",
-      "quotaHint": "Số video cần làm cho mỗi phim. Hiện ở cuối thanh bên.",
-      "quotaSeries": "Phim",
-      "quotaTarget": "Số video",
-      "quotaActions": "Thao tác",
-      "quotaRemove": "Bỏ chỉ tiêu này",
-      "quotaEmpty": "Chưa có chỉ tiêu. Thêm phim lead vừa giao.",
-      "quotaAdd": "Thêm phim"
+      "quotaMoved": "Thêm và sửa ở Thư viện (nút Thêm series, hoặc chọn phim).",
+      "openLibrary": "Mở Thư viện",
+      "quotaCount": "{n} phim · {total} video"
     },
     "appearance": {
       "title": "Giao diện",
@@ -227,6 +223,28 @@
       "edlHint": "Định dạng cũ. Premiere 26.5 Link Media dễ lệch điểm cắt.",
       "srt": "SRT phụ đề",
       "srtHint": "Phụ đề đã căn lại thời gian theo timeline."
+    },
+    "navLabel": "Các mục cài đặt",
+    "data": {
+      "title": "Dữ liệu",
+      "desc": "Phim trong Thư viện và các tên đã lưu cho gợi ý. Bỏ phim không xóa video hay dữ liệu quét trong folder.",
+      "folder": "Folder video",
+      "scanned": "Quét lần cuối",
+      "actions": "Thao tác",
+      "empty": "Chưa có phim nào.",
+      "reveal": "Mở trong Finder",
+      "confirmTitle": "Bỏ phim khỏi Thư viện?",
+      "confirmBody": "{title} sẽ không còn trong Thư viện. Video và dữ liệu quét trong folder vẫn giữ nguyên, quét lại là có lại.",
+      "warnings": "Cần chú ý",
+      "ok": "Ổn",
+      "titles": "Tên phim đã lưu",
+      "titlesHint": "Hiện trong gợi ý khi gõ tên ở Thêm series.",
+      "clearTitles": "Xóa hết",
+      "noTitles": "Chưa có tên nào.",
+      "searchRoot": "Nơi tìm folder gợi ý",
+      "searchRootHint": "Tool chỉ đọc tên file để đếm số tập, không mở video.",
+      "searchAgain": "Tìm lại",
+      "found": "Thấy {n} folder"
     }
   },
   "env": {
@@ -263,5 +281,223 @@
       "whisperModel": "Chạy trong thư mục repo DramaCut. Hoặc sửa đường dẫn model bên dưới.",
       "claude": "Chạy trong Terminal, đăng nhập tài khoản Team, rồi bấm Kiểm tra lại."
     }
+  },
+  "table": {
+    "clearFilter": "Xóa lọc",
+    "selected": "{n} đã chọn",
+    "reset": "Xóa lọc"
+  },
+  "series": {
+    "noSrt": "Không có SRT",
+    "branch": "Nhánh phụ, loại",
+    "rulerAria": "{n} tập, tổng {total}",
+    "kind": {
+      "original": "Original",
+      "supplied": "Supplied"
+    },
+    "scanning": "Đang đo tập",
+    "thumbing": "Đang tạo ảnh tập",
+    "pickVideo": "Chọn folder video của phim",
+    "pickSrt": "Chọn folder SRT của phim",
+    "branchDetail": "Nhánh phụ (bad ending): không dùng làm body.",
+    "warn": {
+      "unlabeled": "Tên không có số tập",
+      "dup-number": "Trùng số tập",
+      "probe-failed": "Không đọc được video",
+      "no-srt": "Thiếu SRT",
+      "name-mismatch": "Tên SRT lệch",
+      "srt-too-long": "SRT dài hơn video",
+      "fps-differs": "fps khác"
+    },
+    "warnTip": {
+      "unlabeled": "Gõ số tập, vd. E12",
+      "dup-number": "Hai file cùng số tập",
+      "probe-failed": "ffprobe không đọc được file này",
+      "no-srt": "Chưa ghép SRT: chọn file, hoặc để Whisper tạo ở bước phân tích",
+      "name-mismatch": "Tên SRT không khớp tên video: kiểm tra lại",
+      "srt-too-long": "Câu thoại cuối nằm sau khi video kết thúc",
+      "fps-differs": "Khác fps số đông: nhớ Interpret Footage trong Premiere"
+    },
+    "warnDetail": {
+      "unlabeled": "{file}: tên không đọc ra số tập. Gõ nhãn (vd. E12) ở cột Tập.",
+      "dup-number": "{label}: có nhiều file cùng số tập. Sửa nhãn cho đúng.",
+      "probe-failed": "{file}: ffprobe không đọc được. File có thể hỏng hoặc chưa tải xong.",
+      "no-srt": "{label}: chưa có SRT. Chọn file, hoặc để Whisper tạo khi phân tích.",
+      "name-mismatch": "{label} ({file}) dùng {srt}: tên lệch, tool ghép theo độ dài thoại. Kiểm tra lại.",
+      "srt-too-long": "{srt}: câu thoại cuối ở {srtEnd}, video chỉ dài {dur}.",
+      "fps-differs": "{label}: {fps} fps, số đông là {seq} fps. Nhớ Interpret Footage trong Premiere."
+    },
+    "attn": {
+      "fpsOne": "{from}: {fps} fps, khác {seq} fps",
+      "fpsRange": "{from}–{to}: {fps} fps, khác {seq} fps",
+      "unlabeled": "{file}: không có số tập",
+      "dup-number": "{label}: trùng số tập ({file})",
+      "probe-failed": "{file}: không đọc được",
+      "no-srt": "{label}: thiếu SRT",
+      "name-mismatch": "{label}: {file} → {srt}, tên SRT lệch",
+      "srt-too-long": "{label}: {srt} dài hơn video",
+      "branch": "{label}: {file}, nhánh phụ, loại",
+      "orphan": "SRT thừa: {files}"
+    },
+    "error": {
+      "OFFLINE": "Không kết nối được server. Chạy npm run dev rồi thử lại.",
+      "BAD_PATH": "Đường dẫn folder không hợp lệ.",
+      "FOLDER_NOT_FOUND": "Không tìm thấy folder video. Ổ rời đã rút?",
+      "NO_VIDEOS": "Folder này không có file mp4 hoặc mov.",
+      "SRT_FOLDER_NOT_FOUND": "Không tìm thấy folder SRT.",
+      "CACHE_NOT_WRITABLE": "Không ghi được .dramacut trong folder phim. Kiểm tra quyền ghi.",
+      "PICKER_FAILED": "Không mở được hộp thoại chọn folder.",
+      "SERIES_NOT_FOUND": "Không tìm thấy phim này trong Thư viện.",
+      "VALIDATION": "Giá trị không hợp lệ, chưa lưu.",
+      "generic": "Có lỗi xảy ra, thử lại sau."
+    }
+  },
+  "library": {
+    "tableLabel": "Danh sách phim",
+    "search": "Tìm phim",
+    "addSeries": "Thêm series",
+    "filter": {
+      "kind": "Loại",
+      "state": "Trạng thái",
+      "needsQuota": "Thiếu chỉ tiêu",
+      "warnings": "Cần chú ý",
+      "unscanned": "Chưa quét"
+    },
+    "emptyTitle": "Thêm series đầu tiên",
+    "emptyBody": "Chọn folder video của một phim. Tool quét tập, thời lượng, fps và ghép SRT cho bạn.",
+    "noMatch": "Không có phim nào khớp bộ lọc.",
+    "rescanned": "Đã quét lại",
+    "removed": "Đã bỏ khỏi Thư viện. File trong folder phim vẫn còn.",
+    "createOutput": "Tạo output",
+    "rescan": "Quét lại",
+    "scanFolder": "Quét folder",
+    "removeFromLibrary": "Bỏ khỏi Thư viện",
+    "episodeCount": "{n} tập",
+    "state": {
+      "missing": "Không thấy folder",
+      "unscanned": "Chưa quét",
+      "quota": "Chưa chọn folder video"
+    },
+    "col": {
+      "series": "Phim",
+      "analyzed": "Tập đã phân tích",
+      "duration": "Thời lượng",
+      "warnings": "Cảnh báo",
+      "creative": "Creative",
+      "updated": "Cập nhật"
+    },
+    "insp": {
+      "durations": "Thời lượng từng tập",
+      "attention": "Cần chú ý",
+      "allGood": "Không có gì cần sửa.",
+      "batches": "Batch",
+      "noBatches": "Chưa có batch nào.",
+      "quotaOnly": "Bấm Quét folder để chọn folder, tool tự gợi ý folder trùng tên trong Downloads.",
+      "missingTitle": "Không thấy folder phim",
+      "missingBody": "Folder có thể nằm trên ổ rời đã rút hoặc đã đổi tên. Cắm lại ổ rồi quét lại, hoặc bỏ khỏi Thư viện.",
+      "unscannedTitle": "Phim chưa quét",
+      "unscannedBody": "Folder có trong danh sách nhưng chưa có dữ liệu quét. Bấm Quét lại.",
+      "quota": "Chỉ tiêu",
+      "quotaOnlyTitle": "Chưa chọn folder video"
+    },
+    "menu": {
+      "more": "Thao tác khác",
+      "mapping": "Mở bảng ghép tập",
+      "removeQuota": "Xóa chỉ tiêu"
+    }
+  },
+  "wizard": {
+    "stepsLabel": "Các bước tạo output",
+    "step": {
+      "source": "Nguồn",
+      "episodes": "Chọn tập",
+      "request": "Yêu cầu",
+      "review": "Xem lại"
+    },
+    "videoFolder": "Folder video",
+    "videoFolderEmpty": "Chưa chọn",
+    "srtFolder": "Folder SRT",
+    "srtFolderEmpty": "Không tìm thấy SRT cạnh folder video",
+    "change": "Đổi folder",
+    "saved": "Đã lưu",
+    "title": "Tên phim",
+    "code": "Mã",
+    "codeHint": "Chữ in hoa và số, dùng trong tên file",
+    "codeInvalid": "Mã chỉ gồm chữ in hoa và số, tối đa 8 ký tự.",
+    "kind": "Loại",
+    "col": {
+      "label": "Tập",
+      "file": "File video",
+      "duration": "Thời lượng",
+      "fps": "fps",
+      "srt": "SRT",
+      "branch": "Nhánh phụ",
+      "status": "Trạng thái"
+    },
+    "tableLabel": "Bảng ghép tập, video và SRT",
+    "noSrt": "Không có SRT",
+    "branchAria": "Nhánh phụ: {label}",
+    "labelInvalid": "Nhãn tập dạng E12 hoặc E2.1.",
+    "size": "Kích thước",
+    "epOk": "Tập này không có gì cần sửa.",
+    "allMatched": "Đã ghép đủ {n} tập, không có gì cần sửa.",
+    "needsAttention": "{n} mục cần chú ý",
+    "count": {
+      "fps": "{n} nhóm fps khác",
+      "name-mismatch": "{n} tên SRT lệch",
+      "srt-too-long": "{n} SRT dài hơn video",
+      "no-srt": "{n} thiếu SRT",
+      "dup-number": "{n} trùng số tập",
+      "unlabeled": "{n} không có số tập",
+      "probe-failed": "{n} không đọc được",
+      "orphan": "{n} SRT thừa"
+    },
+    "next": "Tiếp: chọn tập",
+    "nextSoon": "Bước 2 có ở bản cập nhật tới",
+    "summary": "{n} tập dùng được · {branches} nhánh phụ · tổng {total}",
+    "backToLibrary": "Về Thư viện",
+    "notFoundTitle": "Không tìm thấy phim",
+    "notFoundBody": "Phim này không còn trong Thư viện. Quay lại để chọn phim khác.",
+    "changeSeries": "Đổi phim",
+    "quota": "Chỉ tiêu",
+    "pickOther": "Chọn phim khác",
+    "pick": {
+      "tableLabel": "Chọn phim để tạo output",
+      "episodes": "Tập",
+      "opened": "Mở lần cuối",
+      "intro": "Chọn phim để tạo output. Phim mở gần đây nhất ở trên cùng.",
+      "emptyTitle": "Chưa có phim nào",
+      "emptyBody": "Thêm phim ở Thư viện, rồi quay lại đây để tạo output."
+    }
+  },
+  "addSeries": {
+    "heading": "Thêm series",
+    "desc": "Gõ tên phim, chọn folder gợi ý và số video lead giao.",
+    "title": "Tên phim",
+    "titlePlaceholder": "Gõ tên hoặc chữ đầu, vd. gd, italian",
+    "groupFolders": "Folder trong Downloads",
+    "groupRecent": "Đã dùng",
+    "noSuggest": "Không có gợi ý. Cứ gõ tên mới.",
+    "inLibrary": "Đã có",
+    "eps": "tập",
+    "folder": "Folder video",
+    "pickFolder": "Chọn folder…",
+    "clearFolder": "Bỏ",
+    "noFolder": "Chưa chọn. Có thể thêm sau.",
+    "folderEps": "{n} tập",
+    "folderSrt": "SRT: {name}",
+    "folderNoSrt": "Chưa thấy folder SRT",
+    "count": "Số video",
+    "videos": "video",
+    "ruleOne": "1 body {len} cho cả {n} video",
+    "ruleTwo": "2 body: B1 {len1} cho {a} video · B2 {len2} cho {b} video",
+    "exists": "Phim này đã có chỉ tiêu {n} video. Lưu sẽ cập nhật số mới.",
+    "cancel": "Hủy",
+    "submitScan": "Thêm & quét",
+    "submitQuota": "Thêm chỉ tiêu",
+    "submitUpdate": "Cập nhật chỉ tiêu",
+    "doneScan": "Đã thêm {title}",
+    "doneQuota": "Đã lưu chỉ tiêu",
+    "moreFolders": "Folder khác ({n})"
   }
 }

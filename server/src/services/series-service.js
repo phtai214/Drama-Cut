@@ -1,0 +1,192 @@
+// Nghiệp vụ series: quét (đo + ghép + ghi series.json + đăng ký knownSeries), sửa map, sửa tên/mã,
+// bỏ khỏi thư viện, làm thumbnail chạy nền. Tiến độ phát qua SSE: series-scan, series-thumbs, series.
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { HttpError } from '../http-error.js';
+import { scanSeries } from './scan/index.js';
+import { applyWarnings } from './scan/warnings.js';
+import { LABEL_RE, compareEpisodes } from './scan/labels.js';
+import { createSeriesStore, uniqueId } from './series-store.js';
+import { makeThumbs } from './analyze/sheets.js';
+import { episodeDir } from './folder-suggest.js';
+
+const MAX_CHANGES = 2000;
+const CODE_RE = /^[A-Z0-9]{1,8}$/;
+
+export function absoluteDir(value, code) {
+  if (typeof value !== 'string' || !value || value.includes('\0') || !path.isAbsolute(value)) {
+    throw new HttpError(400, 'BAD_PATH', 'Absolute folder path required', { field: code });
+  }
+  return path.resolve(value);
+}
+
+const isDir = (p) => fs.stat(p).then((st) => st.isDirectory(), () => false);
+
+// Bản tóm tắt cho bảng Thư viện
+export function summarize({ videoDir, missing, series }) {
+  if (!series) return { videoDir, missing, unscanned: !missing };
+  const eps = series.episodes;
+  return {
+    id: series.id,
+    title: series.title,
+    code: series.code,
+    kind: series.kind,
+    videoDir,
+    missing,
+    poster: series.poster ?? null,
+    episodes: eps.length,
+    analyzed: eps.filter((ep) => ep.status?.understood).length,
+    totalDur: Math.round(eps.reduce((s, ep) => s + (ep.dur ?? 0), 0) * 1000) / 1000,
+    warnings: eps.filter((ep) => ep.warn.length).length,
+    seqFps: series.seqFps ?? null,
+    scannedAt: series.scannedAt ?? null,
+  };
+}
+
+function applyChange(series, change) {
+  const ep = series.episodes.find((e) => e.file === change?.file);
+  if (!ep) return 'file';
+  if ('label' in change) {
+    if (change.label !== null && !LABEL_RE.test(change.label)) return 'label';
+    Object.assign(ep, { label: change.label, labelManual: true });
+  }
+  if ('srt' in change) {
+    if (change.srt !== null && !series.srtFiles.some((s) => s.file === change.srt)) return 'srt';
+    Object.assign(ep, { srt: change.srt, srtManual: true });
+  }
+  if ('branch' in change) {
+    if (typeof change.branch !== 'boolean') return 'branch';
+    ep.branch = change.branch;
+  }
+  return null;
+}
+
+export function createSeriesService({ settings, hub, probe, runFfmpeg, store = createSeriesStore() }) {
+  const thumbing = new Map();
+  const pending = new Set();
+
+  const known = async () => (await settings.get()).knownSeries;
+  const find = async (id) => store.findById(await known(), id);
+
+  async function register(videoDir) {
+    const list = await known();
+    if (!list.includes(videoDir)) await settings.update({ knownSeries: [...list, videoDir] });
+  }
+
+  // Chạy nền; đang chạy cho phim này thì đánh dấu chạy lại một lần khi xong
+  function startThumbs(series) {
+    if (thumbing.has(series.id)) {
+      thumbing.set(series.id, true);
+      return;
+    }
+    thumbing.set(series.id, false);
+    const onProgress = (p) => hub.broadcast('series-thumbs', { id: series.id, ...p });
+    const job = makeThumbs(series, { run: runFfmpeg, onProgress })
+      .then(({ thumbs, poster }) => store.update(series.videoDir, (s) => {
+        s.episodes.forEach((ep) => thumbs[ep.file] && (ep.thumb = thumbs[ep.file]));
+        if (poster) s.poster = poster;
+        return s;
+      }))
+      .then((s) => hub.broadcast('series', { id: s.id }))
+      .catch((err) => console.warn('[series] thumbnail lỗi:', err.message))
+      .finally(async () => {
+        const again = thumbing.get(series.id);
+        thumbing.delete(series.id);
+        // Việc chạy lại vào pending trước khi việc này rời đi, để whenIdle() không trả sớm
+        if (again) {
+          const s = await store.read(series.videoDir).catch(() => null);
+          if (s) startThumbs(s);
+        }
+        pending.delete(job);
+      });
+    pending.add(job);
+  }
+
+  async function scan(body) {
+    const picked = absoluteDir(body?.videoDir, 'videoDir');
+    const videoDir = (await isDir(picked)) ? await episodeDir(picked) : picked;
+    let srtDir;
+    if (body?.srtDir != null) {
+      srtDir = absoluteDir(body.srtDir, 'srtDir');
+      if (!(await isDir(srtDir))) throw new HttpError(404, 'SRT_FOLDER_NOT_FOUND', 'SRT folder not found');
+    }
+    const series = await store.run(videoDir, async () => {
+      const previous = await store.read(videoDir);
+      const onProgress = (p) => hub.broadcast('series-scan', { videoDir, ...p });
+      const next = await scanSeries({ videoDir, srtDir, probe, previous, onProgress });
+      if (!next.id) {
+        const taken = new Set((await store.list(await known())).map((x) => x.series?.id).filter(Boolean));
+        next.id = uniqueId(next.code, taken);
+      }
+      return store.write(next);
+    });
+    await register(videoDir);
+    hub.broadcast('series', { id: series.id });
+    startThumbs(series);
+    return series;
+  }
+
+  async function updateMapping(id, body) {
+    const changes = body?.episodes;
+    if (!Array.isArray(changes) || !changes.length || changes.length > MAX_CHANGES) throw new HttpError(400, 'VALIDATION', 'episodes[] required', { fields: ['episodes'] });
+    const { videoDir } = await find(id);
+    const next = await store.update(videoDir, (s) => {
+      const fields = [];
+      changes.forEach((c, i) => {
+        const bad = applyChange(s, c);
+        if (bad) fields.push(`episodes.${i}.${bad}`);
+      });
+      if (fields.length) throw new HttpError(400, 'VALIDATION', 'Invalid mapping', { fields });
+      s.episodes.sort(compareEpisodes);
+      return applyWarnings(s);
+    });
+    hub.broadcast('series', { id });
+    return next;
+  }
+
+  async function updateMeta(id, body) {
+    const patch = {};
+    const fields = [];
+    if (body?.title !== undefined) {
+      const t = typeof body.title === 'string' ? body.title.trim() : '';
+      if (t && t.length <= 200) patch.title = t;
+      else fields.push('title');
+    }
+    if (body?.code !== undefined) {
+      const c = typeof body.code === 'string' ? body.code.trim().toUpperCase() : '';
+      if (CODE_RE.test(c)) patch.code = c;
+      else fields.push('code');
+    }
+    if (body?.kind !== undefined) {
+      if (['original', 'supplied'].includes(body.kind)) patch.kind = body.kind;
+      else fields.push('kind');
+    }
+    if (fields.length) throw new HttpError(400, 'VALIDATION', 'Invalid series fields', { fields });
+    const { videoDir } = await find(id);
+    const next = await store.update(videoDir, (s) => ({ ...s, ...patch }));
+    hub.broadcast('series', { id });
+    return next;
+  }
+
+  // Chỉ bỏ khỏi danh sách; .dramacut/ và video giữ nguyên
+  async function remove(videoDirRaw) {
+    const videoDir = absoluteDir(videoDirRaw, 'videoDir');
+    const list = await known();
+    if (!list.includes(videoDir)) throw new HttpError(404, 'SERIES_NOT_FOUND', 'Folder not in library');
+    await settings.update({ knownSeries: list.filter((d) => d !== videoDir) });
+    hub.broadcast('series', { videoDir, removed: true });
+  }
+
+  return {
+    list: async () => (await store.list(await known())).map(summarize),
+    get: find,
+    scan,
+    updateMapping,
+    updateMeta,
+    remove,
+    // Chờ mọi việc nền xong (test dọn thư mục tạm, tắt server)
+    async whenIdle() {
+      while (pending.size) await Promise.allSettled([...pending]);
+    },
+  };
+}

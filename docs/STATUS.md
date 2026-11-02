@@ -6,7 +6,7 @@
 | F02 Server + Cài đặt + env | ✅ xong, đã merge vào main 01/11/2026 | Xem chi tiết bên dưới. |
 | F03 Builder EDL/SRT + validator | ✅ xong, đã merge vào main 02/11/2026 | Chỉ server, không có màn hình. Xem chi tiết bên dưới. |
 | F03b Builder xuất XML (thay EDL) | ✅ xong, đã merge vào main 02/11/2026 | Thêm chọn định dạng XML/EDL/SRT (user yêu cầu 02/11/2026). Xem chi tiết bên dưới. |
-| F04 Quét series + Thư viện | ⬜ | |
+| F04 Quét series + Thư viện | ✅ xong trên nhánh `feat/F04`, chờ duyệt | Giao diện thêm mẫu shadcn (bản JS thuần, user yêu cầu 02/11/2026); hộp thoại Thêm series + Cài đặt gọn (03/11/2026). Xem chi tiết bên dưới. |
 | F05 Wizard + job.json | ⬜ | |
 | F06 Pipeline phân tích + Hàng đợi | ⬜ | |
 | F07 Claude runner (JOB mode) | ⬜ | |
@@ -82,13 +82,44 @@
 - **Premiere (Trace kiểm 02/11/2026):** import XML do builder JS xuất (`~/Downloads/claude_output/GD_Batch03_tool_check/`) vào Premiere 26.5 chạy đúng.
 - **Premiere, file gộp (Trace kiểm 02/11/2026):** import `GD_All.xml` (`~/Downloads/claude_output/GD_Batch03_all_check/`) vào Premiere 26.5 ổn.
 
+## F04 · đã làm
+- Server `services/scan/`: `labels.js` (tên → E2.1, sắp tự nhiên), `pair-srt.js` (ghép SRT theo số tập; nhóm cùng số thử mọi cách ghép, chọn cách câu thoại cuối không vượt thời lượng video: Gold Digger `2_A` ↔ `2_2.srt`, `2_B` ↔ `2_1.srt`), `warnings.js` (unlabeled, dup-number, probe-failed, no-srt, name-mismatch, srt-too-long, fps-differs; fps số đông; SRT thừa), `index.js` (quét cấp đầu, tự tìm folder SRT cạnh bên, đoán tên phim + mã, quét lại giữ chỗ sửa tay và số đo file không đổi).
+- `probe.js` (ffprobe ≤3 song song, `mapLimit`), `analyze/sheets.js` (thumbnail 144×256 mỗi tập + poster 360×640 ở 40% tập giữa nửa đầu; tạm tới F06), `series-store.js` (ajv `schemas/series.schema.json`, hàng đợi theo folder, file hỏng thì sao lưu), `series-service.js` + `routes/series.js`: `GET /api/series`, `POST /scan`, `GET/PUT /:id`, `PUT /:id/mapping`, `POST /remove`. SSE `series`, `series-scan`, `series-thumbs`.
+- Quét thêm folder vào `settings.knownSeries`; chỉ tiêu có `seriesId` (gắn khi bấm "Quét folder" ở hàng chỉ tiêu, chưa gắn thì ghép theo tên).
+- Web: component mới theo mẫu shadcn (skill `shadcn-patterns`): `data-table` (sort theo cột, roving tabindex, ↑↓/Enter), `table-toolbar` (tìm + lọc nhiều lựa chọn có số đếm + Xóa lọc), `hover-card`, `item`, `alert`, `progress`, badge `outline`; `episode-ruler` (thước tập, mốc đổi fps, hover card có thumbnail). `lib/format.js`, `lib/watch.js`, `state/series.js`. Popover lật lên khi dưới không đủ chỗ.
+- **S1 Thư viện** `screens/library/`: bảng phim + chỉ tiêu chưa có folder + folder mất, Inspector (thước tập, Cần chú ý, batch, Tạo output / Quét lại / Bỏ khỏi Thư viện), nền poster mờ 60px theo hàng đang rê/chọn, màn trống, dải tiến độ quét.
+- **Wizard bước 1** `screens/wizard/` (`#/wizard`, `#/wizard/:id`): thanh 4 bước (2–4 khóa), folder video/SRT bằng hộp thoại macOS, tên + mã + Original/Supplied (tự lưu), thước tập, Alert tóm tắt cảnh báo, bảng ghép (sửa nhãn, menu SRT, ô tick nhánh phụ, ô vàng đúng ô lỗi + tooltip), Inspector từng tập giải thích cảnh báo bằng số thật.
+- Cài đặt › **Dữ liệu**: danh sách phim đã biết, Bỏ khỏi Thư viện (không xóa file).
+- Fixture `fixtures/gd/series.json` + `fixtures/gd/thumbs/` lấy từ lần quét thật (đường dẫn đổi sang `/Users/trace/…`, 2_B đánh dấu nhánh phụ).
+
+- **Bổ sung sau góp ý (03/11/2026):**
+  - Hộp thoại **Thêm series** ở Thư viện (nút hoặc phím N) thay cho việc sang Wizard: ô tên có gợi ý (`ui/combobox.js`, `lib/fuzzy.js`) gồm folder phim trong `~/Downloads` (`services/folder-suggest.js`, `GET /api/series/folders`: ≥3 file tên theo số tập, bỏ folder xuất/poster/app, folder đã quét dùng lại tên/mã trong series.json) và tên đã dùng (`settings.recentTitles`); số video 4/6/10 + luật body lấy từ `body-plan.js`; mã + loại; thêm xong ở lại Thư viện.
+  - Chỉ tiêu chuyển về Thư viện: sửa tại chỗ trong Inspector, menu "…" (`ui/dropdown-menu.js`): mở bảng ghép, quét lại, xóa chỉ tiêu, bỏ khỏi Thư viện. Hàng chỉ tiêu "Quét folder" mở hộp thoại với tên + số + folder trùng tên chọn sẵn.
+  - Cài đặt gọn: thanh mục trái (thành tab ngang khi hẹp), Hồ sơ chỉ còn tên editor + lối tắt chỉ tiêu, bỏ bảng chỉ tiêu và mục Dữ liệu, định dạng xuất thành nhóm nút bật/tắt một hàng. Phần Xuất giữ ở Cài đặt làm mặc định (user chốt 03/11/2026).
+  - Component mới: `ui/modal.js` (dialog gốc), `ui/combobox.js`, `ui/dropdown-menu.js`.
+- **Bổ sung lần 2 (03/11/2026):**
+  - Tạo output từ thanh bên (`#/wizard`) là trang chọn phim (`screens/wizard/series-picker.js`): phim mở gần nhất lên đầu (`settings.recentSeries`), tìm theo tên/mã, không có nút Thêm series. Bước 1 có tên phim + "Đổi phim" và dòng **Chỉ tiêu** sửa được kèm luật chia body (`library/quota-control.js` dùng chung với Inspector).
+  - Thư viện: nút "Tạo output" trên từng hàng (double click giữ nguyên); toast thêm phim có nút "Tạo output" (`toast({ action })`).
+  - Thước tập gọn: chỉ đánh dấu đoạn lệch fps so với số đông bằng vạch vàng mảnh + nhãn "E9 · 50 fps", nhãn gần nhau chỉ giữ một (`fpsRuns`).
+  - Gợi ý Thêm series: danh sách không che nút ở chân hộp thoại; chưa gõ gì thì folder không có SRT gom vào "Folder khác (n)".
+  - Cài đặt › **Dữ liệu** trở lại: bảng phim (Mở Finder qua `POST /api/series/reveal`, Quét lại, Bỏ có hộp xác nhận), tên đã lưu, nơi tìm gợi ý + Tìm lại.
+  - Quét: chọn nhầm folder cha (vd. `6.🟢Jared's Estranged Mate`) thì tự quét folder con chứa tập (`episodeDir`). Thư viện thật của Trace còn một mục Jared trỏ vào folder cha (1 tập, id `jem`, chỉ tiêu đang gắn vào mục này): bỏ ở Cài đặt › Dữ liệu rồi sửa chỉ tiêu ở mục `…/video`.
+
+## F04 · cách kiểm tra
+- `npm test` (227 unit test: thêm `scan`, `series-route`, `probe-sheets`, `folder-suggest`, `web/test/library`, `web/test/add-series`), `npm run lint`, `npm run e2e` (272 test, thêm ảnh `pick-*` (trang chọn phim); `library.spec.js` (gồm hộp thoại Thêm series) + ảnh `add-series-*-suggest/filled`, `shell-*` (Thư viện có dữ liệu), `wizard-*`, `library-empty-*`, `library-hover-*`, `wizard-episode-*` ở `web/test-results/shots/`).
+- **Folder thật (02/11/2026):** quét `~/Downloads/4. 🟢[실사]Mistaken for a Gold Digger/Video(영상)` mất 0,9s: 35 tập, SRT tự tìm ở `Subtitle(자막[srt])`, ghép đúng 2_↔2_0, 2_A↔2_2, 2_B↔2_1; E1–E5 báo 23.976 fps (số đông 24); 35 thumbnail + poster trong `.dramacut/thumbs/`; `story-bible.md` có sẵn không bị đụng. id của phim là `mgd` (mã đoán MGD lúc quét đầu, đã đổi mã thành GD; id giữ nguyên).
+- Tự kiểm: `npm run dev` → `#/library` → "Thêm series" → chọn folder video → bảng ghép; sửa SRT/nhánh phụ rồi reload vẫn còn.
+
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
-- **F04**: thêm folder phim vào `settings.knownSeries` khi quét series (F02 chỉ đọc danh sách này để chặn `/api/media`). Mục "Dữ liệu" của Cài đặt (danh sách phim đã biết, xóa cache `.dramacut/` có xác nhận) chưa làm. Chỉ tiêu đang ghi theo tên phim tự gõ, nên nối với id series khi đã có.
-- **F11**: số creative đã làm trong chỉ tiêu (sidebar đang hiện `–/4`).
-- Chưa dùng `POST /api/system/pick-folder` ở web (F04/F05 dùng khi chọn folder video/SRT).
+- **F11**: số creative đã làm trong chỉ tiêu (sidebar đang hiện `–/4`, Thư viện hiện `0/4`); cột Batch ở Thư viện bỏ tới khi có batch (F05+), Inspector đã có mục Batch.
+- **F05**: Wizard bước 2–4 + lưu nháp tự động; bước 1 hiện đã đủ. Bước 3 lấy **số video = chỉ tiêu** của phim làm mặc định; nút Tạo output nhảy thẳng tới bước 2 khi bước 1 không còn cảnh báo. Bước 4 có dòng "Xuất vào `<outputRoot>/<SHOW>_BatchNN` · XML + SRT [Đổi]" để đổi riêng cho batch (mặc định vẫn ở Cài đặt › Xuất).
+- **F09**: nút Xuất trong Studio hiện cùng dòng "Xuất vào … [Đổi]" như Wizard bước 4. Validator/wizard dùng `branch` trong series.json để loại tập nhánh khỏi body.
+- **F06**: menu "…" ở Thư viện thêm "Xóa cache phân tích" (có xác nhận) khi đã có cache; poster/thumbnail chọn frame đẹp thay cho frame ở 40% (`analyze/sheets.js`).
+- Id phim lấy từ mã lúc quét đầu và không đổi khi sửa mã (URL ổn định): Gold Digger thật có id `mgd`.
+- `live()` trong `screens/settings/parts.js` tự hủy nếu store đổi trước khi màn gắn vào trang; màn mới dùng `lib/watch.js`. Các mục Cài đặt cũ chưa gặp ca này nên giữ nguyên.
 - **F06**: chấm trạng thái job trên top bar chưa nối SSE.
-- **F12**: ô tìm ⌘K chỉ giữ chỗ (chưa có command palette); bảng phím tắt `?` chưa có.
+- **F12**: ô tìm ⌘K chỉ giữ chỗ (chưa có command palette); bảng phím tắt `?` chưa có (nên ghi phím N = Thêm series). Combobox của hộp thoại Thêm series dùng lại được cho palette.
 - Component trong `docs/03` chưa làm ở F01 (thuộc feature dùng chúng): RangeDual, Donut A:B:C, Table, Modal, Command palette, Progress, Timeline track, Player controls.
 - Ma trận ảnh chỉ chụp Kính và Đặc theo spec F01; chế độ Trong chưa có ảnh.
 - Kính/Trong/Đặc chỉ áp cho khung và lớp nổi; tấm nội dung luôn đặc (user chọn giữ, 01/11/2026).

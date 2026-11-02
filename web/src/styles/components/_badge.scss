@@ -71,3 +71,10 @@
   background: repeating-linear-gradient(135deg, var(--line) 0 3px, var(--surface-2) 3px 6px);
   color: var(--text-2);
 }
+
+// Tag trung tính (Original / Supplied): chỉ viền
+.badge--outline {
+  border: 1px solid var(--line);
+  background: none;
+  font-weight: var(--fw-regular);
+}

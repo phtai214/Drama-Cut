@@ -1,8 +1,4 @@
 // S7 · Cài đặt: một cột căn trái trên tấm đặc. Mỗi mục là danh sách hàng kẻ ngang (nhãn trái, điều khiển phải).
-.settings .sheet__head,
-.settings__body {
-  max-width: 760px;
-}
 
 .settings__body {
   display: flex;
@@ -131,8 +127,7 @@
   min-width: 0;
   max-width: 320px;
 
-  .set-row.is-wide &,
-  .set-block & {
+  .set-row.is-wide & {
     max-width: none;
   }
 
@@ -153,7 +148,8 @@
 
 // Ô số chỉ gõ: bỏ nút tăng/giảm của Chromium (chiếm chỗ làm số lệch cột)
 .set-number,
-.set-quota__target {
+.lib-quota__input,
+.add-count__input {
   appearance: textfield;
 
   &::-webkit-inner-spin-button,
@@ -183,20 +179,6 @@
   font-size: var(--fs-13);
   color: var(--text);
   overflow-wrap: anywhere;
-}
-
-// Ba công tắc định dạng xếp một cột, công tắc thẳng mép phải như các hàng khác
-.set-formats {
-  display: grid;
-  gap: var(--sp-2);
-}
-
-.set-block {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
-  padding: var(--sp-3) 0 var(--sp-4);
-  border-bottom: 1px solid var(--line);
 }
 
 // Bảng theo hướng "Sổ dựng": chỉ kẻ ngang, header 12px, số căn phải mono
@@ -237,37 +219,6 @@
   padding: var(--sp-3) 0;
   font-size: var(--fs-13);
   color: var(--text-2);
-}
-
-.set-quota {
-  // Ô sửa tại chỗ: trông như chữ trong bảng, hiện viền khi rê chuột, nền khi đang sửa
-  .field__input {
-    height: var(--control-h-sm);
-    padding-inline: var(--sp-2);
-    border-color: transparent;
-    background: transparent;
-
-    &:hover {
-      border-color: var(--line);
-    }
-  }
-
-  .set-quota__title {
-    margin-left: calc(var(--sp-2) * -1);
-  }
-
-  .set-quota__target {
-    width: 72px;
-  }
-
-  // Số trong ô thẳng cột với chữ header (ô có padding phải --sp-2)
-  th.is-num {
-    padding-right: calc(var(--sp-3) + var(--sp-2));
-  }
-
-  td.is-num {
-    width: 96px;
-  }
 }
 
 // Bảng công cụ: hàng chọn được (mở Inspector)
@@ -409,4 +360,230 @@
 
 :root[data-motion='reduce'] .set-save svg {
   animation: none !important;
+}
+
+// Bố cục: thanh mục dính bên trái + các mục (một cột căn trái).
+// Vùng làm việc hẹp (1280 + Inspector mở): thanh mục thành hàng tab ngang dính trên đầu.
+.settings {
+  container-type: inline-size;
+}
+
+.settings__layout {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 760px);
+  align-items: start;
+  gap: var(--sp-6);
+}
+
+.settings .sheet__head {
+  max-width: calc(168px + var(--sp-6) + 760px);
+}
+
+.set-nav {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.set-nav__link {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: var(--control-h);
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-13);
+  color: var(--text-2);
+  text-decoration: none;
+  transition: background-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
+
+  &:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  &[aria-current='true'] {
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: var(--fw-medium);
+
+    svg.lucide {
+      color: var(--accent);
+    }
+  }
+}
+
+@container (width < 960px) {
+  .settings__layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-4);
+  }
+
+  .set-nav {
+    z-index: 2;
+    flex-direction: row;
+    gap: var(--sp-1);
+    padding: var(--sp-2) 0;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  // Chừa chỗ cho hàng tab dính (luật gốc bên dưới có cùng độ ưu tiên nên thêm .settings)
+  .settings .settings__body > .set-section {
+    scroll-margin-top: calc(var(--control-h) + var(--sp-6));
+  }
+}
+
+// Bảng Dữ liệu ở vùng hẹp: bỏ cột số tập + ngày quét (đã có ở Thư viện), đường dẫn ngắn lại
+@container (width < 760px) {
+  .set-data .is-opt {
+    display: none;
+  }
+
+  .set-data .set-data__path {
+    max-width: 160px;
+  }
+}
+
+// Mỗi mục cuộn tới thì chừa khoảng trên
+.settings__body > .set-section {
+  scroll-margin-top: var(--sp-5);
+}
+
+// Nhóm nút bật/tắt định dạng xuất
+.set-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.set-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: var(--control-h);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  font: inherit;
+  font-size: var(--fs-13);
+  color: var(--text-2);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--d-fast) var(--ease-out), background-color var(--d-fast) var(--ease-out);
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--text-2) 30%, var(--line));
+  }
+
+  &[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--text);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.set-chip__check {
+  inline-size: 14px;
+  block-size: 14px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+
+  [aria-pressed='true'] > & {
+    border-color: var(--accent);
+    background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 10px no-repeat;
+  }
+}
+
+// Dữ liệu: bảng phim trong Thư viện + tên đã lưu
+.set-data {
+  td {
+    height: var(--row-h);
+    font-size: var(--fs-13);
+  }
+
+  th:first-child,
+  td:first-child {
+    padding-left: 0;
+  }
+
+  td.is-num {
+    color: var(--text-2);
+  }
+}
+
+.set-data__title {
+  display: block;
+  font-weight: var(--fw-medium);
+}
+
+.set-data__code {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.set-data__path {
+  display: block;
+  max-width: 220px;
+  overflow: hidden;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.set-data__actions {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.set-data__root {
+  font-size: var(--fs-13);
+}
+
+.set-titles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.set-title-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: 28px;
+  padding: 0 var(--sp-1) 0 var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  font-size: var(--fs-13);
+}
+
+.set-title-chip__x {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 20px;
+  block-size: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--line);
+    color: var(--text);
+  }
+
+  svg.lucide {
+    width: 12px;
+    height: 12px;
+  }
 }

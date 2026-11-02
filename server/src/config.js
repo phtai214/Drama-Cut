@@ -14,6 +14,10 @@ export const defaultWhisperModel = (home = appSupportDir()) => path.join(home, '
 export const defaultOutputRoot = () =>
   process.env.DRAMACUT_OUTPUT_ROOT ? path.resolve(process.env.DRAMACUT_OUTPUT_ROOT) : path.join(os.homedir(), 'Downloads', 'claude_output');
 
+// Nơi tìm folder phim cho gợi ý "Thêm series" (user chốt 03/11/2026: chỉ ~/Downloads)
+export const seriesSearchRoot = () =>
+  process.env.DRAMACUT_SEARCH_ROOT ? path.resolve(process.env.DRAMACUT_SEARCH_ROOT) : path.join(os.homedir(), 'Downloads');
+
 // App mở từ Finder/launchd không có PATH của shell: thêm chỗ Homebrew, npm global, ~/.local/bin
 const EXTRA_PATH = ['/opt/homebrew/bin', '/usr/local/bin', path.join(os.homedir(), '.local', 'bin')];
 

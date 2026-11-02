@@ -1,0 +1,165 @@
+// S1 · Thư viện (#/library): bảng phim kiểu Sổ dựng + thanh lọc (shadcn), Inspector chi tiết, nền poster mờ.
+import { h } from '../../lib/dom.js';
+import { cacheUrl } from '../../lib/format.js';
+import { watch } from '../../lib/watch.js';
+import { navigate } from '../../router.js';
+import { button } from '../../components/ui/button.js';
+import { dataTable } from '../../components/ui/data-table.js';
+import { searchInput, facetedFilter, tableToolbar } from '../../components/ui/table-toolbar.js';
+import { emptyState } from '../../components/ui/empty-state.js';
+import { skeleton } from '../../components/ui/skeleton.js';
+import { alert } from '../../components/ui/alert.js';
+import { toast } from '../../components/ui/toast.js';
+import { i18nText } from '../../components/ui/text.js';
+import { libraryRows, filterRows, sortRows, facetCounts } from './library-model.js';
+import { libraryColumns } from './library-columns.js';
+import { seriesInspector, quotaInspector, missingInspector } from './library-inspector.js';
+import { onShortcut } from '../../lib/shortcuts.js';
+import { withButton, failToast } from './series-actions.js';
+import { openAddSeries } from './add-series-dialog.js';
+import { upsertQuota, removeQuota, findQuota } from './quota-model.js';
+import { scanStrip } from './scan-strip.js';
+
+// Giữ lựa chọn khi quay lại màn (router dựng lại DOM mỗi lần)
+const memory = { selected: null, sort: {}, query: '' };
+
+export function renderLibrary(ctx) {
+  const { series, prefs, inspector, backdrop } = ctx;
+  const filters = { query: memory.query, kinds: new Set(), flags: new Set() };
+  const details = new Map();
+  let rows = [];
+
+  const actions = {
+    open: (row) => navigate('wizard', { id: row.id }),
+    rescan: (row, btn) => withButton(btn, async () => {
+      await series.scan({ videoDir: row.videoDir });
+      details.delete(row.key);
+      toast({ messageKey: 'library.rescanned', tone: 'ok' });
+    }),
+    remove: (row) => series.remove(row.videoDir).then(() => toast({ messageKey: 'library.removed', tone: 'ok' }), failToast),
+    // Hàng chỉ tiêu chưa có folder: mở hộp thoại với tên + số có sẵn, folder trùng tên được chọn sẵn
+    scanForQuota: (row) => openAddSeries(ctx, { title: row.title, target: row.quota }, select),
+    setQuota(row, target) {
+      const quotas = prefs.get().quotas;
+      const title = findQuota(quotas, { seriesId: row.id, title: row.quotaTitle ?? row.title })?.title ?? row.title;
+      prefs.set({ quotas: upsertQuota(quotas, { title, target, seriesId: row.id ?? null }) });
+    },
+    removeQuota(row) {
+      const quotas = prefs.get().quotas;
+      const q = findQuota(quotas, { seriesId: row.id, title: row.quotaTitle ?? row.title });
+      if (q) prefs.set({ quotas: removeQuota(quotas, q) });
+    },
+  };
+
+  const select = (key) => {
+    memory.selected = key;
+    render();
+  };
+  const addSeries = () => openAddSeries(ctx, {}, select);
+  // Phím N mở hộp thoại khi đang ở Thư viện (⌘N là của trình duyệt)
+  onShortcut('n', () => el.isConnected && !document.querySelector('dialog[open]') && addSeries());
+
+  const posterOf = (row) => (row?.poster ? cacheUrl(row.videoDir, row.poster) : null);
+
+  async function showInspector(row) {
+    memory.selected = row.key;
+    backdrop.set(posterOf(row));
+    if (row.state === 'quota') return inspector.setContent(quotaInspector(row, actions));
+    if (row.state !== 'ready') return inspector.setContent(missingInspector(row, actions));
+    const cached = details.get(row.key);
+    const fresh = cached?.scannedAt === row.scannedAt && cached?.poster === row.poster;
+    inspector.setContent(seriesInspector(row, fresh ? cached : null, actions));
+    if (fresh) return;
+    try {
+      const detail = await series.detail(row.id);
+      details.set(row.key, detail);
+      if (memory.selected === row.key) inspector.setContent(seriesInspector(row, detail, actions));
+    } catch (err) {
+      failToast(err);
+    }
+  }
+
+  const table = dataTable({
+    columns: libraryColumns(actions),
+    getKey: (r) => r.key,
+    labelKey: 'library.tableLabel',
+    onSelect: showInspector,
+    onOpen: (r) => (r.state === 'ready' ? actions.open(r) : showInspector(r)),
+    onSort: (s) => {
+      memory.sort = s;
+      render();
+    },
+  });
+  table.setSort(memory.sort);
+
+  // Rê chuột lên hàng: nền đổi theo poster phim đó; rời bảng thì về phim đang chọn
+  table.el.addEventListener('pointerover', (e) => {
+    const key = e.target.closest('tr[data-key]')?.dataset.key;
+    if (key) backdrop.set(posterOf(rows.find((r) => r.key === key)));
+  });
+  table.el.addEventListener('pointerleave', () => backdrop.set(posterOf(rows.find((r) => r.key === memory.selected))));
+
+  const search = searchInput({ placeholderKey: 'library.search', onInput: (q) => { filters.query = memory.query = q; render(); } });
+  search.input.value = memory.query;
+  const kindFilter = facetedFilter({ labelKey: 'library.filter.kind', options: [{ value: 'original', labelKey: 'series.kind.original' }, { value: 'supplied', labelKey: 'series.kind.supplied' }], onChange: (v) => { filters.kinds = v; render(); } });
+  const flagFilter = facetedFilter({ labelKey: 'library.filter.state', options: ['needsQuota', 'warnings', 'unscanned'].map((v) => ({ value: v, labelKey: `library.filter.${v}` })), onChange: (v) => { filters.flags = v; render(); } });
+  const toolbar = tableToolbar({
+    start: [search, kindFilter, flagFilter],
+    end: [button({ labelKey: 'library.addSeries', variant: 'primary', icon: 'Plus', onClick: addSeries })],
+    onReset: () => {
+      filters.query = memory.query = '';
+      search.input.value = '';
+      filters.kinds = new Set();
+      filters.flags = new Set();
+      kindFilter.reset();
+      flagFilter.reset();
+      render();
+    },
+  });
+
+  const count = h('span.sheet__count.mono');
+  const strip = scanStrip(series);
+  const body = h('div.lib-body');
+
+  function render() {
+    const { list, loading, error } = series.get();
+    const all = libraryRows(list ?? [], prefs.get().quotas);
+    count.textContent = list ? String(all.length) : '';
+    const counts = facetCounts(all);
+    kindFilter.setCounts(counts.kinds);
+    flagFilter.setCounts(counts.flags);
+
+    if (error && !list) return body.replaceChildren(alert({ tone: 'err', titleKey: 'errors.offline' }));
+    if (!list) return body.replaceChildren(loading ? skeleton({ rows: 4 }) : '');
+    if (!all.length) {
+      toolbar.hidden = true;
+      return body.replaceChildren(emptyState({ illustration: 'library', titleKey: 'library.emptyTitle', bodyKey: 'library.emptyBody', actionKey: 'library.addSeries', actionIcon: 'Plus', onAction: addSeries }));
+    }
+    toolbar.hidden = false;
+    rows = sortRows(filterRows(all, filters), memory.sort);
+    const filtering = Boolean(filters.query || filters.kinds.size || filters.flags.size);
+    toolbar.setState({ filtering, shown: rows.length, total: all.length });
+    table.setSort(memory.sort);
+    table.setRows(rows, { empty: i18nText('library.noMatch', 'p', { class: 'lib-insp__muted' }) });
+    if (!body.contains(table.el)) body.replaceChildren(h('div.lib-table', {}, table.el));
+    const keep = rows.find((r) => r.key === memory.selected) ?? rows[0];
+    if (keep) {
+      table.select(keep.key, { notify: false });
+      showInspector(keep);
+    }
+  }
+
+  const el = h('div.sheet.library', {}, [
+    h('header.sheet__head', {}, [i18nText('screens.library.title', 'h1', { class: 'sheet__title' }), count]),
+    toolbar,
+    strip,
+    body,
+  ]);
+
+  // Chỉ vẽ lại khi danh sách đổi (không theo tiến độ quét)
+  watch(series, el, (next, prev) => (next.list !== prev.list || next.error !== prev.error || next.loading !== prev.loading) && render());
+  watch(prefs, el, (next, prev) => next.quotas !== prev.quotas && render());
+  render();
+  series.load();
+  return el;
+}

@@ -1,0 +1,64 @@
+// Item / ItemGroup: danh sách kẻ ngang trong Inspector
+.item-group {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 40px;
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-13);
+}
+
+.item__media {
+  display: inline-flex;
+  flex: none;
+  align-self: flex-start;
+  margin-top: 2px;
+  color: var(--text-2);
+}
+
+.item__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.item__title {
+  // Câu giải thích cảnh báo phải đọc hết: xuống dòng, tên file dài thì ngắt bất kỳ chỗ nào
+  overflow-wrap: anywhere;
+}
+
+.item__desc {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.item__end {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  flex: none;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  text-align: right;
+
+  .item.is-warn & {
+    color: var(--warn-text);
+  }
+
+  svg.lucide {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.item.is-warn .item__media {
+  color: var(--warn-text);
+}

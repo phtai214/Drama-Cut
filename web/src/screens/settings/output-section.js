@@ -4,7 +4,6 @@ import { h } from '../../lib/dom.js';
 import { t } from '../../lib/i18n.js';
 import { api } from '../../lib/api.js';
 import { button, setLoading } from '../../components/ui/button.js';
-import { toggle } from '../../components/ui/toggle.js';
 import { toast } from '../../components/ui/toast.js';
 import { i18nText } from '../../components/ui/text.js';
 import { live, section, settingRow } from './parts.js';
@@ -55,35 +54,34 @@ function folderRow(prefs) {
   return row;
 }
 
+// Ba định dạng là một nhóm nút bật/tắt (shadcn ToggleGroup nhiều lựa chọn); giải thích từng định dạng nằm trong tooltip
 function formatsRow(prefs) {
-  const toggles = {};
-  const apply = (formats) => {
-    for (const f of FORMATS) {
-      toggles[f].setValue(formats.includes(f));
-      // Luôn giữ ít nhất một timeline: XML hoặc EDL cuối cùng không tắt được
-      const sw = toggles[f].querySelector('[role="switch"]');
-      sw.disabled = TIMELINE.includes(f) && formats.includes(f) && formats.filter((x) => TIMELINE.includes(x)).length === 1;
-    }
-  };
-  for (const f of FORMATS) {
-    toggles[f] = toggle({
-      labelKey: `settings.output.${f}`,
-      hintKey: `settings.output.${f}Hint`,
-      checked: prefs.get().exportFormats.includes(f),
-      onChange: (on) => {
+  const chips = Object.fromEntries(FORMATS.map((f) => {
+    const chip = h('button.set-chip', {
+      type: 'button',
+      'aria-pressed': 'false',
+      // Nhóm nằm sát mép phải: tooltip canh mép phải để không đẩy trang cuộn ngang
+      dataset: { tip: t(`settings.output.${f}Hint`), tipSide: 'left', i18nAttr: `data-tip:settings.output.${f}Hint` },
+      onclick: () => {
         const cur = prefs.get().exportFormats;
+        const on = !cur.includes(f);
         prefs.set({ exportFormats: FORMATS.filter((x) => (x === f ? on : cur.includes(x))) });
       },
-    });
-  }
-  const row = h('div.set-block', {}, [
-    h('div.set-row__text', {}, [
-      i18nText('settings.output.formats', 'h3', { class: 'set-row__label' }),
-      i18nText('settings.output.formatsHint', 'p', { class: 'set-row__hint' }),
-    ]),
-    h('div.set-formats', {}, FORMATS.map((f) => toggles[f])),
-  ]);
-  live(prefs, row, ({ exportFormats }) => apply(exportFormats));
+    }, [h('span.set-chip__check', { 'aria-hidden': 'true' }), i18nText(`settings.output.${f}`)]);
+    return [f, chip];
+  }));
+  const row = settingRow({
+    labelKey: 'settings.output.formats',
+    hintKey: 'settings.output.formatsHint',
+    control: () => h('div.set-chips', { role: 'group' }, FORMATS.map((f) => chips[f])),
+  });
+  live(prefs, row, ({ exportFormats }) => {
+    for (const f of FORMATS) {
+      chips[f].setAttribute('aria-pressed', String(exportFormats.includes(f)));
+      // Luôn giữ ít nhất một timeline: XML hoặc EDL cuối cùng không tắt được
+      chips[f].disabled = TIMELINE.includes(f) && exportFormats.includes(f) && exportFormats.filter((x) => TIMELINE.includes(x)).length === 1;
+    }
+  });
   return row;
 }
 

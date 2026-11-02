@@ -171,18 +171,14 @@
     },
     "profile": {
       "title": "Profile",
-      "desc": "Your name in export file names and the per-series quota from your lead.",
+      "desc": "Your name in exported file names.",
       "editor": "Editor name",
       "editorHint": "Used in exported video file names. Letters, digits, dot, underscore and hyphen only.",
       "editorInvalid": "Contains characters that cannot be used in a file name",
       "quota": "Quota per series",
-      "quotaHint": "How many videos each series needs. Shown at the bottom of the sidebar.",
-      "quotaSeries": "Series",
-      "quotaTarget": "Videos",
-      "quotaActions": "Actions",
-      "quotaRemove": "Remove this quota",
-      "quotaEmpty": "No quota yet. Add the series your lead assigned.",
-      "quotaAdd": "Add series"
+      "quotaMoved": "Add and edit in the Library (Add series, or select a series).",
+      "openLibrary": "Open Library",
+      "quotaCount": "{n} series · {total} videos"
     },
     "appearance": {
       "title": "Appearance",
@@ -227,6 +223,28 @@
       "edlHint": "Legacy format. Premiere 26.5 Link Media can shift cut points.",
       "srt": "SRT subtitles",
       "srtHint": "Subtitles re-timed to the timeline."
+    },
+    "navLabel": "Settings sections",
+    "data": {
+      "title": "Data",
+      "desc": "Series in the Library and titles saved for suggestions. Removing a series never deletes videos or scan data in its folder.",
+      "folder": "Video folder",
+      "scanned": "Last scan",
+      "actions": "Actions",
+      "empty": "No series yet.",
+      "reveal": "Show in Finder",
+      "confirmTitle": "Remove series from Library?",
+      "confirmBody": "{title} will leave the Library. Videos and scan data in the folder stay; rescan to bring it back.",
+      "warnings": "Needs attention",
+      "ok": "OK",
+      "titles": "Saved titles",
+      "titlesHint": "Suggested when typing a title in Add series.",
+      "clearTitles": "Clear all",
+      "noTitles": "No titles yet.",
+      "searchRoot": "Where to look for folders",
+      "searchRootHint": "The tool only reads file names to count episodes, never opens videos.",
+      "searchAgain": "Search again",
+      "found": "Found {n} folders"
     }
   },
   "env": {
@@ -263,5 +281,223 @@
       "whisperModel": "Run it in the DramaCut repo folder, or change the model path below.",
       "claude": "Run it in Terminal, sign in with the Team account, then click Check again."
     }
+  },
+  "table": {
+    "clearFilter": "Clear filter",
+    "selected": "{n} selected",
+    "reset": "Reset"
+  },
+  "series": {
+    "noSrt": "No SRT",
+    "branch": "Side branch, excluded",
+    "rulerAria": "{n} episodes, {total} total",
+    "kind": {
+      "original": "Original",
+      "supplied": "Supplied"
+    },
+    "scanning": "Measuring episodes",
+    "thumbing": "Making episode thumbnails",
+    "pickVideo": "Choose the series video folder",
+    "pickSrt": "Choose the series SRT folder",
+    "branchDetail": "Side branch (bad ending): never used in a body.",
+    "warn": {
+      "unlabeled": "No episode number",
+      "dup-number": "Duplicate episode",
+      "probe-failed": "Unreadable video",
+      "no-srt": "Missing SRT",
+      "name-mismatch": "SRT name mismatch",
+      "srt-too-long": "SRT longer than video",
+      "fps-differs": "Different fps"
+    },
+    "warnTip": {
+      "unlabeled": "Type an episode label, e.g. E12",
+      "dup-number": "Two files share this episode number",
+      "probe-failed": "ffprobe could not read this file",
+      "no-srt": "No SRT yet: pick one, or let Whisper make it during analysis",
+      "name-mismatch": "SRT name does not match the video: double-check",
+      "srt-too-long": "Last subtitle starts after the video ends",
+      "fps-differs": "Differs from the main fps: remember Interpret Footage in Premiere"
+    },
+    "warnDetail": {
+      "unlabeled": "{file}: no episode number in the name. Type a label (e.g. E12) in the Episode column.",
+      "dup-number": "{label}: several files share this number. Fix the labels.",
+      "probe-failed": "{file}: ffprobe could not read it. The file may be broken or still downloading.",
+      "no-srt": "{label}: no SRT. Pick a file, or let Whisper make one during analysis.",
+      "name-mismatch": "{label} ({file}) uses {srt}: names differ, matched by dialogue length. Double-check.",
+      "srt-too-long": "{srt}: last line at {srtEnd}, but the video is only {dur}.",
+      "fps-differs": "{label}: {fps} fps, most episodes are {seq} fps. Remember Interpret Footage in Premiere."
+    },
+    "attn": {
+      "fpsOne": "{from}: {fps} fps, not {seq} fps",
+      "fpsRange": "{from}–{to}: {fps} fps, not {seq} fps",
+      "unlabeled": "{file}: no episode number",
+      "dup-number": "{label}: duplicate episode ({file})",
+      "probe-failed": "{file}: unreadable",
+      "no-srt": "{label}: missing SRT",
+      "name-mismatch": "{label}: {file} → {srt}, SRT name mismatch",
+      "srt-too-long": "{label}: {srt} longer than video",
+      "branch": "{label}: {file}, side branch, excluded",
+      "orphan": "Unused SRT: {files}"
+    },
+    "error": {
+      "OFFLINE": "Cannot reach the server. Run npm run dev and try again.",
+      "BAD_PATH": "Invalid folder path.",
+      "FOLDER_NOT_FOUND": "Video folder not found. Was a drive unplugged?",
+      "NO_VIDEOS": "This folder has no mp4 or mov files.",
+      "SRT_FOLDER_NOT_FOUND": "SRT folder not found.",
+      "CACHE_NOT_WRITABLE": "Cannot write .dramacut in the series folder. Check permissions.",
+      "PICKER_FAILED": "Could not open the folder dialog.",
+      "SERIES_NOT_FOUND": "This series is not in the Library.",
+      "VALIDATION": "Invalid value, not saved.",
+      "generic": "Something went wrong. Try again."
+    }
+  },
+  "library": {
+    "tableLabel": "Series list",
+    "search": "Search series",
+    "addSeries": "Add series",
+    "filter": {
+      "kind": "Type",
+      "state": "Status",
+      "needsQuota": "Quota open",
+      "warnings": "Needs attention",
+      "unscanned": "Not scanned"
+    },
+    "emptyTitle": "Add your first series",
+    "emptyBody": "Pick the video folder of a series. The tool reads episodes, duration and fps, and matches the SRT files.",
+    "noMatch": "No series match these filters.",
+    "rescanned": "Rescanned",
+    "removed": "Removed from Library. Files in the series folder are untouched.",
+    "createOutput": "Create output",
+    "rescan": "Rescan",
+    "scanFolder": "Scan folder",
+    "removeFromLibrary": "Remove from Library",
+    "episodeCount": "{n} eps",
+    "state": {
+      "missing": "Folder not found",
+      "unscanned": "Not scanned",
+      "quota": "No video folder yet"
+    },
+    "col": {
+      "series": "Series",
+      "analyzed": "Episodes analyzed",
+      "duration": "Duration",
+      "warnings": "Warnings",
+      "creative": "Creatives",
+      "updated": "Updated"
+    },
+    "insp": {
+      "durations": "Episode durations",
+      "attention": "Needs attention",
+      "allGood": "Nothing to fix.",
+      "batches": "Batches",
+      "noBatches": "No batches yet.",
+      "quotaOnly": "Click Scan folder to pick one. The tool suggests a matching folder in Downloads.",
+      "missingTitle": "Series folder not found",
+      "missingBody": "The folder may be on an unplugged drive or renamed. Plug it back in and rescan, or remove it from the Library.",
+      "unscannedTitle": "Not scanned yet",
+      "unscannedBody": "This folder is listed but has no scan data. Click Rescan.",
+      "quota": "Quota",
+      "quotaOnlyTitle": "No video folder yet"
+    },
+    "menu": {
+      "more": "More actions",
+      "mapping": "Open episode mapping",
+      "removeQuota": "Remove quota"
+    }
+  },
+  "wizard": {
+    "stepsLabel": "Create output steps",
+    "step": {
+      "source": "Source",
+      "episodes": "Episodes",
+      "request": "Request",
+      "review": "Review"
+    },
+    "videoFolder": "Video folder",
+    "videoFolderEmpty": "Not chosen",
+    "srtFolder": "SRT folder",
+    "srtFolderEmpty": "No SRT found next to the video folder",
+    "change": "Change folder",
+    "saved": "Saved",
+    "title": "Series title",
+    "code": "Code",
+    "codeHint": "Capitals and digits, used in file names",
+    "codeInvalid": "Code is capitals and digits only, up to 8 characters.",
+    "kind": "Type",
+    "col": {
+      "label": "Episode",
+      "file": "Video file",
+      "duration": "Duration",
+      "fps": "fps",
+      "srt": "SRT",
+      "branch": "Side branch",
+      "status": "Status"
+    },
+    "tableLabel": "Episode, video and SRT mapping",
+    "noSrt": "No SRT",
+    "branchAria": "Side branch: {label}",
+    "labelInvalid": "Episode labels look like E12 or E2.1.",
+    "size": "Size",
+    "epOk": "Nothing to fix for this episode.",
+    "allMatched": "All {n} episodes matched, nothing to fix.",
+    "needsAttention": "{n} items need attention",
+    "count": {
+      "fps": "{n} fps group(s) differ",
+      "name-mismatch": "{n} SRT name mismatch",
+      "srt-too-long": "{n} SRT longer than video",
+      "no-srt": "{n} missing SRT",
+      "dup-number": "{n} duplicate episode",
+      "unlabeled": "{n} without number",
+      "probe-failed": "{n} unreadable",
+      "orphan": "{n} unused SRT"
+    },
+    "next": "Next: episodes",
+    "nextSoon": "Step 2 arrives in the next update",
+    "summary": "{n} usable episodes · {branches} side branch · {total} total",
+    "backToLibrary": "Back to Library",
+    "notFoundTitle": "Series not found",
+    "notFoundBody": "This series is no longer in the Library. Go back and pick another one.",
+    "changeSeries": "Change series",
+    "quota": "Quota",
+    "pickOther": "Pick another series",
+    "pick": {
+      "tableLabel": "Pick a series to create output",
+      "episodes": "Eps",
+      "opened": "Last opened",
+      "intro": "Pick a series to create output. Most recently opened first.",
+      "emptyTitle": "No series yet",
+      "emptyBody": "Add a series in the Library, then come back here to create output."
+    }
+  },
+  "addSeries": {
+    "heading": "Add series",
+    "desc": "Type the title, pick a suggested folder and the number of videos assigned.",
+    "title": "Series title",
+    "titlePlaceholder": "Type a title or initials, e.g. gd, italian",
+    "groupFolders": "Folders in Downloads",
+    "groupRecent": "Used before",
+    "noSuggest": "No suggestions. Just type a new title.",
+    "inLibrary": "In Library",
+    "eps": "eps",
+    "folder": "Video folder",
+    "pickFolder": "Choose folder…",
+    "clearFolder": "Clear",
+    "noFolder": "Not chosen. You can add it later.",
+    "folderEps": "{n} episodes",
+    "folderSrt": "SRT: {name}",
+    "folderNoSrt": "No SRT folder found",
+    "count": "Videos",
+    "videos": "videos",
+    "ruleOne": "1 body {len} for all {n} videos",
+    "ruleTwo": "2 bodies: B1 {len1} for {a} videos · B2 {len2} for {b} videos",
+    "exists": "This series already has a quota of {n} videos. Saving updates it.",
+    "cancel": "Cancel",
+    "submitScan": "Add & scan",
+    "submitQuota": "Add quota",
+    "submitUpdate": "Update quota",
+    "doneScan": "Added {title}",
+    "doneQuota": "Quota saved",
+    "moreFolders": "Other folders ({n})"
   }
 }

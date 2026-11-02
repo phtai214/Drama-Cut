@@ -56,6 +56,11 @@
 .menu-select__list {
   min-width: 200px;
   padding: var(--sp-1);
+  overflow-y: auto;
+
+  &.is-above {
+    transform-origin: bottom left;
+  }
 
   .menu-select.is-field & {
     transform-origin: top left;
