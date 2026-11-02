@@ -21,6 +21,9 @@ export const ENV_MISSING = {
   },
 };
 
+// Thư mục xuất mặc định của Trace (F03b)
+export const OUTPUT_ROOT = '/Users/trace/Downloads/claude_output';
+
 // Chỉ tiêu thật của editor (docs/00)
 export const QUOTAS = [
   { title: 'Mistaken for a Gold Digger', target: 4 },
@@ -32,7 +35,7 @@ export const QUOTAS = [
 // Server giả cho từng trang: /api/settings giữ trạng thái trong test (qua cả reload), /api/system/env cố định,
 // /api/events tắt để thay đổi của test khác (chạy song song trên server thật) không lọt vào.
 export async function mockApi(page, { settings = {}, env = ENV_READY } = {}) {
-  const state = { editor: 'trace', density: 'comfy', transparency: 20, reduceTransparency: false, reduceMotion: false, quotas: [], whisperModel: ENV_READY.tools.whisperModel.path, claudeTimeoutMin: 15, knownSeries: [], ...settings };
+  const state = { editor: 'trace', density: 'comfy', transparency: 20, reduceTransparency: false, reduceMotion: false, quotas: [], whisperModel: ENV_READY.tools.whisperModel.path, claudeTimeoutMin: 15, knownSeries: [], outputRoot: OUTPUT_ROOT, exportFormats: ['xml', 'srt'], ...settings };
   const puts = [];
   await page.route('**/api/settings', async (route) => {
     if (route.request().method() === 'PUT') {

@@ -110,3 +110,69 @@ test('tên editor có dấu cách báo lỗi ngay, ví dụ tên file cập nh�
   await editor.fill('trace');
   await expect(page.locator('.set-sample')).toContainText('_1080x1920_trace_');
 });
+
+test.describe('mục Xuất', () => {
+  const folderValue = (page) => page.locator('.set-path-value');
+
+  test('đổi thư mục qua hộp thoại, bấm Hủy thì giữ nguyên, mở Finder', async ({ page }) => {
+    const { puts } = await withPrefs(page, {});
+    const picks = [{ path: '/Users/trace/Exports/GD' }, { path: null, canceled: true }];
+    await page.route('**/api/system/pick-folder', (route) => route.fulfill({ json: picks.shift() }));
+    let revealed = 0;
+    await page.route('**/api/system/reveal', (route) => { revealed += 1; return route.fulfill({ json: { path: '/Users/trace/Exports/GD' } }); });
+    await gotoReady(page, '#/settings');
+    await expect(folderValue(page)).toHaveText('/Users/trace/Downloads/claude_output');
+
+    await page.getByRole('button', { name: 'Đổi thư mục' }).click();
+    await expect(folderValue(page)).toHaveText('/Users/trace/Exports/GD');
+    expect(puts.filter((p) => 'outputRoot' in p).at(-1)).toEqual({ outputRoot: '/Users/trace/Exports/GD' });
+
+    const before = puts.length;
+    await page.getByRole('button', { name: 'Đổi thư mục' }).click();
+    await expect(page.getByRole('button', { name: 'Đổi thư mục' })).toHaveAttribute('aria-busy', 'false');
+    expect(puts.length).toBe(before);
+    await expect(folderValue(page)).toHaveText('/Users/trace/Exports/GD');
+
+    await page.getByRole('button', { name: 'Mở trong Finder' }).click();
+    await expect.poll(() => revealed).toBe(1);
+  });
+
+  test('thư mục không ghi được: báo lỗi, giữ đường dẫn cũ', async ({ page }) => {
+    await withPrefs(page, {});
+    await page.route('**/api/system/pick-folder', (route) => route.fulfill({ json: { path: '/Volumes/ReadOnly' } }));
+    await gotoReady(page, '#/settings');
+    // Đăng ký sau mockApi nên được ưu tiên: PUT outputRoot bị server từ chối
+    await page.route('**/api/settings', (route) => (route.request().method() === 'PUT'
+      ? route.fulfill({ status: 400, json: { error: 'x', code: 'VALIDATION', fields: ['outputRoot'], reason: 'notWritable' } })
+      : route.fallback()));
+    await page.getByRole('button', { name: 'Đổi thư mục' }).click();
+    await expect(page.getByRole('alert')).toHaveText('Không ghi được vào thư mục này. Chọn thư mục khác.');
+    await expect(folderValue(page)).toHaveText('/Users/trace/Downloads/claude_output');
+  });
+
+  test('đường dẫn có chữ Hàn/emoji: cảnh báo vàng', async ({ page }) => {
+    await withPrefs(page, { outputRoot: '/Users/trace/Downloads/4. 🟢[실사]Gold Digger' });
+    await gotoReady(page, '#/settings');
+    await expect(page.locator('.field__msg.is-warn')).toBeVisible();
+    await expect(page.locator('.field__msg.is-warn')).toContainText('Premiere có thể báo lỗi');
+  });
+
+  test('định dạng: mặc định XML + SRT, luôn giữ ít nhất một timeline', async ({ page }) => {
+    const { puts } = await withPrefs(page, {});
+    await gotoReady(page, '#/settings');
+    const xml = page.getByRole('switch', { name: 'XML (Premiere)' });
+    const edl = page.getByRole('switch', { name: 'EDL (CMX3600)' });
+    const srt = page.getByRole('switch', { name: 'SRT phụ đề' });
+    await expect(xml).toHaveAttribute('aria-checked', 'true');
+    await expect(edl).toHaveAttribute('aria-checked', 'false');
+    await expect(srt).toHaveAttribute('aria-checked', 'true');
+    await expect(xml).toBeDisabled();
+
+    await edl.click();
+    await expect(xml).toBeEnabled();
+    await xml.click();
+    await expect(edl).toBeDisabled();
+    await srt.click();
+    await expect.poll(() => puts.filter((p) => p.exportFormats).at(-1)?.exportFormats).toEqual(['edl']);
+  });
+});

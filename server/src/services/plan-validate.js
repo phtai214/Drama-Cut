@@ -3,6 +3,7 @@
 import { createRequire } from 'node:module';
 import Ajv from 'ajv';
 import { segmentsLength } from './builder/index.js';
+import { spreadTypes } from './body-plan.js';
 import { hms } from './builder/timecode.js';
 
 const schema = createRequire(import.meta.url)('../schemas/plan.schema.json');
@@ -72,15 +73,53 @@ export function validatePlan(plan, { request } = {}) {
     });
   }
 
-  const bodyMin = request?.bodyMin ?? plan.body_min;
-  const bodyMax = request?.bodyMax ?? plan.body_max;
-  if (request && Object.keys(bodies).sort().join() !== 'B1,B2') add('bodies-b1-b2', '/bodies', `Mỗi phim cần đúng 2 body B1 và B2 (đang có: ${Object.keys(bodies).join(', ') || 'không có'})`);
+  // Tên <SHOW>_V<n>_E<từ>-<đến> phải khớp tập đầu/cuối của body để báo cáo không ghi sai tập
+  function checkName(o, path) {
+    const m = /_E(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/.exec(o.name);
+    const segs = o.body ? bodies[o.body] : o.segments;
+    if (!m || !segs?.length) return;
+    const [first, last] = [segs[0][0], segs[segs.length - 1][0]].map((c) => label(c));
+    const [kf, kl] = [episodeKey(first), episodeKey(last)];
+    if (kf && kl && (cmpKey(kf, episodeKey(m[1])) || cmpKey(kl, episodeKey(m[2])))) {
+      add('name-eps', path, `${path}: tên "${o.name}" ghi E${m[1]}-${m[2]} nhưng body đi ${first} → ${last}`, { name: o.name, first, last });
+    }
+  }
+
+  // Mỗi body đúng số video đã chia; mỗi loại A/B/C lệch giữa các body tối đa 1 (đều đầu ra)
+  function checkSpread(want, perBody) {
+    for (const b of want) {
+      if (b.outputs != null && perBody[b.name].all !== b.outputs) {
+        add('body-outputs', `bodies.${b.name}`, `Body ${b.name} cần ${b.outputs} video, đang có ${perBody[b.name].all}`, { body: b.name, want: b.outputs, got: perBody[b.name].all });
+      }
+    }
+    if (want.length < 2 || !request?.ratio) return;
+    for (const t of ['A', 'B', 'C']) {
+      const n = want.map((b) => perBody[b.name][t]);
+      if (Math.max(...n) - Math.min(...n) > 1) {
+        const hint = Object.entries(spreadTypes(request.ratio, want)).map(([bn, c]) => `${bn} A${c.A} B${c.B} C${c.C}`).join(', ');
+        add('body-types', '/outputs', `Loại ${t} chia lệch giữa các body (${want.map((b, i) => `${b.name}: ${n[i]}`).join(', ')}). Gợi ý: ${hint}`, { type: t, counts: n });
+      }
+    }
+  }
+
+  // request.bodies (job.json): [{ name, min, max, outputs }]; không có request thì dùng body_min/max chung của plan
+  const wantBodies = request?.bodies;
+  const limits = (bn) => {
+    const b = wantBodies?.find((x) => x.name === bn);
+    return b ? [b.min, b.max] : [plan.body_min, plan.body_max];
+  };
+  if (wantBodies) {
+    const want = wantBodies.map((b) => b.name).sort().join(', ');
+    const got = Object.keys(bodies).sort().join(', ');
+    if (want !== got) add('bodies-match', '/bodies', `Cần body ${want} (đang có: ${got || 'không có'})`, { want, got });
+  }
   for (const [bn, segs] of Object.entries(bodies)) {
     const path = `bodies.${bn}`;
     if (!checkSegments(segs, path)) continue;
     checkForward(segs, path);
     checkRange(segs, path, request?.bodyRange, 'body-range', `body ${bn}`);
     const len = segmentsLength(plan, segs);
+    const [bodyMin, bodyMax] = limits(bn);
     if ((bodyMin && len < bodyMin) || (bodyMax && len > bodyMax)) {
       add('body-length', path, `Body ${bn} dài ${hms(len)}, phải trong ${hms(bodyMin ?? 0)}–${bodyMax ? hms(bodyMax) : '∞'}`, { length: len, min: bodyMin, max: bodyMax });
     }
@@ -88,11 +127,17 @@ export function validatePlan(plan, { request } = {}) {
 
   const names = new Set(Object.keys(bodies).map((bn) => `${plan.show}_${bn}`));
   const counts = { A: 0, B: 0, C: 0 };
+  const perBody = Object.fromEntries(Object.keys(bodies).map((bn) => [bn, { A: 0, B: 0, C: 0, all: 0 }]));
   plan.outputs.forEach((o, i) => {
     const path = `outputs[${i}]`;
     if (names.has(o.name)) add('name-dup', path, `${path}: tên "${o.name}" bị trùng`, { name: o.name });
     names.add(o.name);
     if (o.type) counts[o.type] += 1;
+    if (perBody[o.body]) {
+      perBody[o.body].all += 1;
+      if (o.type) perBody[o.body][o.type] += 1;
+    }
+    checkName(o, path);
     if (o.body && !bodies[o.body]) add('body-unknown', path, `${path}: body "${o.body}" không có trong bodies`, { body: o.body });
     if (o.segments && checkSegments(o.segments, `${path}.segments`)) checkForward(o.segments, `${path}.segments`);
     const hookSegs = o.hook?.segments;
@@ -109,6 +154,7 @@ export function validatePlan(plan, { request } = {}) {
       if (counts[t] !== want) add('ratio', '/outputs', `Cần ${want} output loại ${t}, đang có ${counts[t]}`, { type: t, want, got: counts[t] });
     }
   }
+  if (wantBodies?.every((b) => perBody[b.name])) checkSpread(wantBodies, perBody);
   if (request?.count != null && plan.outputs.length !== request.count) {
     add('count', '/outputs', `Cần ${request.count} output, đang có ${plan.outputs.length}`, { want: request.count, got: plan.outputs.length });
   }

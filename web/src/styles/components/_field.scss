@@ -23,6 +23,10 @@
   &.is-error {
     color: var(--err);
   }
+
+  &.is-warn {
+    color: var(--warn-text);
+  }
 }
 
 .field__input,

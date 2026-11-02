@@ -25,6 +25,9 @@ export const DEFAULT_PREFS = {
   quotas: [],
   whisperModel: '',
   claudeTimeoutMin: 15,
+  // Server điền đường dẫn thật (~/Downloads/claude_output)
+  outputRoot: '',
+  exportFormats: ['xml', 'srt'],
   // Bố cục cửa sổ: chỉ lưu ở trình duyệt, không gửi server
   sidebarCollapsed: false,
   inspectorOpen: true,
@@ -34,11 +37,14 @@ export const LOCAL_KEYS = ['sidebarCollapsed', 'inspectorOpen'];
 export const SYNC_KEYS = Object.keys(DEFAULT_PREFS).filter((k) => !LOCAL_KEYS.includes(k));
 
 const isInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+const FORMATS = ['xml', 'edl', 'srt'];
 const CHECKS = {
   transparency: (v) => isInt(v, 0, 100),
   claudeTimeoutMin: (v) => isInt(v, CLAUDE_TIMEOUT.min, CLAUDE_TIMEOUT.max),
   editor: (v) => typeof v === 'string',
   whisperModel: (v) => typeof v === 'string',
+  outputRoot: (v) => typeof v === 'string',
+  exportFormats: (v) => Array.isArray(v) && v.every((f) => FORMATS.includes(f)) && v.some((f) => f !== 'srt'),
   quotas: (v) => Array.isArray(v) && v.every((q) => q && typeof q.title === 'string' && Number.isInteger(q.target)),
 };
 

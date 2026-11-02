@@ -5,7 +5,7 @@ description: "Cut HypeReels short-drama UA ads from episode videos + SRT into N 
 
 # Drama UA Cut: XML + SRT cho Premiere
 
-Trace gửi (hoặc chỉ định folder) video tập + SRT (+ bảng phân cảnh md nếu có) và nói yêu cầu (ví dụ "Jared's Estranged Mate: 6 video, body 3:30–6:00, body tập 1–15, hook trả phí tập 20–25"). Mình trả về: **2 body chung** + N creative theo tỉ lệ **A:B:C**. Mỗi creative có 1 file `.xml` (Premiere import thẳng, giữ đúng điểm cắt) + 1 file `.srt` khớp timecode (sub sạch, không chữ mồ côi), kèm báo cáo scenario và brief hook AI có ảnh tham chiếu. Giao tiếp tiếng Việt, giọng thoải mái.
+Trace gửi (hoặc chỉ định folder) video tập + SRT (+ bảng phân cảnh md nếu có) và nói yêu cầu (ví dụ "Jared's Estranged Mate: 6 video, body tập 1–15, hook trả phí tập 20–25"). Mình trả về: **1–2 body chung** (theo số video, LUẬT CỨNG 4) + N creative theo tỉ lệ **A:B:C**. Mỗi creative có 1 file `.xml` (Premiere import thẳng, giữ đúng điểm cắt) + 1 file `.srt` khớp timecode (sub sạch, không chữ mồ côi), kèm báo cáo scenario và brief hook AI có ảnh tham chiếu. Giao tiếp tiếng Việt, giọng thoải mái.
 
 ## Môi trường chạy (đọc trước): Cowork, Claude Code local, và JOB (mục riêng bên dưới)
 | | **Cowork** (cloud + máy user qua bridge) | **Claude Code local** (chạy thẳng trên Mac) |
@@ -25,14 +25,14 @@ Mẹo Cowork: chưa có folder video → nhờ user bấm "Add folder". Tên fol
 Nhận diện: tham số bắt đầu bằng `JOB <đường dẫn job.json>` (có thể kèm `FIX <errors.json>`). Ví dụ server chạy: `claude -p "/drama-ua-cut JOB /…/.dramacut/jobs/<id>/job.json"`.
 - **Không tương tác:** không hỏi user, không chờ. Gì chưa rõ thì tự quyết hợp lý và ghi vào `plan.assumptions`.
 - **Không chạy máy móc:** tool đã đo sẵn (scene, đầu/đuôi tập, contact sheet, transcript) và sẽ tự build XML/SRT. Không chạy ffmpeg, Whisper, `build_cuts.py`, không ghi `claude_output/`. Chỉ ghi trong `cacheDir` (`.dramacut/`).
-- **Đầu vào:** `job.json` (request: count, ratio A/B/C, bodyMin/bodyMax, bodyRange, hookRange, aiHookLen, timer, sub, intensityMax, notes; episodesToRead, episodesToView, show, batch, nextV, seqFps, outDir), `series.json`, `episodes/<E>.json` (cues, scenes, edges.headIn/tailOut/freeze/black/silence, sheets), `story-bible.md`. Định dạng chuẩn: `docs/02-DATA-SCHEMAS.md` của repo DramaCut Studio.
+- **Đầu vào:** `job.json` (request: count, ratio A/B/C, bodies [{name, min, max, outputs}], bodyRange, hookRange, aiHookLen, timer, sub, intensityMax, notes; episodesToRead, episodesToView, show, batch, nextV, seqFps, outDir), `series.json`, `episodes/<E>.json` (cues, scenes, edges.headIn/tailOut/freeze/black/silence, sheets), `story-bible.md`. Định dạng chuẩn: `docs/02-DATA-SCHEMAS.md` của repo DramaCut Studio.
 - **Các bước:**
   1. Đọc `story-bible.md` + `series.json` (tránh trùng hook/creative đã giao, lấy nhân vật, trang phục).
   2. Đọc `cues` mọi tập trong `episodesToRead` → ghi `summary` (1–2 câu) vào từng `episodes/<E>.json` và mục tóm tắt trong story bible.
   3. Xem contact sheet các tập trong `episodesToView` (Read ảnh). Tập body: ghi `beats` (`payoff`/`cliff`/`hook`/`dead`/`recap`, điểm 1–10, mô tả). Tập hook trả phí: chỉ 2–4 beat cao trào nhất (6–15s, đứng được một mình).
-  4. Lên **B1, B2** theo LUẬT CỨNG (chỉ trong bodyRange, tập đi tới, trong [bodyMin, bodyMax]), dùng `edges.headIn/tailOut` để cắt đầu/đuôi tập, bám `scenes` (OUT sớm ≥0.1s, IN muộn ≥0.05s), không cắt ngang câu trong `cues`.
-  5. Chia creative đúng `ratio`, xen kẽ B1/B2, tên `<show>_V<nextV…>_E<từ>-<đến>`. A: payoff trong bodyRange. B: beat trong hookRange. C: `ai_len = aiHookLen`, mức gợi cảm ≤ `intensityMax`.
-  6. Ghi `<jobDir>/plan.json` (schema của `build_cuts.py` + `assumptions`, `edgeTrims`; `outdir` = `outDir`; `srcdir` = folder video tuyệt đối (`series.json`); `clips[*].frames` từ `episodes/<E>.json`; `clips[*].srt` = đường dẫn tuyệt đối; label tập dạng `E3`; `fps` = seqFps, clip lệch fps có `fps` riêng; `timer`, `sub`, `body_min`, `body_max` từ request).
+  4. Lên đúng các body trong `request.bodies` theo LUẬT CỨNG (chỉ trong bodyRange, tập đi tới, mỗi body trong [min, max] của nó), dùng `edges.headIn/tailOut` để cắt đầu/đuôi tập, bám `scenes` (OUT sớm ≥0.1s, IN muộn ≥0.05s), không cắt ngang câu trong `cues`.
+  5. Chia creative đúng `ratio`, mỗi body đúng `outputs` video, loại A/B/C chia đều giữa các body (lệch tối đa 1), tên `<show>_V<nextV…>_E<từ>-<đến>`. A: payoff trong bodyRange. B: beat trong hookRange. C: `ai_len = aiHookLen`, mức gợi cảm ≤ `intensityMax`.
+  6. Ghi `<jobDir>/plan.json` (schema của `build_cuts.py` + `assumptions`, `edgeTrims`; `outdir` = `outDir`; `srcdir` = folder video tuyệt đối (`series.json`); `clips[*].frames` từ `episodes/<E>.json`; `clips[*].srt` = đường dẫn tuyệt đối; label tập dạng `E3`; `fps` = seqFps, clip lệch fps có `fps` riêng; `timer`, `sub` từ request; có 1 body thì `body_min`/`body_max` = min/max của body đó).
   7. Ghi `<jobDir>/hooks.json`: A/B (`source` tập @ giây, `why`), C (brief đủ mục ở Bước 6, `refs` = nhân vật/bối cảnh + tập @ giây, chưa xuất ảnh).
   8. Cập nhật `story-bible.md` (tóm tắt tập, beats chính, kế hoạch batch).
   9. Dòng cuối cùng in ra đúng: `PLAN_OK <đường dẫn plan.json>`. Lỗi không thể làm: `PLAN_FAIL <lý do ngắn>`.
@@ -42,12 +42,12 @@ Nhận diện: tham số bắt đầu bằng `JOB <đường dẫn job.json>` (c
 ## LUẬT CỨNG
 1. **Tập chỉ đi tới** trong body (1→2→2.1→3…). Trong một tập, thời gian nguồn cũng chỉ tăng. Hook đứng trước body là ngoại lệ duy nhất được lấy từ chỗ khác (payoff/tập trả phí/AI).
 2. **Miễn phí và trả phí:** body chỉ dùng các tập trong **khoảng body** user chỉ định (mặc định nửa đầu bộ phim). Các tập nửa sau **chỉ được dùng làm hook loại B**, không đưa vào body (tránh spoil nội dung trả phí).
-3. **Thời lượng do user nhập là của BODY** (không tính hook, không tính end card), nhập tự do. Mỗi body nằm trong [min, max]. Script cảnh báo nếu lệch.
-4. **Mỗi phim làm đúng 2 body** (B1, B2), khác nhau ở **điểm bắt đầu** và **cliffhanger**. Các creative dùng xen kẽ B1/B2, chỉ thay hook.
+3. **Thời lượng do user nhập là của BODY** (không tính hook, không tính end card), nhập riêng cho từng body. Mỗi body nằm trong [min, max] của nó. Script cảnh báo nếu lệch.
+4. **Số body theo số video** (Trace chốt 02/11/2026): ≤4 video → **1 body** B1 ~4:00 cho tất cả; từ 5 video → **2 body**: B1 ngắn 3:00–3:30, B2 dài ~6:30 (6:15–6:45), mỗi body một nửa số video (lẻ thì B1 thêm 1). Hai body khác **điểm bắt đầu** và **cliffhanger**. Loại A/B/C chia đều giữa hai body, lệch tối đa 1: 10 video 4:3:3 → B1 A2 B2 C1, B2 A2 B1 C2; 6 video 2:2:2 → mỗi body A1 B1 C1. Creative cùng body chỉ khác hook.
 5. **Tỉ lệ A:B:C = 4:3:3** (theo lead). 10 → 4:3:3 · 6 → 2:2:2 · 4 → 2:1:1 · số khác: làm tròn theo 40/30/30, ưu tiên A. User sửa tay được.
    - **A:** hook = đoạn payoff/cao trào lấy từ **tập miễn phí** (trong khoảng body), đặt trước body.
    - **B:** hook = đoạn cao trào lấy từ **tập trả phí** (khoảng hook user chỉ định).
-   - **C:** hook tạo bằng AI (không có trong phim, nhưng đúng nhân vật và bối cảnh). Timeline để trống `ai_len` giây đầu cho hook.
+   - **C:** hook tạo bằng AI (không có trong phim, nhưng đúng nhân vật và bối cảnh). Timeline để trống `ai_len` giây đầu cho hook, mặc định **10s**.
 6. **Body mở bằng cảnh hấp dẫn** từ tập miễn phí, rồi nối tiếp các tập. **Kết = cliffhanger** ở đỉnh căng thẳng, không kết giữa câu thoại.
 7. **Không giật hình, không đứt mạch:** chỉ cắt ở điểm đổi shot hoặc khoảng lặng giữa hai câu thoại. Không cắt ngang câu (script báo `CLIPPED`). Không jump-cut giữa một shot liên tục, trừ khi bỏ ở đầu hoặc cuối shot.
 8. **Cắt đầu và đuôi mỗi tập** (Bước 2b): frame đứng im hoặc chậm, khoảng lặng dài, màn đen/trắng, flash chuyển cảnh, cảnh recap lặp lại tập trước. Giữ cảnh cao trào và chữ cuối của câu thoại. Ghi lại phần đã cắt vào notes.
@@ -85,15 +85,15 @@ Xem contact sheet (Cowork: stage rồi Read). Với **tập body**: shot nào �
 Đuôi tập: OUT đặt trước `freeze_start` (giữ tối đa ~0.5s hình đứng nếu đó là frame cliff cố ý). Đầu tập: IN sau màn đen/flash và sau đoạn recap.
 
 ## Bước 3: Lên plan
-- **2 body:** B1 và B2 khác điểm bắt đầu và cliffhanger. Mỗi body trong [min, max] (chỉ tính body).
-- **Creative:** chia A:B:C, xen kẽ B1/B2, mỗi creative 1 hook khác nhau. A lấy payoff trong khoảng body (khác cảnh mở body). B lấy từ khoảng hook. C để `ai_len`.
+- **Body:** số body và độ dài theo LUẬT CỨNG 4 (hoặc theo yêu cầu riêng của user). B1 và B2 khác điểm bắt đầu và cliffhanger. Mỗi body trong [min, max] của nó (chỉ tính body).
+- **Creative:** chia A:B:C, chia đều video và loại giữa các body (LUẬT CỨNG 4), mỗi creative 1 hook khác nhau. A lấy payoff trong khoảng body (khác cảnh mở body). B lấy từ khoảng hook. C để `ai_len`.
 - **Nối tập:** OUT tập trước ngay sau beat cuối có ý nghĩa, IN tập sau ở shot mới đầu tiên (bỏ recap). Ưu tiên nối qua thoại/âm thanh (ví dụ giọng off "Sir! Where are you?" → "Not here either").
 - **Lệch 1 frame của scene detect:** OUT sớm hơn ≥0.1s, IN muộn hơn ≥0.05s so với giá trị đo.
 - **Tên:** body `<SHOW>_B1`, `<SHOW>_B2`. Creative `<SHOW>_V<n>_E<từ>-<đến>`, số V nối tiếp qua các batch (xem story bible). Label tập trong plan dạng `"E3"`, `"E2.1"` để scenario in đúng.
 - Viết `plan.json` theo schema ở đầu script.
 
 ## Bước 4: Build
-Lưu script dưới đây thành `build_cuts.py`, chạy `python3 build_cuts.py plan.json`. Plan cần thêm `srcdir` (đường dẫn tuyệt đối folder video trên Mac) và `frames` mỗi clip (`ffprobe -count_packets`). Script tạo: `<SHOW>_B1/`, `<SHOW>_B2/` (XML + SRT body chung) và mỗi creative 1 thư mục (XML + SRT có sẵn hook A/B; loại C có khoảng trống đầu), `_Docs/<SHOW>_CutPlan.md`, `_Docs/<SHOW>_Report.csv`. In ra: scenario, độ dài body/timeline, warnings. Có `CLIPPED` hay `BODY ... < min / > max` thì sửa plan rồi chạy lại.
+Lưu script dưới đây thành `build_cuts.py`, chạy `python3 build_cuts.py plan.json`. Plan cần thêm `srcdir` (đường dẫn tuyệt đối folder video trên Mac) và `frames` mỗi clip (`ffprobe -count_packets`). Script tạo: `<SHOW>_All.xml` (cả batch, mỗi body một bin), `<SHOW>_B1/` (và `<SHOW>_B2/`) (XML + SRT body chung) và mỗi creative 1 thư mục (XML + SRT có sẵn hook A/B; loại C có khoảng trống đầu), `_Docs/<SHOW>_CutPlan.md`, `_Docs/<SHOW>_Report.csv`. In ra: scenario, độ dài body/timeline, warnings. Có `CLIPPED` hay `BODY ... < min / > max` thì sửa plan rồi chạy lại.
 ```python
 #!/usr/bin/env python3
 """drama-ua-cut builder: plan.json -> per-output Premiere XML (FCP7 xmeml v4) + re-timed, re-wrapped SRT + CutPlan.md + Report.csv
@@ -202,8 +202,11 @@ def xtc(f): return f"<timecode>{xrate(f)}<string>00:00:00:00</string><frame>0</f
 def xurl(c): return "file://localhost" + urllib.parse.quote(os.path.join(P["srcdir"], c), safe="/")
 def nframes(c):
     v = P["clips"][c]; return v.get("frames") or round(v["dur"] * cfps(c))
-def write_xml(name, segs, lead_in, od):
-    rec = round(lead_in * FPS); V, A1, A2, seen, fid = [], [], [], set(), {}
+XHEAD = '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE xmeml>\n<xmeml version="4">\n'
+def xstate(batch=False): return {"seq": 0, "seen": set(), "fid": {}, "batch": batch}   # batch: ids unique across the whole file
+def seq_xml(name, segs, lead_in, xs):
+    xs["seq"] += 1; q = xs["seq"]; cid = (lambda p, n: f"{p}-{q}-{n}") if xs["batch"] else (lambda p, n: f"{p}-{n}")
+    rec = round(lead_in * FPS); V, A1, A2, seen, fid = [], [], [], xs["seen"], xs["fid"]
     for n, (c, s, e) in enumerate(merge(segs), 1):
         f = cfps(c); i, o = fr(s, f), fr(e, f); d = round((o - i) * FPS / f)
         fid.setdefault(c, f"file-{len(fid)+1}"); k = fid[c]
@@ -216,27 +219,35 @@ def write_xml(name, segs, lead_in, od):
                   f'<audio><samplecharacteristics><depth>16</depth><samplerate>{P.get("samplerate", 44100)}</samplerate></samplecharacteristics><channelcount>2</channelcount></audio></media></file>')
         base = (f'<masterclipid>masterclip-{k[5:]}</masterclipid><name>{escape(c)}</name><enabled>TRUE</enabled><duration>{nframes(c)}</duration>{xrate(f)}'
                 f'<start>{rec}</start><end>{rec+d}</end><in>{i}</in><out>{o}</out>')
-        lk = "".join(f'<link><linkclipref>{p}-{n}</linkclipref><mediatype>{mt}</mediatype><trackindex>{ti}</trackindex><clipindex>{n}</clipindex>'
+        lk = "".join(f'<link><linkclipref>{cid(p, n)}</linkclipref><mediatype>{mt}</mediatype><trackindex>{ti}</trackindex><clipindex>{n}</clipindex>'
                      + ('<groupindex>1</groupindex>' if mt == 'audio' else '') + '</link>'
                      for p, mt, ti in (("clipitem-v", "video", 1), ("clipitem-a1", "audio", 1), ("clipitem-a2", "audio", 2)))
-        V.append(f'<clipitem id="clipitem-v-{n}">{base}<alphatype>none</alphatype>{fe}{lk}</clipitem>')
+        V.append(f'<clipitem id="{cid("clipitem-v", n)}">{base}<alphatype>none</alphatype>{fe}{lk}</clipitem>')
         for ch, L in ((1, A1), (2, A2)):
-            L.append(f'<clipitem id="clipitem-a{ch}-{n}" premiereChannelType="mono">{base}<file id="{k}"/>'
+            L.append(f'<clipitem id="{cid(f"clipitem-a{ch}", n)}" premiereChannelType="mono">{base}<file id="{k}"/>'
                      f'<sourcetrack><mediatype>audio</mediatype><trackindex>{ch}</trackindex></sourcetrack>{lk}</clipitem>')
         rec += d
     sr = xrate(FPS)
     trk = lambda items, extra="": f'<track{extra}>{"".join(items)}<enabled>TRUE</enabled><locked>FALSE</locked></track>'
     st = lambda i: f' PannerIsInverted="true" premiereTrackType="Stereo" currentExplodedTrackIndex="{i}" totalExplodedTrackCount="2"'
-    x = ('<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE xmeml>\n<xmeml version="4">\n'
-         f'<sequence id="sequence-1"><uuid>{uuid.uuid4()}</uuid><duration>{rec}</duration>{sr}<name>{escape(name)}</name>'
+    return (f'<sequence id="sequence-{q}"><uuid>{uuid.uuid4()}</uuid><duration>{rec}</duration>{sr}<name>{escape(name)}</name>'
          f'<media><video><format><samplecharacteristics>{sr}<codec><name>Apple ProRes 422</name></codec><width>{XW}</width><height>{XH}</height>'
          f'<anamorphic>FALSE</anamorphic><pixelaspectratio>square</pixelaspectratio><fielddominance>none</fielddominance><colordepth>24</colordepth>'
          f'</samplecharacteristics></format>{trk(V)}</video>'
          f'<audio><numOutputChannels>2</numOutputChannels><format><samplecharacteristics><depth>16</depth><samplerate>48000</samplerate></samplecharacteristics></format>'
          f'<outputs><group><index>1</index><numchannels>1</numchannels><downmix>0</downmix><channel><index>1</index></channel></group>'
          f'<group><index>2</index><numchannels>1</numchannels><downmix>0</downmix><channel><index>2</index></channel></group></outputs>'
-         f'{trk(A1, st(0))}{trk(A2, st(1))}</audio></media>{xtc(FPS)}</sequence>\n</xmeml>\n')
-    open(f"{od}/{name}.xml", "w", encoding="utf-8").write(x)
+            f'{trk(A1, st(0))}{trk(A2, st(1))}</audio></media>{xtc(FPS)}</sequence>')
+def write_xml(name, segs, lead_in, od):
+    open(f"{od}/{name}.xml", "w", encoding="utf-8").write(XHEAD + seq_xml(name, segs, lead_in, xstate()) + "\n</xmeml>\n")
+def write_batch_xml(groups):
+    """one file for the whole batch: a bin per body (body master + its creatives), loose sequences after"""
+    xs = xstate(True); kids = ""
+    for bin_name, tls in groups:
+        seqs = "".join(seq_xml(n, sg, ld, xs) for n, sg, ld in tls)
+        kids += f'<bin><name>{escape(bin_name)}</name><children>{seqs}</children></bin>' if bin_name else seqs
+    open(f"{out}/{P['show']}_All.xml", "w", encoding="utf-8").write(
+        XHEAD + f'<project><name>{escape(P["show"])}_All</name><children>{kids}</children></project>\n</xmeml>\n')
 def build(name, segs, lead_in=0.0):
     """write XML (+EDL if plan.edl) + SRT for one timeline; lead_in = empty seconds at start (AI hook slot)"""
     rec = round(lead_in * FPS); E = ["TITLE: " + name, "FCM: NON-DROP FRAME", ""]; S = []; W = []; rows = []
@@ -268,10 +279,11 @@ def eps(segs):
     return seen
 def seglen(segs): return sum(fr(b, cfps(c)) - fr(a, cfps(c)) for c, a, b in segs) / FPS
 
-md, report = [], []
+md, report, groups = [], [], {}
 DMIN, DMAX = P.get("body_min"), P.get("body_max")
 for bn, bs in P.get("bodies", {}).items():           # master body timelines (reuse in Premiere)
     T, rows, W, nc = build(f"{P['show']}_{bn}", bs)
+    groups[bn] = (f"{P['show']}_{bn}", [(f"{P['show']}_{bn}", bs, 0.0)])
     warn = W + ([f"BODY {hms(T)} < min {hms(DMIN)}"] if DMIN and T < DMIN else []) + ([f"BODY {hms(T)} > max {hms(DMAX)}"] if DMAX and T > DMAX else [])
     print(f"[{bn}] body {hms(T)}  eps {'→'.join(eps(bs))}  {nc} cues  warnings={warn}")
     md += [f"## {P['show']}_{bn} (body chung, {hms(T)})", f"- Tập: {' → '.join(eps(bs))}", "",
@@ -282,6 +294,7 @@ for o in P["outputs"]:
     hsegs = hook.get("segments", []) if typ in ("A", "B") else []
     lead = float(hook.get("ai_len", 0)) if typ == "C" else 0.0
     T, rows, W, nc = build(o["name"], hsegs + body, lead)
+    groups.setdefault(o.get("body") if o.get("body") in groups else None, (None, []))[1].append((o["name"], hsegs + body, lead))
     bodyT = seglen(body)
     time = " + Time" if P.get("timer") else ""
     if typ == "C": scen = f"Hook AI{time} + {eps(body)[0]}"
@@ -297,6 +310,7 @@ for o in P["outputs"]:
            f"- Hook: {hook.get('desc','')}" + (f" (để trống {lead:.0f}s đầu timeline cho hook AI)" if lead else ""),
            f"- Cliffhanger: {o.get('cliff','')}", f"- Tập dùng: {', '.join(used)}", "",
            "| # | File | Tập | Src IN | Src OUT | Rec IN | Rec OUT | s |", "|---|---|---|---|---|---|---|---|"] + rows + [""] + [f"- {n}" for n in o.get("notes", [])] + [""]
+write_batch_xml(list(groups.values()))
 os.makedirs(f"{out}/_Docs", exist_ok=True)
 open(f"{out}/_Docs/{P['show']}_CutPlan.md", "w").write("\n".join(md))
 if report:
@@ -348,4 +362,4 @@ ffmpeg -nostats -loglevel error -y -ss <giây> -i <tập>.mp4 -frames:v 1 "<batc
 - Nhắc user xóa `_claude_tmp/`.
 
 ## Import vào Premiere (nhắc khi cần)
-File > Import `<tên>.xml` → Premiere tạo sẵn sequence đúng fps/kích thước, clip đã cắt đúng → kéo `.srt` cùng tên vào timeline, đầu file ở 00:00:00:00. Báo thiếu media → Locate 1 file tập, các tập khác tự nối, vẫn giữ điểm cắt. FPS lệch: Interpret Footage về fps sequence trước khi import. Loại C: timeline đã chừa `ai_len` giây đầu, đặt hook AI vào đó.
+Import cả batch một lần: File > Import `<SHOW>_All.xml` → mỗi body một bin chứa body chung + các creative của nó. Hoặc từng file: File > Import `<tên>.xml` → Premiere tạo sẵn sequence đúng fps/kích thước, clip đã cắt đúng → kéo `.srt` cùng tên vào timeline, đầu file ở 00:00:00:00. Báo thiếu media → Locate 1 file tập, các tập khác tự nối, vẫn giữ điểm cắt. FPS lệch: Interpret Footage về fps sequence trước khi import. Loại C: timeline đã chừa `ai_len` giây đầu, đặt hook AI vào đó.

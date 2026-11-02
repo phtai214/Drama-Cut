@@ -10,6 +10,10 @@ export const appSupportDir = () =>
 
 export const defaultWhisperModel = (home = appSupportDir()) => path.join(home, 'models', 'ggml-large-v3-turbo.bin');
 
+// Thư mục xuất mặc định: tên ASCII vì Premiere lỗi khi import XML từ đường dẫn có emoji/chữ Hàn (F03b)
+export const defaultOutputRoot = () =>
+  process.env.DRAMACUT_OUTPUT_ROOT ? path.resolve(process.env.DRAMACUT_OUTPUT_ROOT) : path.join(os.homedir(), 'Downloads', 'claude_output');
+
 // App mở từ Finder/launchd không có PATH của shell: thêm chỗ Homebrew, npm global, ~/.local/bin
 const EXTRA_PATH = ['/opt/homebrew/bin', '/usr/local/bin', path.join(os.homedir(), '.local', 'bin')];
 

@@ -1,4 +1,4 @@
-## GD_V4_E3-7  (loại - · Ep3 · EDL 6:58.25 · body 6:58.25)
+## GD_V4_E3-7  (loại - · Ep3 · timeline 6:58.25 · body 6:58.25)
 - Hook: Tập 3 @25.7: Sophia băng bó vết thương trên cơ bụng Alexander
 - Cliffhanger: Tập 7 cuối: Sophia chìm dưới đáy hồ, Greg: 'Victoria said.'
 - Tập dùng: Ep3, Ep4, Ep5, Ep6, Ep7
@@ -22,7 +22,7 @@
 | 15 | 7.mp4 | Ep7 | 00:00:52:21 | 00:01:32:10 | 00:06:18:17 | 00:06:58:06 | 39.54 |
 
 
-## GD_V5_E6-10  (loại - · Ep6 · EDL 6:50.08 · body 6:50.08)
+## GD_V5_E6-10  (loại - · Ep6 · timeline 6:50.08 · body 6:50.08)
 - Hook: Tập 6 @94: Victoria trên cầu thang: 'Where did you get that.'
 - Cliffhanger: Tập 10 cuối: Sophia bị đẩy lên sân khấu thay ca sĩ: 'Me?! I'm a CLEANER—' / 'Please! VIP guests'
 - Tập dùng: Ep6, Ep7, Ep8, Ep9, Ep10
@@ -37,7 +37,7 @@
 | 6 | 10.mp4 | Ep10 | 00:00:00:18 | 00:01:48:04 | 00:05:02:16 | 00:06:50:02 | 107.42 |
 
 
-## GD_V6_E5-9  (loại - · Ep5 · EDL 6:56.25 · body 6:56.25)
+## GD_V6_E5-9  (loại - · Ep5 · timeline 6:56.25 · body 6:56.25)
 - Hook: Tập 5 @0: Sophia áo rách đứng trước Alexander trong suite
 - Cliffhanger: Tập 9 cuối: bình hoa rơi xuống mặt Sophia, Alexander lao tới chụp
 - Tập dùng: Ep5, Ep6, Ep7, Ep8, Ep9

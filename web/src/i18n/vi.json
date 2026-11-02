@@ -207,6 +207,26 @@
       "whisperModel": "Model Whisper",
       "whisperModelHint": "Đường dẫn file .bin, dùng khi tập không có SRT.",
       "modelAbsolute": "Cần đường dẫn đầy đủ, bắt đầu bằng /"
+    },
+    "output": {
+      "title": "Xuất",
+      "desc": "Nơi ghi các batch và định dạng gửi sang Premiere.",
+      "folder": "Thư mục xuất",
+      "folderHint": "Mỗi batch ghi vào một thư mục con <SHOW>_Batch<NN>. Nên dùng tên không dấu, không emoji.",
+      "change": "Đổi thư mục",
+      "reveal": "Mở trong Finder",
+      "pickPrompt": "Chọn thư mục xuất cho DramaCut",
+      "nonAscii": "Đường dẫn có dấu, emoji hoặc chữ Hàn: Premiere có thể báo lỗi khi import XML. Nên chọn thư mục tên không dấu.",
+      "notWritable": "Không ghi được vào thư mục này. Chọn thư mục khác.",
+      "failed": "Không thực hiện được, thử lại sau",
+      "formats": "Định dạng xuất",
+      "formatsHint": "Áp cho mọi batch; khi tạo output vẫn đổi được. Cần ít nhất XML hoặc EDL.",
+      "xml": "XML (Premiere)",
+      "xmlHint": "Import thẳng vào Premiere, giữ đúng điểm cắt. Khuyên dùng.",
+      "edl": "EDL (CMX3600)",
+      "edlHint": "Định dạng cũ. Premiere 26.5 Link Media dễ lệch điểm cắt.",
+      "srt": "SRT phụ đề",
+      "srtHint": "Phụ đề đã căn lại thời gian theo timeline."
     }
   },
   "env": {

@@ -27,7 +27,7 @@
 | 6 | 9.mp4 | E9 | 00:00:00:00 | 00:00:23:05 | 00:04:11:01 | 00:04:34:06 | 23.21 |
 | 7 | 9.mp4 | E9 | 00:00:29:16 | 00:01:24:11 | 00:04:34:06 | 00:05:29:01 | 54.79 |
 
-## GD_V10_E6-9  (loại A · Pay Off E7 + E6 · EDL 5:35.67 · body 5:29.04)
+## GD_V10_E6-9  (loại A · Pay Off E7 + E6 · timeline 5:35.67 · body 5:29.04)
 - Hook: Payoff E7: bị gạt ngã xuống hồ
 - Cliffhanger: E9: Greg nói "Victoria said," rồi im lặng
 - Tập dùng: E7, E6, E8, E9
@@ -46,7 +46,7 @@
 - B2 mở ở E6 40.0
 - bỏ đoạn E8 80.3–108.0
 
-## GD_V11_E5-8  (loại A · Pay Off E6 + E5 · EDL 5:27.92 · body 5:24.04)
+## GD_V11_E5-8  (loại A · Pay Off E6 + E5 · timeline 5:27.92 · body 5:24.04)
 - Hook: Payoff E6
 - Cliffhanger: E8: bình hoa rơi
 - Tập dùng: E6, E5, E7, E8
@@ -66,7 +66,7 @@
 | 11 | 8.mp4 | E8 | 00:00:00:00 | 00:01:20:07 | 00:04:07:15 | 00:05:27:22 | 80.29 |
 
 
-## GD_V12_E6-9  (loại B · Pay Off E10 + E6 · EDL 5:43.54 · body 5:29.04)
+## GD_V12_E6-9  (loại B · Pay Off E10 + E6 · timeline 5:43.54 · body 5:29.04)
 - Hook: Hook E10: ca sĩ ngất, Daniel chỉ Sophia
 - Cliffhanger: 
 - Tập dùng: E10, E6, E7, E8, E9
@@ -83,7 +83,7 @@
 | 8 | 9.mp4 | E9 | 00:00:29:16 | 00:01:24:11 | 00:04:48:18 | 00:05:43:13 | 54.79 |
 
 
-## GD_V13_E5-8  (loại C · Hook AI + E5 · EDL 5:30.54 · body 5:24.04)
+## GD_V13_E5-8  (loại C · Hook AI + E5 · timeline 5:30.54 · body 5:24.04)
 - Hook: AI hook: giường y tế (để trống 6s đầu timeline cho hook AI)
 - Cliffhanger: 
 - Tập dùng: E5, E6, E7, E8

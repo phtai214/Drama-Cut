@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""drama-ua-cut builder: plan.json -> per-output EDL (CMX3600) + re-timed, re-wrapped SRT + CutPlan.md + Report.csv
+"""drama-ua-cut builder: plan.json -> per-output Premiere XML (FCP7 xmeml v4) + re-timed, re-wrapped SRT + CutPlan.md + Report.csv
 plan.json = {
  "show": "GD", "fps": [24,1], "outdir": "out",
+ "srcdir": "/Users/<user>/Videos/GD",                  # ABSOLUTE folder of episode videos on the editor's Mac (for <pathurl>)
+ "width": 1080, "height": 1920,                       # optional
+ "edl": false,                                        # optional: also write legacy CMX3600 .edl
  "sub": {"max_chars": 32, "single_line": false},      # optional; no-orphan wrapping is always on
  "timer": true,                                       # adds "+ Time" to scenario strings
- "clips": {"1.mp4": {"srt": "subs/1.srt", "dur": 87.40, "label": "E1", "fps": [24000,1001]}, ...},
+ "clips": {"1.mp4": {"srt": "subs/1.srt", "dur": 87.40, "frames": 2096, "label": "E1", "fps": [24000,1001]}, ...},  # frames = ffprobe -count_packets
  "bodies": {"B1": [["1.mp4", 12.90, 23.48], ...], "B2": [...]},
  "outputs": [
    {"name": "GD_V7_E1-5", "type": "A", "body": "B1",
@@ -17,7 +20,8 @@ Times are source seconds. Per-clip "fps" for mixed-fps footage (source frames us
 fps -> user must Interpret Footage those clips to the sequence fps in Premiere).
 Legacy plans with "segments" directly on an output (no bodies/type) still work.
 Prints durations + warnings (CLIPPED = cue cut mid-line by an edit)."""
-import json, re, sys, os, csv
+import json, re, sys, os, csv, uuid, urllib.parse
+from xml.sax.saxutils import escape
 P = json.load(open(sys.argv[1])); FPS = P["fps"][0] / P["fps"][1]
 NB = round(FPS)
 out = P.get("outdir", "out"); os.makedirs(out, exist_ok=True)
@@ -84,6 +88,8 @@ def wrap_cue(x, y, text):
         res.append((t, t + d, s)); t += d
     return res
 
+if not P.get("srcdir"): sys.exit("plan.srcdir (absolute video folder on the Mac) is required for XML")
+if any(ord(ch) > 127 for ch in P["srcdir"] + P.get("outdir", "")): print("WARNING: srcdir/outdir has emoji/non-ASCII chars - Premiere XML import may fail; prefer ~/Downloads/claude_output")
 CUES = {c: parse(v["srt"]) for c, v in P["clips"].items() if v.get("srt")}
 def merge(segs):
     m = []
@@ -91,8 +97,62 @@ def merge(segs):
         if m and m[-1][0] == c and abs(m[-1][2] - a) < 1e-6: m[-1][2] = b
         else: m.append([c, a, b])
     return m
+
+# ---------- Premiere XML (FCP7 xmeml v4, same layout as Premiere's own export) ----------
+XW, XH = P.get("width", 1080), P.get("height", 1920)
+def xrate(f): return f"<rate><timebase>{round(f)}</timebase><ntsc>{'TRUE' if abs(f-round(f))>0.001 else 'FALSE'}</ntsc></rate>"
+def xtc(f): return f"<timecode>{xrate(f)}<string>00:00:00:00</string><frame>0</frame><displayformat>NDF</displayformat></timecode>"
+def xurl(c): return "file://localhost" + urllib.parse.quote(os.path.join(P["srcdir"], c), safe="/")
+def nframes(c):
+    v = P["clips"][c]; return v.get("frames") or round(v["dur"] * cfps(c))
+XHEAD = '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE xmeml>\n<xmeml version="4">\n'
+def xstate(batch=False): return {"seq": 0, "seen": set(), "fid": {}, "batch": batch}   # batch: ids unique across the whole file
+def seq_xml(name, segs, lead_in, xs):
+    xs["seq"] += 1; q = xs["seq"]; cid = (lambda p, n: f"{p}-{q}-{n}") if xs["batch"] else (lambda p, n: f"{p}-{n}")
+    rec = round(lead_in * FPS); V, A1, A2, seen, fid = [], [], [], xs["seen"], xs["fid"]
+    for n, (c, s, e) in enumerate(merge(segs), 1):
+        f = cfps(c); i, o = fr(s, f), fr(e, f); d = round((o - i) * FPS / f)
+        fid.setdefault(c, f"file-{len(fid)+1}"); k = fid[c]
+        if k in seen: fe = f'<file id="{k}"/>'
+        else:
+            seen.add(k)
+            fe = (f'<file id="{k}"><name>{escape(c)}</name><pathurl>{xurl(c)}</pathurl>{xrate(f)}<duration>{nframes(c)}</duration>{xtc(f)}'
+                  f'<media><video><samplecharacteristics>{xrate(f)}<width>{XW}</width><height>{XH}</height><anamorphic>FALSE</anamorphic>'
+                  f'<pixelaspectratio>square</pixelaspectratio><fielddominance>none</fielddominance></samplecharacteristics></video>'
+                  f'<audio><samplecharacteristics><depth>16</depth><samplerate>{P.get("samplerate", 44100)}</samplerate></samplecharacteristics><channelcount>2</channelcount></audio></media></file>')
+        base = (f'<masterclipid>masterclip-{k[5:]}</masterclipid><name>{escape(c)}</name><enabled>TRUE</enabled><duration>{nframes(c)}</duration>{xrate(f)}'
+                f'<start>{rec}</start><end>{rec+d}</end><in>{i}</in><out>{o}</out>')
+        lk = "".join(f'<link><linkclipref>{cid(p, n)}</linkclipref><mediatype>{mt}</mediatype><trackindex>{ti}</trackindex><clipindex>{n}</clipindex>'
+                     + ('<groupindex>1</groupindex>' if mt == 'audio' else '') + '</link>'
+                     for p, mt, ti in (("clipitem-v", "video", 1), ("clipitem-a1", "audio", 1), ("clipitem-a2", "audio", 2)))
+        V.append(f'<clipitem id="{cid("clipitem-v", n)}">{base}<alphatype>none</alphatype>{fe}{lk}</clipitem>')
+        for ch, L in ((1, A1), (2, A2)):
+            L.append(f'<clipitem id="{cid(f"clipitem-a{ch}", n)}" premiereChannelType="mono">{base}<file id="{k}"/>'
+                     f'<sourcetrack><mediatype>audio</mediatype><trackindex>{ch}</trackindex></sourcetrack>{lk}</clipitem>')
+        rec += d
+    sr = xrate(FPS)
+    trk = lambda items, extra="": f'<track{extra}>{"".join(items)}<enabled>TRUE</enabled><locked>FALSE</locked></track>'
+    st = lambda i: f' PannerIsInverted="true" premiereTrackType="Stereo" currentExplodedTrackIndex="{i}" totalExplodedTrackCount="2"'
+    return (f'<sequence id="sequence-{q}"><uuid>{uuid.uuid4()}</uuid><duration>{rec}</duration>{sr}<name>{escape(name)}</name>'
+         f'<media><video><format><samplecharacteristics>{sr}<codec><name>Apple ProRes 422</name></codec><width>{XW}</width><height>{XH}</height>'
+         f'<anamorphic>FALSE</anamorphic><pixelaspectratio>square</pixelaspectratio><fielddominance>none</fielddominance><colordepth>24</colordepth>'
+         f'</samplecharacteristics></format>{trk(V)}</video>'
+         f'<audio><numOutputChannels>2</numOutputChannels><format><samplecharacteristics><depth>16</depth><samplerate>48000</samplerate></samplecharacteristics></format>'
+         f'<outputs><group><index>1</index><numchannels>1</numchannels><downmix>0</downmix><channel><index>1</index></channel></group>'
+         f'<group><index>2</index><numchannels>1</numchannels><downmix>0</downmix><channel><index>2</index></channel></group></outputs>'
+            f'{trk(A1, st(0))}{trk(A2, st(1))}</audio></media>{xtc(FPS)}</sequence>')
+def write_xml(name, segs, lead_in, od):
+    open(f"{od}/{name}.xml", "w", encoding="utf-8").write(XHEAD + seq_xml(name, segs, lead_in, xstate()) + "\n</xmeml>\n")
+def write_batch_xml(groups):
+    """one file for the whole batch: a bin per body (body master + its creatives), loose sequences after"""
+    xs = xstate(True); kids = ""
+    for bin_name, tls in groups:
+        seqs = "".join(seq_xml(n, sg, ld, xs) for n, sg, ld in tls)
+        kids += f'<bin><name>{escape(bin_name)}</name><children>{seqs}</children></bin>' if bin_name else seqs
+    open(f"{out}/{P['show']}_All.xml", "w", encoding="utf-8").write(
+        XHEAD + f'<project><name>{escape(P["show"])}_All</name><children>{kids}</children></project>\n</xmeml>\n')
 def build(name, segs, lead_in=0.0):
-    """write EDL+SRT for one timeline; lead_in = empty seconds at start (AI hook slot)"""
+    """write XML (+EDL if plan.edl) + SRT for one timeline; lead_in = empty seconds at start (AI hook slot)"""
     rec = round(lead_in * FPS); E = ["TITLE: " + name, "FCM: NON-DROP FRAME", ""]; S = []; W = []; rows = []
     for i, (c, a, b) in enumerate(merge(segs), 1):
         d0 = P["clips"][c].get("dur")
@@ -109,7 +169,8 @@ def build(name, segs, lead_in=0.0):
         rows.append(f"| {i} | {c} | {lab(c)} | {tc(fa)} | {tc(fb)} | {tc(rec)} | {tc(rec+n)} | {n/FPS:.2f} |")
         rec += n
     od = f"{out}/{name}"; os.makedirs(od, exist_ok=True)
-    open(f"{od}/{name}.edl", "w", newline="\r\n").write("\n".join(E))
+    write_xml(name, segs, lead_in, od)
+    if P.get("edl"): open(f"{od}/{name}.edl", "w", newline="\r\n").write("\n".join(E))
     S.sort()
     with open(f"{od}/{name}.srt", "w", encoding="utf-8") as f:
         for k, (x, y, t) in enumerate(S, 1): f.write(f"{k}\n{fmt(x)} --> {fmt(y)}\n{t}\n\n")
@@ -121,10 +182,11 @@ def eps(segs):
     return seen
 def seglen(segs): return sum(fr(b, cfps(c)) - fr(a, cfps(c)) for c, a, b in segs) / FPS
 
-md, report = [], []
+md, report, groups = [], [], {}
 DMIN, DMAX = P.get("body_min"), P.get("body_max")
 for bn, bs in P.get("bodies", {}).items():           # master body timelines (reuse in Premiere)
     T, rows, W, nc = build(f"{P['show']}_{bn}", bs)
+    groups[bn] = (f"{P['show']}_{bn}", [(f"{P['show']}_{bn}", bs, 0.0)])
     warn = W + ([f"BODY {hms(T)} < min {hms(DMIN)}"] if DMIN and T < DMIN else []) + ([f"BODY {hms(T)} > max {hms(DMAX)}"] if DMAX and T > DMAX else [])
     print(f"[{bn}] body {hms(T)}  eps {'→'.join(eps(bs))}  {nc} cues  warnings={warn}")
     md += [f"## {P['show']}_{bn} (body chung, {hms(T)})", f"- Tập: {' → '.join(eps(bs))}", "",
@@ -135,21 +197,23 @@ for o in P["outputs"]:
     hsegs = hook.get("segments", []) if typ in ("A", "B") else []
     lead = float(hook.get("ai_len", 0)) if typ == "C" else 0.0
     T, rows, W, nc = build(o["name"], hsegs + body, lead)
+    groups.setdefault(o.get("body") if o.get("body") in groups else None, (None, []))[1].append((o["name"], hsegs + body, lead))
     bodyT = seglen(body)
     time = " + Time" if P.get("timer") else ""
     if typ == "C": scen = f"Hook AI{time} + {eps(body)[0]}"
     elif typ in ("A", "B") and hsegs: scen = f"Pay Off {eps(hsegs)[0]}{time} + {eps(body)[0]}"
     else: scen = f"{eps(body)[0]}"
     used = eps(hsegs + body)
-    print(f"{o['name']}: type {typ or '-'} | {scen} | total EDL {hms(T)} (body {hms(bodyT)}) | {nc} cues | warnings={W}")
+    print(f"{o['name']}: type {typ or '-'} | {scen} | timeline {hms(T)} (body {hms(bodyT)}) | {nc} cues | warnings={W}")
     report.append({"Output": o["name"], "Type": typ, "Scenario": scen, "Body": o.get("body", ""),
                    "Hook": hook.get("desc", ""), "Hook ep": ", ".join(eps(hsegs)) or ("AI" if typ == "C" else ""),
                    "Body eps": f"{eps(body)[0]}–{eps(body)[-1]} ({', '.join(eps(body))})", "Body length": hms(bodyT),
-                   "EDL length": hms(T), "Cliffhanger": o.get("cliff", "")})
-    md += [f"## {o['name']}  (loại {typ or '-'} · {scen} · EDL {hms(T)} · body {hms(bodyT)})",
+                   "Timeline length": hms(T), "Cliffhanger": o.get("cliff", "")})
+    md += [f"## {o['name']}  (loại {typ or '-'} · {scen} · timeline {hms(T)} · body {hms(bodyT)})",
            f"- Hook: {hook.get('desc','')}" + (f" (để trống {lead:.0f}s đầu timeline cho hook AI)" if lead else ""),
            f"- Cliffhanger: {o.get('cliff','')}", f"- Tập dùng: {', '.join(used)}", "",
            "| # | File | Tập | Src IN | Src OUT | Rec IN | Rec OUT | s |", "|---|---|---|---|---|---|---|---|"] + rows + [""] + [f"- {n}" for n in o.get("notes", [])] + [""]
+write_batch_xml(list(groups.values()))
 os.makedirs(f"{out}/_Docs", exist_ok=True)
 open(f"{out}/_Docs/{P['show']}_CutPlan.md", "w").write("\n".join(md))
 if report:

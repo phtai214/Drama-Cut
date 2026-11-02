@@ -27,7 +27,7 @@ Tool local trên macOS giúp editor HypeReels cắt creative UA cho phim ngắn 
 
 ## Luật cứng về nghiệp vụ (đọc docs/00 để hiểu)
 - Body chỉ dùng tập trong khoảng body user chọn, **tập chỉ đi tới**. Hook loại B chỉ lấy từ khoảng tập trả phí user chọn.
-- Thời lượng user nhập là **của body**. Mỗi phim **2 body** (B1, B2). Tỉ lệ A:B:C mặc định 4:3:3.
+- Thời lượng user nhập là **của body**, nhập riêng cho từng body. ≤4 video: **1 body** (B1, ~4:00) cho tất cả; từ 5 video: **2 body**, B1 ngắn (3:00–3:30) và B2 dài (~6:30), mỗi body một nửa số video, loại A/B/C chia đều giữa hai body (lệch tối đa 1). Tỉ lệ A:B:C mặc định 4:3:3. Hook AI (loại C) mặc định chừa **10s** đầu.
 - Không bao giờ cắt ngang câu thoại. Sub không chữ mồ côi. Cắt bỏ frame đứng hình/đen/lặng ở đầu đuôi tập.
 - Builder XML/SRT phải cho **kết quả giống hệt** bản Python tham chiếu trên cùng plan (golden test). Đang chuyển: `build_cuts.py` (EDL) → `build_cuts_xml.py` (XML), xem F03b.
 - Thư mục xuất mặc định `~/Downloads/claude_output/` (tên ASCII). Premiere lỗi khi import XML nằm trong đường dẫn có emoji/chữ Hàn.

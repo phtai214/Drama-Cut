@@ -7,8 +7,11 @@ import { episodeKey, formatErrors, validatePlan } from '../src/services/plan-val
 const PLANS = path.resolve(import.meta.dirname, '../../fixtures/plans');
 const load = (name) => JSON.parse(fs.readFileSync(path.join(PLANS, name), 'utf8'));
 
-// Plan B1/B2 thật của Gold Digger: body E5–E9 (miễn phí), hook B ở E10
-const REQUEST = { count: 4, ratio: { A: 2, B: 1, C: 1 }, bodyMin: 210, bodyMax: 360, bodyRange: ['E5', 'E9'], hookRange: ['E10', 'E12'] };
+// Plan B1/B2 thật của Gold Digger: body E5–E9 (miễn phí), hook B ở E10; B1 5:24, B2 5:29, mỗi body 2 video
+const REQUEST = {
+  count: 4, ratio: { A: 2, B: 1, C: 1 }, bodyRange: ['E5', 'E9'], hookRange: ['E10', 'E12'],
+  bodies: [{ name: 'B1', min: 300, max: 340, outputs: 2 }, { name: 'B2', min: 300, max: 340, outputs: 2 }],
+};
 const valid = () => load('abc_b1_b2_single.json');
 const rules = (plan, request = REQUEST) => validatePlan(plan, { request }).map((e) => e.rule);
 
@@ -33,6 +36,10 @@ describe('validatePlan', () => {
     ['schema', (p) => delete p.fps],
     ['schema', (p) => (p.outputs[3].hook = { desc: 'thiếu ai_len' })],
     ['schema', (p) => (p.outputs[0].name = 'GD/V10')],
+    ['schema', (p) => delete p.srcdir],
+    ['schema', (p) => (p.srcdir = 'Videos/GD')],
+    ['schema', (p) => (p.clips['5.mp4'].frames = 0)],
+    ['schema', (p) => (p.edl = 'yes')],
     ['clip-unknown', (p) => (p.bodies.B1[0][0] = '99.mp4')],
     ['label-unknown', (p) => (p.clips['5.mp4'].label = 'intro')],
     ['seg-order', (p) => (p.bodies.B1[1] = ['5.mp4', 21.85, 13.02])],
@@ -45,7 +52,10 @@ describe('validatePlan', () => {
     ['hook-c-segments', (p) => (p.outputs[3].hook.segments = [['7.mp4', 1, 2]])],
     ['body-length', (p) => (p.bodies.B1 = p.bodies.B1.slice(0, 5))],
     ['body-length', (p) => p.bodies.B1.push(['9.mp4', 0, 84.45])],
-    ['bodies-b1-b2', (p) => delete p.bodies.B2],
+    ['bodies-match', (p) => delete p.bodies.B2],
+    ['body-outputs', (p) => (p.outputs[2].body = 'B1')],
+    ['body-types', (p) => { p.outputs[3].type = 'A'; p.outputs[3].hook = { segments: [['8.mp4', 10, 20]] }; p.outputs[0].type = 'C'; p.outputs[0].hook = { ai_len: 10 }; }],
+    ['name-eps', (p) => (p.outputs[1].name = 'GD_V11_E5-9')],
     ['body-unknown', (p) => (p.outputs[1].body = 'B3')],
     ['name-dup', (p) => (p.outputs[1].name = p.outputs[0].name)],
     ['name-dup', (p) => (p.outputs[1].name = 'GD_B1')],
@@ -59,6 +69,14 @@ describe('validatePlan', () => {
       expect(rules(plan)).toContain(rule);
     });
   }
+
+  it('each body has its own length range', () => {
+    const request = { ...REQUEST, bodies: [{ name: 'B1', min: 180, max: 210, outputs: 2 }, { name: 'B2', min: 375, max: 405, outputs: 2 }] };
+    expect(validatePlan(valid(), { request }).map((e) => e.message)).toEqual([
+      'Body B1 dài 5:24.04, phải trong 3:00.00–3:30.00',
+      'Body B2 dài 5:29.04, phải trong 6:15.00–6:45.00',
+    ]);
+  });
 
   it('skips request-only rules when no request is given', () => {
     const plan = valid();

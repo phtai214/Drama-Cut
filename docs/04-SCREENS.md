@@ -43,9 +43,9 @@
 - Xong → toast + thông báo hệ thống macOS → nút "Mở Studio".
 
 ## S4 · Studio kết quả (#/studio/:jobId), màn demo chính
-- Trái: danh sách timeline: **B1, B2** (body chung) rồi các creative (badge A/B/C, scenario, độ dài). Chọn để mở.
+- Trái: danh sách timeline: **B1** (và **B2** khi từ 5 video) (body chung) rồi các creative (badge A/B/C, scenario, độ dài). Chọn để mở.
 - Giữa trên: **Player** (nền đặc) phát preview 540p có sub; thanh điều khiển nổi (kính) có play, J/K/L, nhảy tới điểm cắt trước/sau, tốc độ.
-- Giữa dưới: **Timeline** nền đặc: track Hook (A/B màu, C sọc chéo "AI hook 8s"), track Body tô màu theo tập (E3 / E4…), track Sub (khối câu, câu bị cắt ngang gạch đỏ), track Sóng âm. Thước timecode mono. Rê chuột → thumbnail + câu thoại. Kéo mép đoạn để chỉnh, **bám điểm đổi shot gần nhất** (hiện vạch hút). Zoom bằng pinch / ⌘+.
+- Giữa dưới: **Timeline** nền đặc: track Hook (A/B màu, C sọc chéo "AI hook 10s"), track Body tô màu theo tập (E3 / E4…), track Sub (khối câu, câu bị cắt ngang gạch đỏ), track Sóng âm. Thước timecode mono. Rê chuột → thumbnail + câu thoại. Kéo mép đoạn để chỉnh, **bám điểm đổi shot gần nhất** (hiện vạch hút). Zoom bằng pinch / ⌘+.
 - **So sánh B1 | B2** cạnh nhau (toggle).
 - Inspector: đoạn đang chọn (src IN/OUT, tập, lý do chọn, frame IN và OUT), cảnh báo QA, ghi chú Claude (assumptions, edgeTrims).
 - Thanh trên: undo/redo, "Build lại", "Render preview", "Xuất ra EDL_Cuts", chọn sub 1/2 dòng (xem lại ngay).
@@ -64,6 +64,7 @@
 
 ## S7 · Cài đặt (#/settings)
 - Hồ sơ: tên editor (dùng trong tên file), chỉ tiêu theo phim.
+- Xuất (F03b): thư mục xuất (mặc định `~/Downloads/claude_output`, nút Đổi thư mục + Mở trong Finder, cảnh báo vàng khi đường dẫn có ký tự ngoài ASCII), định dạng XML / EDL / SRT (mặc định XML + SRT, luôn giữ ít nhất XML hoặc EDL).
 - Giao diện: theme, ngôn ngữ, chế độ hiển thị (Glass/Clean/Solid), thanh trượt độ trong suốt, giảm độ trong suốt, mật độ, giảm chuyển động.
 - Công cụ: trạng thái ffmpeg / whisper-cli + model / claude CLI (đăng nhập?) với nút kiểm tra lại và hướng dẫn cài; timeout Claude; model Whisper.
 - Dữ liệu: danh sách phim đã biết, xóa cache phân tích của một phim (chỉ trong `.dramacut/`, có xác nhận).

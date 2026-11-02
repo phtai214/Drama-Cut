@@ -10,5 +10,5 @@
 
 ## Nghiệm thu
 - [ ] Mock runner (fixture stream-json) cho test tự động.
-- [ ] Chạy thật 1 job Gold Digger: ra plan hợp lệ, 2 body, đúng tỉ lệ A:B:C, build không CLIPPED.
+- [ ] Chạy thật 1 job Gold Digger: ra plan hợp lệ, đúng số body và số video mỗi body theo `request.bodies`, đúng tỉ lệ A:B:C chia đều giữa các body, build không CLIPPED.
 - [ ] Không bao giờ ghi ra ngoài `.dramacut/` và `EDL_Cuts/`.

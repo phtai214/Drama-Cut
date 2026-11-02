@@ -207,6 +207,26 @@
       "whisperModel": "Whisper model",
       "whisperModelHint": "Path to the .bin file, used for episodes without SRT.",
       "modelAbsolute": "Needs a full path starting with /"
+    },
+    "output": {
+      "title": "Export",
+      "desc": "Where batches are written and which formats go to Premiere.",
+      "folder": "Export folder",
+      "folderHint": "Each batch goes into a <SHOW>_Batch<NN> subfolder. Prefer plain ASCII names without emoji.",
+      "change": "Change folder",
+      "reveal": "Show in Finder",
+      "pickPrompt": "Choose the DramaCut export folder",
+      "nonAscii": "The path has accents, emoji or Korean: Premiere may fail to import the XML. Prefer a plain ASCII folder.",
+      "notWritable": "This folder isn't writable. Choose another one.",
+      "failed": "Couldn't do that, try again later",
+      "formats": "Export formats",
+      "formatsHint": "Used for every batch; you can still change it per output. Needs XML or EDL.",
+      "xml": "XML (Premiere)",
+      "xmlHint": "Imports straight into Premiere with exact cut points. Recommended.",
+      "edl": "EDL (CMX3600)",
+      "edlHint": "Legacy format. Premiere 26.5 Link Media can shift cut points.",
+      "srt": "SRT subtitles",
+      "srtHint": "Subtitles re-timed to the timeline."
     }
   },
   "env": {

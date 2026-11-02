@@ -1,4 +1,4 @@
-{"show":"GD","fps":[24,1],"outdir":"fixtures/expected-xml/gd_batch03","timer":true,"body_min":180,"body_max":375,
+{"show":"GD","fps":[24,1],"outdir":"fixtures/expected/gd_batch03","timer":true,"body_min":180,"body_max":375,
 "srcdir":"/Users/tracenguyen/Downloads/4. 🟢[실사]Mistaken for a Gold Digger/Video(영상)",
 "sub":{"max_chars":32},
 "clips":{

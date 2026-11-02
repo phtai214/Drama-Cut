@@ -87,6 +87,31 @@ describe('settings-sync', () => {
     expect(server.data.editor).toBe('trace');
   });
 
+  it('server từ chối một trường (400): bỏ trường đó, trả giá trị cũ, gửi tiếp phần hợp lệ, không lặp lại', async () => {
+    const server = fakeServer({ editor: 'trace' });
+    const api = async (path, opts = {}) => {
+      if (opts.method === 'PUT' && 'outputRoot' in opts.body) {
+        server.puts.push(opts.body);
+        throw new ApiError(400, 'VALIDATION', { fields: ['outputRoot'], reason: 'notWritable' });
+      }
+      return server.api(path, opts);
+    };
+    const prefs = createStore({ ...DEFAULT_PREFS });
+    const timers = manualTimers();
+    const sync = connectSettings(prefs, { api, ...timers });
+    await sync.ready;
+    const before = prefs.get().outputRoot;
+    prefs.set({ outputRoot: '/Volumes/ReadOnly', editor: 'nguyen' });
+    await timers.run();
+    expect(sync.status.get()).toEqual({ state: 'error', error: 'VALIDATION' });
+    expect(prefs.get().outputRoot).toBe(before);
+    await timers.run();
+    expect(server.puts.at(-1)).toEqual({ editor: 'nguyen' });
+    expect(sync.status.get().state).toBe('saved');
+    await timers.run();
+    expect(server.puts).toHaveLength(2);
+  });
+
   it('tab khác đổi (SSE settings) → áp ngay, không gửi ngược lại', async () => {
     const server = fakeServer();
     const prefs = createStore({ ...DEFAULT_PREFS });

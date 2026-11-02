@@ -48,3 +48,22 @@ for (const theme of ['light', 'dark']) {
     });
   }
 }
+
+// Mục Xuất (F03b): đường dẫn có chữ Hàn để thấy cảnh báo, bật cả EDL
+for (const width of WIDTHS) {
+  for (const theme of ['light', 'dark']) {
+    for (const lang of ['vi', 'ko', 'en']) {
+      const name = `settings-output-${width}-${theme}-${lang}`;
+      test(name, async ({ page }) => {
+        await page.setViewportSize({ width, height: HEIGHT[width] });
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await withPrefs(page, { theme, lang, quotas: QUOTAS, outputRoot: '/Users/trace/Downloads/4. 🟢[실사]Mistaken for a Gold Digger/EDL_Cuts', exportFormats: ['xml', 'edl', 'srt'] });
+        await gotoReady(page, '#/settings');
+        await page.locator('.set-path-value').scrollIntoViewIfNeeded();
+        await page.locator('.shell__main').evaluate((el) => { el.scrollTop = el.querySelector('.set-path-value').closest('.set-section').offsetTop - 24; });
+        expect(await overflowReport(page)).toEqual([]);
+        await page.screenshot({ path: `web/test-results/shots/${name}.png` });
+      });
+    }
+  }
+}

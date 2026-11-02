@@ -9,6 +9,7 @@ import {
   CircleCheck,
   Clapperboard,
   Copy,
+  ExternalLink,
   FolderOpen,
   Info,
   Library,
@@ -32,7 +33,7 @@ import {
 
 const ICONS = {
   Check, ChevronDown, ChevronRight, ChartColumn, CircleAlert, CircleCheck, Clapperboard, Copy,
-  FolderOpen, Info, Library, ListOrdered, LoaderCircle, Monitor, Moon, PanelLeft, PanelRight,
+  ExternalLink, FolderOpen, Info, Library, ListOrdered, LoaderCircle, Monitor, Moon, PanelLeft, PanelRight,
   Plus, RefreshCw, Search, Settings, Sparkles, SquarePlus, Sun, Trash2, TriangleAlert, X,
 };
 
