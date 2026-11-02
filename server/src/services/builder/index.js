@@ -1,4 +1,5 @@
-// plan.json → EDL + SRT mỗi timeline, CutPlan.md, Report.csv. Port 1-1 engine-reference/build_cuts.py (golden test khớp byte).
+// plan.json → Premiere XML (+ EDL tùy chọn) + SRT mỗi timeline, CutPlan.md, Report.csv.
+// Port 1-1 engine-reference/build_cuts.py (golden test khớp byte, XML bỏ qua <uuid>).
 // buildPlan không ghi đĩa: dựng hết trong bộ nhớ, lỗi thì ném trước khi có file nào bị ghi dở.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,10 +8,16 @@ import { edlEvent, edlHeader, edlText, stem } from './edl.js';
 import { bodySection, outputSection, reportCsv, reportRow, scenario } from './report.js';
 import { parseSrt, wrapCue } from './srt.js';
 import { fixed, fmtSrt, hms, pyFloat, roundHalfEven, tc, toFrames } from './timecode.js';
+import { timelineXml } from './xml.js';
+import { hasNonAscii } from '../path-ascii.js';
 
 export class BuildError extends Error {}
 
 const DEFAULT_SUB = { max_chars: 32, single_line: false };
+export const FORMATS = ['xml', 'edl', 'srt'];
+
+// Như bản Python: luôn XML + SRT, EDL khi plan.edl
+export const planFormats = (plan) => (plan.edl ? FORMATS : ['xml', 'srt']);
 
 function cmpCue(p, q) {
   if (p[0] !== q[0]) return p[0] - q[0];
@@ -39,7 +46,10 @@ export function clipFps(plan, c) {
 export const segmentsLength = (plan, segs) =>
   segs.reduce((sum, [c, a, b]) => sum + toFrames(b, clipFps(plan, c)) - toFrames(a, clipFps(plan, c)), 0) / (plan.fps[0] / plan.fps[1]);
 
-export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.readFileSync(p, 'utf8') } = {}) {
+// formats: định dạng timeline cần ghi (Cài đặt / job); CutPlan.md và Report.csv luôn có
+export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.readFileSync(p, 'utf8'), formats = planFormats(plan), uuid } = {}) {
+  const want = new Set(formats);
+  if (want.has('xml') && !plan.srcdir) throw new BuildError('plan.srcdir (absolute video folder on the Mac) is required for XML');
   const FPS = plan.fps[0] / plan.fps[1];
   const NB = roundHalfEven(FPS);
   const SUB = { ...DEFAULT_SUB, ...plan.sub };
@@ -51,6 +61,15 @@ export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.
   const lab = (c) => clip(c).label || stem(c);
   const eps = (segs) => [...new Set(segs.map(([c]) => lab(c)))];
   const seglen = (segs) => segmentsLength(plan, segs);
+  const xmlCtx = {
+    FPS,
+    cfps,
+    nframes: (c) => clip(c).frames || roundHalfEven(clip(c).dur * cfps(c)),
+    width: plan.width ?? 1080,
+    height: plan.height ?? 1920,
+    samplerate: plan.samplerate ?? 44100,
+    srcdir: plan.srcdir,
+  };
 
   const CUES = {};
   for (const [c, v] of Object.entries(plan.clips)) {
@@ -58,14 +77,15 @@ export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.
   }
 
   const files = [];
-  // Một timeline: EDL + SRT; leadIn = số giây trống đầu timeline (chỗ cho hook AI loại C)
+  // Một timeline: XML / EDL / SRT; leadIn = số giây trống đầu timeline (chỗ cho hook AI loại C)
   function build(name, segs, leadIn = 0) {
     let rec = roundHalfEven(leadIn * FPS);
     const E = edlHeader(name);
     const S = [];
     const W = [];
     const rows = [];
-    merge(segs).forEach(([c, a, b], idx) => {
+    const merged = merge(segs);
+    merged.forEach(([c, a, b], idx) => {
       const i = idx + 1;
       const d0 = clip(c).dur;
       if (d0 && b > d0 + 0.01) throw new BuildError(`${name}: ${c} out ${pyFloat(b)} > dur ${pyFloat(d0)}`);
@@ -93,8 +113,9 @@ export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.
       rec += n;
     });
     S.sort(cmpCue);
-    files.push({ rel: `${name}/${name}.edl`, data: edlText(E) });
-    files.push({ rel: `${name}/${name}.srt`, data: S.map(([x, y, t], k) => `${k + 1}\n${fmtSrt(x)} --> ${fmtSrt(y)}\n${t}\n\n`).join('') });
+    if (want.has('xml')) files.push({ rel: `${name}/${name}.xml`, data: timelineXml(name, merged, leadIn, xmlCtx, uuid) });
+    if (want.has('edl')) files.push({ rel: `${name}/${name}.edl`, data: edlText(E) });
+    if (want.has('srt')) files.push({ rel: `${name}/${name}.srt`, data: S.map(([x, y, t], k) => `${k + 1}\n${fmtSrt(x)} --> ${fmtSrt(y)}\n${t}\n\n`).join('') });
     return { T: rec / FPS, rows, W, cues: S.length };
   }
 
@@ -108,7 +129,7 @@ export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.
     const warnings = [...W];
     if (DMIN && T < DMIN) warnings.push(`BODY ${hms(T)} < min ${hms(DMIN)}`);
     if (DMAX && T > DMAX) warnings.push(`BODY ${hms(T)} > max ${hms(DMAX)}`);
-    summary.push({ name, kind: 'body', eps: eps(bs), edlLen: T, bodyLen: T, cues, warnings });
+    summary.push({ name, kind: 'body', eps: eps(bs), timelineLen: T, bodyLen: T, cues, warnings });
     md.push(...bodySection(name, T, eps(bs), rows));
   }
   for (const o of plan.outputs) {
@@ -124,13 +145,14 @@ export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.
     const bodyEps = eps(body);
     const scen = scenario(type, hookEps, bodyEps, plan.timer);
     const used = eps([...hsegs, ...body]);
-    summary.push({ name: o.name, kind: 'output', type, scenario: scen, edlLen: T, bodyLen: bodyT, cues, warnings: W });
+    summary.push({ name: o.name, kind: 'output', type, scenario: scen, timelineLen: T, bodyLen: bodyT, cues, warnings: W });
     report.push(reportRow(o, { type, scen, hook, hookEps, bodyEps, T, bodyT }));
     md.push(...outputSection(o, { type, scen, T, bodyT, hook, lead, used, rows }));
   }
   files.push({ rel: `_Docs/${plan.show}_CutPlan.md`, data: md.join('\n') });
   if (report.length) files.push({ rel: `_Docs/${plan.show}_Report.csv`, data: reportCsv(report) });
-  return { files, summary };
+  const warnings = [plan.srcdir, plan.outdir].some(hasNonAscii) ? ['non-ascii-path'] : [];
+  return { files, summary, warnings };
 }
 
 // Ghi kết quả buildPlan vào outDir (mỗi file ghi tạm rồi rename)

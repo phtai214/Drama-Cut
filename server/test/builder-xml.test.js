@@ -1,0 +1,87 @@
+// Chi tiết XML mà golden khó chỉ ra khi lệch: percent-encode, escape, <file> khai báo một lần, lead-in, mixed fps, chọn định dạng.
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { BuildError, buildPlan } from '../src/services/builder/index.js';
+import { escapeXml, fileUrl, quotePath } from '../src/services/builder/xml.js';
+import { hasNonAscii } from '../src/services/path-ascii.js';
+
+const ROOT = path.resolve(import.meta.dirname, '../..');
+const load = (name) => JSON.parse(fs.readFileSync(path.join(ROOT, 'fixtures/plans', name), 'utf8'));
+const xmlOf = (plan, name, opts = {}) => buildPlan(plan, { baseDir: ROOT, ...opts }).files.find((f) => f.rel === `${name}/${name}.xml`)?.data;
+const all = (xml, re) => [...xml.matchAll(re)].map((m) => m[1]);
+
+describe('xml helpers', () => {
+  it('percent-encodes like urllib.parse.quote(safe="/")', () => {
+    expect(quotePath('/a b/(영상)[x]!~_.-')).toBe('/a%20b/%28%EC%98%81%EC%83%81%29%5Bx%5D%21~_.-');
+    expect(fileUrl('/Users/t/4. 🟢GD/', '9.mp4')).toBe('file://localhost/Users/t/4.%20%F0%9F%9F%A2GD/9.mp4');
+  });
+
+  it('escapes only & < > like saxutils.escape', () => {
+    expect(escapeXml(`A&B <"x">'`)).toBe(`A&amp;B &lt;"x"&gt;'`);
+  });
+
+  it('flags non-ASCII paths', () => {
+    expect(hasNonAscii('/Users/t/Downloads/claude_output')).toBe(false);
+    expect(hasNonAscii('/Users/t/Video(영상)')).toBe(true);
+    expect(hasNonAscii(undefined)).toBe(false);
+  });
+});
+
+describe('timeline xml', () => {
+  const plan = load('gd_batch03.json');
+
+  it('declares each <file> fully once, then by id', () => {
+    const xml = xmlOf(plan, 'GD_B2');
+    expect(all(xml, /<file id="(file-\d)"><name>/g)).toEqual(['file-1', 'file-2', 'file-3', 'file-4']);
+    // 8.mp4 có 2 đoạn: đoạn sau chỉ tham chiếu id
+    expect(xml.match(/<clipitem id="clipitem-v-2">.*?<\/clipitem>/)[0]).toContain('<file id="file-1"/>');
+  });
+
+  it('type C starts the first clip at round(ai_len * fps)', () => {
+    expect(xmlOf(plan, 'GD_V11_E8-11').match(/<start>(\d+)<\/start>/)[1]).toBe(String(8 * 24));
+  });
+
+  it('mixed fps: source in clip frames, record converted to sequence fps', () => {
+    const xml = xmlOf(load('legacy_batch02_mixedfps.json'), 'GD_V4_E3-7');
+    const first = xml.match(/<clipitem id="clipitem-v-1">.*?<\/clipitem>/)[0];
+    expect(first).toContain('<timebase>24</timebase><ntsc>TRUE</ntsc>');
+    const [start, end, inF, outF] = ['start', 'end', 'in', 'out'].map((t) => Number(first.match(new RegExp(`<${t}>(\\d+)</${t}>`))[1]));
+    expect(end - start).toBe(Math.round(((outF - inF) * 24) / (24000 / 1001)));
+  });
+
+  it('falls back to dur × fps when frames is missing', () => {
+    const p = load('gd_batch03.json');
+    delete p.clips['9.mp4'].frames;
+    expect(xmlOf(p, 'GD_B1')).toContain(`<duration>${Math.round(84.5 * 24)}</duration>`);
+  });
+});
+
+describe('formats', () => {
+  const plan = load('gd_batch03.json');
+  const rels = (opts) => buildPlan(plan, { baseDir: ROOT, ...opts }).files.map((f) => f.rel).filter((r) => r.startsWith('GD_B1/'));
+
+  it('defaults to XML + SRT, EDL only when plan.edl', () => {
+    expect(rels()).toEqual(['GD_B1/GD_B1.xml', 'GD_B1/GD_B1.srt']);
+    expect(rels({ formats: ['edl', 'srt'] })).toEqual(['GD_B1/GD_B1.edl', 'GD_B1/GD_B1.srt']);
+    expect(rels({ formats: ['xml'] })).toEqual(['GD_B1/GD_B1.xml']);
+  });
+
+  it('always writes CutPlan and Report', () => {
+    const files = buildPlan(plan, { baseDir: ROOT, formats: ['edl'] }).files.map((f) => f.rel);
+    expect(files).toContain('_Docs/GD_CutPlan.md');
+    expect(files).toContain('_Docs/GD_Report.csv');
+  });
+
+  it('XML needs srcdir; EDL alone does not', () => {
+    const p = load('gd_batch03.json');
+    delete p.srcdir;
+    expect(() => buildPlan(p, { baseDir: ROOT })).toThrow(BuildError);
+    expect(() => buildPlan(p, { baseDir: ROOT, formats: ['edl', 'srt'] })).not.toThrow();
+  });
+
+  it('warns when srcdir/outdir has non-ASCII characters', () => {
+    expect(buildPlan(plan, { baseDir: ROOT }).warnings).toEqual(['non-ascii-path']);
+    expect(buildPlan({ ...plan, srcdir: '/Users/t/Videos/GD' }, { baseDir: ROOT }).warnings).toEqual([]);
+  });
+});

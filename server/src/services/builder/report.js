@@ -17,7 +17,7 @@ export function bodySection(name, T, epList, rows) {
 
 export function outputSection(o, { type, scen, T, bodyT, hook, lead, used, rows }) {
   return [
-    `## ${o.name}  (loại ${type || '-'} · ${scen} · EDL ${hms(T)} · body ${hms(bodyT)})`,
+    `## ${o.name}  (loại ${type || '-'} · ${scen} · timeline ${hms(T)} · body ${hms(bodyT)})`,
     `- Hook: ${hook.desc ?? ''}${lead ? ` (để trống ${fixed(lead, 0)}s đầu timeline cho hook AI)` : ''}`,
     `- Cliffhanger: ${o.cliff ?? ''}`,
     `- Tập dùng: ${used.join(', ')}`,
@@ -40,7 +40,7 @@ export function reportRow(o, { type, scen, hook, hookEps, bodyEps, T, bodyT }) {
     'Hook ep': hookEps.join(', ') || (type === 'C' ? 'AI' : ''),
     'Body eps': `${bodyEps[0]}–${bodyEps[bodyEps.length - 1]} (${bodyEps.join(', ')})`,
     'Body length': hms(bodyT),
-    'EDL length': hms(T),
+    'Timeline length': hms(T),
     Cliffhanger: o.cliff ?? '',
   };
 }
