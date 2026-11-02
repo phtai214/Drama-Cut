@@ -4,6 +4,7 @@ import { icon } from '../../lib/icons.js';
 import { i18nText } from '../../components/ui/text.js';
 import { live } from './parts.js';
 import { profileSection } from './profile-section.js';
+import { outputSection } from './output-section.js';
 import { appearanceSection } from './appearance-section.js';
 import { toolsSection } from './tools-section.js';
 
@@ -31,6 +32,7 @@ export function renderSettings({ prefs, env, settings, inspector }) {
     h('header.sheet__head', {}, [i18nText('screens.settings.title', 'h1', { class: 'sheet__title' }), saveStatus(settings)]),
     h('div.settings__body', {}, [
       profileSection(prefs),
+      outputSection(prefs),
       appearanceSection(prefs),
       toolsSection({ prefs, env, inspector }),
     ]),

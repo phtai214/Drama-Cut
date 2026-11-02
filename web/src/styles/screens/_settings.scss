@@ -178,6 +178,19 @@
   font-size: var(--fs-13);
 }
 
+// Đường dẫn chỉ đọc (đổi bằng hộp thoại chọn folder): xuống dòng ở bất kỳ ký tự nào để không tràn cột
+.set-path-value {
+  font-size: var(--fs-13);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+// Ba công tắc định dạng xếp một cột, công tắc thẳng mép phải như các hàng khác
+.set-formats {
+  display: grid;
+  gap: var(--sp-2);
+}
+
 .set-block {
   display: flex;
   flex-direction: column;

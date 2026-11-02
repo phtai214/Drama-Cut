@@ -10,7 +10,7 @@
     {
       "name": "web-sandbox",
       "runtimeExecutable": "env",
-      "runtimeArgs": ["DRAMACUT_PORT=4318", "DRAMACUT_WEB_PORT=5174", "DRAMACUT_HOME=web/test-results/home-preview", "npm", "run", "dev"],
+      "runtimeArgs": ["DRAMACUT_PORT=4318", "DRAMACUT_WEB_PORT=5174", "DRAMACUT_HOME=web/test-results/home-preview", "DRAMACUT_OUTPUT_ROOT=web/test-results/home-preview/claude_output", "npm", "run", "dev"],
       "port": 5174
     }
   ]
