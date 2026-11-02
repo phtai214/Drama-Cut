@@ -6,7 +6,7 @@
 | F02 Server + Cài đặt + env | ✅ xong, đã merge vào main 01/11/2026 | Xem chi tiết bên dưới. |
 | F03 Builder EDL/SRT + validator | ✅ xong, đã merge vào main 02/11/2026 | Chỉ server, không có màn hình. Xem chi tiết bên dưới. |
 | F03b Builder xuất XML (thay EDL) | ✅ xong, đã merge vào main 02/11/2026 | Thêm chọn định dạng XML/EDL/SRT (user yêu cầu 02/11/2026). Xem chi tiết bên dưới. |
-| F04 Quét series + Thư viện | ⬜ | |
+| F04 Quét series + Thư viện | ✅ xong trên nhánh `feat/F04`, chờ duyệt | Giao diện thêm mẫu shadcn (bản JS thuần, user yêu cầu 02/11/2026). Xem chi tiết bên dưới. |
 | F05 Wizard + job.json | ⬜ | |
 | F06 Pipeline phân tích + Hàng đợi | ⬜ | |
 | F07 Claude runner (JOB mode) | ⬜ | |
@@ -82,11 +82,28 @@
 - **Premiere (Trace kiểm 02/11/2026):** import XML do builder JS xuất (`~/Downloads/claude_output/GD_Batch03_tool_check/`) vào Premiere 26.5 chạy đúng.
 - **Premiere, file gộp (Trace kiểm 02/11/2026):** import `GD_All.xml` (`~/Downloads/claude_output/GD_Batch03_all_check/`) vào Premiere 26.5 ổn.
 
+## F04 · đã làm
+- Server `services/scan/`: `labels.js` (tên → E2.1, sắp tự nhiên), `pair-srt.js` (ghép SRT theo số tập; nhóm cùng số thử mọi cách ghép, chọn cách câu thoại cuối không vượt thời lượng video: Gold Digger `2_A` ↔ `2_2.srt`, `2_B` ↔ `2_1.srt`), `warnings.js` (unlabeled, dup-number, probe-failed, no-srt, name-mismatch, srt-too-long, fps-differs; fps số đông; SRT thừa), `index.js` (quét cấp đầu, tự tìm folder SRT cạnh bên, đoán tên phim + mã, quét lại giữ chỗ sửa tay và số đo file không đổi).
+- `probe.js` (ffprobe ≤3 song song, `mapLimit`), `analyze/sheets.js` (thumbnail 144×256 mỗi tập + poster 360×640 ở 40% tập giữa nửa đầu; tạm tới F06), `series-store.js` (ajv `schemas/series.schema.json`, hàng đợi theo folder, file hỏng thì sao lưu), `series-service.js` + `routes/series.js`: `GET /api/series`, `POST /scan`, `GET/PUT /:id`, `PUT /:id/mapping`, `POST /remove`. SSE `series`, `series-scan`, `series-thumbs`.
+- Quét thêm folder vào `settings.knownSeries`; chỉ tiêu có `seriesId` (gắn khi bấm "Quét folder" ở hàng chỉ tiêu, chưa gắn thì ghép theo tên).
+- Web: component mới theo mẫu shadcn (skill `shadcn-patterns`): `data-table` (sort theo cột, roving tabindex, ↑↓/Enter), `table-toolbar` (tìm + lọc nhiều lựa chọn có số đếm + Xóa lọc), `hover-card`, `item`, `alert`, `progress`, badge `outline`; `episode-ruler` (thước tập, mốc đổi fps, hover card có thumbnail). `lib/format.js`, `lib/watch.js`, `state/series.js`. Popover lật lên khi dưới không đủ chỗ.
+- **S1 Thư viện** `screens/library/`: bảng phim + chỉ tiêu chưa có folder + folder mất, Inspector (thước tập, Cần chú ý, batch, Tạo output / Quét lại / Bỏ khỏi Thư viện), nền poster mờ 60px theo hàng đang rê/chọn, màn trống, dải tiến độ quét.
+- **Wizard bước 1** `screens/wizard/` (`#/wizard`, `#/wizard/:id`): thanh 4 bước (2–4 khóa), folder video/SRT bằng hộp thoại macOS, tên + mã + Original/Supplied (tự lưu), thước tập, Alert tóm tắt cảnh báo, bảng ghép (sửa nhãn, menu SRT, ô tick nhánh phụ, ô vàng đúng ô lỗi + tooltip), Inspector từng tập giải thích cảnh báo bằng số thật.
+- Cài đặt › **Dữ liệu**: danh sách phim đã biết, Bỏ khỏi Thư viện (không xóa file).
+- Fixture `fixtures/gd/series.json` + `fixtures/gd/thumbs/` lấy từ lần quét thật (đường dẫn đổi sang `/Users/trace/…`, 2_B đánh dấu nhánh phụ).
+
+## F04 · cách kiểm tra
+- `npm test` (213 unit test: thêm `scan`, `series-route`, `probe-sheets`, `web/test/library`), `npm run lint`, `npm run e2e` (212 test: `library.spec.js` + ảnh `shell-*` (Thư viện có dữ liệu), `wizard-*`, `library-empty-*`, `library-hover-*`, `wizard-episode-*` ở `web/test-results/shots/`).
+- **Folder thật (02/11/2026):** quét `~/Downloads/4. 🟢[실사]Mistaken for a Gold Digger/Video(영상)` mất 0,9s: 35 tập, SRT tự tìm ở `Subtitle(자막[srt])`, ghép đúng 2_↔2_0, 2_A↔2_2, 2_B↔2_1; E1–E5 báo 23.976 fps (số đông 24); 35 thumbnail + poster trong `.dramacut/thumbs/`; `story-bible.md` có sẵn không bị đụng. id của phim là `mgd` (mã đoán MGD lúc quét đầu, đã đổi mã thành GD; id giữ nguyên).
+- Tự kiểm: `npm run dev` → `#/library` → "Thêm series" → chọn folder video → bảng ghép; sửa SRT/nhánh phụ rồi reload vẫn còn.
+
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
-- **F04**: thêm folder phim vào `settings.knownSeries` khi quét series (F02 chỉ đọc danh sách này để chặn `/api/media`). Mục "Dữ liệu" của Cài đặt (danh sách phim đã biết, xóa cache `.dramacut/` có xác nhận) chưa làm. Chỉ tiêu đang ghi theo tên phim tự gõ, nên nối với id series khi đã có.
-- **F11**: số creative đã làm trong chỉ tiêu (sidebar đang hiện `–/4`).
-- Chưa dùng `POST /api/system/pick-folder` ở web (F04/F05 dùng khi chọn folder video/SRT).
+- **F11**: số creative đã làm trong chỉ tiêu (sidebar đang hiện `–/4`, Thư viện hiện `0/4`); cột Batch ở Thư viện bỏ tới khi có batch (F05+), Inspector đã có mục Batch.
+- **F05**: Wizard bước 2–4 + lưu nháp tự động; bước 1 hiện đã đủ. Validator/wizard dùng `branch` trong series.json để loại tập nhánh khỏi body.
+- **F06**: Cài đặt › Dữ liệu thêm "Xóa cache phân tích" (có xác nhận) khi đã có cache; poster/thumbnail chọn frame đẹp thay cho frame ở 40% (`analyze/sheets.js`).
+- Id phim lấy từ mã lúc quét đầu và không đổi khi sửa mã (URL ổn định): Gold Digger thật có id `mgd`.
+- `live()` trong `screens/settings/parts.js` tự hủy nếu store đổi trước khi màn gắn vào trang; màn mới dùng `lib/watch.js`. Các mục Cài đặt cũ chưa gặp ca này nên giữ nguyên.
 - **F06**: chấm trạng thái job trên top bar chưa nối SSE.
 - **F12**: ô tìm ⌘K chỉ giữ chỗ (chưa có command palette); bảng phím tắt `?` chưa có.
 - Component trong `docs/03` chưa làm ở F01 (thuộc feature dùng chúng): RangeDual, Donut A:B:C, Table, Modal, Command palette, Progress, Timeline track, Player controls.

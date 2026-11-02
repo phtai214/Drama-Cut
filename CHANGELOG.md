@@ -1,5 +1,15 @@
 # Changelog
 
+## F04 · Quét series + Thư viện + Wizard bước 1 (02/11/2026)
+- Quét folder phim: đọc số tập từ tên file (`2_.mp4` → E2, `2_A` → E2.1, `2_B` → E2.2), đo thời lượng / fps / kích thước bằng ffprobe (3 file cùng lúc), tự tìm folder SRT cạnh bên và ghép theo số tập. Tên SRT bị đặt ngược (Gold Digger `2_A` dùng `2_2.srt`) vẫn ghép đúng nhờ so độ dài thoại với độ dài video.
+- Cảnh báo: thiếu SRT, tên SRT lệch, SRT dài hơn video, fps khác số đông, trùng số tập, file không có số, file không đọc được, SRT thừa. Quét lại giữ những gì user đã sửa.
+- Kết quả lưu `<folder video>/.dramacut/series.json` + thumbnail mỗi tập + poster; folder được thêm vào Thư viện.
+- **Thư viện** dạng bảng: tìm, lọc có số đếm, sắp xếp theo cột, chỉ tiêu chưa có folder có nút "Quét folder", Inspector có thước thời lượng tập (rê chuột xem từng tập), danh sách cần chú ý, nền poster mờ.
+- **Tạo output · bước 1**: chọn folder video/SRT bằng hộp thoại macOS, sửa tên / mã / loại, bảng ghép tập với ô vàng đúng chỗ lỗi, đổi SRT, đánh dấu nhánh phụ, Inspector giải thích từng cảnh báo.
+- Cài đặt › Dữ liệu: danh sách phim, bỏ khỏi Thư viện (không xóa file).
+- Component mới theo mẫu shadcn/ui viết lại bằng JS thuần (skill `shadcn-patterns`): bảng dữ liệu, thanh lọc, hover card, Item, Alert, Progress. Menu xổ lật lên khi gần mép dưới.
+- Test: 213 unit test, 212 test Playwright (thêm `library.spec.js` và ảnh Thư viện / Wizard).
+
 ## F03b · Xuất Premiere XML + chọn định dạng (02/11/2026)
 - Builder xuất **Premiere XML** (FCP7 xmeml v4) cho mỗi body và creative, giống từng byte bản Python mới (trừ `<uuid>`). EDL giữ làm tùy chọn, ra đúng như bản cũ.
 - Chọn định dạng xuất XML / EDL / SRT trong Cài đặt, mặc định XML + SRT.

@@ -22,11 +22,11 @@
 - Phím: `⌘K` palette, `⌘1..7` chuyển màn, `?` bảng phím tắt, `⌘Z/⇧⌘Z` undo/redo, `[`/`]` đóng mở sidebar/inspector.
 
 ## S1 · Thư viện series (#/library)
-- Lưới thẻ phim (kính): poster (frame đẹp tự chọn), tên, mã (GD), tag original/supplied, số tập, thanh "đã phân tích x/y tập", số creative đã làm / chỉ tiêu, ngày cập nhật.
-- Thanh công cụ: tìm, lọc (original/supplied/còn thiếu chỉ tiêu), sắp xếp (deadline, tên, mới cập nhật).
+- **Bảng phim** (hướng Sổ dựng, chốt ở F04 thay cho lưới thẻ): poster nhỏ + tên + "GD · Original · 35 tập", thanh "đã phân tích x/y", thời lượng, số tập cảnh báo, creative / chỉ tiêu, ngày cập nhật (ẩn khi vùng làm việc hẹp). Chỉ tiêu chưa có folder là một hàng "Chưa chọn folder video" + nút "Quét folder". Folder mất (ổ rời) vẫn hiện, có cảnh báo.
+- Thanh công cụ (mẫu shadcn Data Table Toolbar): tìm, lọc nhiều lựa chọn có số đếm (Loại: original/supplied; Trạng thái: thiếu chỉ tiêu / cần chú ý / chưa quét), Xóa lọc + "x / y". Sắp xếp bằng bấm tiêu đề cột (tăng → giảm → bỏ). Hạn chót (deadline) chưa có dữ liệu.
 - Nút chính "Thêm series" → mở Wizard bước 1.
-- Chọn thẻ → Inspector: danh sách tập (thumbnail, thời lượng, fps, có SRT không, cảnh báo), các batch đã làm, nút "Tạo output".
-- Nền: poster phim đang hover làm mờ 60px.
+- Chọn hàng → Inspector: đường dẫn, mã + loại, thước thời lượng tập (rê chuột lên một tập → hover card: thumbnail, file, thời lượng, fps, SRT), "Cần chú ý" (fps lệch liền nhau gộp một dòng), batch đã làm, nút "Tạo output" + "Quét lại".
+- Nền: poster phim đang hover (hoặc đang chọn) làm mờ 60px, lộ qua lớp kính.
 - Trống: minh họa line-art + "Thêm series đầu tiên".
 
 ## S2 · Wizard tạo output (#/wizard), 4 bước, thanh bước ở trên, lưu nháp tự động
