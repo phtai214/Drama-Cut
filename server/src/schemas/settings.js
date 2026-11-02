@@ -1,5 +1,7 @@
 // Settings của user (docs/02). validatePatch dùng cho PUT (báo lỗi từng trường),
 // sanitizeSettings dùng khi đọc file (giá trị lạ → mặc định, không làm app vỡ).
+import { FORMATS } from '../services/builder/index.js';
+
 export const SETTINGS_OPTIONS = {
   lang: ['vi', 'ko', 'en'],
   theme: ['light', 'dark', 'system'],
@@ -10,7 +12,7 @@ export const SETTINGS_OPTIONS = {
 export const CLAUDE_TIMEOUT = { min: 5, max: 60 };
 const MAX_QUOTAS = 50;
 
-export const defaultSettings = (whisperModel = '') => ({
+export const defaultSettings = (whisperModel = '', outputRoot = '') => ({
   editor: '',
   lang: 'vi',
   theme: 'system',
@@ -23,10 +25,19 @@ export const defaultSettings = (whisperModel = '') => ({
   knownSeries: [],
   whisperModel,
   claudeTimeoutMin: 15,
+  outputRoot,
+  exportFormats: ['xml', 'srt'],
 });
 
 const isInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 const isStr = (v, max = 4096) => typeof v === 'string' && v.length <= max;
+
+// Tập con của FORMATS, sắp theo thứ tự chuẩn; phải có ít nhất một timeline (XML hoặc EDL)
+function exportFormats(v) {
+  if (!Array.isArray(v) || !v.every((f) => FORMATS.includes(f))) return undefined;
+  const out = FORMATS.filter((f) => v.includes(f));
+  return out.includes('xml') || out.includes('edl') ? out : undefined;
+}
 
 // Mỗi trường: kiểm tra → trả giá trị đã chuẩn hóa, hoặc undefined nếu sai
 const FIELDS = {
@@ -46,6 +57,8 @@ const FIELDS = {
   knownSeries: (v) => (Array.isArray(v) && v.every((p) => isStr(p) && p.startsWith('/')) ? [...new Set(v)] : undefined),
   whisperModel: (v) => (isStr(v) && (v === '' || v.startsWith('/')) ? v.trim() : undefined),
   claudeTimeoutMin: (v) => (isInt(v, CLAUDE_TIMEOUT.min, CLAUDE_TIMEOUT.max) ? v : undefined),
+  outputRoot: (v) => (isStr(v) && v.trim().startsWith('/') ? v.trim().replace(/(.)\/+$/, '$1') : undefined),
+  exportFormats,
 };
 
 export function validatePatch(patch) {
@@ -70,5 +83,6 @@ export function sanitizeSettings(raw, defaults) {
     if (v !== undefined) out[key] = v;
   }
   if (!out.whisperModel) out.whisperModel = defaults.whisperModel;
+  if (!out.outputRoot) out.outputRoot = defaults.outputRoot;
   return out;
 }

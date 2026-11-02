@@ -6,6 +6,7 @@ import { createSseHub } from './sse-hub.js';
 import { createSettingsService } from './services/settings.js';
 import { createEnvCheck } from './services/env-check.js';
 import { createFolderPicker } from './services/folder-picker.js';
+import { revealInFinder } from './services/output-dir.js';
 import { settingsRoutes } from './routes/settings.js';
 import { systemRoutes } from './routes/system.js';
 import { mediaRoutes } from './routes/media.js';
@@ -26,6 +27,7 @@ export function createApp({
   settings = createSettingsService(settingsDir),
   envCheck = createEnvCheck(),
   pickFolder = createFolderPicker(),
+  reveal = revealInFinder,
   hub = createSseHub(),
   log = false,
 } = {}) {
@@ -36,7 +38,7 @@ export function createApp({
 
   app.get('/api/health', (_req, res) => res.json({ ok: true, name: 'dramacut-server' }));
   app.use('/api/settings', settingsRoutes({ settings, hub }));
-  app.use('/api/system', systemRoutes({ settings, envCheck, pickFolder }));
+  app.use('/api/system', systemRoutes({ settings, envCheck, pickFolder, reveal }));
   app.use('/api/media', mediaRoutes({ settings }));
   app.get('/api/events', hub.handler);
   app.use('/api', (_req, _res, next) => next(new HttpError(404, 'NOT_FOUND', 'Unknown API route')));

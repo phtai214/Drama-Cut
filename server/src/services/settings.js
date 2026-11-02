@@ -3,12 +3,13 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { readJson, writeJsonAtomic, createQueue } from '../store.js';
 import { defaultSettings, sanitizeSettings, validatePatch } from '../schemas/settings.js';
-import { defaultWhisperModel } from '../config.js';
+import { defaultOutputRoot, defaultWhisperModel } from '../config.js';
+import { ensureWritableDir } from './output-dir.js';
 import { HttpError } from '../http-error.js';
 
-export function createSettingsService(dir) {
+export function createSettingsService(dir, { outputRoot = defaultOutputRoot() } = {}) {
   const file = path.join(dir, 'settings.json');
-  const defaults = defaultSettings(defaultWhisperModel(dir));
+  const defaults = defaultSettings(defaultWhisperModel(dir), outputRoot);
   const enqueue = createQueue();
   let cache = null;
   // Có file thật chưa: web dùng cờ này để chuyển lựa chọn cũ từ localStorage (F01) sang lần đầu
@@ -37,7 +38,12 @@ export function createSettingsService(dir) {
       return enqueue(async () => {
         const { value, errors } = validatePatch(patch);
         if (errors.length) throw new HttpError(400, 'VALIDATION', 'Invalid settings', { fields: errors });
-        const next = { ...(await load()), ...value };
+        const current = await load();
+        // Đổi thư mục xuất: tạo nếu chưa có, không ghi được thì từ chối và giữ giá trị cũ
+        if (value.outputRoot && value.outputRoot !== current.outputRoot && !(await ensureWritableDir(value.outputRoot))) {
+          throw new HttpError(400, 'VALIDATION', 'Output folder is not writable', { fields: ['outputRoot'], reason: 'notWritable' });
+        }
+        const next = { ...current, ...value };
         await writeJsonAtomic(file, next);
         cache = next;
         stored = true;
