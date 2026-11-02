@@ -7,9 +7,12 @@ import { createSettingsService } from './services/settings.js';
 import { createEnvCheck } from './services/env-check.js';
 import { createFolderPicker } from './services/folder-picker.js';
 import { revealInFinder } from './services/output-dir.js';
+import { createProbe } from './services/probe.js';
+import { createSeriesService } from './services/series-service.js';
 import { settingsRoutes } from './routes/settings.js';
 import { systemRoutes } from './routes/system.js';
 import { mediaRoutes } from './routes/media.js';
+import { seriesRoutes } from './routes/series.js';
 
 export { PORT };
 
@@ -29,8 +32,11 @@ export function createApp({
   pickFolder = createFolderPicker(),
   reveal = revealInFinder,
   hub = createSseHub(),
+  probe = createProbe(),
+  runFfmpeg,
   log = false,
 } = {}) {
+  const series = createSeriesService({ settings, hub, probe, runFfmpeg });
   const app = express();
   app.disable('x-powered-by');
   if (log) app.use(requestLog);
@@ -39,12 +45,14 @@ export function createApp({
   app.get('/api/health', (_req, res) => res.json({ ok: true, name: 'dramacut-server' }));
   app.use('/api/settings', settingsRoutes({ settings, hub }));
   app.use('/api/system', systemRoutes({ settings, envCheck, pickFolder, reveal }));
+  app.use('/api/series', seriesRoutes({ series }));
   app.use('/api/media', mediaRoutes({ settings }));
   app.get('/api/events', hub.handler);
   app.use('/api', (_req, _res, next) => next(new HttpError(404, 'NOT_FOUND', 'Unknown API route')));
   app.use(errorHandler);
 
   app.locals.hub = hub;
+  app.locals.series = series;
   return app;
 }
 

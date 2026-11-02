@@ -1,0 +1,64 @@
+{
+  "$id": "series.schema.json",
+  "title": "series.json (.dramacut/series.json), docs/02",
+  "type": "object",
+  "required": ["version", "id", "title", "code", "kind", "videoDir", "episodes", "srtFiles"],
+  "properties": {
+    "version": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "code": { "type": "string", "pattern": "^[A-Z0-9]{1,8}$" },
+    "kind": { "enum": ["original", "supplied"] },
+    "videoDir": { "type": "string", "pattern": "^/" },
+    "srtDir": { "type": ["string", "null"], "pattern": "^/" },
+    "seqFps": { "$ref": "#/$defs/fps" },
+    "scannedAt": { "type": "string" },
+    "poster": { "type": ["string", "null"] },
+    "orphanSrts": { "type": "array", "items": { "type": "string" } },
+    "srtFiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file"],
+        "properties": {
+          "file": { "type": "string" },
+          "label": { "type": ["string", "null"] },
+          "lastEnd": { "type": ["number", "null"] }
+        }
+      }
+    },
+    "episodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["label", "file", "srt", "branch", "warn", "status"],
+        "properties": {
+          "label": { "type": ["string", "null"], "pattern": "^E\\d{1,4}(\\.\\d{1,2})?$" },
+          "file": { "type": "string", "minLength": 1 },
+          "srt": { "type": ["string", "null"] },
+          "dur": { "type": ["number", "null"] },
+          "fps": { "$ref": "#/$defs/fps" },
+          "w": { "type": ["integer", "null"] },
+          "h": { "type": ["integer", "null"] },
+          "size": { "type": "number" },
+          "mtimeMs": { "type": "number" },
+          "branch": { "type": "boolean" },
+          "thumb": { "type": "string" },
+          "labelManual": { "type": "boolean" },
+          "srtManual": { "type": "boolean" },
+          "probeError": { "type": "boolean" },
+          "warn": { "type": "array", "items": { "type": "string" } },
+          "status": { "type": "object" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "fps": {
+      "oneOf": [
+        { "type": "null" },
+        { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 2, "maxItems": 2 }
+      ]
+    }
+  }
+}

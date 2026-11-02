@@ -51,8 +51,9 @@ const FIELDS = {
   reduceMotion: (v) => (typeof v === 'boolean' ? v : undefined),
   quotas: (v) => {
     if (!Array.isArray(v) || v.length > MAX_QUOTAS) return undefined;
-    const ok = v.every((q) => q && isStr(q.title, 200) && q.title.trim() && isInt(q.target, 1, 999));
-    return ok ? v.map((q) => ({ title: q.title.trim(), target: q.target })) : undefined;
+    // seriesId (F04): chỉ tiêu đã gắn với phim trong Thư viện; chưa gắn thì ghép theo tên
+    const ok = v.every((q) => q && isStr(q.title, 200) && q.title.trim() && isInt(q.target, 1, 999) && (q.seriesId == null || isStr(q.seriesId, 40)));
+    return ok ? v.map((q) => ({ title: q.title.trim(), target: q.target, ...(q.seriesId ? { seriesId: q.seriesId } : {}) })) : undefined;
   },
   knownSeries: (v) => (Array.isArray(v) && v.every((p) => isStr(p) && p.startsWith('/')) ? [...new Set(v)] : undefined),
   whisperModel: (v) => (isStr(v) && (v === '' || v.startsWith('/')) ? v.trim() : undefined),
