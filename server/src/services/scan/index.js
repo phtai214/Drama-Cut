@@ -52,7 +52,7 @@ export function guessTitle(videoDir) {
 
 // Chữ cái đầu các từ chính, tối đa 4, chỉ ASCII (mã dùng trong tên file xuất)
 export function guessCode(title) {
-  const words = title.normalize('NFD').replace(/[^\w\s]/g, '').split(/\s+/).filter((w) => w && !STOP_WORDS.has(w.toLowerCase()));
+  const words = title.normalize('NFD').replace(/[_-]+/g, ' ').replace(/[^\w\s]/g, '').split(/\s+/).filter((w) => w && !STOP_WORDS.has(w.toLowerCase()));
   return words.map((w) => w[0]).join('').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 4) || 'SER';
 }
 

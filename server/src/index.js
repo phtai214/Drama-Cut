@@ -1,6 +1,6 @@
 import express from 'express';
 import { pathToFileURL } from 'node:url';
-import { HOST, PORT, appSupportDir } from './config.js';
+import { HOST, PORT, appSupportDir, seriesSearchRoot } from './config.js';
 import { errorHandler, HttpError } from './http-error.js';
 import { createSseHub } from './sse-hub.js';
 import { createSettingsService } from './services/settings.js';
@@ -9,6 +9,7 @@ import { createFolderPicker } from './services/folder-picker.js';
 import { revealInFinder } from './services/output-dir.js';
 import { createProbe } from './services/probe.js';
 import { createSeriesService } from './services/series-service.js';
+import { createFolderSuggest } from './services/folder-suggest.js';
 import { settingsRoutes } from './routes/settings.js';
 import { systemRoutes } from './routes/system.js';
 import { mediaRoutes } from './routes/media.js';
@@ -34,6 +35,7 @@ export function createApp({
   hub = createSseHub(),
   probe = createProbe(),
   runFfmpeg,
+  suggestFolders = createFolderSuggest({ root: seriesSearchRoot() }),
   log = false,
 } = {}) {
   const series = createSeriesService({ settings, hub, probe, runFfmpeg });
@@ -45,7 +47,7 @@ export function createApp({
   app.get('/api/health', (_req, res) => res.json({ ok: true, name: 'dramacut-server' }));
   app.use('/api/settings', settingsRoutes({ settings, hub }));
   app.use('/api/system', systemRoutes({ settings, envCheck, pickFolder, reveal }));
-  app.use('/api/series', seriesRoutes({ series }));
+  app.use('/api/series', seriesRoutes({ series, suggestFolders, settings }));
   app.use('/api/media', mediaRoutes({ settings }));
   app.get('/api/events', hub.handler);
   app.use('/api', (_req, _res, next) => next(new HttpError(404, 'NOT_FOUND', 'Unknown API route')));
