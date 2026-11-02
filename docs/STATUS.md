@@ -5,7 +5,7 @@
 | F01 Nền tảng + design system + shell | ✅ xong, đã merge vào main 01/11/2026 | Hướng "Sổ dựng". Xem chi tiết bên dưới. |
 | F02 Server + Cài đặt + env | ✅ xong, đã merge vào main 01/11/2026 | Xem chi tiết bên dưới. |
 | F03 Builder EDL/SRT + validator | ✅ xong, đã merge vào main 02/11/2026 | Chỉ server, không có màn hình. Xem chi tiết bên dưới. |
-| F03b Builder xuất XML (thay EDL) | 🟨 xong trên nhánh `feat/F03b-xml-export`, chờ duyệt + Trace import thử vào Premiere | Thêm chọn định dạng XML/EDL/SRT (user yêu cầu 02/11/2026). Xem chi tiết bên dưới. |
+| F03b Builder xuất XML (thay EDL) | 🟨 xong trên nhánh `feat/F03b-xml-export`, Trace đã import thử vào Premiere OK, chờ merge | Thêm chọn định dạng XML/EDL/SRT (user yêu cầu 02/11/2026). Xem chi tiết bên dưới. |
 | F04 Quét series + Thư viện | ⬜ | |
 | F05 Wizard + job.json | ⬜ | |
 | F06 Pipeline phân tích + Hàng đợi | ⬜ | |
@@ -71,7 +71,7 @@
 - `npm test` (146 unit test), `npm run lint`, `npm run e2e` (153 test; ảnh mới `settings-output-*` ở `web/test-results/shots/`).
 - `npm run golden:update` rồi `git status fixtures/` phải sạch. Sau khi chuyển: mọi `.edl` và `.srt` cũ không đổi một byte (đã kiểm), chỉ CutPlan/Report đổi nhãn và có thêm `.xml`.
 - E2E đặt `DRAMACUT_OUTPUT_ROOT` vào thư mục tạm, không tạo `~/Downloads/claude_output` thật.
-- **Chưa kiểm (cần Trace):** import `GD_B1.xml` do tool xuất vào Premiere 26.5: 3 clip 9 → 10 → 11, kết thúc 00:03:23:21, kéo `.srt` vào khớp sub. Builder JS cho đúng nội dung như `fixtures/expected/gd_batch03/GD_B1/GD_B1.xml` (trừ uuid).
+- **Premiere (Trace kiểm 02/11/2026):** import XML do builder JS xuất (`~/Downloads/claude_output/GD_Batch03_tool_check/`) vào Premiere 26.5 chạy đúng.
 
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
