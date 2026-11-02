@@ -36,6 +36,18 @@ async function walk(dir, depth, out) {
   await Promise.all(subdirs.map((e) => walk(path.join(dir, e.name), depth + 1, out)));
 }
 
+// User chọn nhầm folder cha ("6.🟢Jared's Estranged Mate" thay vì ".../video"): folder này ít tập mà có
+// folder con nhiều tập hơn → dùng folder con có nhiều tập nhất. Không có thì giữ nguyên.
+export async function episodeDir(dir) {
+  const here = [];
+  await walk(dir, 1, here);
+  if (here.some((f) => f.videoDir === dir)) return dir;
+  const below = [];
+  const entries = await dirents(dir);
+  await Promise.all(entries.filter((e) => e.isDirectory() && !SKIP.test(e.name)).map((e) => walk(path.join(dir, e.name), MAX_DEPTH, below)));
+  return below.sort((a, b) => b.episodes - a.episodes)[0]?.videoDir ?? dir;
+}
+
 export async function findSeriesFolders(root) {
   const found = [];
   await walk(root, 0, found);

@@ -77,3 +77,15 @@ describe('findSeriesFolders', () => {
     expect((await request(app).get('/api/settings')).body.recentTitles).toEqual(['Bound to the Italian Don']);
   });
 });
+
+describe('episodeDir', () => {
+  it('chọn folder cha → dùng folder con có nhiều tập nhất; folder đã đúng giữ nguyên', async () => {
+    const { episodeDir } = await import('../src/services/folder-suggest.js');
+    const root = await downloads();
+    const jared = path.join(root, '6.🟢Jared\'s Estranged Mate');
+    await touch(path.join(jared, 'Poster'), ['p1.mp4', 'p2.mp4']);
+    expect(await episodeDir(jared)).toBe(path.join(jared, 'video'));
+    expect(await episodeDir(path.join(jared, 'video'))).toBe(path.join(jared, 'video'));
+    expect(await episodeDir(path.join(root, 'one-clip-none'))).toBe(path.join(root, 'one-clip-none'));
+  });
+});

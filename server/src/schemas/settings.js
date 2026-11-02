@@ -25,6 +25,7 @@ export const defaultSettings = (whisperModel = '', outputRoot = '') => ({
   quotas: [],
   knownSeries: [],
   recentTitles: [],
+  recentSeries: [],
   whisperModel,
   claudeTimeoutMin: 15,
   outputRoot,
@@ -59,6 +60,8 @@ const FIELDS = {
   },
   // Tên phim đã nhập (gợi ý ở hộp thoại Thêm series), mới nhất trước
   recentTitles: (v) => (Array.isArray(v) && v.length <= MAX_RECENT && v.every((s) => isStr(s, 200) && s.trim()) ? [...new Set(v.map((s) => s.trim()))] : undefined),
+  // Phim mở ở Tạo output gần đây [{ id, at }], mới nhất trước (trang chọn phim)
+  recentSeries: (v) => (Array.isArray(v) && v.length <= MAX_RECENT && v.every((r) => r && isStr(r.id, 40) && isStr(r.at, 40)) ? v.map((r) => ({ id: r.id, at: r.at })) : undefined),
   knownSeries: (v) => (Array.isArray(v) && v.every((p) => isStr(p) && p.startsWith('/')) ? [...new Set(v)] : undefined),
   whisperModel: (v) => (isStr(v) && (v === '' || v.startsWith('/')) ? v.trim() : undefined),
   claudeTimeoutMin: (v) => (isInt(v, CLAUDE_TIMEOUT.min, CLAUDE_TIMEOUT.max) ? v : undefined),

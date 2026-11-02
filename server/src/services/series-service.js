@@ -8,6 +8,7 @@ import { applyWarnings } from './scan/warnings.js';
 import { LABEL_RE, compareEpisodes } from './scan/labels.js';
 import { createSeriesStore, uniqueId } from './series-store.js';
 import { makeThumbs } from './analyze/sheets.js';
+import { episodeDir } from './folder-suggest.js';
 
 const MAX_CHANGES = 2000;
 const CODE_RE = /^[A-Z0-9]{1,8}$/;
@@ -102,7 +103,8 @@ export function createSeriesService({ settings, hub, probe, runFfmpeg, store = c
   }
 
   async function scan(body) {
-    const videoDir = absoluteDir(body?.videoDir, 'videoDir');
+    const picked = absoluteDir(body?.videoDir, 'videoDir');
+    const videoDir = (await isDir(picked)) ? await episodeDir(picked) : picked;
     let srtDir;
     if (body?.srtDir != null) {
       srtDir = absoluteDir(body.srtDir, 'srtDir');

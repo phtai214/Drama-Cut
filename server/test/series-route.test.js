@@ -15,6 +15,7 @@ let srtDir;
 let app;
 let events;
 let ffmpegCalls;
+let revealed;
 
 async function waitFor(fn) {
   for (let i = 0; i < 100; i++) {
@@ -43,7 +44,8 @@ beforeEach(async () => {
     ffmpegCalls.push(args);
     await fs.writeFile(args.at(-1), 'jpg');
   };
-  app = createApp({ settingsDir: path.join(root, 'home'), envCheck: fakeEnvCheck(), hub, probe, runFfmpeg });
+  revealed = [];
+  app = createApp({ settingsDir: path.join(root, 'home'), envCheck: fakeEnvCheck(), hub, probe, runFfmpeg, reveal: async (d) => revealed.push(d) });
 });
 
 // Thumbnail chạy nền: chờ xong trước khi helpers dọn thư mục tạm
@@ -142,6 +144,14 @@ describe('/api/series', () => {
     warn.mockRestore();
     const files = await fs.readdir(path.join(video, '.dramacut'));
     expect(files.some((f) => f.startsWith('series.json.bak-'))).toBe(true);
+  });
+
+  it('mở Finder chỉ với folder trong Thư viện; chọn folder cha thì quét folder con có tập', async () => {
+    await request(app).post('/api/series/reveal').send({ videoDir: video }).expect(404);
+    const res = await scan({ videoDir: path.dirname(video) }).expect(200);
+    expect(res.body.videoDir).toBe(video);
+    await request(app).post('/api/series/reveal').send({ videoDir: video }).expect(200);
+    expect(revealed).toEqual([video]);
   });
 
   it('hai phim cùng mã → id khác nhau', async () => {

@@ -47,7 +47,7 @@ export function createApp({
   app.get('/api/health', (_req, res) => res.json({ ok: true, name: 'dramacut-server' }));
   app.use('/api/settings', settingsRoutes({ settings, hub }));
   app.use('/api/system', systemRoutes({ settings, envCheck, pickFolder, reveal }));
-  app.use('/api/series', seriesRoutes({ series, suggestFolders, settings }));
+  app.use('/api/series', seriesRoutes({ series, suggestFolders, settings, reveal }));
   app.use('/api/media', mediaRoutes({ settings }));
   app.get('/api/events', hub.handler);
   app.use('/api', (_req, _res, next) => next(new HttpError(404, 'NOT_FOUND', 'Unknown API route')));
