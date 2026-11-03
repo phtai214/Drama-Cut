@@ -1,5 +1,14 @@
 # Changelog
 
+## F05 · Wizard bước 2–4 + tạo job (03/11/2026)
+- **Chọn tập**: dải ảnh mọi tập, kéo để chọn khoảng Body và khoảng Hook trả phí (bàn phím dùng được), thấy ngay số tập và tổng thời lượng, cảnh báo khi hai khoảng chồng nhau. Tập nhánh phụ tự bỏ.
+- **Yêu cầu**: số video (mặc định = chỉ tiêu) và vòng A:B:C kéo được (4:3:3, ưu tiên A); bảng body với độ dài từng body và số A/B/C mỗi body; độ dài hook AI, Time, mức gợi cảm; sub có xem trước xuống dòng bằng câu thoại thật; định dạng xuất riêng cho batch; ghi chú cho Claude.
+- **Chỉ xuất hook**: không dựng body, không loại C, xuất vào `<SHOW>_Hooks<NN>`.
+- **Xem lại**: tóm tắt, số tập đọc SRT / xem ảnh, ước tính thời gian và mức quota Claude, cảnh báo (body có thể thiếu, fps lệch cần Interpret, clip 50/60 fps không Interpret, thiếu SRT, đường dẫn có emoji/chữ Hàn), đổi thư mục xuất cho riêng batch. Bấm "Phân tích & tạo output" ghi `job.json`, số Batch và số V không bao giờ trùng.
+- Nháp tự lưu theo phim, mở lại vẫn ở đúng bước. Không sang được bước sau khi dữ liệu sai, chân trang ghi rõ lý do (đủ 3 ngôn ngữ).
+- **Luật hook A/B + clip realtime (quyết định 03/11/2026)**: builder dựng clip 50/60 fps theo thời gian thật (giống hệt bản Python), quét phim tự nhận ra clip này; bộ soát kế hoạch chặn hook ghép 2 tập, nhắc hook quá ngắn/dài, hiểu chế độ chỉ xuất hook.
+- Test: 286 unit test, 333 test Playwright.
+
 ## F04 · Quét series + Thư viện + Wizard bước 1 (02/11/2026)
 - Quét folder phim: đọc số tập từ tên file (`2_.mp4` → E2, `2_A` → E2.1, `2_B` → E2.2), đo thời lượng / fps / kích thước bằng ffprobe (3 file cùng lúc), tự tìm folder SRT cạnh bên và ghép theo số tập. Tên SRT bị đặt ngược (Gold Digger `2_A` dùng `2_2.srt`) vẫn ghép đúng nhờ so độ dài thoại với độ dài video.
 - Cảnh báo: thiếu SRT, tên SRT lệch, SRT dài hơn video, fps khác số đông, trùng số tập, file không có số, file không đọc được, SRT thừa. Quét lại giữ những gì user đã sửa.

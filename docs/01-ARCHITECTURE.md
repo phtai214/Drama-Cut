@@ -113,7 +113,8 @@ dramacut-studio/
 | PUT | /api/series/:id/mapping | sửa map tập ↔ file ↔ srt |
 | POST | /api/series/remove | {videoDir} bỏ khỏi knownSeries (không xóa file) |
 | POST | /api/series/reveal | {videoDir} mở folder phim trong Finder, chỉ folder có trong knownSeries |
-| POST | /api/jobs | tạo job từ wizard → trả jobId, đưa vào hàng đợi |
+| POST | /api/jobs/preview | Wizard bước 4: job sẽ tạo (batch, outDir, tập đọc/xem) + ước tính, không ghi gì |
+| POST | /api/jobs | tạo job từ wizard: kiểm yêu cầu (400 `VALIDATION` kèm `fields: [{step, field, code}]`), giữ số Batch/V trong series.json, ghi job.json → `{job, estimate}` (F06 đưa vào hàng đợi) |
 | GET | /api/jobs/:id | trạng thái |
 | POST | /api/jobs/:id/cancel · /retry | |
 | GET | /api/events | SSE: {type: progress/log/done/error, jobId, step, ep, pct}; F04 thêm series, series-scan, series-thumbs |

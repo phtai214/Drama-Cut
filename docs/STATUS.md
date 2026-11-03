@@ -7,7 +7,7 @@
 | F03 Builder EDL/SRT + validator | ✅ xong, đã merge vào main 02/11/2026 | Chỉ server, không có màn hình. Xem chi tiết bên dưới. |
 | F03b Builder xuất XML (thay EDL) | ✅ xong, đã merge vào main 02/11/2026 | Thêm chọn định dạng XML/EDL/SRT (user yêu cầu 02/11/2026). Xem chi tiết bên dưới. |
 | F04 Quét series + Thư viện | ✅ xong, đã merge vào main 03/11/2026 | Giao diện thêm mẫu shadcn (bản JS thuần, user yêu cầu 02/11/2026); hộp thoại Thêm series + Cài đặt gọn (03/11/2026). Xem chi tiết bên dưới. |
-| F05 Wizard + job.json | ⬜ | |
+| F05 Wizard + job.json | ✅ xong 03/11/2026, chờ duyệt để merge (nhánh `feat/F05`) | Kèm các việc của Quyết định 03/11/2026 (realtime, luật hook, chỉ xuất hook). Xem chi tiết bên dưới. |
 | F06 Pipeline phân tích + Hàng đợi | ⬜ | |
 | F07 Claude runner (JOB mode) | ⬜ | |
 | F08 Studio xem | ⬜ | |
@@ -110,10 +110,24 @@
 - **Folder thật (02/11/2026):** quét `~/Downloads/4. 🟢[실사]Mistaken for a Gold Digger/Video(영상)` mất 0,9s: 35 tập, SRT tự tìm ở `Subtitle(자막[srt])`, ghép đúng 2_↔2_0, 2_A↔2_2, 2_B↔2_1; E1–E5 báo 23.976 fps (số đông 24); 35 thumbnail + poster trong `.dramacut/thumbs/`; `story-bible.md` có sẵn không bị đụng. id của phim là `mgd` (mã đoán MGD lúc quét đầu, đã đổi mã thành GD; id giữ nguyên).
 - Tự kiểm: `npm run dev` → `#/library` → "Thêm series" → chọn folder video → bảng ghép; sửa SRT/nhánh phụ rồi reload vẫn còn.
 
+## F05 · đã làm
+- **Quyết định 03/11/2026 (làm trước, commit riêng):**
+  - Builder JS đọc `clips[*].realtime` giống hệt `build_cuts.py` (record + SRT theo thời gian thật, `segmentsLength` có hệ số). Plan mẫu mới `fixtures/plans/realtime_50fps.json` (E7 50 fps, E9 60 fps cạnh E5 23.976). XML không đổi vì bản Python vốn đã đổi record sang fps sequence.
+  - Scan tự gắn `episodes[*].realtime` khi fps > 1.5 × `seqFps`, cảnh báo `fps-realtime` (không Interpret) thay cho `fps-differs`; Thư viện/Wizard bước 1 có dòng riêng.
+  - Validator: luật `hook-one-episode` (hook A/B chỉ 1 file), nhắc `hook-length` ngoài 8–40s (`level: 'warning'`, không chặn; `formatErrors` ghi "(nhắc)"). `request.mode = 'hooks'`: bỏ luật body, kiểm tên `<SHOW>_Hook<A|B><n>_E<tập>_<Mo_ta>` (`hook-name`), loại chỉ A/B (`hooks-type`), khoảng tập, số hook ≥ chỉ tiêu (xuất dư được). Schema plan: A/B chỉ bắt buộc `hook.segments` khi có `body`.
+- Server: `body-plan.js` thêm `defaultRatio` (4:3:3, phần dư lớn nhất, hòa ưu tiên A rồi B). `services/jobs/`: `episodes.js` (tập dùng được, khoảng, mặc định nửa đầu, `jobEpisodes`), `request.js` (`requestErrors` → `{step, field, code}`, `normalizeRequest`; web dùng chung), `estimate.js`, `hook-sheet.js`, `index.js` (preview + create, giữ số Batch/Hooks/V trong hàng đợi của folder phim, không ghi đè folder batch đã có). `schemas/job.schema.json`. `routes/jobs.js`: `POST /api/jobs/preview`, `POST /api/jobs`. `builder/formats.js` tách `FORMATS` cho web.
+- Web: component `ui/range-dual.js` (kéo trên rãnh, hai tay nắm role=slider, phím ←→/Shift/Home/End/Delete), `ui/donut.js` (A:B:C kéo hai mốc, phím), `ui/stepper.js`; `_chip-group.scss` tách từ Cài đặt.
+- Wizard: `wizard-model.js` (hàm thuần), `state/drafts.js` (nháp localStorage theo phim, có try/catch), `step-source.js` (bước 1 tách khỏi index), `step-episodes.js`, `step-request.js` + `body-table.js` + `sub-preview.js` (wrap thật của builder trên câu Gold Digger E3), `step-review.js`. Thanh bước bấm được, ✓ bước đã qua; chuyển bước trượt 24px + fade (`slideIn`, giảm chuyển động chỉ fade). Phim không còn cảnh báo thì mở thẳng bước 2. Tạo job xong xóa nháp, sang Hàng đợi.
+
+## F05 · cách kiểm tra
+- `npm test` (286 unit test: thêm `jobs.test.js` (tỉ lệ 10/6/4/7/3/1, chọn tập, mã lỗi, ước tính, route ghi job.json hợp lệ schema, giữ số Batch/V, chế độ hook), `plan-validate` (luật hook), `scan` (realtime), `web/test/wizard.test.js`), `npm run lint`.
+- `npm run golden:update` rồi `git status fixtures/` phải sạch (gồm plan realtime).
+- `npm run e2e` (333 test): `wizard.spec.js` (đi hết 4 bước bằng chuột + bàn phím, khóa bước, nháp qua reload, chỉ xuất hook), ảnh `wizard-{episodes,request,review}-{1280,1440,1920}-{light,dark}-{vi,ko,en}` + `wizard-request-*-bottom`, `wizard-hooks-*` ở `web/test-results/shots/`.
+- Tự kiểm: `npm run dev` → Tạo output → Gold Digger → Tiếp → kéo làn Hook trả phí → Tiếp → đổi số video / kéo donut → Tiếp → Phân tích & tạo output → file `<folder video>/.dramacut/jobs/<jobId>/job.json`, `series.json` tăng `nextBatch`/`nextV`.
+
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
 - **F11**: số creative đã làm trong chỉ tiêu (sidebar đang hiện `–/4`, Thư viện hiện `0/4`); cột Batch ở Thư viện bỏ tới khi có batch (F05+), Inspector đã có mục Batch.
-- **F05**: Wizard bước 2–4 + lưu nháp tự động; bước 1 hiện đã đủ. Bước 3 lấy **số video = chỉ tiêu** của phim làm mặc định; nút Tạo output nhảy thẳng tới bước 2 khi bước 1 không còn cảnh báo. Bước 4 có dòng "Xuất vào `<outputRoot>/<SHOW>_BatchNN` · XML + SRT [Đổi]" để đổi riêng cho batch (mặc định vẫn ở Cài đặt › Xuất).
 - **F09**: nút Xuất trong Studio hiện cùng dòng "Xuất vào … [Đổi]" như Wizard bước 4. Validator/wizard dùng `branch` trong series.json để loại tập nhánh khỏi body.
 - **F06**: menu "…" ở Thư viện thêm "Xóa cache phân tích" (có xác nhận) khi đã có cache; poster/thumbnail chọn frame đẹp thay cho frame ở 40% (`analyze/sheets.js`).
 - Id phim lấy từ mã lúc quét đầu và không đổi khi sửa mã (URL ổn định): Gold Digger thật có id `mgd`.
@@ -123,17 +137,21 @@
 - Component trong `docs/03` chưa làm ở F01 (thuộc feature dùng chúng): RangeDual, Donut A:B:C, Table, Modal, Command palette, Progress, Timeline track, Player controls.
 - Ma trận ảnh chỉ chụp Kính và Đặc theo spec F01; chế độ Trong chưa có ảnh.
 - Kính/Trong/Đặc chỉ áp cho khung và lớp nổi; tấm nội dung luôn đặc (user chọn giữ, 01/11/2026).
-- **F05**: wizard lấy `settings.exportFormats` làm mặc định và cho đổi theo job; `job.outDir = <outputRoot>/<SHOW>_Batch<NN>`; cảnh báo vàng khi folder video có ký tự ngoài ASCII (Cài đặt chưa có ô folder video).
+- **F06**: cắt sheet quét hook theo `job.hookScan` (0.5 fps, 108×192, 10×8, nhãn `<tập>@<giây>`) cạnh contact sheet thường; F06 cũng đưa job vào hàng đợi (F05 chỉ ghi job.json). Hằng số ước tính (`jobs/estimate.js`) chỉnh theo số đo thật.
+- **F07**: prompt JOB nhắc luật hook A/B + đọc `hookScan`; chế độ `request.mode = 'hooks'` gọi skill ở Chế độ CHỈ XUẤT HOOK; claude-runner coi mục `level: 'warning'` của validator là nhắc, không bắt Claude sửa. Báo cáo CutPlan/Report cho plan chỉ có hook (outputs dùng `segments`) đang ghi như creative thường (giống bản Python).
+- **F09**: tùy chọn "Chỉ xuất hook" trong Studio (Wizard đã có).
+- **F10**: thẻ hook A/B hiện loại cảnh (hôn/nóng, đánh nhau, cứu, vả mặt, bắt quả tang).
+- Wizard bước 2–4 để Inspector trống (lời nhắc mặc định); có thể dùng cho xem trước tập khi rê dải thumbnail.
 - **F06**: đo `clips[*].frames` bằng ffprobe `-count_packets` (thiếu thì builder tính từ `dur × fps` như Python).
 - **F09**: xuất MOV (user hỏi 02/11/2026, chốt để sau): làm cùng phần render, F03b chưa làm.
 - **F07**: claude-runner gọi `validatePlan(plan, {request: job.request})`, sai thì gửi `formatErrors()` lại Claude một lần.
 - **F08/F09**: route `/api/results/:jobId` (build + summary + cảnh báo) và export dùng `buildPlan` / `writeBuild`; chưa có route nào ở F03.
-- **F05/F06**: validator chưa biết tập nào là nhánh (`branch` trong series.json) nên chưa chặn tập nhánh vào body; thứ tự tập đang đọc từ số trong label.
+- **F06/F07**: validator chưa biết tập nào là nhánh (`branch` trong series.json) nên chưa chặn tập nhánh vào body (Wizard và job.json đã bỏ tập nhánh khỏi khoảng tập); thứ tự tập đang đọc từ số trong label.
 - Wrap sub giữ đúng bản Python: với max_chars < 32 có thể còn dòng dài hơn giới hạn khi không chia được 2 dòng ≥2 chữ (vd 24 ký tự: 4 dòng trên toàn bộ SRT Gold Digger). Sửa thì phải sửa cả `build_cuts.py` và sinh lại golden.
 - Tooltip làm bằng CSS (`data-tip`), hướng hiển thị chọn tay (`data-tip-side`), chưa tự lật khi sát mép màn.
 
 
-## Quyết định 03/11/2026 (Cowork, chưa code)
+## Quyết định 03/11/2026 (Cowork; tool đã làm ở F05 trừ Hook Lab F10, sheet F06, Studio F09)
 - **Luật hook A/B cho mọi thể loại** đã ghi vào skill `drama-ua-cut` (mục LUẬT HOOK A/B, Chế độ CHỈ XUẤT HOOK) và CLAUDE.md. Tool cần áp dụng:
   - Validator (F07): luật mới `hook-one-episode`: `hook.segments` của loại A/B chỉ được dùng 1 file; cảnh báo nếu hook < 8s hoặc > 40s.
   - JOB: `episodesToView` phải gồm các tập trong hookRange (và tập ứng viên hook A trong bodyRange) để Claude xem contact sheet trước khi chọn hook. Sheet quét hook: 0.5 fps, 108x192, tile 10x8.
