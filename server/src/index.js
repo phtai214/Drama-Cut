@@ -16,6 +16,9 @@ import { mediaRoutes } from './routes/media.js';
 import { seriesRoutes } from './routes/series.js';
 import { jobRoutes } from './routes/jobs.js';
 import { createJobService } from './services/jobs/index.js';
+import { createPipeline } from './services/pipeline/index.js';
+import { createNotifier } from './services/notify.js';
+import { createJobQueue } from './queue.js';
 
 export { PORT };
 
@@ -38,9 +41,18 @@ export function createApp({
   probe = createProbe(),
   runFfmpeg,
   suggestFolders = createFolderSuggest({ root: seriesSearchRoot() }),
+  pipeline,
+  notifyDone = false,
   log = false,
 } = {}) {
   const series = createSeriesService({ settings, hub, probe, runFfmpeg });
+  const queue = createJobQueue({
+    settings,
+    series,
+    hub,
+    pipeline: pipeline ?? createPipeline({ series, settings }),
+    notify: notifyDone ? createNotifier({ settings }) : undefined,
+  });
   const app = express();
   app.disable('x-powered-by');
   if (log) app.use(requestLog);
@@ -49,8 +61,8 @@ export function createApp({
   app.get('/api/health', (_req, res) => res.json({ ok: true, name: 'dramacut-server' }));
   app.use('/api/settings', settingsRoutes({ settings, hub }));
   app.use('/api/system', systemRoutes({ settings, envCheck, pickFolder, reveal }));
-  app.use('/api/series', seriesRoutes({ series, suggestFolders, settings, reveal }));
-  app.use('/api/jobs', jobRoutes({ jobs: createJobService({ settings, series }) }));
+  app.use('/api/series', seriesRoutes({ series, suggestFolders, settings, reveal, queue }));
+  app.use('/api/jobs', jobRoutes({ jobs: createJobService({ settings, series }), queue }));
   app.use('/api/media', mediaRoutes({ settings }));
   app.get('/api/events', hub.handler);
   app.use('/api', (_req, _res, next) => next(new HttpError(404, 'NOT_FOUND', 'Unknown API route')));
@@ -58,10 +70,14 @@ export function createApp({
 
   app.locals.hub = hub;
   app.locals.series = series;
+  app.locals.queue = queue;
   return app;
 }
 
 // Chỉ listen khi chạy trực tiếp, để test import createApp() không chiếm cổng
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  createApp({ log: true }).listen(PORT, HOST, () => console.log(`DramaCut server: http://${HOST}:${PORT} · settings: ${appSupportDir()}`));
+  // Bản e2e (DRAMACUT_HOME tạm) không bắn thông báo macOS
+  const app = createApp({ log: true, notifyDone: !process.env.DRAMACUT_HOME });
+  app.listen(PORT, HOST, () => console.log(`DramaCut server: http://${HOST}:${PORT} · settings: ${appSupportDir()}`));
+  app.locals.queue.load().catch((err) => console.error('[queue] không đọc được hàng đợi:', err));
 }

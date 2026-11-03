@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "episodes/<label>.json (docs/02)",
+  "type": "object",
+  "required": ["label"],
+  "properties": {
+    "label": { "type": "string", "minLength": 1 },
+    "file": { "type": "string" },
+    "dur": { "type": "number", "minimum": 0 },
+    "fps": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 2, "maxItems": 2 },
+    "frames": { "type": ["integer", "null"], "minimum": 1 },
+    "scenes": { "type": "array", "items": { "type": "number", "minimum": 0 } },
+    "edges": {
+      "type": "object",
+      "required": ["headIn", "tailOut", "freeze", "black", "silence"],
+      "properties": {
+        "headIn": { "type": "number", "minimum": 0 },
+        "tailOut": { "type": "number", "minimum": 0 },
+        "freeze": { "$ref": "#/definitions/ranges" },
+        "black": { "$ref": "#/definitions/ranges" },
+        "silence": { "$ref": "#/definitions/ranges" }
+      }
+    },
+    "sheets": { "type": "array", "items": { "type": "string" } },
+    "hookSheets": {
+      "type": "object",
+      "required": ["key", "files"],
+      "properties": { "key": { "type": "string" }, "files": { "type": "array", "items": { "type": "string" } } }
+    },
+    "thumb": { "type": "string" },
+    "thumbAt": { "type": "number", "minimum": 0 },
+    "transcript": { "enum": ["srt", "whisper"] },
+    "srtFile": { "type": "string" },
+    "cues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["s", "e", "t"],
+        "properties": { "s": { "type": "number" }, "e": { "type": "number" }, "t": { "type": "string" } }
+      }
+    },
+    "summary": { "type": "string" },
+    "beats": { "type": "array" },
+    "cache": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["v", "key"],
+        "properties": { "v": { "type": "integer" }, "key": { "type": "string" } }
+      }
+    }
+  },
+  "definitions": {
+    "ranges": { "type": "array", "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 } }
+  }
+}

@@ -1,5 +1,5 @@
 // F05: tỉ lệ A:B:C, chọn tập, kiểm yêu cầu Wizard, ước tính, POST /api/jobs ghi job.json đúng schema.
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -104,16 +104,21 @@ describe('/api/jobs', () => {
   let video;
   let out;
   let app;
+  let gate;
   beforeEach(async () => {
+    gate = Promise.resolve();
     root = await tempDir();
     video = path.join(root, 'Video');
     out = path.join(root, 'claude_output');
     await fs.mkdir(path.join(video, '.dramacut'), { recursive: true });
     await fs.mkdir(path.join(out, 'GD_Batch03'), { recursive: true });
     await fs.writeFile(path.join(video, '.dramacut', 'series.json'), JSON.stringify({ ...GD, videoDir: video, nextV: 7 }));
-    app = createApp({ settingsDir: path.join(root, 'home'), envCheck: fakeEnvCheck() });
+    // Pipeline giả: test route không chạy ffmpeg thật trên fixture
+    app = createApp({ settingsDir: path.join(root, 'home'), envCheck: fakeEnvCheck(), pipeline: { runTask: async () => { await gate; return { cached: false }; } } });
     await request(app).put('/api/settings').send({ knownSeries: [video], outputRoot: out }).expect(200);
   });
+  // Hàng đợi chạy xong trước khi xóa thư mục tạm
+  afterEach(() => app.locals.queue.whenIdle());
 
   it('preview không ghi gì; batch lớn hơn folder đã có', async () => {
     const res = await request(app).post('/api/jobs/preview').send(REQ()).expect(200);
@@ -149,5 +154,35 @@ describe('/api/jobs', () => {
     const res = await request(app).post('/api/jobs').send({ ...REQ(), bodyRange: ['E10', 'E1'] }).expect(400);
     expect(res.body).toMatchObject({ code: 'VALIDATION', fields: [{ step: 'episodes', field: 'bodyRange', code: 'rangeOrder' }] });
     await request(app).post('/api/jobs').send({ ...REQ(), seriesId: 'nope' }).expect(404);
+  });
+
+  it('F06: tạo job thì vào hàng đợi; danh sách, chi tiết, thao tác sai trạng thái → 409; xóa cache', async () => {
+    let release;
+    gate = new Promise((r) => { release = r; });
+    const created = await request(app).post('/api/jobs').send(REQ()).expect(201);
+    const id = created.body.job.jobId;
+    expect(created.body.state).toMatchObject({ jobId: id, title: GD.title, batch: 'Batch04' });
+    await request(app).post('/api/series/gd/clear-cache').expect(409);
+    release();
+    await app.locals.queue.whenIdle();
+    const list = await request(app).get('/api/jobs').expect(200);
+    expect(list.body.jobs.map((j) => [j.jobId, j.status])).toEqual([[id, 'analyzed']]);
+    const detail = await request(app).get(`/api/jobs/${id}`).expect(200);
+    expect(detail.body.logs.at(-1)).toMatchObject({ code: 'finished', note: 'analyzed' });
+    expect(detail.body.job.batch).toBe('Batch04');
+    await expect(fs.access(path.join(video, '.dramacut', 'jobs', id, 'state.json'))).resolves.toBeUndefined();
+    await request(app).post(`/api/jobs/${id}/pause`).expect(409);
+    await request(app).post('/api/jobs/nope/cancel').expect(404);
+    await request(app).post(`/api/jobs/${id}/retry`).expect(200);
+    await app.locals.queue.whenIdle();
+
+    await fs.mkdir(path.join(video, '.dramacut', 'sheets'), { recursive: true });
+    await fs.writeFile(path.join(video, '.dramacut', 'sheets', 'E1_1.jpg'), 'x');
+    await fs.mkdir(path.join(video, '.dramacut', 'transcripts'), { recursive: true });
+    const cleared = await request(app).post('/api/series/gd/clear-cache').expect(200);
+    expect(cleared.body.episodes[0].status.sheets).toBe(false);
+    await expect(fs.access(path.join(video, '.dramacut', 'sheets'))).rejects.toThrow();
+    await expect(fs.access(path.join(video, '.dramacut', 'transcripts'))).resolves.toBeUndefined();
+    await expect(fs.access(path.join(video, '.dramacut', 'series.json'))).resolves.toBeUndefined();
   });
 });

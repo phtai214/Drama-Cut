@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { HttpError } from '../http-error.js';
 
-export function seriesRoutes({ series, suggestFolders, settings, reveal }) {
+export function seriesRoutes({ series, suggestFolders, settings, reveal, queue }) {
   const r = Router();
   r.get('/', async (_req, res) => res.json({ series: await series.list() }));
   // Gợi ý folder phim trong ~/Downloads; known = đã có trong Thư viện
@@ -30,6 +30,11 @@ export function seriesRoutes({ series, suggestFolders, settings, reveal }) {
   });
   r.get('/:id', async (req, res) => res.json(await series.get(req.params.id)));
   r.put('/:id', async (req, res) => res.json(await series.updateMeta(req.params.id, req.body)));
+  // Xóa kết quả đo + contact sheet (cache của tool); chặn khi phim đang có job chạy/xếp hàng
+  r.post('/:id/clear-cache', async (req, res) => {
+    if (queue?.busy(req.params.id)) throw new HttpError(409, 'JOB_RUNNING', 'A job for this series is running');
+    res.json(await series.clearCache(req.params.id));
+  });
   r.put('/:id/mapping', async (req, res) => res.json(await series.updateMapping(req.params.id, req.body)));
   return r;
 }

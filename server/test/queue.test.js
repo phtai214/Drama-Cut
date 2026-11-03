@@ -1,0 +1,228 @@
+// F06: hàng đợi bền (thứ tự, 1 việc một lúc, tạm dừng/hủy/chạy lại, chạy tiếp sau khi khởi động lại) + pipeline
+// thật trên clip mẫu (lần 2 lấy từ cache).
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { createJobQueue } from '../src/queue.js';
+import { createPipeline } from '../src/services/pipeline/index.js';
+import { initialState, planTasks } from '../src/services/pipeline/job-state.js';
+import { createRates, estimateRemaining } from '../src/services/pipeline/eta.js';
+import { readEpisode } from '../src/services/analyze/episode-file.js';
+import { tempDir, makeClip, hasFfmpeg } from './helpers.js';
+
+const EPS = [
+  { label: 'E1', file: '1.mp4', srt: '1.srt', dur: 60, fps: [24, 1], status: {} },
+  { label: 'E2', file: '2.mp4', srt: null, dur: 120, fps: [24, 1], status: {} },
+  { label: 'E3', file: '3.mp4', srt: '3.srt', dur: 90, fps: [24, 1], status: {} },
+];
+
+async function setup({ eps = EPS, pipeline } = {}) {
+  const videoDir = await tempDir();
+  const series = { id: 'gd', title: 'Gold Digger', code: 'GD', videoDir, srtDir: videoDir, seqFps: [24, 1], episodes: structuredClone(eps) };
+  const seriesSvc = {
+    get: async () => series,
+    update: async (_id, fn) => fn(series),
+  };
+  const events = [];
+  const hub = { broadcast: (type, data) => events.push({ type, data: structuredClone(data) }) };
+  const settings = { get: async () => ({ knownSeries: [videoDir], whisperModel: '/m.bin', lang: 'vi' }) };
+  const notified = [];
+  const make = (p = pipeline) => createJobQueue({ settings, series: seriesSvc, pipeline: p, hub, notify: async (s) => notified.push(s.status), progressMs: 0 });
+  const job = (n, extra = {}) => ({
+    jobId: `2026-11-03_GD_b0${n}`, createdAt: `2026-11-03T0${n}:00:00.000Z`, seriesId: 'gd', show: 'GD', batch: `Batch0${n}`,
+    cacheDir: path.join(videoDir, '.dramacut'), request: { mode: 'full' },
+    episodesToRead: ['E1', 'E2', 'E3'], episodesToView: ['E1', 'E2'], hookScan: { episodes: ['E1'], sheet: { fps: 0.5, w: 108, h: 192, tile: [10, 8] } },
+    ...extra,
+  });
+  const writeJob = async (j) => {
+    await fs.mkdir(path.join(j.cacheDir, 'jobs', j.jobId), { recursive: true });
+    await fs.writeFile(path.join(j.cacheDir, 'jobs', j.jobId, 'job.json'), JSON.stringify(j));
+  };
+  return { series, events, notified, make, job, writeJob, videoDir };
+}
+
+// Pipeline giả: ghi lại thứ tự, đếm số việc chạy cùng lúc; gate để test dừng giữa bước
+function fakePipeline({ fail = () => false } = {}) {
+  const ran = [];
+  let running = 0;
+  let maxRunning = 0;
+  let gate = null;
+  return {
+    ran,
+    get maxRunning() { return maxRunning; },
+    hold() {
+      let release;
+      gate = new Promise((r) => { release = r; });
+      return () => { gate = null; release(); };
+    },
+    async runTask(job, task, { signal, onPct }) {
+      running++;
+      maxRunning = Math.max(maxRunning, running);
+      ran.push(`${job.batch}:${task.ep}:${task.step}`);
+      try {
+        onPct(0.5);
+        if (gate) {
+          await Promise.race([gate, new Promise((_, reject) => signal.addEventListener('abort', () => reject(new Error('aborted'))))]);
+        }
+        if (fail(task)) throw new Error('ffmpeg thoát mã 1');
+        return { cached: false };
+      } finally {
+        running--;
+      }
+    },
+  };
+}
+
+describe('thứ tự bước', () => {
+  it('đọc SRT trước, rồi đo + frame tập được xem, Whisper cuối', () => {
+    const eps = [{ label: 'E1', srt: true, view: true }, { label: 'E2', srt: false, view: true }, { label: 'E3', srt: true, view: false }];
+    expect(planTasks(eps).map((t) => `${t.ep}:${t.step}`)).toEqual(['E1:speech', 'E3:speech', 'E1:measure', 'E1:frame', 'E2:measure', 'E2:frame', 'E2:speech']);
+  });
+  it('tập chỉ đọc chữ: không đo, không frame; Claude chờ F07', async () => {
+    const { series, job } = await setup();
+    const st = initialState(job(1), series);
+    expect(st.episodes[2].steps).toMatchObject({ measure: { status: 'na' }, frame: { status: 'na' }, speech: { status: 'pending' }, claude: { status: 'waiting' } });
+  });
+  it('ETA học theo bước vừa chạy', () => {
+    const rates = createRates({ measure: 1, frame: 1, whisper: 10, srt: 0 });
+    const st = { tasks: [{ ep: 'E1', step: 'measure' }, { ep: 'E1', step: 'speech' }], episodes: [{ label: 'E1', dur: 120, srt: false, steps: { measure: { status: 'running', pct: 0.5 }, speech: { status: 'pending' } } }] };
+    expect(estimateRemaining(st, rates)).toBe(21);
+    rates.learn('measure', { dur: 120 }, 8000);
+    expect(rates.get('measure', {})).toBe(4);
+  });
+});
+
+describe('hàng đợi', () => {
+  it('chạy hết từng bước một, job cũ trước, xong thì báo', async () => {
+    const p = fakePipeline();
+    const { make, job, events, notified } = await setup({ pipeline: p });
+    const q = make();
+    await q.add(job(2));
+    await q.add(job(1));
+    await q.whenIdle();
+    expect(p.maxRunning).toBe(1);
+    // Bước đầu của Batch02 đã chạy trước khi Batch01 vào hàng; sau đó job cũ hơn được ưu tiên
+    expect(p.ran[0].startsWith('Batch02')).toBe(true);
+    expect(p.ran.slice(1, 8).every((r) => r.startsWith('Batch01'))).toBe(true);
+    expect(p.ran).toHaveLength(14);
+    expect(q.list().map((s) => [s.batch, s.status])).toEqual([['Batch02', 'analyzed'], ['Batch01', 'analyzed']]);
+    expect(notified).toEqual(['analyzed', 'analyzed']);
+    expect(events.some((e) => e.type === 'job-progress' && e.data.pct === 0.5 && e.data.ep)).toBe(true);
+    expect(events.filter((e) => e.type === 'job-done')).toHaveLength(2);
+  });
+
+  it('bước lỗi không chặn tập khác; chạy lại chỉ bước lỗi', async () => {
+    let broken = true;
+    const p = fakePipeline({ fail: (t) => broken && t.ep === 'E2' && t.step === 'measure' });
+    const { make, job } = await setup({ pipeline: p });
+    const q = make();
+    await q.add(job(1));
+    await q.whenIdle();
+    const { state, logs } = q.get(job(1).jobId);
+    expect(state.status).toBe('error');
+    expect(state.episodes[1].steps.measure).toMatchObject({ status: 'error', error: 'ffmpeg thoát mã 1' });
+    expect(state.episodes[1].steps.frame.status).toBe('done');
+    expect(logs.find((l) => l.code === 'error')).toMatchObject({ ep: 'E2', step: 'measure' });
+    broken = false;
+    p.ran.length = 0;
+    await q.retry(job(1).jobId);
+    await q.whenIdle();
+    expect(p.ran).toEqual(['Batch01:E2:measure']);
+    expect(q.get(job(1).jobId).state.status).toBe('analyzed');
+  });
+
+  it('tạm dừng dừng bước đang chạy, tiếp tục chạy lại bước đó; hủy giữ nguyên phần đã xong', async () => {
+    const p = fakePipeline();
+    const { make, job } = await setup({ pipeline: p });
+    const q = make();
+    const release = p.hold();
+    await q.add(job(1));
+    await new Promise((r) => setTimeout(r, 10));
+    await q.pause(job(1).jobId);
+    await q.whenIdle();
+    expect(q.get(job(1).jobId).state.status).toBe('paused');
+    expect(q.get(job(1).jobId).state.episodes[0].steps.speech.status).toBe('pending');
+    await expect(q.resume('nope')).rejects.toMatchObject({ code: 'JOB_NOT_FOUND' });
+    await expect(q.retry(job(1).jobId)).rejects.toMatchObject({ code: 'JOB_STATE' });
+    release();
+    await q.resume(job(1).jobId);
+    await q.whenIdle();
+    expect(q.get(job(1).jobId).state.status).toBe('analyzed');
+    expect(p.ran.filter((r) => r === 'Batch01:E1:speech')).toHaveLength(2);
+
+    const release2 = p.hold();
+    await q.add(job(2));
+    await new Promise((r) => setTimeout(r, 10));
+    await q.cancel(job(2).jobId);
+    release2();
+    await q.whenIdle();
+    expect(q.get(job(2).jobId).state.status).toBe('canceled');
+    expect(q.busy('gd')).toBe(false);
+  });
+
+  it('khởi động lại server: đọc state.json, bước dở chạy tiếp; job cũ chưa có state thì chờ user', async () => {
+    const p = fakePipeline();
+    const { make, job, writeJob } = await setup({ pipeline: p });
+    const q1 = make();
+    p.hold();
+    await writeJob(job(1));
+    await q1.add(job(1));
+    await new Promise((r) => setTimeout(r, 10));
+    // "Tắt server" giữa bước: q1 bỏ đi, q2 đọc lại từ đĩa
+    const p2 = fakePipeline();
+    const q2 = make(p2);
+    await writeJob(job(2));
+    await q2.load();
+    await q2.whenIdle();
+    expect(q2.get(job(1).jobId).state.status).toBe('analyzed');
+    expect(p2.ran[0]).toBe('Batch01:E1:speech');
+    expect(q2.get(job(2).jobId).state.status).toBe('paused');
+  });
+});
+
+describe.runIf(hasFfmpeg)('pipeline thật trên clip mẫu', () => {
+  it('đo, frame, sheet hook, đọc SRT; lần 2 lấy từ cache', async () => {
+    const eps = [{ label: 'E1', file: '1.mp4', srt: '1.srt', dur: 4.2, fps: [24, 1], status: {} }];
+    const { make, job, videoDir, series } = await setup({ eps });
+    const clipDir = await tempDir();
+    await fs.copyFile(await makeClip(clipDir), path.join(videoDir, '1.mp4'));
+    await fs.writeFile(path.join(videoDir, '1.srt'), '1\n00:00:00,500 --> 00:00:03,100\nHello there.\n');
+    const seriesSvc = { get: async () => series, update: async (_id, fn) => fn(series) };
+    const pipeline = createPipeline({ series: seriesSvc, settings: { get: async () => ({ whisperModel: '' }) } });
+    const q = make(pipeline);
+    const j = job(1, { episodesToRead: ['E1'], episodesToView: ['E1'] });
+    await q.add(j);
+    await q.whenIdle();
+    const st = q.get(j.jobId).state;
+    expect(st.status).toBe('analyzed');
+    expect(Object.values(st.episodes[0].steps).map((s) => s.status)).toEqual(['done', 'done', 'done', 'waiting']);
+
+    const ep = await readEpisode(j.cacheDir, 'E1');
+    expect(ep).toMatchObject({ frames: 100, sheets: ['sheets/E1_1.jpg'], thumb: 'thumbs/1.jpg', transcript: 'srt', hookSheets: { files: ['sheets/E1_h_1.jpg'] } });
+    expect(ep.cues).toEqual([{ s: 0.5, e: 3.1, t: 'Hello there.' }]);
+    // Có thoại tới 3.1s nên tailOut không cắt vào câu; màn đen đầu dài hơn câu đầu thì kẹp về 0.5
+    expect(ep.edges.headIn).toBeCloseTo(0.208, 2);
+    expect(ep.edges.tailOut).toBeGreaterThanOrEqual(3.1);
+    expect(series.episodes[0].status).toMatchObject({ scenes: true, edges: true, sheets: true });
+
+    await q.retry(j.jobId);
+    const st2 = await new Promise((resolve) => { q.whenIdle().then(() => resolve(q.get(j.jobId).state)); });
+    expect(st2.status).toBe('analyzed');
+
+    // Job mới trên cùng tập: mọi bước lấy từ cache
+    const j2 = job(2, { episodesToRead: ['E1'], episodesToView: ['E1'] });
+    const t0 = Date.now();
+    await q.add(j2);
+    await q.whenIdle();
+    expect(Object.values(q.get(j2.jobId).state.episodes[0].steps).map((s) => s.status)).toEqual(['cached', 'cached', 'cached', 'waiting']);
+    expect(Date.now() - t0).toBeLessThan(1000);
+
+    // Video đổi (mtime khác) → đo lại
+    const later = new Date(Date.now() + 5000);
+    await fs.utimes(path.join(videoDir, '1.mp4'), later, later);
+    const j3 = job(3, { episodesToRead: ['E1'], episodesToView: ['E1'] });
+    await q.add(j3);
+    await q.whenIdle();
+    expect(q.get(j3.jobId).state.episodes[0].steps.measure.status).toBe('done');
+  }, 30_000);
+});
