@@ -9,7 +9,9 @@ import { parseLine, eventsOf, isAuthError } from './claude-stream.js';
 import { lastLines } from './tool-run.js';
 
 export const REPO_ROOT = fileURLToPath(new URL('../../..', import.meta.url));
-export const MAX_TURNS = 60;
+// Trace chốt 03/11/2026: 120 thay vì 60. Job thật 4 video đã dùng ~49 lượt (stream ghi 98 vì đếm cả lượt trả kết quả
+// tool), job 10 video / nhiều tập xem ảnh dễ chạm trần 60 và không ra plan.
+export const MAX_TURNS = 120;
 // Cờ bắt buộc phải có trong `claude --help`; cờ tùy chọn chỉ thêm khi bản đang cài có.
 // --max-turns không hiện trong help (2.1.316) nhưng vẫn nhận (đã thử: result subtype error_max_turns).
 const REQUIRED = ['--output-format', '--verbose', '--add-dir', '--permission-mode', '--allowedTools'];

@@ -148,6 +148,7 @@
 - `pipeline/plan-step.js`: kiểm `claude` đã cài + đăng nhập (không tốn token) → JOB → `validatePlan` (mục `warning` chỉ nhắc) → lỗi chặn thì `errors.json` + FIX đúng 1 lần → vẫn lỗi: `review` → đạt: `buildPlan` theo `request.formats` vào `jobs/<id>/build/` + `result.json` (summary, CLIPPED). Plan cũ đổi tên `plan.prev.json`, `result.json` cũ bỏ trước khi chạy.
 - Hàng đợi: bước Claude là task cuối của job (`{ep: null}`, trạng thái `state.claude`), chỉ chạy khi bước máy không lỗi; chấm Claude từng tập theo tập Claude đọc/xem; job `done` / `review` / `error`; Chạy lại từ `review` và từ job cũ `analyzed` (state trước F07 tự chuyển định dạng). Log `claude-read|view|write|say|fix|built`. `GET /api/jobs/:id` trả thêm `result`. Thông báo macOS theo trạng thái mới.
 - Màn Hàng đợi: "Claude đang xem E3…", khối báo chưa đăng nhập / chưa cài / bản cũ (nút Mở Cài đặt), khối "Cần xem" liệt kê lỗi validator (≤5), cảnh báo CLIPPED; nút Mở Studio / Chạy lại Claude / Lên plan với Claude; Inspector mục Claude (số lần chạy, lượt, thời gian, thư mục build). Toast "Plan xong" có nút Mở Studio.
+- `--max-turns 120` (Trace chốt 03/11/2026, spec ghi 60).
 - Skill `drama-ua-cut` không đổi (bản trong `.claude/skills/` giống `skills-src/`, đã có Chế độ JOB).
 
 ## F07 · cách kiểm tra
@@ -175,7 +176,7 @@
 - **Validator**: chưa biết tập nào là nhánh (`branch` trong series.json) nên chưa chặn tập nhánh vào body (Wizard và job.json đã bỏ tập nhánh khỏi khoảng tập); thứ tự tập đang đọc từ số trong label.
 - Wrap sub giữ đúng bản Python: với max_chars < 32 có thể còn dòng dài hơn giới hạn khi không chia được 2 dòng ≥2 chữ (vd 24 ký tự: 4 dòng trên toàn bộ SRT Gold Digger). Sửa thì phải sửa cả `build_cuts.py` và sinh lại golden.
 - Tooltip làm bằng CSS (`data-tip`), hướng hiển thị chọn tay (`data-tip-side`), chưa tự lật khi sát mép màn.
-- **F07 · `--max-turns 60`**: lần chạy thật 4 video dùng 98 turn trong stream (Claude Code đếm cả lượt trả kết quả tool, ~49 lượt thật). Job 10 video / nhiều tập xem ảnh có thể chạm trần → `CLAUDE_NO_PLAN`. Cân nhắc nâng hoặc đưa vào Cài đặt.
+- **F07 · `--max-turns`**: Trace chốt nâng 60 → 120 (03/11/2026) sau lần chạy thật 4 video dùng ~49 lượt (stream ghi 98). Chưa chạy thật job 10 video; nếu vẫn chạm trần (`CLAUDE_NO_PLAN`, `error_max_turns`) thì đưa vào Cài đặt.
 - **F07**: `escapeGlob` chưa escape `(`, `)`, `+`, `@`. Đường dẫn `Video(영상)` đã chạy thật được; folder kiểu `a+(b)` chưa thử.
 - **F07**: Claude ghi đè cả file `episodes/*.json` khi điền summary/beats (lần chạy thật vẫn đúng schema, giữ cache). Nếu sau này sai schema thì pipeline đọc lại sẽ đo lại.
 - **F07**: bước Claude chiếm hàng đợi như bước nặng (job khác chờ cả ffmpeg); có thể cho chạy song song với ffmpeg.

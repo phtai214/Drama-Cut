@@ -15,7 +15,7 @@ describe('claudeArgs', () => {
     expect(args).toContain('Write(//Users/t/4. 🟢\\[실사\\]GD/Video(영상)/.dramacut/**)');
     expect(args).toContain('Edit(//Users/t/4. 🟢\\[실사\\]GD/Video(영상)/.dramacut/**)');
     expect(args).not.toContain('acceptEdits');
-    expect(args.join(' ')).toContain('--disallowedTools Bash WebFetch WebSearch --strict-mcp-config --max-turns 60');
+    expect(args.join(' ')).toContain('--disallowedTools Bash WebFetch WebSearch --strict-mcp-config --max-turns 120');
     const bare = claudeArgs({ prompt: 'p', cacheDir, flags: new Set() });
     expect(bare).not.toContain('--strict-mcp-config');
     expect(bare).not.toContain('--disallowedTools');
