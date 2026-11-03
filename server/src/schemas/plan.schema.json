@@ -33,6 +33,7 @@
           "srt": { "type": "string" },
           "dur": { "type": "number", "exclusiveMinimum": 0 },
           "frames": { "type": "integer", "minimum": 1 },
+          "realtime": { "type": "boolean" },
           "label": { "type": "string", "minLength": 1 },
           "fps": { "$ref": "#/definitions/fps" }
         }

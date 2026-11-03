@@ -1,0 +1,144 @@
+{
+ "show": "GD",
+ "fps": [
+  24,
+  1
+ ],
+ "outdir": "fixtures/expected/realtime_50fps",
+ "srcdir": "/Users/tracenguyen/Downloads/4. 🟢[실사]Mistaken for a Gold Digger/Video(영상)",
+ "edl": true,
+ "timer": true,
+ "body_min": 225,
+ "body_max": 270,
+ "sub": {
+  "max_chars": 32,
+  "single_line": false
+ },
+ "clips": {
+  "5.mp4": {
+   "srt": "fixtures/gd/srt/5.srt",
+   "dur": 70.35,
+   "label": "E5",
+   "fps": [
+    24000,
+    1001
+   ]
+  },
+  "6.mp4": {
+   "srt": "fixtures/gd/srt/6.srt",
+   "dur": 108.04,
+   "label": "E6"
+  },
+  "7.mp4": {
+   "srt": "fixtures/gd/srt/7.srt",
+   "dur": 92.46,
+   "label": "E7",
+   "fps": [
+    50,
+    1
+   ],
+   "realtime": true
+  },
+  "8.mp4": {
+   "srt": "fixtures/gd/srt/8.srt",
+   "dur": 122.27,
+   "label": "E8"
+  },
+  "9.mp4": {
+   "srt": "fixtures/gd/srt/9.srt",
+   "dur": 84.49,
+   "label": "E9",
+   "fps": [
+    60,
+    1
+   ],
+   "realtime": true
+  },
+  "10.mp4": {
+   "srt": "fixtures/gd/srt/10.srt",
+   "dur": 108.2,
+   "label": "E10"
+  }
+ },
+ "bodies": {
+  "B1": [
+   [
+    "5.mp4",
+    24.28,
+    45.79
+   ],
+   [
+    "5.mp4",
+    49.14,
+    70.3
+   ],
+   [
+    "6.mp4",
+    0,
+    82.2
+   ],
+   [
+    "7.mp4",
+    0,
+    32.5
+   ],
+   [
+    "7.mp4",
+    42.8,
+    50.6
+   ],
+   [
+    "7.mp4",
+    52.88,
+    92.4
+   ],
+   [
+    "9.mp4",
+    29.67,
+    84.45
+   ]
+  ]
+ },
+ "outputs": [
+  {
+   "name": "GD_V20_E5-9",
+   "type": "A",
+   "body": "B1",
+   "hook": {
+    "segments": [
+     [
+      "7.mp4",
+      62.96,
+      69.6
+     ]
+    ],
+    "desc": "Payoff E7: bị gạt ngã xuống hồ"
+   }
+  },
+  {
+   "name": "GD_V21_E5-9",
+   "type": "B",
+   "body": "B1",
+   "hook": {
+    "segments": [
+     [
+      "10.mp4",
+      83.3,
+      97.8
+     ]
+    ],
+    "desc": "Hook E10: ca sĩ ngất"
+   }
+  },
+  {
+   "name": "GD_V22_E5-9",
+   "type": "C",
+   "body": "B1",
+   "hook": {
+    "ai_len": 10,
+    "desc": "AI hook: giường y tế",
+    "hookId": "h1"
+   }
+  }
+ ]
+}
