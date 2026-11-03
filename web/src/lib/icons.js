@@ -14,6 +14,7 @@ import {
   Clapperboard,
   Copy,
   Ellipsis,
+  Eraser,
   ExternalLink,
   FileText,
   FolderOpen,
@@ -30,12 +31,16 @@ import {
   PanelLeft,
   Pencil,
   PanelRight,
+  Pause,
+  Play,
   Plus,
   RefreshCw,
+  RotateCcw,
   Search,
   Settings,
   SlidersHorizontal,
   Sparkles,
+  Square,
   SquarePlus,
   Sun,
   Trash2,
@@ -45,9 +50,9 @@ import {
 
 const ICONS = {
   ArrowDown, ArrowUp, ArrowUpDown, ChartColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck,
-  Clapperboard, Copy, Ellipsis, ExternalLink, FileText, FolderOpen, FolderSearch, GitBranch, ImageOff, Info, Library,
-  ListOrdered, LoaderCircle, Minus, Monitor, Moon, PanelLeft, PanelRight, Pencil, Plus, RefreshCw, Search, Settings,
-  SlidersHorizontal, Sparkles, SquarePlus, Sun, Trash2, TriangleAlert, X,
+  Clapperboard, Copy, Ellipsis, Eraser, ExternalLink, FileText, FolderOpen, FolderSearch, GitBranch, ImageOff, Info, Library,
+  ListOrdered, LoaderCircle, Minus, Monitor, Moon, PanelLeft, PanelRight, Pause, Pencil, Play, Plus, RefreshCw, RotateCcw, Search,
+  Settings, SlidersHorizontal, Sparkles, Square, SquarePlus, Sun, Trash2, TriangleAlert, X,
 };
 
 export function icon(name, { size = 16 } = {}) {

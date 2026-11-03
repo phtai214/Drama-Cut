@@ -49,6 +49,8 @@ export function createSeriesState({ api, events }) {
     folders: ({ refresh = false } = {}) => api(`/series/folders${refresh ? '?refresh=1' : ''}`).then((r) => r.folders),
     // Mở folder phim trong Finder (server chỉ nhận folder đã có trong Thư viện)
     reveal: (videoDir) => api('/series/reveal', { method: 'POST', body: { videoDir } }),
+    // Xóa kết quả đo + contact sheet (server chặn khi phim đang có job chạy)
+    clearCache: (id) => api(`/series/${encodeURIComponent(id)}/clear-cache`, { method: 'POST' }).then((r) => { load(); return r; }),
     // Tải lại ngay, không đợi SSE (mất kết nối thì danh sách vẫn đúng)
     remove: (videoDir) => api('/series/remove', { method: 'POST', body: { videoDir } }).then((r) => { load(); return r; }),
     // Hộp thoại chọn folder của macOS; bấm Hủy → null

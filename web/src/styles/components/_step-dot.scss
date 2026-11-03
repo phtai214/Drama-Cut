@@ -1,0 +1,76 @@
+// Chấm tiến độ một bước của Hàng đợi. Màu chỉ cho trạng thái; đang chạy có vòng quay + % mono bên cạnh.
+.step-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+}
+
+.step-dot__mark {
+  position: relative;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid color-mix(in srgb, var(--text-2) 55%, transparent);
+  border-radius: 50%;
+}
+
+.step-dot__pct {
+  font-size: var(--fs-12);
+  color: var(--accent);
+}
+
+.step-dot.is-running .step-dot__mark {
+  border-color: color-mix(in srgb, var(--accent) 25%, transparent);
+  border-top-color: var(--accent);
+  animation: step-spin 0.9s linear infinite;
+}
+
+.step-dot.is-done .step-dot__mark {
+  border-color: var(--ok);
+  background: var(--ok);
+}
+
+// Lấy từ cache: cùng màu xong nhưng chỉ viền, nhìn ra không tốn công lần này
+.step-dot.is-cached .step-dot__mark {
+  border-color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 25%, transparent);
+}
+
+.step-dot.is-error .step-dot__mark {
+  border-color: var(--err);
+  background: var(--err);
+}
+
+// Không cần (tập chỉ đọc chữ): gạch ngang mảnh
+.step-dot.is-na .step-dot__mark {
+  width: 10px;
+  height: 0;
+  border: 0;
+  border-top: 1.5px solid var(--line);
+  border-radius: 0;
+}
+
+// Chưa bật (Claude): vòng nét đứt
+.step-dot.is-waiting .step-dot__mark {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--text-2) 40%, transparent);
+}
+
+@keyframes step-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-dot.is-running .step-dot__mark {
+    border-color: var(--accent);
+    animation: none;
+  }
+}
+
+:root[data-motion='reduce'] .step-dot.is-running .step-dot__mark {
+  border-color: var(--accent);
+  animation: none;
+}

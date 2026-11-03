@@ -1,0 +1,730 @@
+[
+  {
+    "t": "2026-11-03T07:00:38.989Z",
+    "ep": null,
+    "step": null,
+    "code": "queued",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:38.990Z",
+    "ep": "E1",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.127Z",
+    "ep": "E1",
+    "step": "speech",
+    "code": "done",
+    "note": "36 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.128Z",
+    "ep": "E2",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.129Z",
+    "ep": "E2",
+    "step": "speech",
+    "code": "done",
+    "note": "6 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.133Z",
+    "ep": "E2.1",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.134Z",
+    "ep": "E2.1",
+    "step": "speech",
+    "code": "done",
+    "note": "38 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.137Z",
+    "ep": "E2.2",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.139Z",
+    "ep": "E2.2",
+    "step": "speech",
+    "code": "done",
+    "note": "2 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.140Z",
+    "ep": "E3",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.141Z",
+    "ep": "E3",
+    "step": "speech",
+    "code": "done",
+    "note": "39 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.142Z",
+    "ep": "E4",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.142Z",
+    "ep": "E4",
+    "step": "speech",
+    "code": "done",
+    "note": "21 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.143Z",
+    "ep": "E5",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.144Z",
+    "ep": "E5",
+    "step": "speech",
+    "code": "done",
+    "note": "18 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.144Z",
+    "ep": "E6",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.145Z",
+    "ep": "E6",
+    "step": "speech",
+    "code": "done",
+    "note": "30 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.146Z",
+    "ep": "E7",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.146Z",
+    "ep": "E7",
+    "step": "speech",
+    "code": "done",
+    "note": "18 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.147Z",
+    "ep": "E8",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.151Z",
+    "ep": "E8",
+    "step": "speech",
+    "code": "done",
+    "note": "24 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.152Z",
+    "ep": "E9",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.152Z",
+    "ep": "E9",
+    "step": "speech",
+    "code": "done",
+    "note": "29 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.154Z",
+    "ep": "E10",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.154Z",
+    "ep": "E10",
+    "step": "speech",
+    "code": "done",
+    "note": "44 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.155Z",
+    "ep": "E11",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.156Z",
+    "ep": "E11",
+    "step": "speech",
+    "code": "done",
+    "note": "16 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.156Z",
+    "ep": "E12",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.157Z",
+    "ep": "E12",
+    "step": "speech",
+    "code": "done",
+    "note": "33 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.157Z",
+    "ep": "E13",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.158Z",
+    "ep": "E13",
+    "step": "speech",
+    "code": "done",
+    "note": "28 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.159Z",
+    "ep": "E14",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.160Z",
+    "ep": "E14",
+    "step": "speech",
+    "code": "done",
+    "note": "23 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.161Z",
+    "ep": "E15",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.162Z",
+    "ep": "E15",
+    "step": "speech",
+    "code": "done",
+    "note": "16 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.162Z",
+    "ep": "E16",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.163Z",
+    "ep": "E16",
+    "step": "speech",
+    "code": "done",
+    "note": "16 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.163Z",
+    "ep": "E17",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.164Z",
+    "ep": "E17",
+    "step": "speech",
+    "code": "done",
+    "note": "29 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.165Z",
+    "ep": "E18",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.165Z",
+    "ep": "E18",
+    "step": "speech",
+    "code": "done",
+    "note": "41 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.166Z",
+    "ep": "E19",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.167Z",
+    "ep": "E19",
+    "step": "speech",
+    "code": "done",
+    "note": "19 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.168Z",
+    "ep": "E20",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.170Z",
+    "ep": "E20",
+    "step": "speech",
+    "code": "done",
+    "note": "20 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.171Z",
+    "ep": "E21",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.172Z",
+    "ep": "E21",
+    "step": "speech",
+    "code": "done",
+    "note": "14 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.173Z",
+    "ep": "E22",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.175Z",
+    "ep": "E22",
+    "step": "speech",
+    "code": "done",
+    "note": "14 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.176Z",
+    "ep": "E23",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.177Z",
+    "ep": "E23",
+    "step": "speech",
+    "code": "done",
+    "note": "13 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.177Z",
+    "ep": "E24",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.178Z",
+    "ep": "E24",
+    "step": "speech",
+    "code": "done",
+    "note": "20 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.179Z",
+    "ep": "E25",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.179Z",
+    "ep": "E25",
+    "step": "speech",
+    "code": "done",
+    "note": "19 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.180Z",
+    "ep": "E26",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.181Z",
+    "ep": "E26",
+    "step": "speech",
+    "code": "done",
+    "note": "18 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.182Z",
+    "ep": "E27",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.184Z",
+    "ep": "E27",
+    "step": "speech",
+    "code": "done",
+    "note": "37 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.185Z",
+    "ep": "E28",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.186Z",
+    "ep": "E28",
+    "step": "speech",
+    "code": "done",
+    "note": "12 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.186Z",
+    "ep": "E29",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.187Z",
+    "ep": "E29",
+    "step": "speech",
+    "code": "done",
+    "note": "8 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.188Z",
+    "ep": "E30",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.188Z",
+    "ep": "E30",
+    "step": "speech",
+    "code": "done",
+    "note": "17 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.189Z",
+    "ep": "E31",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.189Z",
+    "ep": "E31",
+    "step": "speech",
+    "code": "done",
+    "note": "21 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.190Z",
+    "ep": "E32",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.190Z",
+    "ep": "E32",
+    "step": "speech",
+    "code": "done",
+    "note": "24 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.191Z",
+    "ep": "E33",
+    "step": "speech",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:41.192Z",
+    "ep": "E33",
+    "step": "speech",
+    "code": "done",
+    "note": "32 cues · srt"
+  },
+  {
+    "t": "2026-11-03T07:00:41.192Z",
+    "ep": "E1",
+    "step": "measure",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:00:49.400Z",
+    "ep": "E1",
+    "step": "measure",
+    "code": "done",
+    "note": "37 shots · in 0s · out 86.378s"
+  },
+  {
+    "t": "2026-11-03T07:00:49.401Z",
+    "ep": "E1",
+    "step": "frame",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:01:04.537Z",
+    "ep": "E1",
+    "step": "frame",
+    "code": "done",
+    "note": "2 sheets · thumb @57s · 1 hook sheets"
+  },
+  {
+    "t": "2026-11-03T07:01:04.538Z",
+    "ep": "E2",
+    "step": "measure",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:01:07.001Z",
+    "ep": "E2",
+    "step": "measure",
+    "code": "done",
+    "note": "4 shots · in 0s · out 18.81s"
+  },
+  {
+    "t": "2026-11-03T07:01:07.002Z",
+    "ep": "E2",
+    "step": "frame",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:01:10.621Z",
+    "ep": "E2",
+    "step": "frame",
+    "code": "done",
+    "note": "1 sheets · thumb @9s · 1 hook sheets"
+  },
+  {
+    "t": "2026-11-03T07:01:10.623Z",
+    "ep": "E2.1",
+    "step": "measure",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:01:18.995Z",
+    "ep": "E2.1",
+    "step": "measure",
+    "code": "done",
+    "note": "41 shots · in 0s · out 90.924s"
+  },
+  {
+    "t": "2026-11-03T07:01:18.996Z",
+    "ep": "E2.1",
+    "step": "frame",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:01:34.895Z",
+    "ep": "E2.1",
+    "step": "frame",
+    "code": "done",
+    "note": "2 sheets · thumb @61s · 1 hook sheets"
+  },
+  {
+    "t": "2026-11-03T07:01:34.896Z",
+    "ep": "E2.2",
+    "step": "measure",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:01:38.037Z",
+    "ep": "E2.2",
+    "step": "measure",
+    "code": "done",
+    "note": "8 shots · in 0s · out 23.607s"
+  },
+  {
+    "t": "2026-11-03T07:01:38.038Z",
+    "ep": "E2.2",
+    "step": "frame",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:01:42.820Z",
+    "ep": "E2.2",
+    "step": "frame",
+    "code": "done",
+    "note": "1 sheets · thumb @14s · 1 hook sheets"
+  },
+  {
+    "t": "2026-11-03T07:01:42.821Z",
+    "ep": "E3",
+    "step": "measure",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:01:54.715Z",
+    "ep": "E3",
+    "step": "measure",
+    "code": "done",
+    "note": "57 shots · in 0s · out 130.839s"
+  },
+  {
+    "t": "2026-11-03T07:01:54.717Z",
+    "ep": "E3",
+    "step": "frame",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:02:18.276Z",
+    "ep": "E3",
+    "step": "frame",
+    "code": "done",
+    "note": "2 sheets · thumb @63s · 1 hook sheets"
+  },
+  {
+    "t": "2026-11-03T07:02:18.277Z",
+    "ep": "E4",
+    "step": "measure",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:02:25.985Z",
+    "ep": "E4",
+    "step": "measure",
+    "code": "done",
+    "note": "32 shots · in 0s · out 73.323s"
+  },
+  {
+    "t": "2026-11-03T07:02:25.986Z",
+    "ep": "E4",
+    "step": "frame",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:02:39.793Z",
+    "ep": "E4",
+    "step": "frame",
+    "code": "done",
+    "note": "2 sheets · thumb @23s · 1 hook sheets"
+  },
+  {
+    "t": "2026-11-03T07:02:39.794Z",
+    "ep": "E20",
+    "step": "measure",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:02:50.798Z",
+    "ep": "E20",
+    "step": "measure",
+    "code": "done",
+    "note": "45 shots · in 0s · out 91.042s"
+  },
+  {
+    "t": "2026-11-03T07:02:50.800Z",
+    "ep": "E20",
+    "step": "frame",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:03:07.575Z",
+    "ep": "E20",
+    "step": "frame",
+    "code": "done",
+    "note": "2 sheets · thumb @35s · 1 hook sheets"
+  },
+  {
+    "t": "2026-11-03T07:03:07.575Z",
+    "ep": "E21",
+    "step": "measure",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:03:16.066Z",
+    "ep": "E21",
+    "step": "measure",
+    "code": "done",
+    "note": "34 shots · in 0s · out 75.333s"
+  },
+  {
+    "t": "2026-11-03T07:03:16.066Z",
+    "ep": "E21",
+    "step": "frame",
+    "code": "start",
+    "note": null
+  },
+  {
+    "t": "2026-11-03T07:03:31.698Z",
+    "ep": "E21",
+    "step": "frame",
+    "code": "done",
+    "note": "2 sheets · thumb @31s · 1 hook sheets"
+  },
+  {
+    "t": "2026-11-03T07:03:31.699Z",
+    "ep": null,
+    "step": null,
+    "code": "finished",
+    "note": "analyzed"
+  }
+]

@@ -74,6 +74,8 @@
 }
 
 .top__dot {
+  position: relative;
+  display: inline-block;
   width: 20px;
   height: 20px;
   border-radius: 50%;
@@ -85,6 +87,41 @@
     border-radius: 50%;
     background: color-mix(in srgb, var(--text-2) 50%, transparent);
   }
+
+  &:hover {
+    background: var(--surface-2);
+  }
+
+  // Job đang chạy: chấm xanh + vòng lan nhẹ; lỗi: đỏ; tạm dừng: vàng
+  &[data-state='running']::before {
+    background: var(--accent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
+    animation: dot-ping 1.8s var(--ease-out) infinite;
+  }
+
+  &[data-state='error']::before {
+    background: var(--err);
+  }
+
+  &[data-state='paused']::before {
+    background: var(--warn);
+  }
+}
+
+@keyframes dot-ping {
+  to {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top__dot[data-state='running']::before {
+    animation: none;
+  }
+}
+
+:root[data-motion='reduce'] .top__dot[data-state='running']::before {
+  animation: none;
 }
 
 .top__claude {

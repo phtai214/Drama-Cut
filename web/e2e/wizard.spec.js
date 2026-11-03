@@ -63,7 +63,7 @@ test('đi hết 4 bước và tạo job', async ({ page }) => {
   await expect(page.locator('.review-warns')).toContainText('Interpret Footage');
   await expect(page.locator('.review-estimate')).toContainText('phút');
   await next(page).click();
-  await expect(page).toHaveURL(/#\/queue$/);
+  await expect(page).toHaveURL(/#\/queue\/2026-11-03_GD_b04$/);
   expect(jobPosts).toHaveLength(1);
   expect(jobPosts[0]).toMatchObject({ seriesId: 'gd', mode: 'full', count: 6, ratio: { A: 2, B: 2, C: 2 }, bodyRange: ['E1', 'E16'], hookRange: ['E20', 'E24'], sub: { maxChars: 24, singleLine: true } });
   expect(jobPosts[0].step).toBeUndefined();
@@ -97,6 +97,6 @@ test('chỉ xuất hook: không có body, không có loại C, thư mục Hooks'
   await next(page).click();
   await expect(page.locator('.review-out')).toContainText('GD_Hooks01');
   await next(page).click();
-  await expect(page).toHaveURL(/#\/queue$/);
+  await expect(page).toHaveURL(/#\/queue\/2026-11-03_GD_h01$/);
   expect(jobPosts[0]).toMatchObject({ mode: 'hooks', count: 4, ratio: { A: 3, B: 1, C: 0 }, bodies: [] });
 });

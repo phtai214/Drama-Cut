@@ -26,6 +26,7 @@ function rowMenu(row, actions) {
   const items = [];
   if (row.state === 'ready') items.push({ labelKey: 'library.menu.mapping', icon: 'Pencil', onSelect: () => actions.open(row) });
   if (row.state !== 'quota') items.push({ labelKey: 'library.rescan', icon: 'RefreshCw', onSelect: () => actions.rescan(row) });
+  if (row.state === 'ready' && row.cached > 0) items.push({ labelKey: 'library.menu.clearCache', icon: 'Eraser', onSelect: () => actions.clearCache(row) });
   if (row.quota != null) items.push({ separator: true }, { labelKey: 'library.menu.removeQuota', icon: 'X', onSelect: () => actions.removeQuota(row) });
   if (row.state !== 'quota') items.push({ labelKey: 'library.removeFromLibrary', icon: 'Trash2', tone: 'danger', onSelect: () => actions.remove(row) });
   return dropdownMenu({ tooltipKey: 'library.menu.more', items });

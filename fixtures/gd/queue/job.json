@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "jobId": "2026-11-03_GD_b01",
+  "createdAt": "2026-11-03T07:00:38.985Z",
+  "seriesId": "mgd",
+  "seriesDir": "/Users/trace/Downloads/4. 🟢[실사]Mistaken for a Gold Digger/Video(영상)",
+  "cacheDir": "/Users/trace/Downloads/4. 🟢[실사]Mistaken for a Gold Digger/Video(영상)/.dramacut",
+  "outDir": "/Users/trace/Downloads/claude_output/GD_Batch01",
+  "show": "GD",
+  "batch": "Batch01",
+  "nextV": 1,
+  "seqFps": [
+    24,
+    1
+  ],
+  "request": {
+    "mode": "full",
+    "count": 4,
+    "ratio": {
+      "A": 2,
+      "B": 1,
+      "C": 1
+    },
+    "bodies": [
+      {
+        "name": "B1",
+        "min": 225,
+        "max": 255,
+        "outputs": 4
+      }
+    ],
+    "bodyRange": [
+      "E1",
+      "E4"
+    ],
+    "hookRange": [
+      "E20",
+      "E21"
+    ],
+    "aiHookLen": 10,
+    "timer": true,
+    "sub": {
+      "maxChars": 32,
+      "singleLine": false
+    },
+    "intensityMax": "hot",
+    "formats": [
+      "xml",
+      "srt"
+    ],
+    "notes": ""
+  },
+  "episodesToRead": [
+    "E1",
+    "E2",
+    "E2.1",
+    "E2.2",
+    "E3",
+    "E4",
+    "E5",
+    "E6",
+    "E7",
+    "E8",
+    "E9",
+    "E10",
+    "E11",
+    "E12",
+    "E13",
+    "E14",
+    "E15",
+    "E16",
+    "E17",
+    "E18",
+    "E19",
+    "E20",
+    "E21",
+    "E22",
+    "E23",
+    "E24",
+    "E25",
+    "E26",
+    "E27",
+    "E28",
+    "E29",
+    "E30",
+    "E31",
+    "E32",
+    "E33"
+  ],
+  "episodesToView": [
+    "E1",
+    "E2",
+    "E2.1",
+    "E2.2",
+    "E3",
+    "E4",
+    "E20",
+    "E21"
+  ],
+  "hookScan": {
+    "episodes": [
+      "E1",
+      "E2",
+      "E2.1",
+      "E2.2",
+      "E3",
+      "E4",
+      "E20",
+      "E21"
+    ],
+    "sheet": {
+      "fps": 0.5,
+      "w": 108,
+      "h": 192,
+      "tile": [
+        10,
+        8
+      ]
+    }
+  }
+}

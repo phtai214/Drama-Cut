@@ -8,6 +8,7 @@
   --sp-6: 32px;
   --sp-7: 48px;
   --row-h: 52px;
+  --row-h-dense: 40px; // bảng nhiều hàng (tiến độ từng tập)
   --control-h: 32px;
   --control-h-sm: 28px;
   --sidebar-w: 224px;
@@ -18,4 +19,5 @@
 
 :root[data-density='compact'] {
   --row-h: 40px;
+  --row-h-dense: 32px;
 }

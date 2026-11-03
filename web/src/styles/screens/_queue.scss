@@ -1,0 +1,344 @@
+// S3 · Hàng đợi: bảng job (cao tối đa ~4 hàng, cuộn trong) → chi tiết job: tiêu đề + nút, thanh tổng có dải sáng,
+// bảng tập với 4 cột chấm thẳng hàng, log terminal thu gọn.
+.q-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+.ql-wrap {
+  max-height: 268px;
+  overflow: auto;
+  container-type: inline-size;
+  border-bottom: 1px solid var(--line);
+}
+
+.ql-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ql-name__title {
+  overflow: hidden;
+  font-weight: var(--fw-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ql-name__sub {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.ql-progress {
+  min-width: 140px;
+}
+
+.ql-eta {
+  font-size: var(--fs-13);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+@container (width < 640px) {
+  .ql-table .is-opt {
+    display: none;
+  }
+}
+
+// Chi tiết job
+.qd {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.qd__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.qd__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.qd__title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  min-width: 0;
+  font-size: var(--fs-20);
+
+  > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.qd__batch {
+  font-size: var(--fs-14);
+  font-weight: var(--fw-medium);
+  color: var(--text-2);
+}
+
+.qd__actions {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.qd__progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.qd__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  font-size: var(--fs-13);
+  color: var(--text-2);
+}
+
+.qd__errs {
+  color: var(--err);
+}
+
+// Thanh tổng: dày hơn progress thường, dải sáng chạy qua khi đang chạy (docs/03 Motion)
+.qbar {
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+}
+
+.qbar__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width var(--d-slow) var(--ease-out);
+}
+
+.qbar.is-running::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 45%) 50%, transparent 100%) 0 0 / 40% 100% no-repeat;
+  animation: qbar-sheen 1.8s var(--ease-out) infinite;
+}
+
+@keyframes qbar-sheen {
+  from {
+    background-position: -40% 0;
+  }
+
+  to {
+    background-position: 140% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qbar.is-running::after {
+    animation: none;
+  }
+}
+
+:root[data-motion='reduce'] .qbar.is-running::after {
+  animation: none;
+}
+
+.qd__table-wrap {
+  // Phim 35 tập: bảng cuộn trong khung (header dính) để thanh tổng và log luôn trong tầm nhìn
+  max-height: min(480px, 52vh);
+  overflow: auto;
+  container-type: inline-size;
+  border-bottom: 1px solid var(--line);
+}
+
+// Bảng tập dày đặc: hàng thấp hơn bảng thường một bậc
+.qd__table td {
+  height: var(--row-h-dense);
+  padding-block: var(--sp-1);
+}
+
+// 4 cột chấm cùng bề rộng để thẳng hàng giữa các tập; màn rộng giãn ra cho khỏi dồn một góc
+.qd__table .qd__step {
+  width: 92px;
+}
+
+@container (width >= 1100px) {
+  .qd__table .qd__step {
+    width: 136px;
+  }
+}
+
+.qd__ep {
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: baseline;
+  gap: var(--sp-2);
+}
+
+.qd__tag {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.qd__time {
+  color: var(--text-2);
+}
+
+@container (width < 560px) {
+  .qd__table .is-opt {
+    display: none;
+  }
+
+  .qd__table .qd__step {
+    width: auto;
+  }
+
+  .step-dot__pct {
+    display: none;
+  }
+}
+
+// Log kiểu terminal: nền đặc, mono 12px, mỗi dòng một lưới cột cố định
+.qlog {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.qlog__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 40px;
+  padding: 0 var(--sp-2) 0 var(--sp-3);
+
+  h3 {
+    font-size: var(--fs-13);
+    font-weight: var(--fw-medium);
+  }
+
+  .is-open & {
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+.qlog__spacer {
+  flex: 1;
+}
+
+.qlog__filter {
+  height: 22px;
+  padding: 0 var(--sp-2);
+  border: 0;
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  font-size: var(--fs-12);
+  color: var(--text);
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface-2));
+  }
+}
+
+.qlog__body {
+  max-height: 240px;
+  overflow: auto;
+  padding: var(--sp-2) 0;
+}
+
+.qlog__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  line-height: 1.6;
+}
+
+.qlog__line {
+  display: grid;
+  grid-template-columns: 64px 44px 64px auto minmax(0, 1fr);
+  gap: var(--sp-2);
+  padding: 0 var(--sp-3);
+
+  &.is-muted {
+    color: var(--text-2);
+  }
+
+  &.is-err {
+    color: var(--err);
+  }
+
+  &.is-ok {
+    color: var(--ok);
+  }
+}
+
+.qlog__time,
+.qlog__ep,
+.qlog__step {
+  color: var(--text-2);
+}
+
+.qlog__note {
+  overflow: hidden;
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  .is-err & {
+    color: inherit;
+    white-space: normal;
+  }
+}
+
+// Inspector của job
+.qi__list {
+  margin: 0;
+}
+
+.qi__row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--sp-2);
+  align-items: baseline;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-13);
+
+  dt {
+    color: var(--text-2);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.qi__err {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow-wrap: anywhere;
+}
+
+.item.is-err .item__media {
+  color: var(--err);
+}

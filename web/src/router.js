@@ -1,6 +1,6 @@
-// Hash router: #/library #/wizard #/wizard/:id #/queue #/studio/:id #/hooks #/reports #/settings (+ #/dev/components)
+// Hash router: #/library #/wizard #/wizard/:id #/queue #/queue/:jobId #/studio/:id #/hooks #/reports #/settings (+ #/dev/components)
 export const SCREENS = ['library', 'wizard', 'queue', 'studio', 'hooks', 'reports', 'settings'];
-const WITH_ID = ['studio', 'wizard'];
+const WITH_ID = ['studio', 'wizard', 'queue'];
 export const DEFAULT_ROUTE = { name: 'library', params: {} };
 
 export function parseHash(hash) {
@@ -8,7 +8,7 @@ export function parseHash(hash) {
   const [first, second] = parts;
   if (!first) return DEFAULT_ROUTE;
   if (first === 'dev' && second === 'components') return { name: 'dev-components', params: {} };
-  // studio và wizard nhận thêm một id: #/studio/GD_Batch03, #/wizard/gd
+  // studio, wizard, queue nhận thêm một id: #/studio/GD_Batch03, #/wizard/gd, #/queue/2026-11-03_GD_b04
   if (WITH_ID.includes(first) && parts.length <= 2) return { name: first, params: second ? { id: second } : {} };
   if (SCREENS.includes(first) && parts.length === 1) return { name: first, params: {} };
   return { name: 'not-found', params: { path: parts.join('/') } };
