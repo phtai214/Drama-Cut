@@ -9,7 +9,7 @@
 | F04 Quét series + Thư viện | ✅ xong, đã merge vào main 03/11/2026 | Giao diện thêm mẫu shadcn (bản JS thuần, user yêu cầu 02/11/2026); hộp thoại Thêm series + Cài đặt gọn (03/11/2026). Xem chi tiết bên dưới. |
 | F05 Wizard + job.json | ✅ xong, đã merge vào main 03/11/2026 | Kèm các việc của Quyết định 03/11/2026 (realtime, luật hook, chỉ xuất hook). Xem chi tiết bên dưới. |
 | F06 Pipeline phân tích + Hàng đợi | ✅ xong, đã merge vào main 03/11/2026 | Xem chi tiết bên dưới. |
-| F07 Claude runner (JOB mode) | ✅ xong trên nhánh `feat/F07`, chờ duyệt merge | Chạy thật Gold Digger: plan đạt lần đầu. Xem chi tiết bên dưới. |
+| F07 Claude runner (JOB mode) | ✅ xong, đã merge vào main 03/11/2026 | Chạy thật Gold Digger: plan đạt lần đầu. Xem chi tiết bên dưới. |
 | F08 Studio xem | ⬜ | |
 | F09 Studio chỉnh + QA + Xuất | ⬜ | |
 | F10 Hook Lab | ⬜ | |
