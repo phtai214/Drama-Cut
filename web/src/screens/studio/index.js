@@ -87,6 +87,7 @@ export function renderStudio(ctx, { id } = {}) {
     const deck = createDeck({
       data, jobId: model.job.jobId, fps: fpsOf(model.plan.fps), episodes: model.episodes, compact,
       onSelect: (t, seg, i) => showInspector(t, seg, i),
+      onSeekAll: compact ? (sec, { scrub, from }) => decks.forEach((d) => d !== from && (scrub ? d.player.scrub(sec) : d.player.seek(sec))) : null,
       // Câu thoại đang phát hiện to bên cạnh player để soát sub nhanh
       onTime: compact ? null : (sec) => { if (liveCue) liveCue.textContent = cueAt(tl, sec)?.t.replace(/\n/g, ' ') ?? ''; },
     });

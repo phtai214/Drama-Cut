@@ -10,8 +10,8 @@
 | F05 Wizard + job.json | ✅ xong, đã merge vào main 03/11/2026 | Kèm các việc của Quyết định 03/11/2026 (realtime, luật hook, chỉ xuất hook). Xem chi tiết bên dưới. |
 | F06 Pipeline phân tích + Hàng đợi | ✅ xong, đã merge vào main 03/11/2026 | Xem chi tiết bên dưới. |
 | F07 Claude runner (JOB mode) | ✅ xong, đã merge vào main 03/11/2026 | Chạy thật Gold Digger: plan đạt lần đầu. Xem chi tiết bên dưới. |
-| F08 Studio xem | ✅ xong trên nhánh `feat/F08`, chờ duyệt merge | Nghiệm thu thật Gold Digger + JEM. Xem chi tiết bên dưới. |
-| F09 Studio chỉnh + QA + Xuất | ⬜ | |
+| F08 Studio xem | ✅ xong trên nhánh `feat/F08` (kèm chỉnh màu, thanh cuộn, kéo tua), chờ duyệt merge | Nghiệm thu thật Gold Digger + JEM. Xem chi tiết bên dưới. |
+| F09 Studio chỉnh + QA + Xuất | ⬜ | Có yêu cầu bổ sung của Trace trong spec F09 (mục "Bổ sung"). |
 | F10 Hook Lab | ⬜ | |
 | F11 Báo cáo + đặt tên + quét ngược | ⬜ | |
 | F12 Hoàn thiện + đóng gói | ⬜ | |
@@ -162,6 +162,8 @@
 - **Web** (`screens/studio/`): `studio-model.js` (TC như builder, màu tập, đoạn/câu tại t, giây nguồn, điểm cắt, zoom quanh chuột, ô contact sheet, lý do), `timeline-draw.js` + `timeline-view.js` (canvas DPR, chỉ vẽ phần thấy, rAF khi đổi, vẽ dần 600ms, đọc lại token khi đổi theme), `timeline-hover.js`, `player.js` (J lùi bằng tua theo rAF vì Chrome không phát lùi), `deck.js` (player + timeline, tự xin render), `studio-inspector.js`, `studio-keys.js`, `studio-data.js`, `index.js`. `ctx.events` thêm cho màn. Icon thêm SkipBack/SkipForward/ZoomIn/ZoomOut/Columns2/MoveHorizontal.
 - ffmpeg-full 9.0.2 đã cài trên máy Trace (keg-only, không thay `ffmpeg` của pipeline). README + SETUP-GUIDE thêm dòng cài.
 
+- **Chỉnh sau góp ý Trace (03/11/2026)**: thanh cuộn chung cả app mảnh, bo, theo theme (`base/_scrollbar.scss`, token `--scroll-thumb`); bảng màu tập mới = 10 màu nhãn kiểu Premiere đủ sắc (không xanh dương/magenta/màu trạng thái, có `--ep-inkN` cho chữ), hook là màu rực nhất: A `--hook-a` xanh điện, B `--hook-b` magenta, C sọc đậm `--hatch-ink`; áp cho timeline, vòng A:B:C + bảng body ở Tạo output, ô A/B/C, thước tập Thư viện, khoảng hook ở Wizard (docs/03 đã sửa). **Kéo tua**: nhấn trên thước là tua ngay, kéo > 4px trên track là tua (bấm không kéo vẫn chọn đoạn), một seek một lúc; so sánh B1 | B2 tua một bên thì bên kia theo.
+
 ## F08 · cách kiểm tra
 - `npm test` (375): thêm `builder-timeline.test.js` (mọi golden plan: câu sub = SRT builder từng byte, rec IN/OUT = EDL), `preview.test.js` (lệnh ffmpeg, đỉnh sóng âm, results/clipPath, ảnh frame, render thật trong folder có emoji/chữ Hàn/dấu nháy: 540×960, số frame = len×24, cache, SSE), `web/test/studio-model.test.js`.
 - `npm run e2e` (431): `studio.spec.js` (click đoạn → player tua đúng, ↑/↓, đổi timeline, đang render, thiếu libass, so sánh, không id, job lạ) + ảnh `studio-{1280,1440,1920}-{light,dark}-{vi,ko,en}`, `studio-{seg,compare,render}-{1280,1440}-{light,dark}-vi`. Dữ liệu: plan Gold Digger Batch03 thật, sheet/sóng âm/preview cắt từ lần chạy thật (`fixtures/gd/studio/`, 684 KB).
@@ -173,7 +175,8 @@
 - **F08**: preview chạy riêng hàng đợi phân tích (đề xuất trong kế hoạch F08, Trace duyệt 03/11/2026), có thể cùng lúc với một bước ffmpeg nặng của hàng đợi. Nếu máy nóng thì cho preview chờ bước nặng.
 - **F08**: thẻ rê chuột dùng ô contact sheet 1 fps (lệch tối đa 1s so với frame thật); ảnh frame IN/OUT trong Inspector là frame thật.
 - **F08**: Cài đặt › Công cụ chưa hiện ffmpeg-full (libass); Studio tự báo lệnh cài khi thiếu. F12 có thể thêm dòng này vào màn Cài đặt.
-- **F08**: so sánh B1 | B2 chưa đồng bộ playhead hai bên khi tua (chỉ "Phát cả hai" + phím áp cho cả hai).
+- **F09 (Trace yêu cầu 03/11/2026)**: chỉnh timeline (kéo mép bám shot, thêm cut `B`/⌘K, xóa/thêm đoạn, đổi hook, undo/redo) + nút Xuất XML + SRT khớp trong Studio. Ghi đủ trong `docs/features/F09-*.md` mục "Bổ sung".
+- e2e `settings-missing-1440-*` (screenshots.spec) thỉnh thoảng lỗi khi chạy cả bộ song song, chạy riêng thì qua; có cả trên main (trước F08).
 - **F11**: số creative đã làm trong chỉ tiêu (sidebar đang hiện `–/4`, Thư viện hiện `0/4`); cột Batch ở Thư viện bỏ tới khi có batch (F05+), Inspector đã có mục Batch.
 - **F09**: nút Xuất trong Studio hiện cùng dòng "Xuất vào … [Đổi]" như Wizard bước 4. Validator/wizard dùng `branch` trong series.json để loại tập nhánh khỏi body.
 - Id phim lấy từ mã lúc quét đầu và không đổi khi sửa mã (URL ổn định): Gold Digger thật có id `mgd`.

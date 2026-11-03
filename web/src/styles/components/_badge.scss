@@ -59,7 +59,7 @@
 }
 
 .hook-badge--A {
-  background: var(--accent);
+  background: var(--hook-a);
 }
 
 .hook-badge--B {
@@ -67,9 +67,10 @@
 }
 
 .hook-badge--C {
-  border: 1px solid var(--line);
-  background: repeating-linear-gradient(135deg, var(--line) 0 3px, var(--surface-2) 3px 6px);
-  color: var(--text-2);
+  border: 1px solid var(--hatch-ink);
+  background: repeating-linear-gradient(135deg, var(--hatch-ink) 0 2px, var(--surface-2) 2px 5px);
+  color: var(--text);
+  text-shadow: 0 0 2px var(--surface), 0 0 2px var(--surface);
 }
 
 // Tag trung tính (Original / Supplied): chỉ viền

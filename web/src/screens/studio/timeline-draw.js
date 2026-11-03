@@ -23,11 +23,12 @@ export function trackLayout() {
 }
 
 // Màu đọc từ token CSS (đổi theme thì đọc lại)
-const TOKENS = ['surface', 'surface-2', 'line', 'text', 'text-2', 'accent', 'hook-b', 'err', 'on-accent'];
+const TOKENS = ['surface', 'surface-2', 'line', 'text', 'text-2', 'accent', 'hook-a', 'hook-b', 'hatch-ink', 'err', 'on-accent'];
 export function readColors(el) {
   const cs = getComputedStyle(el);
   const c = Object.fromEntries(TOKENS.map((k) => [k, cs.getPropertyValue(`--${k}`).trim()]));
   c.ep = Array.from({ length: 10 }, (_, i) => cs.getPropertyValue(`--ep${i}`).trim());
+  c.epInk = Array.from({ length: 10 }, (_, i) => cs.getPropertyValue(`--ep-ink${i}`).trim());
   c.mono = `500 11px ${cs.getPropertyValue('--font-mono').trim() || 'monospace'}`;
   c.sans = `500 12px ${cs.getPropertyValue('--font-ui').trim() || 'sans-serif'}`;
   return c;
@@ -40,9 +41,9 @@ function hatch(ctx, x, y, w, h, colors) {
   ctx.clip();
   ctx.fillStyle = colors['surface-2'];
   ctx.fillRect(x, y, w, h);
-  ctx.strokeStyle = colors.line;
-  ctx.lineWidth = 3;
-  for (let k = x - h; k < x + w; k += 6) {
+  ctx.strokeStyle = colors['hatch-ink'];
+  ctx.lineWidth = 2;
+  for (let k = x - h; k < x + w; k += 5) {
     ctx.beginPath();
     ctx.moveTo(k, y + h);
     ctx.lineTo(k + h, y);
@@ -66,6 +67,20 @@ function label(ctx, text, x, y, w, h, color, font, minW = 18) {
 }
 
 // Khối bo góc; khối hẹp hơn 1px (zoom nhỏ) vẫn vẽ 1px, bo không âm
+// Nhãn trên nền sọc: ô nền đặc nhỏ sau chữ để đọc được ở cả hai theme
+function labelPill(ctx, text, x, y, w, h, C) {
+  if (w < 40 || !text) return;
+  ctx.save();
+  ctx.font = C.sans;
+  const tw = Math.min(ctx.measureText(text).width + 12, w - 8);
+  ctx.fillStyle = C.surface;
+  ctx.beginPath();
+  ctx.roundRect(x + 4, y + 5, tw, h - 10, 4);
+  ctx.fill();
+  ctx.restore();
+  label(ctx, text, x, y, Math.min(w, tw + 4), h, C.text, C.sans);
+}
+
 function block(ctx, x, y, w, h, fill, r = 4) {
   const ww = Math.max(1, w);
   ctx.fillStyle = fill;
@@ -116,7 +131,7 @@ export function drawTimeline(ctx, view) {
   const H = T.hook;
   if (tl.leadIn > 0 && visible(0, tl.leadIn)) {
     hatch(ctx, X(0), H.y, tl.leadIn * zoom, H.h, C);
-    label(ctx, view.aiLabel, X(0), H.y, tl.leadIn * zoom, H.h, C['text-2'], C.sans);
+    labelPill(ctx, view.aiLabel, X(0), H.y, tl.leadIn * zoom, H.h, C);
   }
   tl.segments.forEach((s, i) => {
     if (!visible(s.recIn, s.recOut)) return;
@@ -124,13 +139,14 @@ export function drawTimeline(ctx, view) {
     const w = (s.recOut - s.recIn) * zoom - 1;
     const sel = i === view.selected;
     if (s.part === 'hook') {
-      block(ctx, x, H.y, w, H.h, view.hookType === 'B' ? C['hook-b'] : C.accent);
+      block(ctx, x, H.y, w, H.h, view.hookType === 'B' ? C['hook-b'] : C['hook-a']);
       label(ctx, `${view.hookType} · ${s.label}`, x, H.y, w, H.h, C['on-accent'], C.mono);
     }
     // Body (hook cũng hiện ở đây theo tập để thấy mạch tập liền nhau)
     const B = T.body;
-    block(ctx, x, B.y, w, B.h, C.ep[episodeTone(s.label)]);
-    label(ctx, s.label, x, B.y, w, B.h, C['on-accent'], C.mono);
+    const tone = episodeTone(s.label);
+    block(ctx, x, B.y, w, B.h, C.ep[tone]);
+    label(ctx, s.label, x, B.y, w, B.h, C.epInk[tone], C.mono);
     if (sel) {
       ctx.strokeStyle = C.text;
       ctx.lineWidth = 2;

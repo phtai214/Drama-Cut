@@ -16,8 +16,9 @@ Mục tiêu: chuyên nghiệp, sạch, nhiều chuyển động mượt, giống
 | `--accent` | #2563EB | #3B82F6 | màu nhấn duy nhất |
 | `--accent-press` | #1D4ED8 | #2563EB | |
 | `--ok` / `--warn` / `--err` | #16A34A / #D97706 / #DC2626 | tương tự sáng hơn | chỉ trạng thái |
-| Màu tập (timeline) | 10 sắc độ lạnh đã kiểm tương phản, tập ≥11 lặp vòng | | |
-| Loại hook | A = `--accent`, B = #0EA5E9, C = sọc chéo xám | | |
+| Màu tập (timeline) | 10 màu nhãn kiểu Premiere, đủ sắc, dịu: slate #56657D, sand #E2C98A, plum #8A4C8E, sage #A9C79B, teal #2A8A86, rose #E6A6B6, olive #7A7F3A, lavender #B9AEE0, forest #44774F, caramel #D8B08C; tập liền nhau xen kẽ đậm/nhạt; mỗi màu có `--ep-inkN` (chữ trắng/tối). Không dùng xanh dương/magenta (của hook) và đỏ/xanh lá/cam rực (trạng thái). Tập ≥11 lặp vòng. Trace chốt 03/11/2026 (thay 10 sắc độ lạnh khó phân biệt) | | |
+| Loại hook | Màu tín hiệu rực nhất màn: A = `--hook-a` #2563EB (= accent), B = `--hook-b` #D61F8A magenta (dark #F0449E), C = sọc chéo đậm `--hatch-ink` | | |
+| Thanh cuộn | `--scroll-thumb` / `--scroll-thumb-hover`, `scrollbar-width: thin` cho mọi vùng cuộn (`base/_scrollbar.scss`) | | |
 
 ## Liquid Glass (`_glass.scss`)
 ```scss
@@ -88,7 +89,7 @@ Quyết định áp cho mọi màn:
 - **Top bar** cao 48px: breadcrumb trái, ô tìm ⌘K có viền, chấm trạng thái + "Claude", nút icon 30px (theme, ngôn ngữ, đóng/mở inspector).
 - **Tiêu đề màn** 24px/600 kèm số đếm mono nhỏ bên cạnh; nút lọc là nút viền, một nút chính `--accent` ở cuối hàng.
 - **Inspector** 380px: tiêu đề 20px, mục con là chữ 12px `--text-2` (không viết hoa), danh sách kẻ ngang, nút chính rộng hết panel ở cuối.
-- **Điểm nhấn duy nhất của hướng này: thước thời lượng tập** (mỗi tập rộng theo độ dài thật, tô bằng 10 sắc độ lạnh `--ep0…--ep9`, nhánh phụ gạch chéo xám, mốc cảnh báo là vạch mảnh `--warn` có nhãn). Thước này là tiền thân của timeline Studio (F08), dùng lại cùng bảng màu.
+- **Điểm nhấn duy nhất của hướng này: thước thời lượng tập** (mỗi tập rộng theo độ dài thật, tô bằng 10 màu nhãn `--ep0…--ep9` (đổi 03/11/2026, xem bảng Màu), nhánh phụ gạch chéo xám, mốc cảnh báo là vạch mảnh `--warn` có nhãn). Thước này là tiền thân của timeline Studio (F08), dùng lại cùng bảng màu.
 - Cảnh báo trong danh sách: icon `TriangleAlert` 14px + chữ màu `--warn` căn phải; trạng thái loại bỏ dùng `--text-2`.
-- Loại hook: ô vuông 22px bo 6px, A nền `--accent`, B nền #0EA5E9, C sọc chéo xám.
+- Loại hook: ô vuông 22px bo 6px, A nền `--hook-a`, B nền `--hook-b` (magenta), C sọc chéo đậm.
 - Không dùng thẻ poster lớn, không panel nổi tách mép, không chữ tiêu đề > 24px trong màn làm việc (32px chỉ dành cho màn trống/màn chào).

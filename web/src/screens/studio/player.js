@@ -34,6 +34,7 @@ export function player({ fps, onTime, onCut, compact = false }) {
   let reverse = 0; // tốc độ lùi (J), 0 = không lùi
   let shuttle = 0;
   let lastNow = 0;
+  let pendingScrub = null;
 
   const syncTime = () => {
     time.textContent = recTc(video.currentTime || 0, fps);
@@ -62,7 +63,14 @@ export function player({ fps, onTime, onCut, compact = false }) {
 
   video.addEventListener('play', () => { syncButton(); startLoop(); });
   video.addEventListener('pause', syncButton);
-  video.addEventListener('seeked', syncTime);
+  video.addEventListener('seeked', () => {
+    if (pendingScrub != null) {
+      const next = pendingScrub;
+      pendingScrub = null;
+      video.currentTime = next;
+    }
+    syncTime();
+  });
   video.addEventListener('loadedmetadata', () => { len = video.duration || len; syncTime(); });
 
   const ready = () => Boolean(video.currentSrc) && !overlay.classList.contains('is-on');
@@ -133,6 +141,18 @@ export function player({ fps, onTime, onCut, compact = false }) {
       if (video.currentSrc) video.currentTime = Math.max(0, Math.min(sec, len));
       else onTime?.(sec);
       syncTime();
+    },
+    // Kéo tua: chỉ một lần tua đang chạy, vị trí mới nhất chờ tới lúc tua xong (không dồn hàng trăm seek)
+    scrub(sec) {
+      stopReverse();
+      if (!video.paused) video.pause();
+      const target = Math.max(0, Math.min(sec, len));
+      if (!video.currentSrc) return onTime?.(target);
+      if (video.seeking) {
+        pendingScrub = target;
+        return;
+      }
+      video.currentTime = target;
     },
     stepFrame(dir) {
       if (!ready()) return;

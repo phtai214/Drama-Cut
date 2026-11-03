@@ -19,8 +19,9 @@ export function bindStudioKeys(el, { decks, toggle }) {
     else if (e.code === 'Space' && !(e.target instanceof HTMLButtonElement)) toggle();
     else if (['KeyJ', 'KeyK', 'KeyL'].includes(e.code)) all.forEach((d) => d.player.jkl(e.code.slice(3).toLowerCase()));
     else if (inList && e.code.startsWith('Arrow')) handled = false;
-    else if (e.code === 'ArrowUp') all.forEach((d) => d.cut(-1));
-    else if (e.code === 'ArrowDown') all.forEach((d) => d.cut(1));
+    // Điểm cắt theo bàn xem đầu; so sánh B1 | B2 thì bàn kia tự tua theo cùng giây
+    else if (e.code === 'ArrowUp') all[0].cut(-1);
+    else if (e.code === 'ArrowDown') all[0].cut(1);
     else if (e.code === 'ArrowLeft') all.forEach((d) => d.player.stepFrame(-1));
     else if (e.code === 'ArrowRight') all.forEach((d) => d.player.stepFrame(1));
     else handled = false;

@@ -36,6 +36,11 @@
   position: relative;
   cursor: crosshair;
   touch-action: pan-y;
+  user-select: none;
+
+  &.is-scrubbing {
+    cursor: ew-resize;
+  }
 }
 
 .tl__canvas {

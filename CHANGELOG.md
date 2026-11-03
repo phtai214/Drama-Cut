@@ -9,7 +9,8 @@
 - **Inspector**: đoạn đang chọn (tập, file, TC nguồn và timeline, ảnh frame IN/OUT, lý do chọn từ hook + beat của tập), cảnh báo (CLIPPED, body ngoài khoảng, lỗi khi job "Cần xem"), ghi chú Claude (giả định, cắt đầu/đuôi tập).
 - Cần thêm `brew install ffmpeg-full` (libass) cho sub trên preview; thiếu thì Studio hiện lệnh cài.
 - Nghiệm thu thật: Gold Digger Batch03, cả 4 timeline khớp đúng từng frame với XML chuẩn; sub preview lệch < 0,2s so với Whisper nghe lại ở 6 câu rải đều.
-- Test: 375 unit test, 431 test Playwright.
+- Theo góp ý: thanh cuộn mảnh đồng bộ cả app; màu tập đủ sắc kiểu nhãn clip Premiere, hook nổi nhất (A xanh, B magenta, C sọc đậm), áp cả vòng A:B:C ở Tạo output và thước tập Thư viện; kéo tua trên timeline (thước hoặc track), so sánh B1 | B2 tua cùng nhau.
+- Test: 375 unit test, 432 test Playwright.
 
 ## F07 · Claude lên plan (03/11/2026)
 - Máy phân tích xong là Claude Code tự chạy ngầm (skill `drama-ua-cut`, tài khoản đã đăng nhập): đọc thoại cả bộ, xem contact sheet các tập đã chọn, viết kế hoạch cắt và brief hook. Màn Hàng đợi hiện "Claude đang xem E3…", chấm Claude của từng tập sáng dần.

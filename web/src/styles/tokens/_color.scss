@@ -17,7 +17,12 @@ $light: (
   warn-text: #B45309, // #D97706 trên nền trắng chỉ 3.2:1, chữ cảnh báo cần 4.5:1
   warn-soft: rgb(217 119 6 / 10%), // nền ô có cảnh báo (bảng ghép tập)
   err: #DC2626,
-  hook-b: #0EA5E9,
+  // Hook là màu tín hiệu rực nhất màn hình: A xanh điện (= accent), B magenta; C sọc chéo đậm
+  hook-a: #2563EB,
+  hook-b: #D61F8A,
+  hatch-ink: #9AA3B2,
+  scroll-thumb: rgb(11 15 25 / 22%),
+  scroll-thumb-hover: rgb(11 15 25 / 40%),
   mesh-a: rgb(37 99 235 / 26%),
   mesh-b: rgb(14 165 233 / 22%),
   mesh-c: rgb(99 140 255 / 18%),
@@ -38,14 +43,21 @@ $dark: (
   warn-text: #FBBF24,
   warn-soft: rgb(245 158 11 / 12%),
   err: #F87171,
-  hook-b: #38BDF8,
+  hook-a: #3B82F6,
+  hook-b: #F0449E,
+  hatch-ink: #5B6577,
+  scroll-thumb: rgb(255 255 255 / 18%),
+  scroll-thumb-hover: rgb(255 255 255 / 34%),
   mesh-a: rgb(37 99 235 / 32%),
   mesh-b: rgb(14 165 233 / 20%),
   mesh-c: rgb(59 130 246 / 16%),
 );
 
-// 10 sắc độ lạnh cho tập (thước thời lượng, timeline), tập ≥11 lặp vòng
-$episodes: #2563EB, #0EA5E9, #6366F1, #0891B2, #3B82F6, #0284C7, #4F46E5, #06B6D4, #1D4ED8, #38BDF8;
+// Màu tập = nhãn clip kiểu Premiere (editor đã quen): đủ sắc, dịu hơn màu hook để hook luôn nổi.
+// Tập liền nhau xen kẽ đậm / nhạt và khác sắc; không dùng đỏ / xanh lá / cam rực (màu trạng thái)
+// và không dùng xanh dương / magenta (để riêng cho hook A / B). Mỗi màu kèm màu chữ (ink). Tập ≥11 lặp vòng.
+$episodes: #56657D, #E2C98A, #8A4C8E, #A9C79B, #2A8A86, #E6A6B6, #7A7F3A, #B9AEE0, #44774F, #D8B08C;
+$episode-ink: #FFF, #2B2210, #FFF, #1B2A17, #FFF, #3A1520, #FFF, #221A40, #FFF, #2E2012;
 
 @mixin color-vars($map) {
   @each $name, $value in $map {
@@ -56,5 +68,6 @@ $episodes: #2563EB, #0EA5E9, #6366F1, #0891B2, #3B82F6, #0284C7, #4F46E5, #06B6D
 @mixin episode-vars {
   @for $i from 1 through list.length($episodes) {
     --ep#{$i - 1}: #{list.nth($episodes, $i)};
+    --ep-ink#{$i - 1}: #{list.nth($episode-ink, $i)};
   }
 }

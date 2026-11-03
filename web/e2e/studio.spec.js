@@ -54,6 +54,33 @@ test('mở job: danh sách, creative đầu tiên, click đoạn → player + In
   await expect(page.locator('#inspector')).toContainText('E8 · E9 · E10 · E11');
 });
 
+test('kéo tua trên thước và trên track: video chạy theo chuột, nhả ra không đổi đoạn đang chọn', async ({ page }) => {
+  await withPrefs(page, {}, { series: [GD_SERIES] });
+  await mockStudio(page);
+  await gotoReady(page, `#/studio/${JOB_ID}`);
+  await page.locator('.pl__video').first().evaluate((v) => new Promise((r) => (v.readyState >= 1 ? r() : v.addEventListener('loadedmetadata', r, { once: true }))));
+  const canvas = page.locator('.tl__canvas').first();
+  const box = await canvas.boundingBox();
+  const len = tl('GD_V7_E9-11').len;
+  const xAt = (sec) => box.x + (sec / len) * box.width;
+  // Thước: nhấn là tua ngay, kéo tới giây 4; trong lúc kéo thẻ ảnh hiện theo
+  await page.mouse.move(xAt(0.5), box.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(xAt(2), box.y + 10, { steps: 4 });
+  await expect(page.locator('.tl-hover')).toBeVisible();
+  await page.mouse.move(xAt(4), box.y + 10, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(() => videoTime(page)).toBeCloseTo(4, 0);
+  await expect(page.locator('.pl__time').first()).toHaveText('00:00:04:00');
+  // Track Body: kéo > 4px là tua, không chọn đoạn (Inspector vẫn là timeline)
+  await page.mouse.move(xAt(4), box.y + 76);
+  await page.mouse.down();
+  await page.mouse.move(xAt(2), box.y + 76, { steps: 6 });
+  await page.mouse.up();
+  await expect.poll(() => videoTime(page)).toBeCloseTo(2, 0);
+  await expect(page.locator('#inspector .lib-insp__title')).toHaveText('GD_V7_E9-11');
+});
+
 test('chưa có preview: xin render, hiện tiến độ; thiếu libass → lệnh cài', async ({ page }) => {
   await withPrefs(page, {}, { series: [GD_SERIES] });
   const { posts } = await mockStudio(page, { model: studioModel({ preview: 'none' }) });

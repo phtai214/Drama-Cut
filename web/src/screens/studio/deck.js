@@ -23,7 +23,7 @@ function errorNode(err) {
   ]);
 }
 
-export function createDeck({ data, jobId, fps, episodes, compact = false, onSelect, onTime }) {
+export function createDeck({ data, jobId, fps, episodes, compact = false, onSelect, onTime, onSeekAll }) {
   let tl = null;
   let preview = null;
   // Vị trí playhead (cả khi chưa có video: bấm timeline vẫn đổi vị trí để ↑/↓ nhảy đúng)
@@ -36,13 +36,24 @@ export function createDeck({ data, jobId, fps, episodes, compact = false, onSele
       onTime?.(sec);
     },
   });
-  const timeline = timelineView({ fps, episodes, onSeek: (sec) => pl.seek(sec), onSelect: (seg, i) => onSelect?.(tl, seg, i) });
+  const timeline = timelineView({
+    fps, episodes,
+    onSeek: (sec) => seekAll(sec),
+    onScrub: (sec) => { pl.scrub(sec); onSeekAll?.(sec, { scrub: true, from: deck }); },
+    onScrubEnd: (sec) => seekAll(sec),
+    onSelect: (seg, i) => onSelect?.(tl, seg, i),
+  });
+  // So sánh B1 | B2: tua bên này thì bên kia chạy theo cùng giây
+  const seekAll = (sec) => {
+    pl.seek(sec);
+    onSeekAll?.(sec, { from: deck });
+  };
   const label = h('div.deck__label');
   const el = h(`div.deck${compact ? '.is-compact' : ''}`, {}, [label, pl.el]);
 
   function cut(dir) {
     if (!tl) return;
-    pl.seek(nextCut(tl, pos, dir, fps));
+    seekAll(nextCut(tl, pos, dir, fps));
   }
 
   function applyPreview(p) {
@@ -75,7 +86,7 @@ export function createDeck({ data, jobId, fps, episodes, compact = false, onSele
     if (type === 'preview-done') applyPreview(d);
   });
 
-  return {
+  const deck = {
     el,
     timelineEl: timeline.el,
     player: pl,
@@ -98,4 +109,5 @@ export function createDeck({ data, jobId, fps, episodes, compact = false, onSele
     cut,
     destroy: () => { offPreview(); pl.pause(); },
   };
+  return deck;
 }

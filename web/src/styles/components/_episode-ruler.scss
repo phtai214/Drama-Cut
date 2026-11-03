@@ -43,7 +43,7 @@
 .ruler__seg-label {
   font-size: 11px;
   line-height: 1;
-  color: var(--on-accent);
+  color: var(--seg-ink, var(--on-accent));
   white-space: nowrap;
 
   .is-branch & {

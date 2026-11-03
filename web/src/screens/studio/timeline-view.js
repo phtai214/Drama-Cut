@@ -12,7 +12,7 @@ import { hoverCard } from './timeline-hover.js';
 
 const REVEAL_MS = 600;
 
-export function timelineView({ onSeek, onSelect, episodes, fps }) {
+export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, fps }) {
   const { height } = trackLayout();
   const canvas = h('canvas.tl__canvas', { role: 'img' });
   const stage = h('div.tl__stage', {}, canvas);
@@ -126,26 +126,67 @@ export function timelineView({ onSeek, onSelect, episodes, fps }) {
     if (Math.abs(scrollbar.scrollLeft - scroll) > 1) setView(zoom, scrollbar.scrollLeft);
   });
 
-  stage.addEventListener('pointermove', (e) => {
-    if (!tl) return;
-    hoverT = Math.max(0, Math.min(tl.len, timeAt(e.clientX)));
+  // Nhấn giữ rồi kéo (> SCRUB_PX) = kéo tua: playhead + video chạy theo chuột. Nhấn trên thước là tua ngay.
+  // Nhả mà chưa kéo = bấm: chọn đoạn + nhảy tới đầu đoạn (như trước).
+  const SCRUB_PX = 4;
+  let press = null;
+  const clampT = (clientX) => Math.max(0, Math.min(tl.len, timeAt(clientX)));
+  const showHover = (e) => {
+    hoverT = clampT(e.clientX);
     const rect = stage.getBoundingClientRect();
     hover.show({ tl, t: hoverT, fps, episodes, x: e.clientX - rect.left, width: rect.width });
+  };
+  function scrubTo(e) {
+    playhead = clampT(e.clientX);
+    onScrub?.(playhead);
+  }
+
+  stage.addEventListener('pointerdown', (e) => {
+    if (!tl || e.button !== 0) return;
+    const onRuler = e.clientY - canvas.getBoundingClientRect().top < TRACKS[0].h;
+    press = { x: e.clientX, scrubbing: onRuler };
+    stage.setPointerCapture(e.pointerId);
+    if (onRuler) {
+      stage.classList.add('is-scrubbing');
+      scrubTo(e);
+    }
     schedule();
   });
-  stage.addEventListener('pointerleave', () => {
-    hoverT = null;
-    hover.hide();
-    schedule();
-  });
-  stage.addEventListener('click', (e) => {
+  stage.addEventListener('pointermove', (e) => {
     if (!tl) return;
-    const at = Math.max(0, Math.min(tl.len, timeAt(e.clientX)));
+    if (press && !press.scrubbing && Math.abs(e.clientX - press.x) > SCRUB_PX) {
+      press.scrubbing = true;
+      stage.classList.add('is-scrubbing');
+    }
+    if (press?.scrubbing) scrubTo(e);
+    showHover(e);
+    schedule();
+  });
+  stage.addEventListener('pointerup', (e) => {
+    if (!tl || !press) return;
+    const wasScrub = press.scrubbing;
+    press = null;
+    stage.classList.remove('is-scrubbing');
+    if (wasScrub) {
+      onScrubEnd?.(playhead);
+      return schedule();
+    }
+    const at = clampT(e.clientX);
     const seg = segmentAt(tl, at);
     selected = seg ? tl.segments.indexOf(seg) : -1;
     onSelect?.(seg, selected);
     // Bấm vào đoạn → player nhảy tới đầu đoạn đó; bấm vào khoảng trống AI → đúng chỗ bấm
     onSeek?.(seg ? seg.recIn : at);
+    schedule();
+  });
+  stage.addEventListener('pointercancel', () => {
+    press = null;
+    stage.classList.remove('is-scrubbing');
+  });
+  stage.addEventListener('pointerleave', () => {
+    if (press) return;
+    hoverT = null;
+    hover.hide();
     schedule();
   });
 
