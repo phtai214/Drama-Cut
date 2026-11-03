@@ -754,5 +754,75 @@
     },
     "donePlan": "Plan ready: {name}",
     "doneReview": "Plan needs review: {name}"
+  },
+  "studio": {
+    "listLabel": "Timelines",
+    "bodyShared": "Shared body",
+    "compare": "Compare B1 | B2",
+    "playBoth": "Play both",
+    "col": {
+      "type": "Type",
+      "timeline": "Timeline",
+      "length": "Length"
+    },
+    "track": {
+      "hook": "Hook",
+      "body": "Body",
+      "sub": "Sub",
+      "wave": "Audio"
+    },
+    "zoomIn": "Zoom in (⌘+)",
+    "zoomOut": "Zoom out (⌘−)",
+    "zoomFit": "Fit to width",
+    "aiHook": "AI hook {n}s",
+    "timelineAria": "Timeline {name}, {n} segments",
+    "play": "Play / pause (Space)",
+    "prevCut": "Previous cut (↑)",
+    "nextCut": "Next cut (↓)",
+    "speed": "Playback speed",
+    "rendering": "Rendering 540p preview with subs…",
+    "noLibass": "Burning subs into the preview needs ffmpeg with libass",
+    "renderFailed": "Preview render failed",
+    "liveCue": "Current line",
+    "key": {
+      "play": "Play / pause",
+      "jkl": "Back · stop · forward (press again for faster)",
+      "cut": "Previous / next cut",
+      "frame": "Step 1 frame",
+      "zoom": "Zoom timeline"
+    },
+    "part": {
+      "hook": "Hook",
+      "body": "Body"
+    },
+    "insp": {
+      "length": "Length",
+      "bodyLen": "Body",
+      "episodes": "Episodes",
+      "cuts": "Segments",
+      "cues": "Sub lines",
+      "hook": "Hook",
+      "cliff": "Cliffhanger",
+      "warnings": "Warnings",
+      "noWarnings": "No warnings.",
+      "notes": "Plan notes",
+      "claude": "Claude notes",
+      "noNotes": "Claude made no assumptions.",
+      "frameIn": "IN",
+      "frameOut": "OUT",
+      "file": "File",
+      "srcInOut": "Source IN → OUT",
+      "recInOut": "Timeline IN → OUT",
+      "srcSec": "Source seconds",
+      "why": "Why this cut",
+      "noReason": "The plan gives no reason for this segment.",
+      "summary": "Episode summary"
+    },
+    "buildError": "The plan could not be built",
+    "noPlan": "This job has no passing plan to view",
+    "openQueue": "Open Queue",
+    "reviewNote": "The plan still has errors to review (see Inspector). Timelines are still viewable.",
+    "notFoundTitle": "Job not found",
+    "notFoundBody": "The job may have been deleted, or its series folder is not in the Library."
   }
 }

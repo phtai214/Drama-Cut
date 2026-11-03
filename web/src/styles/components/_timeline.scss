@@ -1,0 +1,118 @@
+@use '../tokens/glass';
+
+// Timeline Studio: cột nhãn track bên trái, canvas nền đặc, thanh cuộn ngang mảnh, nút zoom; thẻ nổi khi rê chuột.
+.tl {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.tl__body {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: var(--sp-2);
+}
+
+.tl__labels {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tl__label {
+  display: flex;
+  align-items: center;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.tl__main {
+  position: relative;
+  min-width: 0;
+}
+
+.tl__stage {
+  position: relative;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.tl__canvas {
+  display: block;
+}
+
+.tl__scroll {
+  height: 10px;
+  margin-top: var(--sp-1);
+  overflow: auto hidden;
+
+  &[hidden] {
+    visibility: hidden;
+    display: block;
+  }
+}
+
+.tl__scroll-inner {
+  height: 1px;
+}
+
+.tl__tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-1);
+}
+
+.tl-hover {
+  @include glass.glass-float;
+
+  // Nổi phía trên timeline để không che các track đang soát
+  position: absolute;
+  bottom: calc(100% + var(--sp-2));
+  left: 0;
+  z-index: 5;
+  display: flex;
+  gap: var(--sp-2);
+  width: 264px;
+  padding: var(--sp-2);
+  pointer-events: none;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.tl-hover__img {
+  flex: none;
+  width: 72px;
+  height: 128px;
+  background-color: var(--surface-2);
+  background-repeat: no-repeat;
+  border-radius: var(--r-xs);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.tl-hover__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.tl-hover__meta {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.tl-hover__text {
+  margin: 0;
+  font-size: var(--fs-13);
+  line-height: var(--lh-body);
+
+  &.is-clipped {
+    color: var(--err);
+  }
+}

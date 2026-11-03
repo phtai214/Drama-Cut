@@ -57,7 +57,7 @@ jobs.onDone(({ status, job }) => {
   });
 });
 
-const ctx = { prefs, env, settings, series, jobs, inspector: shell.inspector, backdrop: shell.backdrop };
+const ctx = { prefs, env, settings, series, jobs, events, inspector: shell.inspector, backdrop: shell.backdrop };
 let renderToken = 0;
 startRouter(async (route) => {
   const token = ++renderToken;
