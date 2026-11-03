@@ -23,7 +23,7 @@ function errorNode(err) {
   ]);
 }
 
-export function createDeck({ data, jobId, fps, episodes, compact = false, onSelect, onTime, onSeekAll }) {
+export function createDeck({ data, jobId, fps, episodes, compact = false, editor = null, onSelect, onTime, onSeekAll }) {
   let tl = null;
   let preview = null;
   // Vị trí playhead (cả khi chưa có video: bấm timeline vẫn đổi vị trí để ↑/↓ nhảy đúng)
@@ -37,11 +37,11 @@ export function createDeck({ data, jobId, fps, episodes, compact = false, onSele
     },
   });
   const timeline = timelineView({
-    fps, episodes,
+    fps, episodes, editor,
     onSeek: (sec) => seekAll(sec),
     onScrub: (sec) => { pl.scrub(sec); onSeekAll?.(sec, { scrub: true, from: deck }); },
     onScrubEnd: (sec) => seekAll(sec),
-    onSelect: (seg, i) => onSelect?.(tl, seg, i),
+    onSelect: (i) => onSelect?.(tl, i),
   });
   // So sánh B1 | B2: tua bên này thì bên kia chạy theo cùng giây
   const seekAll = (sec) => {
@@ -74,14 +74,16 @@ export function createDeck({ data, jobId, fps, episodes, compact = false, onSele
     const name = tl.name;
     try {
       const p = await data.requestPreview(jobId, name);
-      if (tl?.name === name) applyPreview(p);
+      // Plan đã sửa tiếp trong lúc chờ: bỏ trạng thái của bản cũ
+      if (tl?.name === name && (!tl.preview?.key || p.key === tl.preview.key)) applyPreview(p);
     } catch (err) {
       if (tl?.name === name) applyPreview({ status: 'error', code: err.code, hint: err.body?.hint, error: err.message });
     }
   }
 
   const offPreview = data.onPreview(jobId, (type, d) => {
-    if (d.name !== tl?.name) return;
+    // Sự kiện của bản dựng cũ (đã sửa plan tiếp) thì bỏ qua
+    if (d.name !== tl?.name || (tl.preview?.key && d.key && d.key !== tl.preview.key)) return;
     if (type === 'preview-progress' && preview?.status !== 'ready') applyPreview({ status: 'rendering', pct: d.pct });
     if (type === 'preview-done') applyPreview(d);
   });
@@ -105,7 +107,27 @@ export function createDeck({ data, jobId, fps, episodes, compact = false, onSele
       }
       data.peaks(jobId, [...new Set(next.segments.map((s) => s.clip))]).then((pk) => tl === next && timeline.setPeaks(pk));
     },
+    // Plan vừa sửa (F09): cùng timeline, giữ playhead + zoom; preview theo hash mới
+    update(next) {
+      const sameVideo = next.preview?.key && next.preview.key === tl?.preview?.key;
+      tl = next;
+      timeline.update(next);
+      pl.setLength(next.len);
+      if (sameVideo) return;
+      if (next.preview?.status === 'ready') applyPreview(next.preview);
+      else {
+        applyPreview({ status: 'rendering', pct: next.preview?.pct ?? 0 });
+        ensurePreview();
+      }
+      data.peaks(jobId, [...new Set(next.segments.map((s) => s.clip))]).then((pk) => tl === next && timeline.setPeaks(pk));
+    },
     selectSegment: (i) => timeline.select(i),
+    get position() {
+      return pos;
+    },
+    get tl() {
+      return tl;
+    },
     cut,
     destroy: () => { offPreview(); pl.pause(); },
   };

@@ -23,7 +23,7 @@ export function trackLayout() {
 }
 
 // Màu đọc từ token CSS (đổi theme thì đọc lại)
-const TOKENS = ['surface', 'surface-2', 'line', 'text', 'text-2', 'accent', 'hook-a', 'hook-b', 'hatch-ink', 'err', 'on-accent'];
+const TOKENS = ['surface', 'surface-2', 'line', 'text', 'text-2', 'accent', 'hook-a', 'hook-b', 'hatch-ink', 'err', 'warn', 'on-accent'];
 export function readColors(el) {
   const cs = getComputedStyle(el);
   const c = Object.fromEntries(TOKENS.map((k) => [k, cs.getPropertyValue(`--${k}`).trim()]));
@@ -81,6 +81,15 @@ function labelPill(ctx, text, x, y, w, h, C) {
   label(ctx, text, x, y, Math.min(w, tw + 4), h, C.text, C.sans);
 }
 
+// Viền 2px của khối đang chọn
+export function outline(ctx, x, y, w, h, color) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(x + 1, y + 1, Math.max(1, w - 2), h - 2, Math.max(0, Math.min(3, (w - 2) / 2)));
+  ctx.stroke();
+}
+
 function block(ctx, x, y, w, h, fill, r = 4) {
   const ww = Math.max(1, w);
   ctx.fillStyle = fill;
@@ -89,7 +98,7 @@ function block(ctx, x, y, w, h, fill, r = 4) {
   ctx.fill();
 }
 
-// view: { tl, fps, zoom, scroll, width, playhead, hover, selected, peaks, colors, reveal, aiLabel, hookType }
+// view: { tl, fps, zoom, scroll, width, playhead, hover, selected, peaks, colors, reveal, aiLabel, hookType, overlay, guide }
 export function drawTimeline(ctx, view) {
   const { tl, fps, zoom, scroll, width, colors: C } = view;
   const { tracks: T, height } = trackLayout();
@@ -137,7 +146,8 @@ export function drawTimeline(ctx, view) {
     if (!visible(s.recIn, s.recOut)) return;
     const x = X(s.recIn);
     const w = (s.recOut - s.recIn) * zoom - 1;
-    const sel = i === view.selected;
+    // Không có lớp chỉnh (so sánh B1 | B2): viền đoạn đang chọn vẽ ở đây; có lớp chỉnh thì lớp đó vẽ theo từng piece
+    const sel = !view.overlay && i === view.selected;
     if (s.part === 'hook') {
       block(ctx, x, H.y, w, H.h, view.hookType === 'B' ? C['hook-b'] : C['hook-a']);
       label(ctx, `${view.hookType} · ${s.label}`, x, H.y, w, H.h, C['on-accent'], C.mono);
@@ -147,13 +157,7 @@ export function drawTimeline(ctx, view) {
     const tone = episodeTone(s.label);
     block(ctx, x, B.y, w, B.h, C.ep[tone]);
     label(ctx, s.label, x, B.y, w, B.h, C.epInk[tone], C.mono);
-    if (sel) {
-      ctx.strokeStyle = C.text;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(x + 1, B.y + 1, Math.max(1, w - 2), B.h - 2, Math.max(0, Math.min(3, (w - 2) / 2)));
-      ctx.stroke();
-    }
+    if (sel) outline(ctx, x, B.y, w, B.h, C.text);
   });
 
   // Sub: khối câu, câu bị cắt ngang (CLIPPED) viền + gạch đỏ
@@ -194,6 +198,8 @@ export function drawTimeline(ctx, view) {
     ctx.fillRect(px, mid - hh, 1.5, hh * 2);
   }
   ctx.globalAlpha = 1;
+  // Lớp chỉnh sửa (F09): đường nối giữa các piece, viền piece đang chọn, badge lỗi/QA
+  view.overlay?.(ctx, { X, T, C, height, t0, t1 });
   ctx.restore();
 
   // Vạch rê chuột + playhead (ngoài vùng reveal để luôn thấy)
@@ -208,6 +214,7 @@ export function drawTimeline(ctx, view) {
     ctx.stroke();
     ctx.setLineDash([]);
   }
+  view.guide?.(ctx, { X, T, C, height });
   const px = Math.round(X(view.playhead ?? 0)) + 0.5;
   if (px >= 0 && px <= width) {
     ctx.strokeStyle = C.accent;

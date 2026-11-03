@@ -12,7 +12,8 @@ import { hoverCard } from './timeline-hover.js';
 
 const REVEAL_MS = 600;
 
-export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, fps }) {
+// editor (F09, timeline-edit.js): kéo mép piece; có editor thì chọn theo piece (đoạn chưa gộp của plan)
+export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, fps, editor = null }) {
   const { height } = trackLayout();
   const canvas = h('canvas.tl__canvas', { role: 'img' });
   const stage = h('div.tl__stage', {}, canvas);
@@ -25,8 +26,8 @@ export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, 
   const zoomIn = button({ variant: 'ghost', size: 'sm', iconOnly: true, icon: 'ZoomIn', tooltipKey: 'studio.zoomIn', onClick: () => zoomBy(1.5) });
   const fit = button({ variant: 'ghost', size: 'sm', iconOnly: true, icon: 'MoveHorizontal', tooltipKey: 'studio.zoomFit', onClick: () => fitAll() });
   const el = h('div.tl', {}, [
-    h('div.tl__body', {}, [labels, h('div.tl__main', {}, [stage, scrollbar, hover.el])]),
-    h('div.tl__tools', {}, [zoomOut, fit, zoomIn]),
+    h('div.tl__body', {}, [labels, h('div.tl__main', {}, [stage, scrollbar, hover.el, editor?.tip])]),
+    h('div.tl__tools', {}, [editor?.hint, zoomOut, fit, zoomIn]),
   ]);
   stage.style.height = `${height}px`;
 
@@ -58,7 +59,10 @@ export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, 
     const dpr = devicePixelRatio || 1;
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawTimeline(ctx, { tl, fps, zoom, scroll, width, playhead, hover: hoverT, selected, peaks, colors, reveal, aiLabel: t('studio.aiHook', { n: Math.round(tl.leadIn) }), hookType: meta.type });
+    drawTimeline(ctx, {
+      tl, fps, zoom, scroll, width, playhead, hover: hoverT, selected, peaks, colors, reveal, aiLabel: t('studio.aiHook', { n: Math.round(tl.leadIn) }), hookType: meta.type,
+      overlay: editor?.overlay(tl), guide: editor?.guide(),
+    });
   }
   const schedule = () => { raf ||= requestAnimationFrame(frame); };
 
@@ -108,6 +112,12 @@ export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, 
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { colors = null; schedule(); });
 
   const timeAt = (clientX) => (scroll + clientX - canvas.getBoundingClientRect().left) / zoom;
+  // Toạ độ cho lớp chỉnh: x, y trong canvas + đổi giây ↔ px
+  const local = (e) => {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  };
+  const editView = () => ({ X: (sec) => sec * zoom - scroll, T: trackLayout().tracks, timeAt: (x) => (scroll + x) / zoom });
 
   // Trackpad: cuộn ngang; ⌘/Ctrl + lăn hoặc pinch (Chrome gửi ctrlKey) → zoom quanh con trỏ
   stage.addEventListener('wheel', (e) => {
@@ -143,6 +153,14 @@ export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, 
 
   stage.addEventListener('pointerdown', (e) => {
     if (!tl || e.button !== 0) return;
+    const p = local(e);
+    if (editor?.down(tl, editView(), p.x, p.y)) {
+      press = { editing: true };
+      stage.setPointerCapture(e.pointerId);
+      stage.classList.add('is-trimming');
+      hover.hide();
+      return schedule();
+    }
     const onRuler = e.clientY - canvas.getBoundingClientRect().top < TRACKS[0].h;
     press = { x: e.clientX, scrubbing: onRuler };
     stage.setPointerCapture(e.pointerId);
@@ -154,6 +172,12 @@ export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, 
   });
   stage.addEventListener('pointermove', (e) => {
     if (!tl) return;
+    const p = local(e);
+    if (press?.editing) {
+      editor.move(tl, editView(), p.x, e.altKey);
+      return schedule();
+    }
+    if (editor && !press) stage.style.cursor = editor.cursor(tl, editView(), p.x, p.y) ?? '';
     if (press && !press.scrubbing && Math.abs(e.clientX - press.x) > SCRUB_PX) {
       press.scrubbing = true;
       stage.classList.add('is-scrubbing');
@@ -164,6 +188,12 @@ export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, 
   });
   stage.addEventListener('pointerup', (e) => {
     if (!tl || !press) return;
+    if (press.editing) {
+      press = null;
+      stage.classList.remove('is-trimming');
+      editor.up();
+      return schedule();
+    }
     const wasScrub = press.scrubbing;
     press = null;
     stage.classList.remove('is-scrubbing');
@@ -173,15 +203,23 @@ export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, 
     }
     const at = clampT(e.clientX);
     const seg = segmentAt(tl, at);
+    if (editor) {
+      selected = tl.pieces.findIndex((pc) => at >= pc.recIn && at < pc.recOut);
+      editor.setSelected(selected);
+      onSelect?.(selected);
+      onSeek?.(selected >= 0 ? tl.pieces[selected].recIn : at);
+      return schedule();
+    }
     selected = seg ? tl.segments.indexOf(seg) : -1;
-    onSelect?.(seg, selected);
+    onSelect?.(selected);
     // Bấm vào đoạn → player nhảy tới đầu đoạn đó; bấm vào khoảng trống AI → đúng chỗ bấm
     onSeek?.(seg ? seg.recIn : at);
     schedule();
   });
   stage.addEventListener('pointercancel', () => {
     press = null;
-    stage.classList.remove('is-scrubbing');
+    editor?.cancel();
+    stage.classList.remove('is-scrubbing', 'is-trimming');
   });
   stage.addEventListener('pointerleave', () => {
     if (press) return;
@@ -199,6 +237,7 @@ export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, 
       fitLen = sharedLen;
       if (!changed) return schedule();
       selected = -1;
+      editor?.setSelected(-1);
       playhead = 0;
       canvas.setAttribute('aria-label', t('studio.timelineAria', { name: meta.name ?? '', n: tl?.segments.length ?? 0 }));
       minZoom = tl && width ? fitZoom(fitLen ?? tl.len, width) : 1;
@@ -208,6 +247,15 @@ export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, 
       revealStart = performance.now();
       setView(zoom, 0);
     },
+    // Plan vừa sửa (F09): giữ zoom, cuộn, playhead, không vẽ dần lại
+    update(next) {
+      const wasFit = zoom <= minZoom + 1e-9;
+      tl = next;
+      minZoom = width ? fitZoom(fitLen ?? tl.len, width) : 1;
+      canvas.setAttribute('aria-label', t('studio.timelineAria', { name: meta.name ?? '', n: tl.segments.length }));
+      setView(wasFit ? minZoom : zoom, scroll);
+    },
+    redraw: schedule,
     setPeaks(next) {
       peaks = next;
       schedule();
@@ -220,6 +268,7 @@ export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, 
     },
     select(index) {
       selected = index;
+      editor?.setSelected(index);
       schedule();
     },
     zoomBy,

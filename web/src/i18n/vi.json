@@ -110,7 +110,8 @@
     "rangeTo": "cuối khoảng",
     "donutUnit": "video",
     "donutAB": "Ranh giới A | B",
-    "donutBC": "Ranh giới B | C"
+    "donutBC": "Ranh giới B | C",
+    "cancel": "Hủy"
   },
   "status": {
     "done": "Xong",
@@ -823,6 +824,103 @@
     "openQueue": "Mở Hàng đợi",
     "reviewNote": "Plan còn lỗi cần xem (xem Inspector). Timeline vẫn xem được.",
     "notFoundTitle": "Không tìm thấy job này",
-    "notFoundBody": "Job có thể đã bị xóa hoặc folder phim chưa có trong Thư viện."
+    "notFoundBody": "Job có thể đã bị xóa hoặc folder phim chưa có trong Thư viện.",
+    "edit": {
+      "undo": "Hoàn tác",
+      "redo": "Làm lại",
+      "more": "Thêm thao tác",
+      "restore": "Về bản Claude",
+      "sub2": "Sub 2 dòng",
+      "sub1": "Sub 1 dòng",
+      "errors": "{n} lỗi",
+      "warnings": "{n} nhắc",
+      "failed": "Không thực hiện được",
+      "title": "Chỉnh sửa",
+      "body": "Body",
+      "add": "Thêm đoạn",
+      "changeHook": "Đổi hook",
+      "sharedBody": "{body} dùng chung cho {n} creative: sửa ở đây đổi tất cả",
+      "affects": "Sửa đoạn này đổi {n} creative",
+      "cut": "Cắt tại playhead",
+      "remove": "Xóa đoạn",
+      "altHint": "Giữ khi kéo mép để bỏ bám shot và cho cắt ngang câu.",
+      "fixNames": "Sửa tên",
+      "blocked": "dừng ở mép câu (giữ ⌥ để cắt ngang)",
+      "crossing": "cắt ngang câu",
+      "snapped": "bám điểm đổi shot"
+    },
+    "save": {
+      "saved": "Đã lưu",
+      "saving": "Đang lưu…",
+      "offline": "Chưa lưu, đang thử lại",
+      "conflict": "Plan đã đổi ở nơi khác",
+      "invalid": "Thao tác bị từ chối",
+      "jobBusy": "Job đang chạy lại nên không sửa được. Mở lại Studio khi job xong.",
+      "conflictToast": "Plan vừa đổi ở tab khác hoặc do Claude chạy lại. Tải lại trang để sửa tiếp trên bản mới.",
+      "invalidToast": "Server không nhận thao tác này, đã lùi về bước trước."
+    },
+    "add": {
+      "title": "Thêm đoạn",
+      "desc": "Chèn sau đoạn body đang chọn (chưa chọn thì cuối body). Chỉ tập trong khoảng body, tập chỉ đi tới.",
+      "insert": "Chèn đoạn",
+      "in": "IN",
+      "out": "OUT",
+      "firstLine": "Câu đầu",
+      "range": "Khoảng cắt",
+      "episode": "Tập",
+      "snapNote": "Khi chèn, IN/OUT tự bám điểm đổi shot gần nhất và không cắt ngang câu.",
+      "none": "Không có tập nào chèn được ở vị trí này",
+      "noneBody": "Tập phải nằm trong khoảng body, đã phân tích, và không đứng trước tập của đoạn ngay trước."
+    },
+    "hook": {
+      "titleA": "Đổi hook loại A",
+      "titleB": "Đổi hook loại B",
+      "desc": "Chọn một cao trào. Hook dài 15–30s trong đúng một tập, chỉ đổi creative này.",
+      "current": "Đang dùng",
+      "colEp": "Tập",
+      "colTime": "Thời điểm",
+      "colDesc": "Cảnh",
+      "colScore": "Điểm",
+      "none": "Chưa có cao trào nào để chọn",
+      "noneBody": "Claude chưa ghi beats payoff/hook cho các tập trong khoảng này."
+    },
+    "export": {
+      "button": "Xuất",
+      "go": "Xuất",
+      "goNew": "Xuất vào {name}",
+      "title": "Xuất Premiere XML + SRT",
+      "desc": "Mọi file ra từ cùng một lần dựng nên SRT luôn khớp XML.",
+      "pick": "Chọn thư mục gốc để xuất",
+      "hooksOnly": "Chỉ xuất hook",
+      "hooksHint": "Mỗi hook A/B một timeline riêng, thư mục <SHOW>_HooksNN.",
+      "blocked": "Còn {n} lỗi cần sửa trước khi xuất",
+      "exists": "{name} đã có",
+      "existsBody": "Tool không ghi đè thư mục cũ. Bản này sẽ vào {name}.",
+      "clipped": "{n} câu đang bị cắt ngang (khối đỏ trên track Sub). Vẫn xuất được.",
+      "failed": "Xuất không thành công",
+      "done": "Đã xuất {n} file vào {name}",
+      "reveal": "Mở trong Finder"
+    },
+    "qa": {
+      "title": "QA điểm cắt",
+      "failed": "Không lấy được frame để kiểm tra.",
+      "ok": "Ổn",
+      "issue": {
+        "black-in": "Đen ở IN",
+        "black-out": "Đen ở OUT",
+        "white-in": "Trắng ở IN",
+        "white-out": "Trắng ở OUT",
+        "short": "Đoạn < 1s",
+        "freeze-tail": "Đứng hình ở đuôi",
+        "frame-in": "Không đọc được IN",
+        "frame-out": "Không đọc được OUT"
+      }
+    },
+    "hint": {
+      "blade": "cắt tại playhead",
+      "delete": "xóa đoạn",
+      "undo": "hoàn tác",
+      "alt": "kéo mép không bám shot"
+    }
   }
 }

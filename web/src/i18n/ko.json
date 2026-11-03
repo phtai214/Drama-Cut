@@ -110,7 +110,8 @@
     "rangeTo": "범위 끝",
     "donutUnit": "영상",
     "donutAB": "A | B 경계",
-    "donutBC": "B | C 경계"
+    "donutBC": "B | C 경계",
+    "cancel": "취소"
   },
   "status": {
     "done": "완료",
@@ -823,6 +824,103 @@
     "openQueue": "대기열 열기",
     "reviewNote": "플랜에 검토할 오류가 남아 있습니다 (Inspector 참고). 타임라인은 볼 수 있습니다.",
     "notFoundTitle": "작업을 찾을 수 없습니다",
-    "notFoundBody": "작업이 삭제되었거나 작품 폴더가 라이브러리에 없습니다."
+    "notFoundBody": "작업이 삭제되었거나 작품 폴더가 라이브러리에 없습니다.",
+    "edit": {
+      "undo": "실행 취소",
+      "redo": "다시 실행",
+      "more": "더 보기",
+      "restore": "Claude 버전으로 되돌리기",
+      "sub2": "자막 2줄",
+      "sub1": "자막 1줄",
+      "errors": "오류 {n}개",
+      "warnings": "알림 {n}개",
+      "failed": "실행할 수 없습니다",
+      "title": "편집",
+      "body": "Body",
+      "add": "클립 추가",
+      "changeHook": "훅 변경",
+      "sharedBody": "{body}는 creative {n}개가 함께 씁니다: 여기서 고치면 모두 바뀝니다",
+      "affects": "이 클립을 고치면 creative {n}개가 바뀝니다",
+      "cut": "플레이헤드에서 자르기",
+      "remove": "클립 삭제",
+      "altHint": "가장자리를 끌 때 누르면 샷 스냅을 끄고 대사 중간 컷을 허용합니다.",
+      "fixNames": "이름 수정",
+      "blocked": "대사 경계에서 멈춤 (⌥로 중간 컷)",
+      "crossing": "대사 중간 컷",
+      "snapped": "샷 전환점에 스냅"
+    },
+    "save": {
+      "saved": "저장됨",
+      "saving": "저장 중…",
+      "offline": "저장 안 됨, 다시 시도 중",
+      "conflict": "다른 곳에서 플랜이 바뀜",
+      "invalid": "작업이 거부됨",
+      "jobBusy": "작업이 다시 실행 중이라 편집할 수 없습니다. 작업이 끝나면 Studio를 다시 여세요.",
+      "conflictToast": "다른 탭이나 Claude 재실행으로 플랜이 바뀌었습니다. 새 버전에서 계속하려면 페이지를 새로고침하세요.",
+      "invalidToast": "서버가 이 작업을 받지 않아 이전 단계로 되돌렸습니다."
+    },
+    "add": {
+      "title": "클립 추가",
+      "desc": "선택한 body 클립 뒤에 넣습니다 (선택이 없으면 body 끝). body 범위의 에피소드만, 앞으로만 진행.",
+      "insert": "클립 넣기",
+      "in": "IN",
+      "out": "OUT",
+      "firstLine": "첫 대사",
+      "range": "컷 범위",
+      "episode": "에피소드",
+      "snapNote": "넣을 때 IN/OUT은 가장 가까운 샷 전환점에 맞추고 대사 중간을 자르지 않습니다.",
+      "none": "이 위치에 넣을 수 있는 에피소드가 없습니다",
+      "noneBody": "에피소드는 body 범위 안에 있고, 분석이 끝났으며, 바로 앞 클립의 에피소드보다 앞서면 안 됩니다."
+    },
+    "hook": {
+      "titleA": "A 유형 훅 변경",
+      "titleB": "B 유형 훅 변경",
+      "desc": "클라이맥스를 고르세요. 훅은 한 에피소드 안에서 15–30초, 이 creative만 바뀝니다.",
+      "current": "사용 중",
+      "colEp": "에피소드",
+      "colTime": "시점",
+      "colDesc": "장면",
+      "colScore": "점수",
+      "none": "고를 클라이맥스가 없습니다",
+      "noneBody": "Claude가 이 범위의 에피소드에 payoff/hook beats를 기록하지 않았습니다."
+    },
+    "export": {
+      "button": "내보내기",
+      "go": "내보내기",
+      "goNew": "{name}(으)로 내보내기",
+      "title": "Premiere XML + SRT 내보내기",
+      "desc": "모든 파일을 한 번의 빌드로 만들어 SRT가 항상 XML과 맞습니다.",
+      "pick": "내보낼 상위 폴더 선택",
+      "hooksOnly": "훅만 내보내기",
+      "hooksHint": "A/B 훅마다 타임라인 하나, 폴더 <SHOW>_HooksNN.",
+      "blocked": "내보내기 전에 오류 {n}개를 고쳐야 합니다",
+      "exists": "{name} 폴더가 이미 있습니다",
+      "existsBody": "기존 폴더를 덮어쓰지 않습니다. 이번 결과는 {name}에 저장됩니다.",
+      "clipped": "대사 {n}개가 중간에 잘려 있습니다 (Sub 트랙의 빨간 블록). 그래도 내보낼 수 있습니다.",
+      "failed": "내보내기에 실패했습니다",
+      "done": "{name}에 파일 {n}개를 내보냈습니다",
+      "reveal": "Finder에서 열기"
+    },
+    "qa": {
+      "title": "컷 지점 QA",
+      "failed": "확인할 프레임을 가져오지 못했습니다.",
+      "ok": "정상",
+      "issue": {
+        "black-in": "IN 검은 화면",
+        "black-out": "OUT 검은 화면",
+        "white-in": "IN 흰 화면",
+        "white-out": "OUT 흰 화면",
+        "short": "1초 미만 클립",
+        "freeze-tail": "끝부분 정지 화면",
+        "frame-in": "IN 프레임 읽기 실패",
+        "frame-out": "OUT 프레임 읽기 실패"
+      }
+    },
+    "hint": {
+      "blade": "플레이헤드에서 자르기",
+      "delete": "클립 삭제",
+      "undo": "실행 취소",
+      "alt": "샷 스냅 없이 끌기"
+    }
   }
 }

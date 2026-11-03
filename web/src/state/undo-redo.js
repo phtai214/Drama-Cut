@@ -22,6 +22,10 @@ export function createHistory({ limit = 100 } = {}) {
       past.push(copy(current));
       return future.pop();
     },
+    // Bỏ nhánh redo (thao tác vừa lùi bị server từ chối, không cho làm lại)
+    dropRedo() {
+      future = [];
+    },
     canUndo: () => past.length > 0,
     canRedo: () => future.length > 0,
     clear() {

@@ -1,0 +1,350 @@
+// S4 · Studio, phần sửa (F09): thanh công cụ, mục Chỉnh sửa + QA trong Inspector, hộp thoại Thêm đoạn / Đổi hook / Xuất.
+.st-history {
+  display: flex;
+  gap: 2px;
+}
+
+// Trạng thái lưu: chữ nhỏ cạnh Undo/Redo, chỉ đổi màu khi có vấn đề
+.st-save {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-width: 0;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  white-space: nowrap;
+
+  &[data-state='saving'] .lucide {
+    animation: st-spin 900ms linear infinite;
+  }
+
+  &[data-state='offline'],
+  &[data-state='invalid'] {
+    color: var(--warn-text);
+  }
+
+  &[data-state='conflict'] {
+    color: var(--err);
+  }
+}
+
+@keyframes st-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-save[data-state='saving'] .lucide {
+    animation: none;
+  }
+}
+
+.st-errors {
+  font-variant-numeric: tabular-nums;
+
+  &[data-tone='err'] {
+    color: var(--err);
+  }
+
+  &[data-tone='warn'] {
+    color: var(--warn-text);
+  }
+}
+
+// Inspector: một hàng nhãn + điều khiển, hàng nút nhỏ
+.st-edit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.st-edit-row__label {
+  font-size: var(--fs-13);
+  color: var(--text-2);
+}
+
+.st-edit-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.st-edit-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.st-affected {
+  margin: 0;
+  font-size: var(--fs-12);
+  overflow-wrap: anywhere;
+}
+
+// QA điểm cắt: mỗi event một hàng (số · frame IN | OUT−1 · tập + TC + lỗi), event lỗi viền vàng ở đúng ảnh
+.qa-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qa-row {
+  display: grid;
+  grid-template-columns: 20px auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: var(--sp-2) 0;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+
+  &:hover {
+    background: var(--surface-2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+}
+
+.qa-row__n {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  text-align: end;
+}
+
+.qa-row__frames {
+  display: flex;
+  gap: 2px;
+}
+
+.qa-row__img {
+  inline-size: 36px;
+  block-size: 64px;
+  object-fit: cover;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+
+  &[data-bad='true'] {
+    border: 2px solid var(--warn);
+  }
+}
+
+.qa-row__meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+  font-size: var(--fs-12);
+}
+
+.qa-row__issues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-2);
+}
+
+.qa-row__issue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--warn-text);
+
+  .lucide {
+    inline-size: 12px;
+    block-size: 12px;
+  }
+}
+
+.qa-row__ok {
+  color: var(--text-2);
+}
+
+// Thêm đoạn: chọn tập + thời lượng, dải contact sheet, khoảng IN/OUT kéo trên dải, số đo mono
+.add-seg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.add-seg__head {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-3);
+}
+
+.add-seg__dur {
+  padding-bottom: var(--sp-2);
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.add-seg__track {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.add-strip {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 2px;
+  block-size: 72px;
+  overflow: hidden;
+  background: var(--surface-2);
+  border-radius: var(--r-sm);
+}
+
+.add-strip__cell {
+  background-color: var(--surface-2);
+  background-repeat: no-repeat;
+}
+
+.add-seg__readout {
+  display: grid;
+  grid-template-columns: repeat(3, auto) minmax(0, 1fr);
+  gap: var(--sp-5);
+  margin: 0;
+
+  dt {
+    font-size: var(--fs-12);
+    color: var(--text-2);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--fs-14);
+  }
+}
+
+.add-seg__cue dd {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.add-seg__note {
+  margin: 0;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+// Đổi hook: bảng gọn (tập · thời điểm · cảnh · điểm), cột số mono căn phải, hàng đang dùng có vạch nhấn
+.hook-pick {
+  --hook-cols: 56px 104px minmax(0, 1fr) 48px;
+
+  display: flex;
+  flex-direction: column;
+  max-block-size: min(56vh, 480px);
+  overflow: auto;
+}
+
+.hook-pick__head {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: var(--hook-cols);
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+
+  span:last-child {
+    text-align: end;
+  }
+}
+
+.hook-pick__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hook-pick__row {
+  display: grid;
+  grid-template-columns: var(--hook-cols);
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-block-size: 48px;
+  padding: 0 var(--sp-3);
+  font: inherit;
+  color: var(--text);
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+
+  &:hover {
+    background: var(--surface-2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  &[aria-current='true'] {
+    background: var(--accent-soft);
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+}
+
+.hook-pick__tc,
+.hook-pick__ep {
+  font-size: var(--fs-13);
+}
+
+.hook-pick__desc {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hook-pick__score {
+  text-align: end;
+}
+
+.hook-pick__cell {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.hook-pick__cur {
+  flex: none;
+  font-size: var(--fs-12);
+  color: var(--accent);
+}
+
+// Xuất: dòng "Xuất vào … [Đổi]" như Wizard bước 4, rồi công tắc + cảnh báo
+.export {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.export__out {
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}

@@ -1,14 +1,28 @@
 // Phím tắt của Studio (chỉ khi màn đang mở): Space phát/dừng, J/K/L, ↑/↓ điểm cắt, ←/→ từng frame, ⌘+/⌘− zoom.
 // So sánh B1 | B2: lệnh áp cho cả hai bàn xem để hai body chạy song song.
+// Sửa (F09, edit có khi không so sánh): B hoặc ⌘K cắt tại playhead, Delete/⌫ xóa đoạn, ⌘Z / ⇧⌘Z undo/redo.
 const isTyping = (el) => el instanceof HTMLElement && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
 
-export function bindStudioKeys(el, { decks, toggle }) {
+export function bindStudioKeys(el, { decks, toggle, edit }) {
+  // Phím sửa; true = đã xử lý
+  function onEditKey(e, mod, ed) {
+    let run = null;
+    if (mod && e.code === 'KeyZ') run = e.shiftKey ? ed.redo : ed.undo;
+    else if (e.shiftKey) return false;
+    else if ((e.code === 'KeyB' && !mod) || (e.code === 'KeyK' && mod)) run = ed.cut;
+    else if ((e.code === 'Delete' || e.code === 'Backspace') && !mod) run = ed.remove;
+    run?.();
+    return Boolean(run);
+  }
+
   function onKey(e) {
     if (!el.isConnected) return removeEventListener('keydown', onKey);
-    if (isTyping(e.target) || e.altKey) return;
+    if (isTyping(e.target) || e.altKey || document.querySelector('dialog[open]')) return;
     const all = decks();
     if (!all.length) return;
     const mod = e.metaKey || e.ctrlKey;
+    const ed = edit();
+    if (ed && !e.target.closest?.('tr') && onEditKey(e, mod, ed)) return e.preventDefault();
     // Mũi tên trong danh sách timeline là đổi hàng, không phải nhảy điểm cắt
     const inList = Boolean(e.target.closest?.('tr'));
     let handled = true;

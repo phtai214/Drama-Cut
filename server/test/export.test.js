@@ -1,0 +1,159 @@
+// Studio F09: Xuất (SRT khớp đúng XML từ cùng một lần dựng, không ghi đè, folder mới _2, chặn khi còn lỗi,
+// bộ đếm series chỉ tăng, story bible chỉ chèn thêm, chỉ xuất hook) + QA điểm cắt.
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { createResults } from '../src/services/results/index.js';
+import { createExporter } from '../src/services/export.js';
+import { DELIVERED_HEADING, insertDelivered } from '../src/services/export-bible.js';
+import { hooksOnlyPlan, slugDesc } from '../src/services/export-hooks.js';
+import { buildPlan } from '../src/services/builder/index.js';
+import { createQa, frozenTail } from '../src/services/qa.js';
+import { tempDir } from './helpers.js';
+
+const BIBLE = '# Gold Digger\n\n## Nhân vật\nSophia, Alexander\n\n## Ứng viên hook\n- E8@9.09\n';
+
+async function fixture({ bodyMax = 60 } = {}) {
+  const root = await tempDir();
+  const video = path.join(root, 'Video');
+  const outRoot = path.join(root, 'claude_output');
+  const cacheDir = path.join(video, '.dramacut');
+  await fs.mkdir(path.join(cacheDir, 'jobs', 'j1'), { recursive: true });
+  await fs.writeFile(path.join(video, '8.srt'), '1\n00:00:10,000 --> 00:00:12,000\nI will save you.\n\n');
+  await fs.writeFile(path.join(video, '9.srt'), '1\n00:00:01,000 --> 00:00:03,000\nNot here either.\n\n');
+  await fs.writeFile(path.join(cacheDir, 'story-bible.md'), BIBLE);
+  const plan = {
+    show: 'GD', fps: [24, 1], srcdir: video, sub: { max_chars: 32 },
+    clips: { '8.mp4': { srt: path.join(video, '8.srt'), dur: 120, frames: 2880, label: 'E8' }, '9.mp4': { srt: path.join(video, '9.srt'), dur: 80, frames: 1920, label: 'E9' } },
+    bodies: { B1: [['9.mp4', 0.5, 4.0], ['9.mp4', 5.0, 9.0]] },
+    outputs: [
+      { name: 'GD_V7_E9-9', type: 'A', body: 'B1', hook: { segments: [['8.mp4', 9.09, 24.74]], desc: 'Pay Off E8: Alexander nhảy xuống hồ cứu Sophia' } },
+      { name: 'GD_V8_E9-9', type: 'C', body: 'B1', hook: { ai_len: 10, desc: 'AI' } },
+    ],
+  };
+  await fs.writeFile(path.join(cacheDir, 'jobs', 'j1', 'plan.json'), JSON.stringify(plan));
+  const job = { jobId: 'j1', cacheDir, seriesId: 'gd', batch: 'Batch03', outDir: path.join(outRoot, 'GD_Batch03'), request: { bodies: [{ name: 'B1', min: 1, max: bodyMax, outputs: 2 }], formats: ['xml', 'srt'] } };
+  const queue = { get: () => ({ job, state: { status: 'done' } }) };
+  const stored = { nextBatch: 4, nextV: 9, nextHooks: 1 };
+  const series = { get: async () => stored, update: async (_id, fn) => Object.assign(stored, await fn(stored)) };
+  const settings = { get: async () => ({ outputRoot: outRoot, exportFormats: ['xml', 'srt', 'edl'] }) };
+  const results = createResults({ queue });
+  return { job, plan, outRoot, stored, cacheDir, exporter: createExporter({ results, settings, series, now: () => new Date(2026, 10, 3, 21, 5) }) };
+}
+
+const read = (p) => fs.readFile(p, 'utf8');
+const noUuid = (s) => s.replace(/<uuid>[^<]*<\/uuid>/g, '<uuid></uuid>');
+
+describe('export', () => {
+  it('ghi đúng thư mục job, SRT + XML giống từng byte bản dựng của builder trên cùng plan', async () => {
+    const { exporter, plan, outRoot } = await fixture();
+    const check = await exporter.check('j1', {});
+    expect(check).toMatchObject({ dir: path.join(outRoot, 'GD_Batch03'), exists: false, errors: [], formats: ['xml', 'srt'] });
+    const res = await exporter.run('j1', {});
+    const want = buildPlan(plan, { formats: ['xml', 'srt'] }).files;
+    expect(res.files.sort()).toEqual(want.map((f) => f.rel).sort());
+    for (const f of want) expect(noUuid(await read(path.join(res.dir, f.rel)))).toBe(noUuid(f.data));
+    expect(res.files).toContain('GD_All.xml');
+    expect(res.files).toContain('_Docs/GD_CutPlan.md');
+  });
+
+  it('folder đã có → 409 kèm gợi ý _2; chọn folder mới thì ghi _2, folder cũ nguyên vẹn', async () => {
+    const { exporter, outRoot } = await fixture();
+    const old = path.join(outRoot, 'GD_Batch03');
+    await fs.mkdir(old, { recursive: true });
+    await fs.writeFile(path.join(old, 'mine.txt'), 'của user');
+    await expect(exporter.run('j1', {})).rejects.toMatchObject({ status: 409, code: 'EXPORT_EXISTS', extra: { suggestion: `${old}_2` } });
+    const res = await exporter.run('j1', { newFolder: true });
+    expect(res.dir).toBe(`${old}_2`);
+    expect(await fs.readdir(old)).toEqual(['mine.txt']);
+    const third = await exporter.run('j1', { newFolder: true });
+    expect(third.dir).toBe(`${old}_3`);
+  });
+
+  it('đổi thư mục gốc; lỗi chặn → 422, không ghi gì', async () => {
+    const f = await fixture();
+    const other = await tempDir();
+    expect((await f.exporter.check('j1', { outRoot: other })).dir).toBe(path.join(other, 'GD_Batch03'));
+    const bad = await fixture({ bodyMax: 2 });
+    await expect(bad.exporter.run('j1', {})).rejects.toMatchObject({ status: 422, code: 'EXPORT_BLOCKED' });
+    expect(await fs.readdir(bad.outRoot).catch(() => [])).toEqual([]);
+  });
+
+  it('bộ đếm series chỉ tăng; story bible giữ nguyên chữ cũ, chèn mục Output đã giao', async () => {
+    const { exporter, stored, cacheDir } = await fixture();
+    stored.nextBatch = 7;
+    await exporter.run('j1', {});
+    expect(stored).toMatchObject({ nextBatch: 7, nextV: 9 });
+    const bible = await read(path.join(cacheDir, 'story-bible.md'));
+    expect(bible.startsWith(BIBLE.trimEnd())).toBe(true);
+    expect(bible).toContain(`${DELIVERED_HEADING}\n\n### GD_Batch03 · 2026-11-03 21:05 (DramaCut Studio)`);
+    expect(bible).toContain('- GD_V7_E9-9 (A): Pay Off E8 + E9 · 0:23.17');
+    await exporter.run('j1', { newFolder: true });
+    const again = await read(path.join(cacheDir, 'story-bible.md'));
+    expect(again.split(DELIVERED_HEADING)).toHaveLength(2);
+    expect(again).toContain('### GD_Batch03_2');
+  });
+
+  it('chỉ xuất hook: GD_Hooks01, tên theo luật hook, không có body', async () => {
+    const { exporter, outRoot, stored } = await fixture();
+    const res = await exporter.run('j1', { hooksOnly: true });
+    expect(res.dir).toBe(path.join(outRoot, 'GD_Hooks01'));
+    expect(res.files).toContain('GD_HookA1_E8_Alexander_nhay_xuong_ho/GD_HookA1_E8_Alexander_nhay_xuong_ho.xml');
+    expect(res.files.some((f) => f.startsWith('GD_B1'))).toBe(false);
+    expect(stored.nextHooks).toBe(2);
+  });
+
+  it('chỉ mở Finder cho thư mục job này đã xuất', async () => {
+    const { exporter } = await fixture();
+    const res = await exporter.run('j1', {});
+    await expect(exporter.exportedDir('j1', res.dir)).resolves.toBe(res.dir);
+    await expect(exporter.exportedDir('j1', '/Users')).rejects.toMatchObject({ code: 'NOT_EXPORTED' });
+  });
+});
+
+describe('export helpers', () => {
+  it('slugDesc bỏ tiền tố Pay Off, bỏ dấu, tối đa 4 từ', () => {
+    expect(slugDesc('Pay Off E8: Alexander nhảy xuống hồ cứu Sophia')).toBe('Alexander_nhay_xuong_ho');
+    expect(slugDesc('Đánh nhau gắt!')).toBe('Danh_nhau_gat');
+    expect(slugDesc('')).toBe('Hook');
+  });
+  it('hooksOnlyPlan đếm A/B riêng, bỏ loại C', () => {
+    const p = hooksOnlyPlan({ show: 'GD', clips: { '8.mp4': { label: 'E8' } }, bodies: { B1: [] }, outputs: [
+      { name: 'x', type: 'B', hook: { segments: [['8.mp4', 1, 20]], desc: 'Hook E8: vả mặt' } },
+      { name: 'y', type: 'C', hook: { ai_len: 10 } },
+      { name: 'z', type: 'B', hook: { segments: [['8.mp4', 30, 50]], desc: 'cứu người' } },
+    ] });
+    expect(p.outputs.map((o) => o.name)).toEqual(['GD_HookB1_E8_va_mat', 'GD_HookB2_E8_cuu_nguoi']);
+    expect(p.bodies).toEqual({});
+  });
+  it('insertDelivered chèn cuối mục có sẵn, trước heading kế tiếp', () => {
+    const text = `# T\n\n${DELIVERED_HEADING}\n\n### Batch01\n- a\n\n## Ghi chú\nxyz\n`;
+    const out = insertDelivered(text, '### Batch02\n- b');
+    expect(out).toBe(`# T\n\n${DELIVERED_HEADING}\n\n### Batch01\n- a\n\n### Batch02\n- b\n\n## Ghi chú\nxyz\n`);
+    expect(insertDelivered('', '### B')).toBe(`${DELIVERED_HEADING}\n\n### B\n`);
+  });
+});
+
+describe('qa', () => {
+  it('frozenTail: hình đứng chạm OUT dài > 0.5s trong phần đang dùng', () => {
+    expect(frozenTail([[131.2, 133.07]], 100, 132)).toBe(true);
+    expect(frozenTail([[131.7, 133.07]], 100, 132)).toBe(false);
+    expect(frozenTail([[120, 125]], 100, 132)).toBe(false);
+    expect(frozenTail([[90, 140]], 131.8, 132)).toBe(false);
+  });
+  it('mỗi event: frame IN và OUT−1, đen/trắng, đoạn < 1s', async () => {
+    const segs = [
+      { clip: '9.mp4', label: 'E9', fa: 12, fb: 96, cfps: 24, recIn: 0, recOut: 3.5, srcIn: 0.5, srcOut: 4 },
+      { clip: '9.mp4', label: 'E9', fa: 120, fb: 140, cfps: 24, recIn: 3.5, recOut: 4.33, srcIn: 5, srcOut: 5.83 },
+    ];
+    const results = {
+      load: async () => ({ timelines: [{ name: 'GD_B1', segments: segs }] }),
+      source: async () => ({ job: { cacheDir: await tempDir() } }),
+      clipPath: async () => ({ file: '/v/9.mp4' }),
+    };
+    const frames = { get: async (_c, _l, _f, f) => `f${f}` };
+    const luma = async (file) => ({ f12: 5, f95: 120, f120: 250, f139: 100 })[file];
+    const { points } = await createQa({ results, frames, luma }).check('j1', 'GD_B1');
+    expect(points.map((p) => [p.fIn, p.fOut, p.issues])).toEqual([[12, 95, ['black-in']], [120, 139, ['white-in', 'short']]]);
+  });
+});
