@@ -1,5 +1,16 @@
 # Changelog
 
+## F09 · Studio chỉnh sửa + QA + Xuất (03/11/2026)
+- **Sửa ngay trong Studio**, không cần sửa lại trong Premiere: kéo mép đoạn để đổi IN/OUT, mép tự hút về điểm đổi shot gần nhất (±0.5s, OUT sớm 0.1s, IN muộn 0.05s như luật của skill), dừng ở mép câu nếu sắp cắt ngang thoại (giữ ⌥ để bỏ qua), có nhãn TC nổi theo mép.
+- **B** hoặc **⌘K** cắt đôi đoạn tại playhead, **Delete** xóa đoạn (đoạn sau dồn lên), **⌘Z / ⇧⌘Z** hoàn tác / làm lại. Mọi thay đổi tự lưu; lần sửa đầu giữ bản Claude (`plan.claude.json`), menu "…" có **Về bản Claude**.
+- **Thêm đoạn** từ tập khác (chọn tập trong khoảng body, kéo IN/OUT trên dải contact sheet), **Đổi hook** loại A/B từ các cao trào Claude đã ghi (hook 15–30s trong một tập), **đổi body** B1/B2 của creative, **Sub 1/2 dòng**.
+- Body dùng chung: sửa B1 đổi mọi creative dùng B1, Inspector ghi rõ "Sửa đoạn này đổi N creative".
+- Mỗi lần sửa, timeline + sub dựng lại ngay theo đúng builder, luật nghiệp vụ chạy lại; lỗi hiện ở thanh trên, trên timeline (tam giác ở đúng đoạn) và trong Inspector (luật tên tập có nút **Sửa tên**). Preview tự dựng lại, bản cũ đang chờ bị bỏ.
+- **QA điểm cắt** trong Inspector: frame IN và OUT−1 thật của từng điểm cắt, báo frame đen/trắng ngay tại điểm cắt, đoạn < 1s, đứng hình ở đuôi.
+- **Nút Xuất** trên thanh trên: "Xuất vào … [Đổi]" như Tạo output, ghi XML + SRT mỗi timeline, `_All.xml`, `_Docs/`. Mọi file ra từ cùng một lần dựng nên **SRT luôn khớp XML**. Thư mục đã có thì không ghi đè, xuất vào `_2`. Còn lỗi thì khóa nút và liệt kê lỗi. Tùy chọn **Chỉ xuất hook** (`<SHOW>_HooksNN`). Xong có toast "Mở trong Finder"; story bible được thêm mục "Output đã giao".
+- Nghiệm thu thật: job JEM_b02 trên bản sao (video symlink): kéo mép, cắt, xóa, đổi hook, thêm đoạn, hoàn tác, về bản Claude; xuất 19 file giống từng byte bản build của job.
+- Test: 409 unit test, 454 test Playwright.
+
 ## F08 · Studio xem kết quả (03/11/2026)
 - **Màn Studio** mở từ "Mở Studio" ở Hàng đợi (hoặc mục Studio: tự mở job xong gần nhất): bên trái B1, B2 và các creative (ô A/B/C, scenario, độ dài).
 - **Preview 540p có sub in lên hình**, tự dựng lần đầu mở (4 phút preview ~14 giây), có thanh tiến độ; dựng một lần rồi lưu lại, plan đổi mới dựng lại. Clip 50/60 fps chạy đúng thời gian thật, 23.976 tự Interpret như Premiere.

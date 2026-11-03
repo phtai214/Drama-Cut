@@ -11,7 +11,7 @@
 | F06 Pipeline phân tích + Hàng đợi | ✅ xong, đã merge vào main 03/11/2026 | Xem chi tiết bên dưới. |
 | F07 Claude runner (JOB mode) | ✅ xong, đã merge vào main 03/11/2026 | Chạy thật Gold Digger: plan đạt lần đầu. Xem chi tiết bên dưới. |
 | F08 Studio xem | ✅ xong, đã merge vào main 03/11/2026 (kèm chỉnh màu, thanh cuộn, kéo tua) | Nghiệm thu thật Gold Digger + JEM. Xem chi tiết bên dưới. |
-| F09 Studio chỉnh + QA + Xuất | ⬜ | Có yêu cầu bổ sung của Trace trong spec F09 (mục "Bổ sung"). |
+| F09 Studio chỉnh + QA + Xuất | 🟡 xong trên nhánh `feat/F09`, chờ Trace duyệt + kiểm Premiere | Gồm mục "Bổ sung" của Trace. Xem chi tiết bên dưới. |
 | F10 Hook Lab | ⬜ | |
 | F11 Báo cáo + đặt tên + quét ngược | ⬜ | |
 | F12 Hoàn thiện + đóng gói | ⬜ | |
@@ -170,15 +170,25 @@
 - **Chạy thật (03/11/2026)**: job JEM_b02 thật (8 timeline, EP9 50 fps realtime, folder `Jared's` có emoji): preview 4:03 dựng 14s, 5847 frame đúng, sub in đúng ở 6 câu. Gold Digger Batch03 trên bản sao symlink (folder phim gốc không bị ghi): 4 timeline khớp đúng từng frame với `fixtures/expected/gd_batch03/*.xml`; Whisper nghe lại audio preview GD_V7, 6 câu rải đều lệch 0,02–0,22s so với sub.
 - Tự kiểm: `npm run dev` → Hàng đợi → job xong → Mở Studio.
 
+## F09 · đã làm
+- **Server**: builder trả thêm `timelines[*].pieces` (đoạn chưa gộp của plan, `path` trỏ vào plan, rec IN/OUT; file xuất không đổi byte, golden giữ nguyên). `results/index.js` trả thêm `rev` (hash plan), `errors` (validatePlan theo `job.request` + CLIPPED thành luật nhắc `cut-dialogue`), `edit` (bodies, outputs, sub, khoảng tập, `hasOriginal`), số đo cả các tập job đã xem (cues, scenes, beats). `results/plan-edit.js`: `PUT /api/results/:jobId/plan` (kèm `rev`, sai → 409 `PLAN_CHANGED`; job đang chạy → 409 `JOB_STATE`; sai cấu trúc → 400; tự thêm `clips[...]` cho tập mới chèn từ `episodes/Ex.json` + series; lần đầu chép `plan.claude.json`; lưu lần lượt theo job), `POST …/plan/restore`. `services/qa.js` + `GET …/qa/:name`. `services/export.js` (+ `export-hooks.js`, `export-bible.js`): `POST …/export/check`, `POST …/export` (`{outRoot?, hooksOnly?, newFolder?}`; lỗi chặn → 422 `EXPORT_BLOCKED`; folder có rồi → 409 `EXPORT_EXISTS` + `suggestion`), `POST …/export/reveal` (chỉ thư mục job đã xuất, ghi ở `jobs/<id>/exports.json`). Preview: bản cũ của cùng timeline còn chờ trong hàng thì bỏ.
+- **Web** (`screens/studio/`): `edit-model.js` (hàm thuần: bám shot, chặn câu, cắt, xóa, chèn, đổi hook/body, sub), `state/undo-redo.js`, `edit-session.js` (gom PUT 300ms, rev, mất kết nối thì thử lại, xung đột thì báo), `edit-errors.js`, `timeline-edit.js` (kéo mép, vạch hút, nhãn TC, đường nối giữa các piece, badge lỗi/QA, gợi ý phím), `studio-edit.js` (điều khiển), `studio-toolbar.js`, `inspector-edit.js`, `qa-section.js`, `insert-model.js`, `add-segment-dialog.js`, `hook-picker.js`, `export-dialog.js`. `timeline-view.js` thêm `update()` (giữ zoom/playhead) và lớp chỉnh; `deck.js` thêm `update()`, bỏ sự kiện preview của bản cũ. Icon thêm Undo2, Redo2, Scissors, Replace, FolderOutput. Style `screens/_studio-edit.scss`; thanh trên tự gọn ở 1280 khi mở Inspector (container query).
+- So sánh B1 | B2 chỉ xem (không sửa).
+
+## F09 · cách kiểm tra
+- `npm test` (409): thêm `plan-edit.test.js` (rev, giữ bản Claude, thêm clip tập mới có fps riêng/realtime, lưu song song, về bản Claude, bỏ render cũ), `export.test.js` (SRT + XML giống từng byte bản dựng trên cùng plan, folder có rồi → `_2`, đổi gốc, chặn khi lỗi, bộ đếm chỉ tăng, story bible chỉ chèn, chỉ xuất hook, mở Finder, QA đen/trắng/ngắn/đứng hình), `builder-timeline` (pieces), `web/test/edit-model.test.js` (bám shot, chặn câu, **undo/redo đúng qua 20 thao tác**), `web/test/insert-model.test.js`.
+- `npm run e2e` (454): `studio-edit.spec.js` chạy service server thật trên thư mục tạm (điểm đổi shot đo thật của Gold Digger E8–E11 ở `fixtures/gd/studio/scenes.json`): kéo mép bám đúng scene − 0.1s, B/⌘K/Delete, undo/redo, đổi hook, thêm đoạn, về bản Claude, xuất + `_2` + khóa khi lỗi. Ảnh `studio-edit-*` và `studio-export-*` (1280/1440/1920 × sáng/tối × vi/ko/en), `studio-hook-1440-*`, `studio-add-1440-*`.
+- **Chạy thật (03/11/2026)**: job JEM_b02 trên bản sao (video symlink, `.dramacut` chép, đường dẫn đổi sang bản sao, folder phim thật không bị ghi): kéo mép B1 3:36.63 → 3:24.88 (3 creative dùng B1 đổi theo), ⌘Z trả lại; B cắt tại 26.167s + Delete, câu bị cắt hiện đỏ; đổi hook V1 sang E8; thêm đoạn E3; Về bản Claude ra đúng plan gốc. Xuất 19 file: so với `jobs/2026-11-03_JEM_b02/build/` của F07 giống từng byte (XML bỏ `<uuid>`).
+- **Premiere**: chưa kiểm. Trace import một batch xuất từ Studio vào Premiere rồi ghi kết quả vào đây.
+- Tự kiểm: `npm run dev` → Hàng đợi → job xong → Mở Studio → chọn đoạn, kéo mép, B, Delete, ⌘Z → Xuất.
+
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
 - **F08**: preview chạy riêng hàng đợi phân tích (đề xuất trong kế hoạch F08, Trace duyệt 03/11/2026), có thể cùng lúc với một bước ffmpeg nặng của hàng đợi. Nếu máy nóng thì cho preview chờ bước nặng.
 - **F08**: thẻ rê chuột dùng ô contact sheet 1 fps (lệch tối đa 1s so với frame thật); ảnh frame IN/OUT trong Inspector là frame thật.
 - **F08**: Cài đặt › Công cụ chưa hiện ffmpeg-full (libass); Studio tự báo lệnh cài khi thiếu. F12 có thể thêm dòng này vào màn Cài đặt.
-- **F09 (Trace yêu cầu 03/11/2026)**: chỉnh timeline (kéo mép bám shot, thêm cut `B`/⌘K, xóa/thêm đoạn, đổi hook, undo/redo) + nút Xuất XML + SRT khớp trong Studio. Ghi đủ trong `docs/features/F09-*.md` mục "Bổ sung".
 - e2e `settings-missing-1440-*` (screenshots.spec) thỉnh thoảng lỗi khi chạy cả bộ song song, chạy riêng thì qua; có cả trên main (trước F08).
 - **F11**: số creative đã làm trong chỉ tiêu (sidebar đang hiện `–/4`, Thư viện hiện `0/4`); cột Batch ở Thư viện bỏ tới khi có batch (F05+), Inspector đã có mục Batch.
-- **F09**: nút Xuất trong Studio hiện cùng dòng "Xuất vào … [Đổi]" như Wizard bước 4. Validator/wizard dùng `branch` trong series.json để loại tập nhánh khỏi body.
 - Id phim lấy từ mã lúc quét đầu và không đổi khi sửa mã (URL ổn định): Gold Digger thật có id `mgd`.
 - `live()` trong `screens/settings/parts.js` tự hủy nếu store đổi trước khi màn gắn vào trang; màn mới dùng `lib/watch.js`. Các mục Cài đặt cũ chưa gặp ca này nên giữ nguyên.
 - **F12**: ô tìm ⌘K chỉ giữ chỗ (chưa có command palette); bảng phím tắt `?` chưa có (nên ghi phím N = Thêm series). Combobox của hộp thoại Thêm series dùng lại được cho palette.
@@ -186,11 +196,15 @@
 - Ma trận ảnh chỉ chụp Kính và Đặc theo spec F01; chế độ Trong chưa có ảnh.
 - Kính/Trong/Đặc chỉ áp cho khung và lớp nổi; tấm nội dung luôn đặc (user chọn giữ, 01/11/2026).
 - **F11**: báo cáo CutPlan/Report cho plan chỉ có hook (outputs dùng `segments`) đang ghi như creative thường (giống bản Python). Chế độ chỉ xuất hook đi qua bước Claude như job thường nhưng chưa chạy thật với Claude.
-- **F09**: tùy chọn "Chỉ xuất hook" trong Studio (Wizard đã có).
 - **F10**: thẻ hook A/B hiện loại cảnh (hôn/nóng, đánh nhau, cứu, vả mặt, bắt quả tang).
 - Wizard bước 2–4 để Inspector trống (lời nhắc mặc định); có thể dùng cho xem trước tập khi rê dải thumbnail.
 - **F09**: xuất MOV (user hỏi 02/11/2026, chốt để sau): làm cùng phần render, F03b chưa làm.
-- **F09**: export dùng `buildPlan` / `writeBuild` (route `/api/results/:jobId` đã có ở F08).
+- **F09**: Validator vẫn chưa dùng `branch` của series.json (tập nhánh vào body không bị chặn); hộp Thêm đoạn chỉ cho tập job đã phân tích nên tập nhánh không xuất hiện.
+- **F09**: `B`/⌘K cắt đúng tại playhead, không tránh câu thoại (như Premiere); câu bị cắt hiện đỏ + mục nhắc, xóa một nửa thì có thể còn câu lẹm. Kéo mép thì có chặn câu.
+- **F09**: đổi hook không cảnh báo khi trùng hook của creative khác.
+- **F09**: QA đo độ sáng frame IN/OUT−1 (ngưỡng 16/240) và đứng hình đuôi theo `edges.freeze` đã đo; chưa so hai frame liền kề để bắt đứng hình ngắn hơn.
+- **F09**: không có nút "Render preview" riêng: preview tự dựng theo hash như F08 (Trace duyệt kế hoạch 03/11/2026).
+- **F09**: hai tab cùng sửa một job: tab sau nhận "Plan đã đổi ở nơi khác" và phải tải lại (không gộp).
 - **Validator**: chưa biết tập nào là nhánh (`branch` trong series.json) nên chưa chặn tập nhánh vào body (Wizard và job.json đã bỏ tập nhánh khỏi khoảng tập); thứ tự tập đang đọc từ số trong label.
 - Wrap sub giữ đúng bản Python: với max_chars < 32 có thể còn dòng dài hơn giới hạn khi không chia được 2 dòng ≥2 chữ (vd 24 ký tự: 4 dòng trên toàn bộ SRT Gold Digger). Sửa thì phải sửa cả `build_cuts.py` và sinh lại golden.
 - Tooltip làm bằng CSS (`data-tip`), hướng hiển thị chọn tay (`data-tip-side`), chưa tự lật khi sát mép màn.

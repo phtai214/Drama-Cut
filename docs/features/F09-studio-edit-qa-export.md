@@ -8,9 +8,9 @@
 - **Xuất**: ghi `<outputRoot>/<SHOW>_Batch<NN>/` (mặc định `~/Downloads/claude_output`, XML + SRT, xem F03b) đúng cấu trúc docs/02 (không ghi đè: nếu tồn tại thì hỏi), cập nhật `series.nextV/nextBatch`, cập nhật story bible (phần "Output đã giao").
 
 ## Nghiệm thu
-- [ ] Undo/redo đúng qua 20 thao tác.
-- [ ] Kéo mép bám shot đúng; validator chặn vi phạm luật.
-- [ ] File xuất import được vào Premiere (kiểm tra thủ công lần đầu, ghi kết quả vào STATUS.md).
+- [x] Undo/redo đúng qua 20 thao tác (`web/test/edit-model.test.js`).
+- [x] Kéo mép bám shot đúng (e2e trên điểm đổi shot đo thật); validator chặn vi phạm luật (Xuất khóa khi còn lỗi).
+- [ ] File xuất import được vào Premiere (kiểm tra thủ công lần đầu, ghi kết quả vào STATUS.md). Builder giống từng byte bản đã import được ở F03b; còn chờ Trace kiểm.
 
 ## Bổ sung (Trace yêu cầu 03/11/2026, khi duyệt F08; làm ở session F09, nhánh `feat/F09` từ main sau khi merge F08)
 Mục tiêu: editor chỉnh xong và xuất ngay trong Studio, không phải sửa lại trong Premiere.
