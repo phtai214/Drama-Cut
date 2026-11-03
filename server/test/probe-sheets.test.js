@@ -55,7 +55,7 @@ describe('thumbnail + poster', () => {
 
   it('lệnh ffmpeg cắt 1 frame ở thời điểm cho trước, crop dọc', () => {
     expect(frameArgs('/v/3.mp4', 53.228, '/o.jpg', { w: 144, h: 256 })).toEqual([
-      '-v', 'error', '-ss', '53.228', '-i', '/v/3.mp4', '-frames:v', '1', '-vf', 'scale=144:256:force_original_aspect_ratio=increase,crop=144:256', '-q:v', '4', '-threads', '2', '-y', '/o.jpg',
+      '-v', 'error', '-threads', '2', '-ss', '53.228', '-i', '/v/3.mp4', '-frames:v', '1', '-vf', 'scale=144:256:force_original_aspect_ratio=increase,crop=144:256', '-q:v', '4', '-threads', '2', '-y', '/o.jpg',
     ]);
   });
 
@@ -63,8 +63,8 @@ describe('thumbnail + poster', () => {
     const videoDir = await tempDir();
     const calls = [];
     const run = async (args) => {
-      calls.push(path.basename(args[5]));
-      if (args[5].endsWith('bad.mp4')) throw new Error('decode');
+      calls.push(path.basename(args[7]));
+      if (args[7].endsWith('bad.mp4')) throw new Error('decode');
       await fs.writeFile(args.at(-1), 'jpg');
     };
     const series = { videoDir, episodes: [ep('1.mp4', 'E1', 80, { mtimeMs: 1 }), ep('bad.mp4', 'E2', 50, { mtimeMs: 1 }), ep('3.mp4', 'E3', 60, { mtimeMs: 1 })] };
