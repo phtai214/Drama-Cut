@@ -28,7 +28,7 @@ async function fixture({ status = 'done' } = {}) {
   const queue = { get: () => ({ job, state: { status, title: 'GD', batch: 'Batch01' } }) };
   const series = { get: async () => ({ episodes: [{ label: 'E1', file: '1.mp4' }, { label: 'E2', file: '2.mp4', realtime: true }, { label: 'E3', file: '3.mp4', branch: true }] }) };
   const results = createResults({ queue });
-  return { job, plan, results, edit: createPlanEdit({ queue, results, series }) };
+  return { job, plan, results, edit: createPlanEdit({ results, series }) };
 }
 
 describe('plan edit', () => {

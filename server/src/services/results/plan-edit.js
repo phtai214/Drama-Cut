@@ -16,7 +16,7 @@ const segsOf = (bodies, outputs) => [
   ...(outputs ?? []).flatMap((o) => [...(o.hook?.segments ?? []), ...(o.segments ?? [])]),
 ];
 
-export function createPlanEdit({ queue, results, series }) {
+export function createPlanEdit({ results, series }) {
   // Mỗi job một hàng đợi ghi: hai lần lưu sát nhau không đè lẫn nhau
   const chains = new Map();
   const serial = (jobId, fn) => {
