@@ -21,3 +21,9 @@ export function enter(el, { y = 8 } = {}) {
 export function exit(el) {
   return animate(el, { opacity: 0 }, { duration: prefersReducedMotion() ? 0.1 : 0.15 });
 }
+
+// Chuyển bước Wizard: trượt ngang 24px theo hướng đi + fade (docs/03)
+export function slideIn(el, dir = 1) {
+  if (prefersReducedMotion()) return animate(el, { opacity: [0, 1] }, { duration: 0.1 });
+  return animate(el, { opacity: [0, 1], x: [24 * dir, 0] }, { duration: 0.4, ease: [0.2, 0.8, 0.2, 1] });
+}

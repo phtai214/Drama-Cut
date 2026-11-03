@@ -11,12 +11,11 @@ import { hasNonAscii } from '../path-ascii.js';
 import { normalizeRequest, requestErrors } from './request.js';
 import { jobEpisodes, usableEpisodes } from './episodes.js';
 import { estimateJob } from './estimate.js';
+import { HOOK_SHEET } from './hook-sheet.js';
 
 const schema = createRequire(import.meta.url)('../../schemas/job.schema.json');
 const validateJob = new Ajv({ allErrors: true }).compile(schema);
 
-// Sheet quét hook (skill drama-ua-cut, LUẬT HOOK A/B bước 6)
-export const HOOK_SHEET = { fps: 0.5, w: 108, h: 192, tile: [10, 8] };
 
 const pad2 = (n) => String(n).padStart(2, '0');
 const localDate = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;

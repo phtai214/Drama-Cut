@@ -1,0 +1,61 @@
+// RangeDual: rãnh mảnh, khoảng chọn tô màu, hai tay nắm tròn có viền
+.range-dual {
+  --tone: var(--accent);
+
+  position: relative;
+  padding-block: var(--sp-2);
+  touch-action: none;
+
+  &--hook {
+    --tone: var(--hook-b);
+  }
+}
+
+.range-dual__track {
+  position: relative;
+  block-size: 8px;
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: crosshair;
+}
+
+.range-dual__fill {
+  position: absolute;
+  inset-block: 0;
+  border-radius: var(--r-full);
+  background: var(--tone);
+  transition: left var(--d-fast) var(--ease-out), width var(--d-fast) var(--ease-out);
+
+  .is-empty & {
+    display: none;
+  }
+}
+
+.range-dual__handle {
+  position: absolute;
+  top: 50%;
+  inline-size: 16px;
+  block-size: 16px;
+  border: 2px solid var(--tone);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  cursor: grab;
+  transform: translate(-50%, -50%);
+  transition: left var(--d-fast) var(--ease-out), transform var(--d-fast) var(--ease-out);
+
+  &:hover,
+  &:focus-visible {
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+}

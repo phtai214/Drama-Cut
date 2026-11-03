@@ -1,0 +1,59 @@
+// Donut A:B:C: A --accent, B --hook-b, C sọc chéo xám (docs/03); hai mốc kéo được
+.donut {
+  inline-size: max-content;
+  touch-action: none;
+}
+
+.donut__svg {
+  display: block;
+  overflow: visible;
+}
+
+.donut__rail {
+  stroke: var(--surface-2);
+}
+
+.donut__arc {
+  transition: stroke-dasharray var(--d-base) var(--ease-out), stroke-dashoffset var(--d-base) var(--ease-out);
+
+  &--A {
+    stroke: var(--accent);
+  }
+
+  &--B {
+    stroke: var(--hook-b);
+  }
+}
+
+.donut__hatch-bg {
+  fill: var(--surface-2);
+}
+
+.donut__hatch-line {
+  stroke: color-mix(in srgb, var(--text-2) 35%, transparent);
+}
+
+.donut__count {
+  font-family: var(--font-mono);
+  font-size: var(--fs-24);
+  font-weight: var(--fw-semibold);
+  fill: var(--text);
+}
+
+.donut__unit {
+  font-size: var(--fs-12);
+  fill: var(--text-2);
+}
+
+.donut__knob {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 2;
+  cursor: grab;
+  outline: none;
+
+  &:focus-visible {
+    stroke: var(--accent);
+    stroke-width: 3;
+  }
+}

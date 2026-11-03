@@ -2,6 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { summarize } from '../../server/src/services/series-service.js';
 import { applyWarnings } from '../../server/src/services/scan/warnings.js';
+import { jobEpisodes, usableEpisodes } from '../../server/src/services/jobs/episodes.js';
+import { normalizeRequest, requestErrors } from '../../server/src/services/jobs/request.js';
+import { estimateJob } from '../../server/src/services/jobs/estimate.js';
+import { HOOK_SHEET } from '../../server/src/services/jobs/hook-sheet.js';
+import { initialDraft } from '../src/screens/wizard/wizard-model.js';
 
 // Gold Digger quét thật ngày 02/11/2026 (fixtures/gd/series.json + thumbs/), 2_B đánh dấu nhánh phụ
 export const GD_SERIES = JSON.parse(fs.readFileSync('fixtures/gd/series.json', 'utf8'));
@@ -67,7 +72,8 @@ export async function mockApi(page, { settings = {}, env = ENV_READY, series = [
   await page.route('**/api/system/env*', (route) => route.fulfill({ json: env }));
   await page.route('**/api/events', (route) => route.fulfill({ status: 204 }));
   const seriesPuts = await mockSeries(page, series, folders);
-  return { state, puts, seriesPuts };
+  const jobPosts = await mockJobs(page, series, state);
+  return { state, puts, seriesPuts, jobPosts };
 }
 
 // Đặt prefs trước khi trang chạy (giống user đã chọn từ lần trước): cả cache localStorage lẫn server giả.
@@ -163,4 +169,44 @@ async function mockSeries(page, list, folders) {
     return fs.existsSync(file) ? route.fulfill({ path: file, contentType: 'image/jpeg' }) : route.fulfill({ status: 404, json: { code: 'NOT_FOUND' } });
   });
   return puts;
+}
+
+// /api/jobs giả, tính bằng đúng các hàm thuần của server (chọn tập, kiểm yêu cầu, ước tính).
+// Batch luôn 04 (Gold Digger đã giao Batch03), job đã tạo ghi vào jobPosts.
+async function mockJobs(page, list, settings) {
+  const posts = [];
+  await page.route('**/api/jobs**', async (route) => {
+    const req = route.request();
+    const body = req.postDataJSON();
+    const s = list.find((x) => x.id === body.seriesId);
+    if (!s) return route.fulfill({ status: 404, json: { error: 'Unknown series', code: 'SERIES_NOT_FOUND' } });
+    const fields = requestErrors(body, s);
+    if (fields.length) return route.fulfill({ status: 400, json: { error: 'Invalid job request', code: 'VALIDATION', fields } });
+    const request = normalizeRequest(body);
+    const hooks = request.mode === 'hooks';
+    const batch = hooks ? 'Hooks01' : 'Batch04';
+    const picked = jobEpisodes(s, request);
+    const job = {
+      version: 1, jobId: `2026-11-03_${s.code}_${hooks ? 'h01' : 'b04'}`, seriesId: s.id, seriesDir: s.videoDir,
+      outDir: `${body.outRoot || settings.outputRoot}/${s.code}_${batch}`, show: s.code, batch, nextV: 7, request,
+      episodesToRead: picked.episodesToRead, episodesToView: picked.episodesToView, hookScan: { episodes: picked.hookScan, sheet: HOOK_SHEET },
+    };
+    const byLabel = new Map(usableEpisodes(s).map((e) => [e.label, e]));
+    const estimate = estimateJob({ read: job.episodesToRead.map((l) => byLabel.get(l)), view: job.episodesToView.map((l) => byLabel.get(l)) });
+    if (new URL(req.url()).pathname.endsWith('/preview')) return route.fulfill({ json: { job, estimate, warnings: [] } });
+    posts.push(body);
+    return route.fulfill({ status: 201, json: { job, estimate } });
+  });
+  return posts;
+}
+
+// Nháp có sẵn: hook trả phí E20–E25, đứng ở bước cho trước
+export const draftAt = (step, patch = {}) => ({ ...initialDraft(GD_SERIES, { quota: 4, formats: ['xml', 'srt'] }), hookRange: ['E20', 'E25'], step, ...patch });
+export async function seedDraft(page, draft) {
+  await page.addInitScript((d) => {
+    if (!sessionStorage.getItem('e2e-draft-set')) {
+      localStorage.setItem('dramacut.wizardDraft.gd', JSON.stringify({ version: 1, draft: d }));
+      sessionStorage.setItem('e2e-draft-set', '1');
+    }
+  }, draft);
 }

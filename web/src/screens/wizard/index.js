@@ -1,50 +1,31 @@
-// S2 · Wizard tạo output, bước 1 (Nguồn). #/wizard: chọn phim (lịch sử mới nhất trước, series-picker.js).
-// #/wizard/:id: folder, tên/mã/loại, chỉ tiêu + chia body, thước tập, cảnh báo, bảng ghép. Bước 2–4 làm ở F05.
+// S2 · Wizard tạo output. #/wizard: chọn phim (series-picker.js). #/wizard/:id: 4 bước Nguồn → Chọn tập → Yêu cầu → Xem lại.
+// Nháp tự lưu theo phim (state/drafts.js). Bước sau chỉ mở khi các bước trước hợp lệ; bước 4 tạo job (POST /api/jobs).
 import { h } from '../../lib/dom.js';
-import { formatDuration, cacheUrl } from '../../lib/format.js';
+import { formatDuration } from '../../lib/format.js';
+import { api } from '../../lib/api.js';
+import { slideIn } from '../../lib/motion.js';
 import { navigate } from '../../router.js';
-import { button } from '../../components/ui/button.js';
-import { alert } from '../../components/ui/alert.js';
+import { button, setLoading } from '../../components/ui/button.js';
 import { emptyState } from '../../components/ui/empty-state.js';
 import { skeleton } from '../../components/ui/skeleton.js';
-import { episodeRuler } from '../../components/ui/episode-ruler.js';
+import { toast } from '../../components/ui/toast.js';
 import { i18nText } from '../../components/ui/text.js';
-import { attentionItems, attentionCounts } from '../library/attention.js';
 import { pickAndScan, withButton, failToast } from '../library/series-actions.js';
 import { scanStrip } from '../library/scan-strip.js';
+import { findQuota } from '../library/quota-model.js';
+import { clearDraft, loadDraft, saveDraft } from '../../state/drafts.js';
 import { stepBar } from './steps.js';
-import { sourcePanel } from './source-panel.js';
 import { mappingTable } from './mapping-table.js';
 import { episodeInspector } from './episode-inspector.js';
 import { renderSeriesPicker } from './series-picker.js';
-import { quotaControl } from '../library/quota-control.js';
-import { findQuota, upsertQuota } from '../library/quota-model.js';
+import { hasAttention, stepSource } from './step-source.js';
+import { stepEpisodes } from './step-episodes.js';
+import { stepRequest } from './step-request.js';
+import { stepReview } from './step-review.js';
+import { initialDraft, reachable, STEPS, stepErrors, toRequest } from './wizard-model.js';
 
 const MAX_RECENT = 50;
-
-const SUMMARY_ORDER = ['fps', 'name-mismatch', 'srt-too-long', 'no-srt', 'dup-number', 'unlabeled', 'probe-failed', 'orphan'];
-
-function attentionAlert(series) {
-  const counts = attentionCounts(attentionItems(series));
-  const kinds = SUMMARY_ORDER.filter((k) => counts[k]);
-  if (!kinds.length) return alert({ tone: 'info', titleKey: 'wizard.allMatched', titleVars: { n: series.episodes.length } });
-  const total = kinds.reduce((s, k) => s + counts[k], 0);
-  const parts = kinds.map((k) => i18nText(`wizard.count.${k}`, 'span', { class: 'alert__part' }, { n: counts[k] }));
-  return alert({ tone: 'warn', titleKey: 'wizard.needsAttention', titleVars: { n: total }, body: parts });
-}
-
-function footer(series) {
-  const eps = series.episodes;
-  const branches = eps.filter((e) => e.branch).length;
-  const total = eps.filter((e) => !e.branch).reduce((s, e) => s + (e.dur ?? 0), 0);
-  const next = button({ labelKey: 'wizard.next', variant: 'primary', icon: 'ChevronRight', disabled: true });
-  next.dataset.tip = '';
-  next.dataset.i18nAttr = 'data-tip:wizard.nextSoon';
-  return h('footer.wiz-foot', {}, [
-    i18nText('wizard.summary', 'p', { class: 'wiz-foot__summary' }, { n: eps.length - branches, branches, total: formatDuration(total) }),
-    h('div.wiz-foot__actions', {}, [button({ labelKey: 'wizard.backToLibrary', variant: 'ghost', onClick: () => navigate('library') }), next]),
-  ]);
-}
+const NEXT_KEY = { source: 'wizard.next', episodes: 'wizard.nextRequest', request: 'wizard.nextReview' };
 
 // Ghi phim vừa mở lên đầu lịch sử (trang chọn phim xếp theo đây)
 function rememberOpen(prefs, id) {
@@ -56,9 +37,11 @@ export function renderWizard(ctx, { id } = {}) {
   if (!id) return renderSeriesPicker(ctx);
   const { series: state, inspector, prefs } = ctx;
   const seriesName = h('span.wiz-series');
-  let remembered = false;
+  const bar = h('div.wiz-bar');
   const body = h('div.wiz-body');
+  const foot = h('footer.wiz-foot');
   let current = null;
+  let draft = null;
   let selected = null;
 
   const table = mappingTable({
@@ -84,34 +67,81 @@ export function renderWizard(ctx, { id } = {}) {
     saveMeta: (patch) => state.saveMeta(current.id, patch).then((s) => { current = s; }),
   };
 
-  function quotaSection(series) {
-    const q = findQuota(prefs.get().quotas, { seriesId: series.id, title: series.title });
-    return h('div.wiz-quota', {}, quotaControl(q?.target ?? null, (n) => {
-      prefs.set({ quotas: upsertQuota(prefs.get().quotas, { title: q?.title ?? series.title, target: n, seriesId: series.id }) });
-    }, { titleKey: 'wizard.quota' }));
+  // Mọi chỉnh sửa trong bước 2–4 đi qua đây: sửa tại chỗ (các bước giữ tham chiếu draft), lưu nháp, cập nhật chân trang
+  function update(patch) {
+    Object.assign(draft, patch);
+    saveDraft(id, draft);
+    renderNav();
+  }
+
+  function goto(step) {
+    if (!reachable(draft, current, step)) return;
+    const dir = STEPS.indexOf(step) >= STEPS.indexOf(draft.step) ? 1 : -1;
+    update({ step });
+    renderStep();
+    slideIn(body, dir);
+    el.scrollIntoView?.({ block: 'start' });
+  }
+
+  async function submit(btn) {
+    setLoading(btn, true);
+    try {
+      const { job } = await api('/jobs', { method: 'POST', body: toRequest(draft, id) });
+      clearDraft(id);
+      toast({ messageKey: 'wizard.created', messageVars: { id: job.jobId }, tone: 'ok' });
+      navigate('queue');
+    } catch (err) {
+      failToast(err);
+    } finally {
+      if (btn.isConnected) setLoading(btn, false);
+    }
+  }
+
+  function renderNav() {
+    bar.replaceChildren(stepBar(draft.step, { canOpen: (s) => reachable(draft, current, s), onPick: goto }));
+    const i = STEPS.indexOf(draft.step);
+    const errors = stepErrors(draft, current, draft.step);
+    const eps = current.episodes;
+    const branches = eps.filter((e) => e.branch).length;
+    const info = draft.step === 'source'
+      ? i18nText('wizard.summary', 'p', { class: 'wiz-foot__summary' }, { n: eps.length - branches, branches, total: formatDuration(eps.filter((e) => !e.branch).reduce((s, e) => s + (e.dur ?? 0), 0)) })
+      : h('ul.wiz-foot__errors', { role: 'status' }, errors.map((e) => i18nText(`wizard.err.${e.code}`, 'li')));
+    const back = i
+      ? button({ labelKey: 'wizard.back', variant: 'ghost', icon: 'ChevronLeft', onClick: () => goto(STEPS[i - 1]) })
+      : button({ labelKey: 'wizard.backToLibrary', variant: 'ghost', onClick: () => navigate('library') });
+    const next = draft.step === 'review'
+      ? button({ labelKey: 'wizard.create', variant: 'primary', icon: 'Sparkles', disabled: !reachable(draft, current, 'review'), onClick: (e) => submit(e.currentTarget) })
+      : button({ labelKey: NEXT_KEY[draft.step], variant: 'primary', icon: 'ChevronRight', disabled: errors.length > 0, onClick: () => goto(STEPS[i + 1]) });
+    foot.replaceChildren(info, h('div.wiz-foot__actions', {}, [back, next]));
+  }
+
+  function renderStep() {
+    const step = draft.step;
+    if (step === 'source') body.replaceChildren(stepSource(current, { on, prefs, table }));
+    else if (step === 'episodes') body.replaceChildren(stepEpisodes(current, draft, update));
+    else if (step === 'request') body.replaceChildren(stepRequest(current, draft, update));
+    else body.replaceChildren(stepReview(current, draft, update, { pickFolder: (key) => state.pickFolder(key) }));
+    body.dataset.step = step;
+    if (step !== 'source') inspector.setContent(null);
   }
 
   function show(series) {
+    const first = !current;
     current = series;
     seriesName.textContent = series.title;
-    if (!remembered) {
-      remembered = true;
+    if (first) {
       rememberOpen(prefs, series.id);
+      const quota = findQuota(prefs.get().quotas, { seriesId: series.id, title: series.title })?.target;
+      draft = loadDraft(id) ?? { ...initialDraft(series, { quota, formats: prefs.get().exportFormats }), step: hasAttention(series) ? 'source' : 'episodes' };
+      // Nháp cũ không còn hợp lệ (phim quét lại, đổi map): lùi về bước mở được gần nhất
+      while (!reachable(draft, series, draft.step)) draft.step = STEPS[STEPS.indexOf(draft.step) - 1];
     }
     table.set(series);
-    body.replaceChildren(
-      sourcePanel(series, on),
-      quotaSection(series),
-      h('section.wiz-section', {}, [
-        h('div.wiz-section__head', {}, [i18nText('library.insp.durations', 'h2'), h('span.mono', {}, formatDuration(series.episodes.reduce((s, e) => s + (e.dur ?? 0), 0)))]),
-        episodeRuler({ episodes: series.episodes, thumbUrl: (ep) => cacheUrl(series.videoDir, ep.thumb) }),
-      ]),
-      attentionAlert(series),
-      h('div.wiz-table', {}, table.el),
-      footer(series),
-    );
+    // Bước 2–4 đang chỉnh: không dựng lại (giữ chỗ kéo dở), chỉ làm mới thanh bước + chân trang
+    if (first || draft.step === 'source') renderStep();
+    renderNav();
     const ep = series.episodes.find((e) => e.file === selected);
-    if (ep) {
+    if (ep && draft.step === 'source') {
       table.select(ep.file);
       inspector.setContent(episodeInspector(ep, series));
     }
@@ -122,6 +152,7 @@ export function renderWizard(ctx, { id } = {}) {
       show(await state.detail(id));
     } catch (err) {
       if (err.code !== 'SERIES_NOT_FOUND') return failToast(err);
+      foot.replaceChildren();
       body.replaceChildren(emptyState({ illustration: 'missing', titleKey: 'wizard.notFoundTitle', bodyKey: 'wizard.notFoundBody', actionKey: 'wizard.pickOther', onAction: () => navigate('wizard') }));
     }
   }
@@ -132,9 +163,10 @@ export function renderWizard(ctx, { id } = {}) {
       seriesName,
       button({ labelKey: 'wizard.changeSeries', icon: 'ArrowUpDown', size: 'sm', variant: 'ghost', class: 'wiz-switch', onClick: () => navigate('wizard') }),
     ]),
-    stepBar('source'),
+    bar,
     scanStrip(state),
     body,
+    foot,
   ]);
 
   body.replaceChildren(skeleton({ rows: 6 }));
