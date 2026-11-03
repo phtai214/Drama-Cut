@@ -1,5 +1,15 @@
 # Changelog
 
+## F06 · Phân tích máy + Hàng đợi (03/11/2026)
+- Bấm "Phân tích & tạo output" giờ chạy thật: đọc phụ đề mọi tập, rồi với các tập được chọn tìm chỗ đổi cảnh, chỗ đen / đứng hình / lặng ở đầu và đuôi tập (đề xuất điểm cắt, không bao giờ cắt vào câu thoại), chụp contact sheet 72 khung một tấm có ghi số giây, sheet quét hook cho tập ứng viên hook, chọn thumbnail và poster đẹp hơn. Tập thiếu phụ đề thì Whisper nghe và tạo phụ đề.
+- Kết quả lưu lại: chạy lại cùng tập mà video không đổi thì gần như tức thì (Gold Digger E1–E4: 82s lần đầu, 0s lần hai).
+- Máy không nóng: mỗi lúc một việc nặng, ffmpeg 2 luồng cả lúc giải mã, giải mã bằng phần cứng của Mac (CPU trung bình ~40%).
+- **Màn Hàng đợi**: danh sách job, mỗi tập 4 chấm Đo → Frame → Thoại → Claude kèm %, thời gian còn lại, log thu gọn lọc theo tập, Tạm dừng / Tiếp tục / Hủy / Chạy lại bước lỗi. Tắt server giữa chừng, mở lại thì chạy tiếp. Xong có thông báo trong app và thông báo macOS.
+- Chấm trạng thái job trên thanh trên (đang chạy / lỗi / tạm dừng), bấm mở Hàng đợi. Tạo job xong mở thẳng đúng job đó.
+- Thư viện: "Xóa cache phân tích" trong menu "…" (hỏi lại, nói rõ giữ gì).
+- Bước Claude hiện "chưa bật", sẽ có ở F07.
+- Test: 319 unit test, 360 test Playwright.
+
 ## F05 · Wizard bước 2–4 + tạo job (03/11/2026)
 - **Chọn tập**: dải ảnh mọi tập, kéo để chọn khoảng Body và khoảng Hook trả phí (bàn phím dùng được), thấy ngay số tập và tổng thời lượng, cảnh báo khi hai khoảng chồng nhau. Tập nhánh phụ tự bỏ.
 - **Yêu cầu**: số video (mặc định = chỉ tiêu) và vòng A:B:C kéo được (4:3:3, ưu tiên A); bảng body với độ dài từng body và số A/B/C mỗi body; độ dài hook AI, Time, mức gợi cảm; sub có xem trước xuống dòng bằng câu thoại thật; định dạng xuất riêng cho batch; ghi chú cho Claude.

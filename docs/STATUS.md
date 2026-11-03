@@ -8,7 +8,7 @@
 | F03b Builder xuất XML (thay EDL) | ✅ xong, đã merge vào main 02/11/2026 | Thêm chọn định dạng XML/EDL/SRT (user yêu cầu 02/11/2026). Xem chi tiết bên dưới. |
 | F04 Quét series + Thư viện | ✅ xong, đã merge vào main 03/11/2026 | Giao diện thêm mẫu shadcn (bản JS thuần, user yêu cầu 02/11/2026); hộp thoại Thêm series + Cài đặt gọn (03/11/2026). Xem chi tiết bên dưới. |
 | F05 Wizard + job.json | ✅ xong, đã merge vào main 03/11/2026 | Kèm các việc của Quyết định 03/11/2026 (realtime, luật hook, chỉ xuất hook). Xem chi tiết bên dưới. |
-| F06 Pipeline phân tích + Hàng đợi | ⬜ | |
+| F06 Pipeline phân tích + Hàng đợi | ✅ xong trên nhánh `feat/F06`, chờ Trace duyệt để merge | Xem chi tiết bên dưới. |
 | F07 Claude runner (JOB mode) | ⬜ | |
 | F08 Studio xem | ⬜ | |
 | F09 Studio chỉnh + QA + Xuất | ⬜ | |
@@ -125,30 +125,49 @@
 - `npm run e2e` (333 test): `wizard.spec.js` (đi hết 4 bước bằng chuột + bàn phím, khóa bước, nháp qua reload, chỉ xuất hook), ảnh `wizard-{episodes,request,review}-{1280,1440,1920}-{light,dark}-{vi,ko,en}` + `wizard-request-*-bottom`, `wizard-hooks-*` ở `web/test-results/shots/`.
 - Tự kiểm: `npm run dev` → Tạo output → Gold Digger → Tiếp → kéo làn Hook trả phí → Tiếp → đổi số video / kéo donut → Tiếp → Phân tích & tạo output → file `<folder video>/.dramacut/jobs/<jobId>/job.json`, `series.json` tăng `nextBatch`/`nextV`.
 
+## F06 · đã làm
+- **Pipeline** (`server/src/services/`): `tool-run.js` (spawn ffmpeg/whisper-cli không qua shell, hủy bằng AbortSignal, % từ `-progress pipe:1` / `-pp`), `analyze/edges.js` (freezedetect n=0.003 d=0.4, blackdetect d=0.1 pix_th=0.10, silencedetect −38dB d=0.7 ở 4s đầu + 8s cuối → `headIn/tailOut`, kẹp theo cue để không cắt vào thoại), `analyze/scenes.js` (scene 0.3 trên ảnh 144×256), `analyze/contact-sheet.js` (1 fps 144×256 lưới 12×6 + sheet quét hook theo `job.hookScan`; số giây / `E3@42` vẽ bằng **sharp** vì ffmpeg brew không có drawtext; chọn frame đầu mỗi ô giây bằng `select` vì bộ lọc `fps` lấy lệch ~¼ giây), `analyze/frame-score.js` (thumbnail + poster: frame nét, tương phản, sáng vừa trong 20–70% tập, tránh điểm đổi shot), `analyze/transcript.js` (SRT → cues; thiếu SRT: WAV 16 kHz → `whisper-cli -l en -osrt` → `transcripts/Ex.srt`), `analyze/episode-file.js` (ghi `episodes/Ex.json` theo phần, schema `episode.schema.json`, cache theo `size:mtime` + `STEP_VERSION`), `probe.js` `countFrames` (`-count_packets` → `frames`).
+- `pipeline/index.js` chạy một bước (Đo / Frame / Thoại) của một tập, bỏ qua khi cache còn; cập nhật `series.json` (status, thumb, poster). `pipeline/job-state.js` (`state.json`), `pipeline/eta.js` (giây/phút video, tự học theo bước vừa chạy).
+- **`server/src/queue.js`**: hàng đợi bền (đọc `jobs/*/state.json` của mọi phim trong Thư viện lúc khởi động, bước dở chạy lại), 1 bước nặng một lúc trên cả máy, job cũ trước, bước lỗi không chặn tập khác; tạm dừng / tiếp tục / hủy (dừng ngay ffmpeg) / chạy lại bước lỗi; log `analyze.log`; SSE `job`, `job-progress` {jobId, ep, step, pct, eta}, `job-log`, `job-done`; thông báo macOS khi xong (`notify.js`, tắt khi chạy với `DRAMACUT_HOME` như e2e). Job chưa có state.json (tạo trước F06) hiện "Tạm dừng", không tự chạy.
+- Hiệu năng: `-threads 2` đặt trước `-i` (trước đây chỉ giới hạn phần mã hóa: CPU 948%), `-filter_threads 2`, giải mã VideoToolbox, sharp 2 luồng → Gold Digger E1–E4 82s, CPU trung bình ~40%. Hằng số ước tính (`jobs/estimate.js`, `pipeline/eta.js`) chỉnh theo số đo thật.
+- Route: `GET /api/jobs`, `GET /api/jobs/:id`, `POST /:id/pause|resume|cancel|retry`, `POST /api/jobs` đưa vào hàng đợi, `POST /api/series/:id/clear-cache` (409 khi phim đang có job).
+- **S3 Hàng đợi** `screens/queue/`: bảng job (mới nhất trên, tiến độ, còn lại), chi tiết job (thanh tổng có dải sáng, nút theo trạng thái, hủy có xác nhận), bảng tập với 4 chấm Đo → Frame → Thoại → Claude (`ui/step-dot.js`: chờ/chạy + %/xong/cache/lỗi/không cần/chưa bật) và thời gian máy chạy, bảng cuộn trong khung; log terminal thu gọn, bấm tập để lọc; Inspector: yêu cầu, thư mục xuất, thời gian, bước lỗi kèm lý do. `#/queue/<jobId>` (Wizard tạo job xong và toast mở đúng job). `state/jobs.js` nhận SSE, % sửa tại chỗ.
+- Top bar: chấm job theo hàng đợi (xanh nhấp nháy đang chạy, đỏ lỗi, vàng tạm dừng), bấm mở Hàng đợi. Toast khi job xong ở mọi màn.
+- Thư viện: menu "…" có **Xóa cache phân tích** (hộp xác nhận nói rõ xóa gì, giữ gì) khi phim đã có kết quả đo.
+- Fixture `fixtures/gd/queue/` (state, job, log của lần chạy thật Gold Digger E1–E4 + E20–E21).
+
+## F06 · cách kiểm tra
+- `npm test` (319 unit test: thêm `analyze.test.js` (clip mẫu tạo bằng ffmpeg: 0.2s đen đầu, 1s đứng hình cuối → headIn ≈ 0.2, tailOut ≈ 3.17; scene, đếm frame, contact sheet + sheet hook, chọn frame, Whisper giả), `queue.test.js` (thứ tự, 1 việc một lúc, tạm dừng/hủy/chạy lại, khởi động lại chạy tiếp, pipeline thật trên clip: lần 2 lấy cache, video đổi thì đo lại), `jobs.test.js` (route hàng đợi, xóa cache), `web/test/queue.test.js`), `npm run lint`.
+- `npm run e2e` (360 test): `queue.spec.js` (đang chạy, lọc log, tạm dừng/tiếp/hủy, lỗi, trống, chấm top bar, Xóa cache phân tích) + ảnh `queue-{1280,1440,1920}-{light,dark}-{vi,ko,en}`, `queue-error-1440-*`, `queue-empty-1440-*` ở `web/test-results/shots/`.
+- **Chạy thật (03/11/2026)**: Gold Digger E1–E4 (sheet hook E3–E4) lần 1 82s, lần 2 0.0s (mọi bước "có sẵn"). E3: 57 shot, đuôi 2.2s đứng hình → `tailOut` 130.839 (câu cuối hết ở 130.588). Whisper thật trên E2 (19s) mất 9.4s. Job đầy đủ E1–E4 + E20–E21 (51 bước) qua màn Hàng đợi trên bản sao folder (video symlink, settings tạm), không đụng dữ liệu thật.
+- Tự kiểm: `npm run dev` → Tạo output → … → "Phân tích & tạo output" → màn Hàng đợi mở đúng job; xem chấm từng tập chạy, bấm Tạm dừng / Tiếp tục; xong có toast + thông báo macOS; tạo lại job cùng khoảng tập thì chạy gần như tức thì. File ở `<folder video>/.dramacut/episodes/`, `sheets/`, `jobs/<jobId>/state.json`.
+
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
 - **F11**: số creative đã làm trong chỉ tiêu (sidebar đang hiện `–/4`, Thư viện hiện `0/4`); cột Batch ở Thư viện bỏ tới khi có batch (F05+), Inspector đã có mục Batch.
 - **F09**: nút Xuất trong Studio hiện cùng dòng "Xuất vào … [Đổi]" như Wizard bước 4. Validator/wizard dùng `branch` trong series.json để loại tập nhánh khỏi body.
-- **F06**: menu "…" ở Thư viện thêm "Xóa cache phân tích" (có xác nhận) khi đã có cache; poster/thumbnail chọn frame đẹp thay cho frame ở 40% (`analyze/sheets.js`).
 - Id phim lấy từ mã lúc quét đầu và không đổi khi sửa mã (URL ổn định): Gold Digger thật có id `mgd`.
 - `live()` trong `screens/settings/parts.js` tự hủy nếu store đổi trước khi màn gắn vào trang; màn mới dùng `lib/watch.js`. Các mục Cài đặt cũ chưa gặp ca này nên giữ nguyên.
-- **F06**: chấm trạng thái job trên top bar chưa nối SSE.
 - **F12**: ô tìm ⌘K chỉ giữ chỗ (chưa có command palette); bảng phím tắt `?` chưa có (nên ghi phím N = Thêm series). Combobox của hộp thoại Thêm series dùng lại được cho palette.
 - Component trong `docs/03` chưa làm ở F01 (thuộc feature dùng chúng): RangeDual, Donut A:B:C, Table, Modal, Command palette, Progress, Timeline track, Player controls.
 - Ma trận ảnh chỉ chụp Kính và Đặc theo spec F01; chế độ Trong chưa có ảnh.
 - Kính/Trong/Đặc chỉ áp cho khung và lớp nổi; tấm nội dung luôn đặc (user chọn giữ, 01/11/2026).
-- **F06**: cắt sheet quét hook theo `job.hookScan` (0.5 fps, 108×192, 10×8, nhãn `<tập>@<giây>`) cạnh contact sheet thường; F06 cũng đưa job vào hàng đợi (F05 chỉ ghi job.json). Hằng số ước tính (`jobs/estimate.js`) chỉnh theo số đo thật.
 - **F07**: prompt JOB nhắc luật hook A/B + đọc `hookScan`; chế độ `request.mode = 'hooks'` gọi skill ở Chế độ CHỈ XUẤT HOOK; claude-runner coi mục `level: 'warning'` của validator là nhắc, không bắt Claude sửa. Báo cáo CutPlan/Report cho plan chỉ có hook (outputs dùng `segments`) đang ghi như creative thường (giống bản Python).
 - **F09**: tùy chọn "Chỉ xuất hook" trong Studio (Wizard đã có).
 - **F10**: thẻ hook A/B hiện loại cảnh (hôn/nóng, đánh nhau, cứu, vả mặt, bắt quả tang).
 - Wizard bước 2–4 để Inspector trống (lời nhắc mặc định); có thể dùng cho xem trước tập khi rê dải thumbnail.
-- **F06**: đo `clips[*].frames` bằng ffprobe `-count_packets` (thiếu thì builder tính từ `dur × fps` như Python).
 - **F09**: xuất MOV (user hỏi 02/11/2026, chốt để sau): làm cùng phần render, F03b chưa làm.
 - **F07**: claude-runner gọi `validatePlan(plan, {request: job.request})`, sai thì gửi `formatErrors()` lại Claude một lần.
 - **F08/F09**: route `/api/results/:jobId` (build + summary + cảnh báo) và export dùng `buildPlan` / `writeBuild`; chưa có route nào ở F03.
-- **F06/F07**: validator chưa biết tập nào là nhánh (`branch` trong series.json) nên chưa chặn tập nhánh vào body (Wizard và job.json đã bỏ tập nhánh khỏi khoảng tập); thứ tự tập đang đọc từ số trong label.
+- **F07**: validator chưa biết tập nào là nhánh (`branch` trong series.json) nên chưa chặn tập nhánh vào body (Wizard và job.json đã bỏ tập nhánh khỏi khoảng tập); thứ tự tập đang đọc từ số trong label.
 - Wrap sub giữ đúng bản Python: với max_chars < 32 có thể còn dòng dài hơn giới hạn khi không chia được 2 dòng ≥2 chữ (vd 24 ký tự: 4 dòng trên toàn bộ SRT Gold Digger). Sửa thì phải sửa cả `build_cuts.py` và sinh lại golden.
 - Tooltip làm bằng CSS (`data-tip`), hướng hiển thị chọn tay (`data-tip-side`), chưa tự lật khi sát mép màn.
+- **F07**: bước Claude đang là `claude: waiting` trong `state.json`, job dừng ở `analyzed`; F07 thêm task Claude vào hàng đợi (sau Đo/Frame/Thoại), trạng thái `done`, nút "Mở Studio" (toast + chi tiết job). Claude đọc `episodes/Ex.json` (cues, scenes, edges, sheets, hookSheets) thay vì tự đọc SRT/video.
+- **F07/F09**: `headIn/tailOut` gộp cả đoạn lặng chạm mép (CLAUDE.md: cắt đen/đứng hình/lặng), chỉ kẹp theo cue; cảnh lặng có hình ở đầu tập có thể bị đề xuất cắt. Claude/editor xem sheet để quyết.
+- Thumbnail/poster chọn bằng điểm nét/tương phản/độ sáng, chưa nhận diện mặt (ffmpeg không làm được). Muốn chắc có mặt: dùng Vision của macOS qua một CLI Swift nhỏ.
+- % của bước Frame nhảy theo trang sheet (mỗi 72s video) vì ffmpeg chỉ báo thời gian của ảnh ghép; % Whisper với file ngắn nhảy 10% → 100%.
+- Hàng đợi chưa có xóa job khỏi danh sách (job đã hủy/xong vẫn hiện, mới nhất trên). Danh sách job vẽ lại cả bảng mỗi lần có % mới (ít hàng nên nhẹ).
+- Whisper chạy `-t 4` (nhanh hơn, nóng hơn ffmpeg 2 luồng); chỉnh nếu máy nóng.
 
 
 ## Quyết định 03/11/2026 (Cowork; tool đã làm ở F05 trừ Hook Lab F10, sheet F06, Studio F09)

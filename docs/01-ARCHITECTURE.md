@@ -41,11 +41,17 @@ dramacut-studio/
 │  │  │  ├─ series-store.js      đọc/ghi .dramacut/series.json (ajv, hàng đợi theo folder)
 │  │  │  ├─ series-service.js    quét + đăng ký knownSeries + sửa map + thumbnail nền
 │  │  │  ├─ probe.js             ffprobe (thời lượng, fps, kích thước)
+│  │  │  ├─ tool-run.js          spawn ffmpeg/whisper-cli: AbortSignal, % từ -progress, -threads 2, VideoToolbox
 │  │  │  ├─ analyze/
-│  │  │  │  ├─ scenes.js         scene detect
-│  │  │  │  ├─ edges.js          freeze/black/silence đầu + đuôi tập → đề xuất trim
-│  │  │  │  ├─ sheets.js         contact sheet + thumbnail + poster
-│  │  │  │  └─ transcript.js     đọc SRT / chạy whisper-cli khi thiếu
+│  │  │  │  ├─ scenes.js         scene detect (0.3, trên ảnh 144×256)
+│  │  │  │  ├─ edges.js          freeze/black/silence 4s đầu + 8s cuối → headIn/tailOut (không cắt vào thoại)
+│  │  │  │  ├─ contact-sheet.js  contact sheet 1 fps 12×6 + sheet quét hook, số giây vẽ bằng sharp
+│  │  │  │  ├─ frame-score.js    chấm ô sheet (nét, tương phản, sáng vừa) → thumbnail/poster
+│  │  │  │  ├─ sheets.js         thumbnail + poster lúc quét (F04)
+│  │  │  │  ├─ transcript.js     đọc SRT / chạy whisper-cli khi thiếu
+│  │  │  │  └─ episode-file.js   đọc/ghi episodes/Ex.json, dấu vân tay cache
+│  │  │  ├─ pipeline/            index.js (chạy 1 bước, bỏ qua khi cache còn), job-state.js (state.json), eta.js
+│  │  │  ├─ notify.js            thông báo macOS khi job xong
 │  │  │  ├─ claude-runner.js     gọi `claude -p` (stream-json), timeout, retry, lưu log
 │  │  │  ├─ plan-validate.js     kiểm plan.json theo schema + luật nghiệp vụ
 │  │  │  ├─ builder/
@@ -59,7 +65,7 @@ dramacut-studio/
 │  │  │  ├─ refs.js              xuất ảnh nhân vật/bối cảnh
 │  │  │  ├─ export-rename.js     đặt tên video export, ID tăng dần
 │  │  │  └─ match-outputs.js     quét ngược video export → scenario
-│  │  ├─ queue.js                hàng đợi job (1 việc nặng một lúc), trạng thái, hủy, chạy lại
+│  │  ├─ queue.js                hàng đợi job bền (state.json), 1 bước nặng một lúc, tạm dừng/hủy/chạy lại
 │  │  ├─ store.js                đọc/ghi `.dramacut/*.json` an toàn (ghi file tạm rồi rename)
 │  │  └─ schemas/                JSON Schema: series, episode, job, plan, hooks
 │  └─ test/                      vitest + golden tests builder
@@ -68,7 +74,7 @@ dramacut-studio/
    ├─ vite.config.js             proxy /api → 4317
    └─ src/
       ├─ main.js                 khởi động, theme, i18n, router
-      ├─ router.js               hash router: #/library #/wizard #/wizard/:seriesId #/queue #/studio/:batch #/hooks #/reports #/settings
+      ├─ router.js               hash router: #/library #/wizard #/wizard/:seriesId #/queue #/queue/:jobId #/studio/:batch #/hooks #/reports #/settings
       ├─ state/                  store nhỏ (pub/sub), undo-redo.js, drafts.js (autosave localStorage)
       ├─ lib/                    api.js · sse.js · motion.js · shortcuts.js · format.js · i18n.js · theme.js
       ├─ i18n/                   vi.json · ko.json · en.json
@@ -90,10 +96,11 @@ dramacut-studio/
     series.json                   thông tin phim + map tập (docs/02)
     story-bible.md                bộ nhớ truyện (skill đọc/ghi)
     episodes/E3.json              kết quả đo từng tập
-    sheets/E3_1.jpg …             contact sheet 1 frame/giây (144x256, 12x6)
+    sheets/E3_1.jpg …             contact sheet 1 frame/giây (144x256, 12x6), số giây ở góc ô
+    sheets/E3_h_1.jpg …           sheet quét hook theo job.hookScan (0.5 fps, 108x192, 10x8, nhãn E3@42)
     thumbs/E3.jpg, poster.jpg     thumbnail
     transcripts/E3.srt            SRT do Whisper tạo (nếu thiếu)
-    jobs/<jobId>/                 job.json · plan.json · hooks.json · claude.log.ndjson · build.log
+    jobs/<jobId>/                 job.json · state.json (hàng đợi) · analyze.log (ndjson) · plan.json · hooks.json · claude.log.ndjson · build.log
     previews/<name>.mp4           preview 540p
   EDL_Cuts/<SHOW>_Batch<NN>/      đầu ra (docs/02 mục Output)
   EDL_Cuts/_archive_old_names/
@@ -114,10 +121,12 @@ dramacut-studio/
 | POST | /api/series/remove | {videoDir} bỏ khỏi knownSeries (không xóa file) |
 | POST | /api/series/reveal | {videoDir} mở folder phim trong Finder, chỉ folder có trong knownSeries |
 | POST | /api/jobs/preview | Wizard bước 4: job sẽ tạo (batch, outDir, tập đọc/xem) + ước tính, không ghi gì |
-| POST | /api/jobs | tạo job từ wizard: kiểm yêu cầu (400 `VALIDATION` kèm `fields: [{step, field, code}]`), giữ số Batch/V trong series.json, ghi job.json → `{job, estimate}` (F06 đưa vào hàng đợi) |
-| GET | /api/jobs/:id | trạng thái |
-| POST | /api/jobs/:id/cancel · /retry | |
-| GET | /api/events | SSE: {type: progress/log/done/error, jobId, step, ep, pct}; F04 thêm series, series-scan, series-thumbs |
+| POST | /api/jobs | tạo job từ wizard: kiểm yêu cầu (400 `VALIDATION` kèm `fields: [{step, field, code}]`), giữ số Batch/V trong series.json, ghi job.json, đưa vào hàng đợi → `{job, estimate, state}` |
+| GET | /api/jobs | state của mọi job (mới nhất trên) |
+| GET | /api/jobs/:id | `{state, job, logs}` (≤500 dòng log cuối) |
+| POST | /api/jobs/:id/pause · /resume · /cancel · /retry | đổi trạng thái → `{state}`; sai trạng thái → 409 `JOB_STATE`. Tạm dừng/hủy dừng ngay ffmpeg đang chạy, bước đó quay về chờ. Retry: bước lỗi về chờ |
+| POST | /api/series/:id/clear-cache | xóa `episodes/` + `sheets/` (giữ transcripts, thumbs, jobs, story-bible); đang có job chạy → 409 `JOB_RUNNING` |
+| GET | /api/events | SSE: `job` (cả state), `job-progress` {jobId, ep, step, pct, eta}, `job-log` {jobId, entry}, `job-done` {jobId, status}; F04 thêm series, series-scan, series-thumbs |
 | GET | /api/results/:jobId | plan + build summary + warnings |
 | PUT | /api/results/:jobId/plan | lưu plan đã chỉnh (studio) → build lại |
 | POST | /api/results/:jobId/preview/:name | render preview |
@@ -142,6 +151,6 @@ dramacut-studio/
 `brew install ffmpeg whisper-cpp`, model `ggml-large-v3-turbo.bin` (tải một lần), Node 22, Claude Code (`npm i -g @anthropic-ai/claude-code`, đăng nhập tài khoản Team). Feature F02 kiểm tra và hướng dẫn trong màn Cài đặt.
 
 ## Hiệu năng
-- Hàng đợi chạy **1 tập nặng một lúc**, ffmpeg `-threads 2`, để máy không nóng. Whisper chỉ chạy khi thiếu SRT.
+- Hàng đợi chạy **1 bước nặng một lúc**, ffmpeg `-threads 2` đặt **trước `-i`** (giới hạn cả phần giải mã) + `-filter_threads 2`, giải mã bằng VideoToolbox trên macOS, sharp 2 luồng. Đo trên Gold Digger E1–E4 (5,2 phút video): 82s, CPU trung bình ~40%; chạy lần 2 lấy từ cache gần như tức thì. Whisper (`-t 4`) chỉ chạy khi thiếu SRT, ~30s mỗi phút video.
 - Contact sheet nhỏ (144x256). Preview 540p, CRF 30.
 - Web: kính (`backdrop-filter`) tối đa 2 lớp chồng; không đặt kính lên video đang phát.
