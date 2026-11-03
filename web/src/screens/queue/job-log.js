@@ -6,12 +6,12 @@ import { button } from '../../components/ui/button.js';
 import { i18nText } from '../../components/ui/text.js';
 import { filterLogs, clock } from './queue-model.js';
 
-const TONE = { error: 'is-err', cached: 'is-muted', start: 'is-muted' };
+const TONE = { error: 'is-err', cached: 'is-muted', start: 'is-muted', 'claude-read': 'is-muted', 'claude-say': 'is-muted', 'claude-fix': 'is-warn', built: 'is-ok' };
 
 function line(entry) {
-  // finished: note là trạng thái cuối (analyzed | error), hiện bằng chữ đã dịch; còn lại note là kết quả kỹ thuật
+  // finished: note là trạng thái cuối (analyzed | done | review | error), hiện bằng chữ đã dịch; còn lại note là kết quả kỹ thuật
   const finished = entry.code === 'finished';
-  const tone = finished ? (entry.note === 'error' ? 'is-err' : 'is-ok') : TONE[entry.code];
+  const tone = finished ? ({ error: 'is-err', review: 'is-warn' }[entry.note] ?? 'is-ok') : TONE[entry.code];
   return h(`li.qlog__line${tone ? `.${tone}` : ''}`, {}, [
     h('span.qlog__time', {}, clock(entry.t)),
     h('span.qlog__ep', {}, entry.ep ?? '·'),

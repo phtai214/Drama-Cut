@@ -657,7 +657,9 @@
       "paused": "Tạm dừng",
       "canceled": "Đã hủy",
       "error": "Có lỗi",
-      "analyzed": "Đã phân tích"
+      "analyzed": "Đã phân tích",
+      "done": "Plan xong",
+      "review": "Cần xem"
     },
     "step": {
       "measure": "Đo",
@@ -671,15 +673,17 @@
       "done": "Xong",
       "cached": "Có sẵn (cache)",
       "error": "Lỗi",
-      "na": "Không cần",
-      "waiting": "Chưa bật"
+      "na": "Không cần"
     },
     "action": {
       "pause": "Tạm dừng",
       "resume": "Tiếp tục",
       "cancel": "Hủy job",
       "retry": "Chạy tiếp",
-      "retryErrors": "Chạy lại bước lỗi"
+      "retryErrors": "Chạy lại bước lỗi",
+      "plan": "Lên plan với Claude",
+      "replan": "Chạy lại Claude",
+      "studio": "Mở Studio"
     },
     "cancelTitle": "Hủy job này?",
     "cancelBody": "Dừng phân tích {name}. Phần đã xong được giữ trong cache, chạy lại sau sẽ không làm lại.",
@@ -705,7 +709,15 @@
       "canceled": "Đã hủy",
       "retry": "Chạy lại",
       "finished_analyzed": "Phân tích máy xong",
-      "finished_error": "Xong, có bước lỗi"
+      "finished_error": "Xong, có bước lỗi",
+      "claude-read": "Claude đọc",
+      "claude-view": "Claude xem sheet",
+      "claude-write": "Claude ghi",
+      "claude-say": "Claude",
+      "claude-fix": "lỗi chặn trong plan, gửi Claude sửa 1 lần:",
+      "built": "build nháp xong",
+      "finished_done": "Plan đạt, đã build nháp",
+      "finished_review": "Plan cần xem lại"
     },
     "insp": {
       "request": "Yêu cầu",
@@ -718,10 +730,29 @@
       "finished": "Xong",
       "errors": "Bước lỗi",
       "noErrors": "Không có bước lỗi.",
-      "claudeLater": "Claude lên plan sau khi máy phân tích xong. Bước này chưa bật trong bản hiện tại."
+      "attempts": "Số lần chạy",
+      "attemptsOne": "1 lần",
+      "attemptsFix": "{n} lần (có sửa)",
+      "turns": "Lượt",
+      "claudeTime": "Thời gian",
+      "claudeNone": "Job này chưa có bước Claude."
     },
     "doneOk": "Phân tích xong: {name}",
-    "doneError": "Phân tích xong, có bước lỗi: {name}",
-    "openQueue": "Xem hàng đợi"
+    "doneError": "Job có bước lỗi: {name}",
+    "openQueue": "Xem hàng đợi",
+    "claude": {
+      "viewing": "Claude đang xem {ep}…",
+      "working": "Claude đang lên plan…",
+      "CLAUDE_LOGIN": "Claude Code chưa đăng nhập. Mở Terminal chạy “claude auth login” một lần, rồi bấm Chạy lại bước lỗi.",
+      "CLAUDE_MISSING": "Chưa cài Claude Code. Xem lệnh cài trong Cài đặt › Công cụ, cài xong bấm Chạy lại bước lỗi.",
+      "CLAUDE_FLAGS": "Bản Claude Code đang cài quá cũ, thiếu cờ cần dùng. Cập nhật rồi bấm Chạy lại bước lỗi.",
+      "failed": "Claude không lên được plan. Bấm Chạy lại bước lỗi để thử lại.",
+      "review": "Plan còn {n} lỗi sau khi Claude sửa một lần. Xem lỗi dưới đây, chạy lại Claude hoặc mở Studio để chỉnh tay.",
+      "clipped": "Build có {n} câu sub bị cắt ngang (CLIPPED). Kiểm tra trong Studio trước khi xuất.",
+      "more": "và {n} lỗi khác",
+      "openSettings": "Mở Cài đặt"
+    },
+    "donePlan": "Plan xong: {name}",
+    "doneReview": "Plan cần xem lại: {name}"
   }
 }

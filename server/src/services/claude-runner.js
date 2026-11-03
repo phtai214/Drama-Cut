@@ -1,0 +1,146 @@
+// Gọi Claude Code CLI không tương tác cho skill drama-ua-cut (Chế độ JOB). cwd = repo để nạp .claude/skills.
+// Quyền: chỉ đọc + ghi trong .dramacut/ của phim (permission-mode default: -p không hỏi được nên mọi ghi ngoài luật
+// bị từ chối). Stream thô lưu claude.log.ndjson; sự kiện gọn (claude-stream.js) đẩy qua onEvent.
+import { spawn, execFile } from 'node:child_process';
+import fs from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { toolEnv } from '../config.js';
+import { parseLine, eventsOf, isAuthError } from './claude-stream.js';
+import { lastLines } from './tool-run.js';
+
+export const REPO_ROOT = fileURLToPath(new URL('../../..', import.meta.url));
+export const MAX_TURNS = 60;
+// Cờ bắt buộc phải có trong `claude --help`; cờ tùy chọn chỉ thêm khi bản đang cài có.
+// --max-turns không hiện trong help (2.1.316) nhưng vẫn nhận (đã thử: result subtype error_max_turns).
+const REQUIRED = ['--output-format', '--verbose', '--add-dir', '--permission-mode', '--allowedTools'];
+const KILL_GRACE_MS = 5_000;
+const HELP_TIMEOUT_MS = 10_000;
+const STDERR_KEEP = 64 * 1024;
+
+export class ClaudeError extends Error {
+  // code: CLAUDE_MISSING | CLAUDE_LOGIN | CLAUDE_FLAGS | CLAUDE_TIMEOUT | CLAUDE_FAILED | CLAUDE_NO_PLAN
+  constructor(code, message) {
+    super(message);
+    this.code = code;
+  }
+}
+
+// Ký tự glob trong đường dẫn (vd. "4. 🟢[실사]…") phải escape thì luật quyền mới khớp đúng chữ
+export const escapeGlob = (p) => p.replace(/[[\]*?{}!]/g, '\\$&');
+
+export function claudeArgs({ prompt, cacheDir, flags, maxTurns = MAX_TURNS }) {
+  // "//<tuyệt đối>" trong luật quyền Claude Code = đường dẫn tính từ gốc ổ đĩa
+  const scope = `/${escapeGlob(cacheDir)}/**`;
+  const args = ['-p', prompt, '--output-format', 'stream-json', '--verbose', '--add-dir', cacheDir, '--permission-mode', 'default',
+    '--allowedTools', 'Read', 'Glob', 'Grep', `Write(${scope})`, `Edit(${scope})`];
+  if (flags.has('--disallowedTools')) args.push('--disallowedTools', 'Bash', 'WebFetch', 'WebSearch');
+  // Không nạp MCP server của user: nhanh hơn, ít token hơn, skill không cần
+  if (flags.has('--strict-mcp-config')) args.push('--strict-mcp-config');
+  args.push('--max-turns', String(maxTurns));
+  return args;
+}
+
+function defaultHelp(bin) {
+  return new Promise((resolve, reject) => {
+    execFile(bin, ['--help'], { timeout: HELP_TIMEOUT_MS, env: toolEnv(), maxBuffer: 1 << 20 }, (err, stdout, stderr) => {
+      if (err && !stdout) return reject(err);
+      resolve(`${stdout}\n${stderr}`);
+    });
+  });
+}
+
+const abortError = () => Object.assign(new Error('aborted'), { name: 'AbortError' });
+
+export function createClaudeRunner({ bin = 'claude', cwd = REPO_ROOT, help = defaultHelp, killGraceMs = KILL_GRACE_MS } = {}) {
+  let flagCache = null;
+
+  async function flags() {
+    if (flagCache) return flagCache;
+    let text;
+    try {
+      text = await help(bin);
+    } catch (err) {
+      throw new ClaudeError(err.code === 'ENOENT' ? 'CLAUDE_MISSING' : 'CLAUDE_FAILED', `claude --help: ${err.message}`);
+    }
+    const found = new Set(text.match(/--[a-zA-Z][\w-]*/g) ?? []);
+    const missing = REQUIRED.filter((f) => !found.has(f));
+    if (missing.length) throw new ClaudeError('CLAUDE_FLAGS', `Claude Code không có cờ: ${missing.join(', ')}`);
+    flagCache = found;
+    return found;
+  }
+
+  // → { result } (sự kiện result cuối, có thể ok:false), ném ClaudeError khi không có result
+  async function run({ prompt, cacheDir, logFile, timeoutMs, signal, onEvent = () => {} }) {
+    const args = claudeArgs({ prompt, cacheDir, flags: await flags() });
+    if (signal?.aborted) throw abortError();
+    const log = logFile ? await fs.open(logFile, 'a') : null;
+    // Ghi nối tiếp theo thứ tự dòng; đóng file sau khi dòng cuối đã ghi
+    let pending = Promise.resolve();
+    const write = (line) => { if (log) pending = pending.then(() => log.write(`${line}\n`)).catch(() => {}); };
+    write(JSON.stringify({ type: 'dramacut', at: new Date().toISOString(), prompt }));
+
+    try {
+      return await new Promise((resolve, reject) => {
+        const child = spawn(bin, args, { cwd, env: toolEnv(), stdio: ['ignore', 'pipe', 'pipe'] });
+        // Giải mã UTF-8 theo dòng chảy: ký tự Việt/Hàn/emoji nằm vắt hai chunk không bị vỡ
+        child.stdout.setEncoding('utf8');
+        child.stderr.setEncoding('utf8');
+        let buf = '';
+        let stderr = '';
+        let result = null;
+        let timedOut = false;
+        let killTimer = null;
+
+        const stop = () => {
+          child.kill('SIGTERM');
+          killTimer = setTimeout(() => child.kill('SIGKILL'), killGraceMs);
+          killTimer.unref?.();
+        };
+        const timer = timeoutMs ? setTimeout(() => { timedOut = true; stop(); }, timeoutMs) : null;
+        signal?.addEventListener('abort', stop, { once: true });
+        // Bấm Tạm dừng/Hủy lúc đang mở file log: listener gắn sau khi abort sẽ không bao giờ chạy
+        if (signal?.aborted) stop();
+
+        const handle = (line) => {
+          if (!line.trim()) return;
+          write(line);
+          for (const ev of eventsOf(parseLine(line))) {
+            if (ev.kind === 'result') result = ev;
+            onEvent(ev);
+          }
+        };
+        child.stdout.on('data', (chunk) => {
+          buf += chunk;
+          const lines = buf.split('\n');
+          buf = lines.pop();
+          lines.forEach(handle);
+        });
+        child.stderr.on('data', (chunk) => { stderr = (stderr + chunk).slice(-STDERR_KEEP); });
+
+        const done = () => {
+          clearTimeout(timer);
+          clearTimeout(killTimer);
+          signal?.removeEventListener('abort', stop);
+        };
+        child.on('error', (err) => {
+          done();
+          reject(err.code === 'ENOENT' ? new ClaudeError('CLAUDE_MISSING', `Không tìm thấy ${bin}`) : err);
+        });
+        child.on('close', (code) => {
+          done();
+          handle(buf);
+          if (signal?.aborted) return reject(abortError());
+          if (timedOut) return reject(new ClaudeError('CLAUDE_TIMEOUT', `Claude chạy quá ${Math.round(timeoutMs / 60000)} phút`));
+          if (result) return resolve({ result });
+          if (isAuthError(stderr)) return reject(new ClaudeError('CLAUDE_LOGIN', lastLines(stderr, 2)));
+          reject(new ClaudeError('CLAUDE_FAILED', `claude thoát mã ${code}: ${lastLines(stderr, 3) || 'không có kết quả'}`));
+        });
+      });
+    } finally {
+      await pending;
+      await log?.close();
+    }
+  }
+
+  return { run, flags };
+}

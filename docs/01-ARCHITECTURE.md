@@ -50,9 +50,11 @@ dramacut-studio/
 │  │  │  │  ├─ sheets.js         thumbnail + poster lúc quét (F04)
 │  │  │  │  ├─ transcript.js     đọc SRT / chạy whisper-cli khi thiếu
 │  │  │  │  └─ episode-file.js   đọc/ghi episodes/Ex.json, dấu vân tay cache
-│  │  │  ├─ pipeline/            index.js (chạy 1 bước, bỏ qua khi cache còn), job-state.js (state.json), eta.js
+│  │  │  ├─ pipeline/            index.js (chạy 1 bước, bỏ qua khi cache còn), job-state.js (state.json), eta.js,
+│  │  │  │                       plan-step.js (bước Claude: chạy skill → kiểm plan → sửa 1 lần → build nháp → result.json)
 │  │  │  ├─ notify.js            thông báo macOS khi job xong
-│  │  │  ├─ claude-runner.js     gọi `claude -p` (stream-json), timeout, retry, lưu log
+│  │  │  ├─ claude-runner.js     gọi `claude -p` (stream-json), kiểm cờ, quyền ghi chỉ trong .dramacut, timeout, hủy, lưu log
+│  │  │  ├─ claude-stream.js     stream-json → sự kiện (đọc/xem tập nào, ghi file, PLAN_OK/PLAN_FAIL, chưa đăng nhập)
 │  │  │  ├─ plan-validate.js     kiểm plan.json theo schema + luật nghiệp vụ
 │  │  │  ├─ builder/
 │  │  │  │  ├─ timecode.js       frame/TC/SRT time
@@ -100,7 +102,8 @@ dramacut-studio/
     sheets/E3_h_1.jpg …           sheet quét hook theo job.hookScan (0.5 fps, 108x192, 10x8, nhãn E3@42)
     thumbs/E3.jpg, poster.jpg     thumbnail
     transcripts/E3.srt            SRT do Whisper tạo (nếu thiếu)
-    jobs/<jobId>/                 job.json · state.json (hàng đợi) · analyze.log (ndjson) · plan.json · hooks.json · claude.log.ndjson · build.log
+    jobs/<jobId>/                 job.json · state.json (hàng đợi) · analyze.log (ndjson) · plan.json · hooks.json · claude.log.ndjson (stream thô)
+                                  errors.json (lỗi gửi Claude sửa) · result.json (kết quả bước Claude) · plan.prev.json · build/ (build nháp)
     previews/<name>.mp4           preview 540p
   EDL_Cuts/<SHOW>_Batch<NN>/      đầu ra (docs/02 mục Output)
   EDL_Cuts/_archive_old_names/
@@ -123,8 +126,8 @@ dramacut-studio/
 | POST | /api/jobs/preview | Wizard bước 4: job sẽ tạo (batch, outDir, tập đọc/xem) + ước tính, không ghi gì |
 | POST | /api/jobs | tạo job từ wizard: kiểm yêu cầu (400 `VALIDATION` kèm `fields: [{step, field, code}]`), giữ số Batch/V trong series.json, ghi job.json, đưa vào hàng đợi → `{job, estimate, state}` |
 | GET | /api/jobs | state của mọi job (mới nhất trên) |
-| GET | /api/jobs/:id | `{state, job, logs}` (≤500 dòng log cuối) |
-| POST | /api/jobs/:id/pause · /resume · /cancel · /retry | đổi trạng thái → `{state}`; sai trạng thái → 409 `JOB_STATE`. Tạm dừng/hủy dừng ngay ffmpeg đang chạy, bước đó quay về chờ. Retry: bước lỗi về chờ |
+| GET | /api/jobs/:id | `{state, job, logs, result}` (≤500 dòng log cuối; `result` = result.json của bước Claude hoặc null) |
+| POST | /api/jobs/:id/pause · /resume · /cancel · /retry | đổi trạng thái → `{state}`; sai trạng thái → 409 `JOB_STATE`. Tạm dừng/hủy dừng ngay ffmpeg/claude đang chạy, bước đó quay về chờ. Retry: bước lỗi về chờ; job `analyzed` (trước F07) / `review` thì chạy lại cả bước Claude; job `done` không retry |
 | POST | /api/series/:id/clear-cache | xóa `episodes/` + `sheets/` (giữ transcripts, thumbs, jobs, story-bible); đang có job chạy → 409 `JOB_RUNNING` |
 | GET | /api/events | SSE: `job` (cả state), `job-progress` {jobId, ep, step, pct, eta}, `job-log` {jobId, entry}, `job-done` {jobId, status}; F04 thêm series, series-scan, series-thumbs |
 | GET | /api/results/:jobId | plan + build summary + warnings |
@@ -139,13 +142,15 @@ dramacut-studio/
 | POST | /api/exports/match | quét ngược video export |
 | GET | /api/media?path=… | stream file (Range) cho video/ảnh, chỉ trong folder đã đăng ký |
 
-## Gọi Claude Code (claude-runner.js)
-- Lệnh (Claude Code tự kiểm tra cờ bằng `claude --help` trước khi viết, cờ có thể đổi theo phiên bản):
-  `claude -p "<prompt>" --output-format stream-json --verbose --add-dir "<folder video>" --permission-mode acceptEdits --allowedTools "Read,Write,Edit,Glob,Grep" --max-turns 60`
-  với `cwd` = thư mục repo (để nạp `.claude/skills/drama-ua-cut`).
-- Prompt: `"/drama-ua-cut JOB <đường dẫn job.json>"`. Skill đọc job, ghi `plan.json`, `hooks.json`, cập nhật `story-bible.md`, in dòng cuối `PLAN_OK <path>`.
-- Đọc stream-json → đẩy log lên SSE. Timeout mặc định 15 phút. Lỗi đăng nhập → báo user chạy `claude` một lần để login.
-- Sau khi xong: `plan-validate.js` kiểm (schema + tập chỉ đi tới + body trong khoảng body + hook B trong khoảng hook + body min/max). Sai → gửi lại Claude 1 lần kèm danh sách lỗi.
+## Gọi Claude Code (claude-runner.js, F07)
+- Bước Claude là task cuối hàng của job (`{ep: null, step: 'claude'}`), chỉ chạy khi mọi bước máy xong không lỗi. Trước khi gọi: `env-check` (refresh) phải thấy `claude` đã cài + đã đăng nhập, không thì bước lỗi `CLAUDE_MISSING` / `CLAUDE_LOGIN` (màn Hàng đợi chỉ sang Cài đặt), không tốn token.
+- Cờ đọc từ `claude --help` (cache theo lần chạy server); thiếu cờ bắt buộc → `CLAUDE_FLAGS`. Lệnh (Claude Code 2.1.316):
+  `claude -p "<prompt>" --output-format stream-json --verbose --add-dir "<.dramacut>" --permission-mode default --allowedTools Read Glob Grep "Write(//<.dramacut>/**)" "Edit(//<.dramacut>/**)" --disallowedTools Bash WebFetch WebSearch --strict-mcp-config --max-turns 60`
+  với `cwd` = thư mục repo (để nạp `.claude/skills/drama-ua-cut`). Spawn không qua shell.
+- **Chỉ ghi trong `.dramacut/`**: `--add-dir` là `.dramacut` (Claude không cần đọc video), luật Write/Edit giới hạn đường dẫn (ký tự glob như `[실사]` được escape), `permission-mode default` ở `-p` nên mọi ghi ngoài luật bị từ chối (đã thử: ghi vào cwd → `permission_denials`). `--max-turns` không có trong help nhưng vẫn nhận (đã thử: `error_max_turns`).
+- Prompt: `"/drama-ua-cut JOB <job.json>"`. Skill ghi `plan.json`, `hooks.json`, cập nhật `story-bible.md`, in dòng cuối `PLAN_OK <path>` (hoặc `PLAN_FAIL <lý do>` → job "cần xem"). Plan của lần trước đổi tên `plan.prev.json` trước khi chạy để không kiểm nhầm.
+- Stream-json lưu thô vào `claude.log.ndjson`; sự kiện gọn (Claude đọc `episodes/E5.json`, xem `sheets/E5_*.jpg`, ghi file, câu nói) thành log `claude-read|claude-view|claude-write|claude-say` và chấm Claude từng tập. Timeout `settings.claudeTimeoutMin` (mặc định 15): SIGTERM, 5s sau SIGKILL. Tạm dừng/hủy dừng tiến trình ngay.
+- Sau khi xong: `validatePlan(plan, {request: job.request})`. Mục `level: 'warning'` chỉ là nhắc. Có lỗi chặn → `errors.json` + chạy lại **1 lần** `"/drama-ua-cut JOB <job.json> FIX <errors.json>"`. Vẫn lỗi → job `review` (cần xem). Đạt → `buildPlan` theo `request.formats` vào `jobs/<id>/build/` (chưa ghi thư mục xuất; xuất thật ở F09), `result.json` ghi summary, cảnh báo, `CLIPPED`.
 
 ## Công cụ ngoài cần cài (README hướng dẫn)
 `brew install ffmpeg whisper-cpp`, model `ggml-large-v3-turbo.bin` (tải một lần), Node 22, Claude Code (`npm i -g @anthropic-ai/claude-code`, đăng nhập tài khoản Team). Feature F02 kiểm tra và hướng dẫn trong màn Cài đặt.

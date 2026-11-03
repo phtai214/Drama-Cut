@@ -6,7 +6,7 @@ import path from 'node:path';
 import { readJson, createQueue } from './store.js';
 import { cacheDir } from './services/series-store.js';
 import { HttpError } from './http-error.js';
-import { initialState, recoverState, readState, writeState, logFile, nextTask, stepOf, hasErrors, resetErrors } from './services/pipeline/job-state.js';
+import { initialState, recoverState, readState, writeState, logFile, nextTask, stepOf, hasErrors, resetErrors, markClaudeEp, settleClaudeEps } from './services/pipeline/job-state.js';
 import { createRates, estimateRemaining } from './services/pipeline/eta.js';
 
 const LOG_KEEP = 500;
@@ -25,6 +25,7 @@ export function createJobQueue({ settings, series, pipeline, hub, notify = async
   const eta = (e) => { e.state.eta = estimateRemaining(e.state, rates); };
 
   // code: queued | start | done | cached | error | stopped | paused | resumed | canceled | retry | finished
+  //       + bước Claude: claude-read | claude-view | claude-write | claude-say | claude-fix | built
   function log(e, task, code, note = null) {
     const entry = { t: iso(), ep: task?.ep ?? null, step: task?.step ?? null, code, note };
     e.logs.push(entry);
@@ -89,8 +90,15 @@ export function createJobQueue({ settings, series, pipeline, hub, notify = async
     return e.state;
   }
 
+  // error: có bước lỗi · review: plan cần editor xem · done: plan đạt, đã build · analyzed: job cũ chưa chạy Claude
+  function finalStatus(state) {
+    if (hasErrors(state)) return 'error';
+    if (state.claude.status !== 'done') return 'analyzed';
+    return state.claude.outcome === 'review' ? 'review' : 'done';
+  }
+
   async function finalize(e) {
-    Object.assign(e.state, { status: hasErrors(e.state) ? 'error' : 'analyzed', finishedAt: iso(), eta: 0 });
+    Object.assign(e.state, { status: finalStatus(e.state), finishedAt: iso(), eta: 0 });
     await persist(e);
     log(e, null, 'finished', e.state.status);
     publish(e);
@@ -98,9 +106,22 @@ export function createJobQueue({ settings, series, pipeline, hub, notify = async
     await notify(e.state).catch(() => {});
   }
 
+  // Sự kiện stream của Claude → log + chấm từng tập (chỉ gửi state khi chấm đổi)
+  function claudeEvent(e, ev) {
+    const task = { ep: ev.ep ?? null, step: 'claude' };
+    if ((ev.kind === 'read' || ev.kind === 'view') && ev.ep) {
+      log(e, task, `claude-${ev.kind}`, path.basename(ev.file));
+      if (markClaudeEp(e.state, ev.ep)) publish(e);
+    } else if (ev.kind === 'write') log(e, task, 'claude-write', path.relative(e.job.cacheDir, ev.file));
+    else if (ev.kind === 'say') log(e, task, 'claude-say', ev.text);
+    else if (ev.kind === 'fix') log(e, task, 'claude-fix', String(ev.count));
+    else if (ev.kind === 'built') log(e, task, 'built', `${ev.files} file${ev.clipped ? ` · ${ev.clipped} CLIPPED` : ''}`);
+  }
+
   async function runOne(e, task) {
     const s = stepOf(e.state, task);
     const ep = e.state.episodes.find((x) => x.label === task.ep);
+    const isClaude = task.step === 'claude';
     if (e.state.status !== 'running') Object.assign(e.state, { status: 'running', startedAt: e.state.startedAt ?? iso() });
     Object.assign(s, { status: 'running', pct: 0, error: null });
     const controller = new AbortController();
@@ -120,17 +141,24 @@ export function createJobQueue({ settings, series, pipeline, hub, notify = async
       hub.broadcast('job-progress', { jobId: e.job.jobId, ep: task.ep, step: task.step, pct: s.pct, eta: e.state.eta });
     };
     try {
-      const r = await pipeline.runTask(e.job, task, { signal: controller.signal, onPct });
+      const onEvent = isClaude ? (ev) => claudeEvent(e, ev) : undefined;
+      const r = await pipeline.runTask(e.job, task, { signal: controller.signal, onPct, onEvent });
       const ms = now() - started;
       Object.assign(s, { status: r.cached ? 'cached' : 'done', pct: 1, ms });
-      if (!r.cached) rates.learn(task.step, ep, ms);
+      if (isClaude) {
+        s.outcome = r.outcome ?? 'done';
+        settleClaudeEps(e.state, 'done');
+      } else if (!r.cached) rates.learn(task.step, ep, ms);
       log(e, task, r.cached ? 'cached' : 'done', r.note ?? null);
     } catch (err) {
       if (controller.signal.aborted) {
         Object.assign(s, { status: 'pending', pct: 0 });
+        if (isClaude) settleClaudeEps(e.state, 'pending');
         log(e, task, 'stopped');
       } else {
-        Object.assign(s, { status: 'error', pct: 0, error: err.message, ms: now() - started });
+        // code: CLAUDE_LOGIN, CLAUDE_MISSING… để màn Hàng đợi chỉ đường sang Cài đặt
+        Object.assign(s, { status: 'error', pct: 0, error: err.message, code: err.code ?? null, ms: now() - started });
+        if (isClaude) settleClaudeEps(e.state, 'error');
         log(e, task, 'error', err.message);
       }
     } finally {
@@ -195,8 +223,9 @@ export function createJobQueue({ settings, series, pipeline, hub, notify = async
     cancel: (id) => transition(id, [...ACTIVE, 'paused'], 'canceled', 'canceled'),
     async retry(id) {
       const e = find(id);
-      if (!['error', 'canceled', 'analyzed'].includes(e.state.status)) throw new HttpError(409, 'JOB_STATE', `Job is ${e.state.status}`);
-      resetErrors(e.state);
+      if (!['error', 'canceled', 'analyzed', 'review'].includes(e.state.status)) throw new HttpError(409, 'JOB_STATE', `Job is ${e.state.status}`);
+      // analyzed (job trước F07) / review (plan cần xem): chạy lại Claude từ đầu
+      resetErrors(e.state, { withClaude: ['analyzed', 'review'].includes(e.state.status) });
       Object.assign(e.state, { finishedAt: null });
       return transition(id, [e.state.status], 'queued', 'retry');
     },

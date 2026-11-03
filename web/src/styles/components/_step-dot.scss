@@ -51,12 +51,6 @@
   border-radius: 0;
 }
 
-// Chưa bật (Claude): vòng nét đứt
-.step-dot.is-waiting .step-dot__mark {
-  border-style: dashed;
-  border-color: color-mix(in srgb, var(--text-2) 40%, transparent);
-}
-
 @keyframes step-spin {
   to {
     transform: rotate(360deg);

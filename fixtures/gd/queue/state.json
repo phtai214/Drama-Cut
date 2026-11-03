@@ -215,6 +215,10 @@
     {
       "ep": "E21",
       "step": "frame"
+    },
+    {
+      "ep": null,
+      "step": "claude"
     }
   ],
   "episodes": [
@@ -243,7 +247,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -275,7 +279,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -307,7 +311,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -339,7 +343,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -371,7 +375,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -403,7 +407,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -435,7 +439,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -467,7 +471,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -499,7 +503,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -531,7 +535,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -563,7 +567,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -595,7 +599,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -627,7 +631,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -659,7 +663,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -691,7 +695,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -723,7 +727,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -755,7 +759,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -787,7 +791,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -819,7 +823,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -851,7 +855,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -883,7 +887,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -915,7 +919,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -947,7 +951,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -979,7 +983,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -1011,7 +1015,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -1043,7 +1047,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -1075,7 +1079,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -1107,7 +1111,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -1139,7 +1143,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -1171,7 +1175,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -1203,7 +1207,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -1235,7 +1239,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -1267,7 +1271,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -1299,7 +1303,7 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
@@ -1331,12 +1335,18 @@
           "error": null
         },
         "claude": {
-          "status": "waiting",
+          "status": "pending",
           "pct": 0,
           "ms": null,
           "error": null
         }
       }
     }
-  ]
+  ],
+  "claude": {
+    "status": "pending",
+    "pct": 0,
+    "ms": null,
+    "error": null
+  }
 }

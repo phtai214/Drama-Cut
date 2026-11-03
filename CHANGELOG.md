@@ -1,5 +1,13 @@
 # Changelog
 
+## F07 · Claude lên plan (03/11/2026)
+- Máy phân tích xong là Claude Code tự chạy ngầm (skill `drama-ua-cut`, tài khoản đã đăng nhập): đọc thoại cả bộ, xem contact sheet các tập đã chọn, viết kế hoạch cắt và brief hook. Màn Hàng đợi hiện "Claude đang xem E3…", chấm Claude của từng tập sáng dần.
+- Tool tự soát kế hoạch theo luật cứng; sai thì gửi Claude sửa một lần, vẫn sai thì job "Cần xem" và liệt kê lỗi. Đạt thì dựng nháp XML + SRT + CutPlan ngay (chưa ghi ra thư mục xuất).
+- Claude chưa cài / chưa đăng nhập: báo rõ cách làm + nút Mở Cài đặt, không tốn lượt.
+- Claude chỉ được ghi trong `.dramacut/` của phim; video gốc, repo, thư mục xuất không bị đụng.
+- Chạy thật Gold Digger 4 video: plan đạt ngay lần đầu, body 4:13, A/A/B/C, sub không bị cắt ngang.
+- Test: 350 unit test, 397 test Playwright.
+
 ## F06 · Phân tích máy + Hàng đợi (03/11/2026)
 - Bấm "Phân tích & tạo output" giờ chạy thật: đọc phụ đề mọi tập, rồi với các tập được chọn tìm chỗ đổi cảnh, chỗ đen / đứng hình / lặng ở đầu và đuôi tập (đề xuất điểm cắt, không bao giờ cắt vào câu thoại), chụp contact sheet 72 khung một tấm có ghi số giây, sheet quét hook cho tập ứng viên hook, chọn thumbnail và poster đẹp hơn. Tập thiếu phụ đề thì Whisper nghe và tạo phụ đề.
 - Kết quả lưu lại: chạy lại cùng tập mà video không đổi thì gần như tức thì (Gold Digger E1–E4: 82s lần đầu, 0s lần hai).

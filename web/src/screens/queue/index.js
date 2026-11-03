@@ -68,15 +68,15 @@ export function renderQueue(ctx, { id } = {}) {
 
   function showInspector() {
     const s = jobs.find(current);
-    if (s) inspector.setContent(jobInspector(s, jobs.get().meta[current]));
+    if (s) inspector.setContent(jobInspector(s, jobs.get().meta[current], jobs.get().results[current]));
   }
 
   function pick(id) {
     memory.selected = current = id;
     // Địa chỉ theo job đang xem (reload vẫn mở đúng job); replaceState không kích hoạt router
     if (location.hash !== toHash('queue', { id })) history.replaceState(null, '', toHash('queue', { id }));
-    const { logs, meta } = jobs.get();
-    detail.show(jobs.find(id), logs[id]);
+    const { logs, meta, results } = jobs.get();
+    detail.show(jobs.find(id), logs[id], results[id]);
     showInspector();
     if (!logs[id] || !meta[id]) jobs.open(id).catch(failToast);
   }
@@ -96,7 +96,7 @@ export function renderQueue(ctx, { id } = {}) {
     list.select(keep.jobId, { notify: false });
     if (keep.jobId !== current) pick(keep.jobId);
     else {
-      detail.show(keep, jobs.get().logs[current]);
+      detail.show(keep, jobs.get().logs[current], jobs.get().results[current]);
       showInspector();
     }
   }
@@ -116,6 +116,10 @@ export function renderQueue(ctx, { id } = {}) {
     }
     if (current && next.logs[current] !== prev.logs[current]) detail.showLogs(next.logs[current]);
     if (current && next.meta[current] !== prev.meta[current]) showInspector();
+    if (current && next.results[current] !== prev.results[current]) {
+      detail.show(jobs.find(current), next.logs[current], next.results[current]);
+      showInspector();
+    }
   });
   render();
   jobs.load();

@@ -41,3 +41,15 @@ export function makeClip(dir) {
   ], { env: toolEnv() });
   return out;
 }
+
+// Claude Code giả (F07) và thư mục job trong .dramacut của folder phim có ký tự đặc biệt
+export const FAKE_CLAUDE = path.resolve(import.meta.dirname, '../../fixtures/claude/fake-claude.js');
+
+export async function fakeJob(attempts) {
+  const root = await tempDir();
+  const cacheDir = path.join(root, '4. 🟢[실사]GD', 'Video(영상)', '.dramacut');
+  const dir = path.join(cacheDir, 'jobs', 'j1');
+  await fs.mkdir(dir, { recursive: true });
+  await fs.writeFile(path.join(dir, 'fake-scenario.json'), JSON.stringify({ attempts }));
+  return { cacheDir, dir, jobFile: path.join(dir, 'job.json') };
+}
