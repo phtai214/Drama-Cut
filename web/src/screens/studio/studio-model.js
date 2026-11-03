@@ -1,7 +1,7 @@
 // Hàm thuần của Studio: timecode, màu tập, tìm đoạn/câu tại thời điểm, điểm cắt, đổi thời gian ↔ pixel, ô contact sheet.
 
 // Như builder: Python round() (hòa về số chẵn) để TC khớp CutPlan/EDL
-function roundHalfEven(x) {
+export function roundHalfEven(x) {
   const lo = Math.floor(x);
   const d = x - lo;
   if (d !== 0.5) return d < 0.5 ? lo : lo + 1;
