@@ -16,7 +16,8 @@ import { stem } from '../scan/labels.js';
 // Phần tiến độ của từng đoạn trong một bước
 const span = (onPct, a, b) => (p) => onPct(a + p * (b - a));
 
-export function createPipeline({ series, settings, run = runTool, grabRun = ffmpegOnce, frames = countFrames }) {
+// planStep: bước Claude (plan-step.js); không truyền thì bước Claude báo lỗi
+export function createPipeline({ series, settings, planStep = null, run = runTool, grabRun = ffmpegOnce, frames = countFrames }) {
   async function context(job, label) {
     const s = await series.get(job.seriesId);
     const ep = s.episodes.find((e) => e.label === label);
@@ -100,7 +101,11 @@ export function createPipeline({ series, settings, run = runTool, grabRun = ffmp
 
   return {
     // → { cached, note? }
-    async runTask(job, task, { signal, onPct = () => {} } = {}) {
+    async runTask(job, task, { signal, onPct = () => {}, onEvent } = {}) {
+      if (task.step === 'claude') {
+        if (!planStep) throw new Error('Bước Claude chưa được nối');
+        return planStep.run(job, { signal, onPct, onEvent });
+      }
       const fn = STEP_FN[task.step];
       if (!fn) throw new Error(`Bước không chạy được: ${task.step}`);
       return fn(job, await context(job, task.ep), { signal, onPct });

@@ -657,7 +657,9 @@
       "paused": "일시정지",
       "canceled": "취소됨",
       "error": "오류",
-      "analyzed": "분석 완료"
+      "analyzed": "분석 완료",
+      "done": "플랜 완료",
+      "review": "검토 필요"
     },
     "step": {
       "measure": "측정",
@@ -671,15 +673,17 @@
       "done": "완료",
       "cached": "캐시 사용",
       "error": "오류",
-      "na": "불필요",
-      "waiting": "미사용"
+      "na": "불필요"
     },
     "action": {
       "pause": "일시정지",
       "resume": "계속",
       "cancel": "작업 취소",
       "retry": "이어서 실행",
-      "retryErrors": "오류 단계 다시 실행"
+      "retryErrors": "오류 단계 다시 실행",
+      "plan": "Claude로 플랜 작성",
+      "replan": "Claude 다시 실행",
+      "studio": "스튜디오 열기"
     },
     "cancelTitle": "이 작업을 취소할까요?",
     "cancelBody": "{name} 분석을 멈춥니다. 끝난 부분은 캐시에 남아 다시 실행해도 반복하지 않습니다.",
@@ -705,7 +709,15 @@
       "canceled": "취소됨",
       "retry": "다시 실행",
       "finished_analyzed": "기계 분석 완료",
-      "finished_error": "완료, 오류 단계 있음"
+      "finished_error": "완료, 오류 단계 있음",
+      "claude-read": "Claude 읽음",
+      "claude-view": "Claude 시트 확인",
+      "claude-write": "Claude 저장",
+      "claude-say": "Claude",
+      "claude-fix": "플랜 차단 오류, Claude에 1회 수정 요청:",
+      "built": "임시 빌드 완료",
+      "finished_done": "플랜 통과, 임시 빌드 완료",
+      "finished_review": "플랜 검토 필요"
     },
     "insp": {
       "request": "요청",
@@ -718,10 +730,29 @@
       "finished": "완료",
       "errors": "오류 단계",
       "noErrors": "오류 단계가 없습니다.",
-      "claudeLater": "기계 분석이 끝나면 Claude가 플랜을 세웁니다. 이 단계는 현재 버전에서 아직 꺼져 있습니다."
+      "attempts": "실행 횟수",
+      "attemptsOne": "1회",
+      "attemptsFix": "{n}회 (수정 포함)",
+      "turns": "턴",
+      "claudeTime": "시간",
+      "claudeNone": "이 작업에는 Claude 단계가 없습니다."
     },
     "doneOk": "분석 완료: {name}",
-    "doneError": "분석 완료, 오류 단계 있음: {name}",
-    "openQueue": "대기열 보기"
+    "doneError": "오류 단계가 있는 작업: {name}",
+    "openQueue": "대기열 보기",
+    "claude": {
+      "viewing": "Claude가 {ep} 확인 중…",
+      "working": "Claude가 플랜 작성 중…",
+      "CLAUDE_LOGIN": "Claude Code에 로그인되어 있지 않습니다. 터미널에서 “claude auth login”을 한 번 실행한 뒤 오류 단계 다시 실행을 누르세요.",
+      "CLAUDE_MISSING": "Claude Code가 설치되어 있지 않습니다. 설정 › 도구에서 설치 명령을 확인하고 설치 후 오류 단계 다시 실행을 누르세요.",
+      "CLAUDE_FLAGS": "설치된 Claude Code가 오래되어 필요한 옵션이 없습니다. 업데이트 후 오류 단계 다시 실행을 누르세요.",
+      "failed": "Claude가 플랜을 만들지 못했습니다. 오류 단계 다시 실행을 눌러 다시 시도하세요.",
+      "review": "Claude가 한 번 수정한 뒤에도 플랜에 오류 {n}개가 남았습니다. 아래 오류를 보고 Claude를 다시 실행하거나 스튜디오에서 직접 수정하세요.",
+      "clipped": "빌드에 줄 중간에서 잘린 자막 {n}개(CLIPPED)가 있습니다. 내보내기 전에 스튜디오에서 확인하세요.",
+      "more": "외 {n}개",
+      "openSettings": "설정 열기"
+    },
+    "donePlan": "플랜 완료: {name}",
+    "doneReview": "플랜 검토 필요: {name}"
   }
 }

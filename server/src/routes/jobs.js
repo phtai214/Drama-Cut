@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { readResult } from '../services/pipeline/plan-step.js';
 
 export function jobRoutes({ jobs, queue }) {
   const r = Router();
@@ -10,7 +11,11 @@ export function jobRoutes({ jobs, queue }) {
     const state = await queue.add(created.job);
     res.status(201).json({ ...created, state });
   });
-  r.get('/:id', (req, res) => res.json(queue.get(req.params.id)));
+  // result: kết quả bước Claude (result.json: lỗi validator, summary build) khi đã chạy
+  r.get('/:id', async (req, res) => {
+    const detail = queue.get(req.params.id);
+    res.json({ ...detail, result: await readResult(detail.job) });
+  });
   for (const action of ['pause', 'resume', 'cancel', 'retry']) {
     r.post(`/:id/${action}`, async (req, res) => res.json({ state: await queue[action](req.params.id) }));
   }

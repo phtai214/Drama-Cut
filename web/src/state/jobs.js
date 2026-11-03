@@ -17,7 +17,8 @@ export function jobDot(list) {
 }
 
 export function createJobsState({ api, events }) {
-  const store = createStore({ list: null, loading: false, error: null, logs: {}, meta: {}, tick: 0 });
+  // results: result.json của bước Claude theo job (lỗi validator, CLIPPED), tải cùng chi tiết job
+  const store = createStore({ list: null, loading: false, error: null, logs: {}, meta: {}, results: {}, tick: 0 });
   const doneHandlers = new Set();
 
   async function load() {
@@ -42,7 +43,8 @@ export function createJobsState({ api, events }) {
   // Tiến độ sửa tại chỗ rồi tăng tick: màn chỉ cập nhật ô đang chạy, không dựng lại bảng
   events.on('job-progress', (p) => {
     const job = p && find(p.jobId);
-    const step = job?.episodes.find((e) => e.label === p.ep)?.steps[p.step];
+    // Bước Claude chạy cho cả job: ep null, trạng thái ở job.claude
+    const step = p?.ep == null ? job?.[p?.step] : job?.episodes.find((e) => e.label === p.ep)?.steps[p.step];
     if (!step) return;
     Object.assign(step, { status: 'running', pct: p.pct });
     job.eta = p.eta;
@@ -53,8 +55,21 @@ export function createJobsState({ api, events }) {
     if (!p || !logs[p.jobId]) return;
     store.set({ logs: { ...logs, [p.jobId]: [...logs[p.jobId], p.entry].slice(-LOG_KEEP) } });
   });
-  events.on('job-done', (p) => p && doneHandlers.forEach((fn) => fn({ ...p, job: find(p.jobId) })));
+  events.on('job-done', (p) => {
+    if (!p) return;
+    // Job đang mở: tải lại result.json mới
+    if (store.get().meta[p.jobId]) open(p.jobId).catch(() => {});
+    doneHandlers.forEach((fn) => fn({ ...p, job: find(p.jobId) }));
+  });
   events.on('open', () => store.get().list && load());
+
+  // Mở một job: log đầy đủ + job.json (yêu cầu, thư mục xuất) + result.json; sau đó SSE nối thêm log
+  async function open(id) {
+    const { state, logs, job, result } = await api(`/jobs/${encodeURIComponent(id)}`);
+    upsert(state);
+    const cur = store.get();
+    store.set({ logs: { ...cur.logs, [id]: logs }, meta: { ...cur.meta, [id]: job }, results: { ...cur.results, [id]: result ?? null } });
+  }
 
   const act = (id, action) => api(`/jobs/${encodeURIComponent(id)}/${action}`, { method: 'POST' }).then(({ state }) => { upsert(state); return state; });
 
@@ -62,13 +77,7 @@ export function createJobsState({ api, events }) {
     ...store,
     load,
     find,
-    // Lần đầu mở một job: log đầy đủ + job.json (yêu cầu, thư mục xuất); sau đó SSE nối thêm log
-    async open(id) {
-      const { state, logs, job } = await api(`/jobs/${encodeURIComponent(id)}`);
-      upsert(state);
-      const cur = store.get();
-      store.set({ logs: { ...cur.logs, [id]: logs }, meta: { ...cur.meta, [id]: job } });
-    },
+    open,
     pause: (id) => act(id, 'pause'),
     resume: (id) => act(id, 'resume'),
     cancel: (id) => act(id, 'cancel'),

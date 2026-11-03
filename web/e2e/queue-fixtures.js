@@ -1,13 +1,14 @@
 // Hàng đợi giả cho e2e, dựng từ lần chạy thật Gold Digger Batch01 (fixtures/gd/queue: E1–E4 + E20–E21 xem ảnh,
-// 35 tập đọc SRT): đang chạy giữa chừng, xong, có lỗi.
+// 35 tập đọc SRT): đang chạy giữa chừng, xong, có lỗi; F07: Claude đang xem, plan đạt, cần xem, chưa đăng nhập.
 import fs from 'node:fs';
+import { validatePlan } from '../../server/src/services/plan-validate.js';
 
 const read = (f) => JSON.parse(fs.readFileSync(`fixtures/gd/queue/${f}`, 'utf8'));
 export const DONE_STATE = read('state.json');
 export const DONE_JOB = read('job.json');
 export const DONE_LOGS = read('logs.json');
 
-const stepOf = (s, t) => s.episodes.find((e) => e.label === t.ep).steps[t.step];
+const stepOf = (s, t) => (t.ep == null ? s[t.step] : s.episodes.find((e) => e.label === t.ep).steps[t.step]);
 
 // Cắt job về lúc đang chạy bước thứ `at` (tính theo thứ tự tasks), bước đó được `pct`
 export function runningAt(at, pct = 0.42, { jobId = DONE_STATE.jobId, batch = DONE_STATE.batch } = {}) {
@@ -49,4 +50,66 @@ export function queueScene() {
     logs: DONE_LOGS,
   };
   return [running, older];
+}
+
+// F07: máy xong, Claude cả job đang chạy (đã đọc E1–E4, đang xem sheet E3 lần hai)
+const T0 = Date.parse('2026-11-03T07:03:32.000Z');
+const at = (sec) => new Date(T0 + sec * 1000).toISOString();
+function claudeLogs(extra = []) {
+  const logs = DONE_LOGS.slice(0, -1);
+  logs.push({ t: at(0), ep: null, step: 'claude', code: 'start', note: null });
+  ['E1', 'E2', 'E3', 'E4'].forEach((ep, i) => logs.push({ t: at(4 + i * 3), ep, step: 'claude', code: 'claude-read', note: `${ep}.json` }));
+  logs.push({ t: at(20), ep: null, step: 'claude', code: 'claude-say', note: 'Đọc xong thoại E1–E35, xem sheet các tập body và hook.' });
+  logs.push({ t: at(31), ep: 'E3', step: 'claude', code: 'claude-view', note: 'E3_1.jpg' });
+  return [...logs, ...extra];
+}
+
+function claudeState(status, claude) {
+  const s = structuredClone(DONE_STATE);
+  Object.assign(s, { status, claude: { ...s.claude, ...claude } });
+  return s;
+}
+
+export function claudeRunning() {
+  const s = claudeState('running', { status: 'running', pct: 0.41 });
+  Object.assign(s, { finishedAt: null, eta: 140 });
+  for (const e of s.episodes) e.steps.claude.status = ['E1', 'E2', 'E4'].includes(e.label) ? 'done' : 'pending';
+  s.episodes.find((e) => e.label === 'E3').steps.claude.status = 'running';
+  return { state: s, job: structuredClone(DONE_JOB), logs: claudeLogs(), result: null };
+}
+
+export function claudeDone() {
+  const s = claudeState('done', { status: 'done', pct: 1, ms: 412000, outcome: 'done' });
+  for (const e of s.episodes) Object.assign(e.steps.claude, { status: 'done', pct: 1 });
+  const logs = claudeLogs([
+    { t: at(380), ep: null, step: 'claude', code: 'claude-write', note: `jobs/${s.jobId}/plan.json` },
+    { t: at(411), ep: null, step: 'claude', code: 'built', note: '19 file' },
+    { t: at(412), ep: null, step: 'claude', code: 'done', note: '4 creative · 19 file' },
+    { t: at(412), ep: null, step: null, code: 'finished', note: 'done' },
+  ]);
+  return { state: s, job: structuredClone(DONE_JOB), logs, result: { version: 1, status: 'done', attempts: [{ kind: 'job', ok: true, turns: 41, ms: 409000 }], errors: [], clipped: [] } };
+}
+
+// Plan B1/B2 thật bị Claude để body B2 lùi tập + B1 quá dài: lỗi đúng chữ của validator
+export function claudeReview() {
+  const plan = JSON.parse(fs.readFileSync('fixtures/plans/abc_b1_b2_single.json', 'utf8'));
+  plan.bodies.B2.push(['8.mp4', 108.0, 110.0]);
+  const request = { count: 4, ratio: { A: 2, B: 1, C: 1 }, bodyRange: ['E5', 'E9'], hookRange: ['E10', 'E12'], bodies: [{ name: 'B1', min: 180, max: 210, outputs: 2 }, { name: 'B2', min: 300, max: 340, outputs: 2 }] };
+  const errors = validatePlan(plan, { request });
+  const s = claudeState('review', { status: 'done', pct: 1, ms: 655000, outcome: 'review' });
+  for (const e of s.episodes) Object.assign(e.steps.claude, { status: 'done', pct: 1 });
+  const logs = claudeLogs([
+    { t: at(300), ep: null, step: 'claude', code: 'claude-fix', note: String(errors.filter((e) => e.level !== 'warning').length) },
+    { t: at(655), ep: null, step: 'claude', code: 'done', note: `${errors.length} lỗi sau khi sửa` },
+    { t: at(655), ep: null, step: null, code: 'finished', note: 'review' },
+  ]);
+  return { state: s, job: structuredClone(DONE_JOB), logs, result: { version: 1, status: 'review', attempts: [{ kind: 'job', ok: true, turns: 38 }, { kind: 'fix', ok: true, turns: 9 }], errors } };
+}
+
+export function claudeLogin() {
+  const msg = 'Claude Code chưa đăng nhập (claude auth login)';
+  const s = claudeState('error', { status: 'error', error: msg, code: 'CLAUDE_LOGIN', ms: 1200 });
+  for (const e of s.episodes) e.steps.claude.status = 'error';
+  const logs = [...DONE_LOGS.slice(0, -1), { t: at(0), ep: null, step: 'claude', code: 'start', note: null }, { t: at(1), ep: null, step: 'claude', code: 'error', note: msg }, { t: at(1), ep: null, step: null, code: 'finished', note: 'error' }];
+  return { state: s, job: structuredClone(DONE_JOB), logs, result: null };
 }

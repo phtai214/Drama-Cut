@@ -113,6 +113,32 @@
   color: var(--err);
 }
 
+// "Claude đang xem E5": giữa số bước và thời gian còn lại
+.qd__claude {
+  flex: 1;
+  color: var(--accent);
+}
+
+.qd__notice:empty {
+  display: none;
+}
+
+.qd__notice-list {
+  margin: 0;
+  padding-left: var(--sp-4);
+  font-size: var(--fs-13);
+
+  li + li {
+    margin-top: var(--sp-1);
+  }
+}
+
+.qd__notice-more {
+  margin: var(--sp-1) 0 0;
+  color: var(--text-2);
+  font-size: var(--fs-12);
+}
+
 // Thanh tổng: dày hơn progress thường, dải sáng chạy qua khi đang chạy (docs/03 Motion)
 .qbar {
   position: relative;
@@ -287,6 +313,10 @@
 
   &.is-ok {
     color: var(--ok);
+  }
+
+  &.is-warn {
+    color: var(--warn-text);
   }
 }
 

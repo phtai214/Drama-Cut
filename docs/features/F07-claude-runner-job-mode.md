@@ -8,6 +8,8 @@
 - Lỗi đăng nhập / không có `claude` → thông báo rõ + link màn Cài đặt.
 - Chấm "Claude" trong S3 chạy thật.
 
+> Đã làm khác spec (03/11/2026): `--add-dir <.dramacut>` thay vì cả folder video, `--permission-mode default` + Write/Edit chỉ trong `.dramacut/`, `--max-turns 120` (Trace chốt). Chi tiết: `docs/01-ARCHITECTURE.md` mục Gọi Claude Code.
+
 ## Nghiệm thu
 - [ ] Mock runner (fixture stream-json) cho test tự động.
 - [ ] Chạy thật 1 job Gold Digger: ra plan hợp lệ, đúng số body và số video mỗi body theo `request.bodies`, đúng tỉ lệ A:B:C chia đều giữa các body, build không CLIPPED.

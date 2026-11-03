@@ -1,5 +1,6 @@
 // Chi tiết một job: tiêu đề + nút (tạm dừng, tiếp tục, hủy, chạy lại), thanh tổng có dải sáng, bảng tập với
-// 4 chấm Đo → Frame → Thoại → Claude, log. Tiến độ SSE chỉ sửa ô đang chạy, không dựng lại bảng.
+// 4 chấm Đo → Frame → Thoại → Claude, khối thông báo của bước Claude (chưa đăng nhập, plan cần xem), log.
+// Tiến độ SSE chỉ sửa ô đang chạy, không dựng lại bảng.
 import { h } from '../../lib/dom.js';
 import { formatDuration } from '../../lib/format.js';
 import { button, setLoading } from '../../components/ui/button.js';
@@ -7,9 +8,11 @@ import { badge } from '../../components/ui/badge.js';
 import { dataTable } from '../../components/ui/data-table.js';
 import { stepDot } from '../../components/ui/step-dot.js';
 import { openModal } from '../../components/ui/modal.js';
+import { alert } from '../../components/ui/alert.js';
+import { navigate } from '../../router.js';
 import { i18nText } from '../../components/ui/text.js';
 import { failToast } from '../library/series-actions.js';
-import { STEPS, STATUS_TONE, jobProgress, jobActions, etaLabel, episodeSeconds, formatSeconds, errorCount } from './queue-model.js';
+import { STEPS, STATUS_TONE, jobProgress, jobActions, etaLabel, episodeSeconds, formatSeconds, errorCount, claudeEpisode, claudeNotice } from './queue-model.js';
 import { jobLog } from './job-log.js';
 
 const ACTION = {
@@ -17,7 +20,21 @@ const ACTION = {
   resume: { icon: 'Play', labelKey: 'queue.action.resume' },
   cancel: { icon: 'Square', labelKey: 'queue.action.cancel' },
   retry: { icon: 'RotateCcw', labelKey: 'queue.action.retry' },
+  plan: { icon: 'Sparkles', labelKey: 'queue.action.plan', api: 'retry' },
+  replan: { icon: 'RotateCcw', labelKey: 'queue.action.replan', api: 'retry' },
+  studio: { icon: 'Clapperboard', labelKey: 'queue.action.studio' },
 };
+const PRIMARY = ['resume', 'retry', 'plan', 'studio'];
+
+function noticeEl(n) {
+  if (!n) return '';
+  const body = [
+    n.lines?.length ? h('ul.qd__notice-list', {}, n.lines.map((l) => h('li', {}, l))) : null,
+    n.more ? i18nText('queue.claude.more', 'p', { class: 'qd__notice-more' }, { n: n.more }) : null,
+  ].filter(Boolean);
+  const action = n.settings ? button({ labelKey: 'queue.claude.openSettings', icon: 'Settings', variant: 'secondary', size: 'sm', onClick: () => navigate('settings') }) : null;
+  return alert({ tone: n.tone, titleKey: n.key, titleVars: n.vars, body: body.length ? body : null, action });
+}
 
 function confirmCancel(state, run) {
   const ok = button({ labelKey: 'queue.action.cancel', variant: 'danger', onClick: async () => {
@@ -44,13 +61,15 @@ export function jobDetail({ jobs, onFilter }) {
   const bar = h('div.qbar', { role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100' }, fill);
   const count = h('span.qd__count.mono');
   const eta = h('span.qd__eta');
+  const claudeNow = h('span.qd__claude');
+  const notice = h('div.qd__notice');
 
   const stepColumn = (step) => ({
     id: step,
     labelKey: `queue.step.${step}`,
     class: 'qd__step',
     render: (ep) => {
-      const dot = stepDot(ep.steps[step], { labelKey: `queue.step.${step}` });
+      const dot = stepDot(ep.steps[step], { labelKey: `queue.step.${step}`, showPct: step !== 'claude' });
       dots.set(`${ep.label}:${step}`, dot);
       return dot;
     },
@@ -74,7 +93,8 @@ export function jobDetail({ jobs, onFilter }) {
 
   const el = h('section.qd', {}, [
     h('header.qd__head', {}, [h('div.qd__heading', {}, [title, status]), actions]),
-    h('div.qd__progress', {}, [bar, h('div.qd__meta', {}, [count, eta])]),
+    h('div.qd__progress', {}, [bar, h('div.qd__meta', {}, [count, claudeNow, eta])]),
+    notice,
     h('div.qd__table-wrap', {}, table.el),
     log.el,
   ]);
@@ -82,7 +102,7 @@ export function jobDetail({ jobs, onFilter }) {
   async function run(btn, action) {
     if (btn) setLoading(btn, true);
     try {
-      await jobs[action](state.jobId);
+      await jobs[ACTION[action].api ?? action](state.jobId);
     } catch (err) {
       failToast(err);
     } finally {
@@ -92,7 +112,12 @@ export function jobDetail({ jobs, onFilter }) {
 
   function renderActions() {
     actions.replaceChildren(...jobActions(state).map((a) => {
-      const btn = button({ ...ACTION[a], labelKey: a === 'retry' && state.status === 'error' ? 'queue.action.retryErrors' : ACTION[a].labelKey, variant: a === 'resume' || a === 'retry' ? 'primary' : 'secondary', size: 'sm', onClick: () => (a === 'cancel' ? confirmCancel(state, () => run(null, 'cancel')) : run(btn, a)) });
+      const onClick = () => {
+        if (a === 'cancel') return confirmCancel(state, () => run(null, 'cancel'));
+        if (a === 'studio') return navigate('studio', { id: state.jobId });
+        return run(btn, a);
+      };
+      const btn = button({ ...ACTION[a], labelKey: a === 'retry' && state.status === 'error' ? 'queue.action.retryErrors' : ACTION[a].labelKey, variant: PRIMARY.includes(a) ? 'primary' : 'secondary', size: 'sm', onClick });
       return btn;
     }));
   }
@@ -107,6 +132,8 @@ export function jobDetail({ jobs, onFilter }) {
     count.replaceChildren(i18nText('queue.stepsDone', 'span', {}, { done: p.done, total: p.total }), errs ? i18nText('queue.errors', 'span', { class: 'qd__errs' }, { n: errs }) : '');
     const e = etaLabel(state);
     eta.replaceChildren(e ? i18nText(e.key, 'span', {}, e.vars) : '');
+    const cur = state.claude?.status === 'running' ? claudeEpisode(state) : null;
+    claudeNow.replaceChildren(state.claude?.status === 'running' ? i18nText(cur ? 'queue.claude.viewing' : 'queue.claude.working', 'span', {}, { ep: cur }) : '');
     for (const ep of state.episodes) {
       for (const step of STEPS) {
         const s = ep.steps[step];
@@ -117,14 +144,15 @@ export function jobDetail({ jobs, onFilter }) {
 
   return {
     el,
-    // Dựng lại khi state đổi (bước xong, đổi trạng thái); logs có thể chưa tải
-    show(next, logs) {
+    // Dựng lại khi state đổi (bước xong, đổi trạng thái); logs, result có thể chưa tải
+    show(next, logs, result) {
       const changedJob = state?.jobId !== next.jobId;
       state = next;
       if (changedJob) filter = null;
       title.replaceChildren(h('span', {}, next.title), h('span.qd__batch.mono', {}, next.batch));
       status.replaceChildren(badge({ tone: STATUS_TONE[next.status], labelKey: `queue.status.${next.status}` }));
       renderActions();
+      notice.replaceChildren(noticeEl(claudeNotice(next, result)));
       dots.clear();
       table.setRows(next.episodes);
       if (filter) table.select(filter, { notify: false });

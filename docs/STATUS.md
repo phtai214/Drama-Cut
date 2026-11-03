@@ -9,7 +9,7 @@
 | F04 Quét series + Thư viện | ✅ xong, đã merge vào main 03/11/2026 | Giao diện thêm mẫu shadcn (bản JS thuần, user yêu cầu 02/11/2026); hộp thoại Thêm series + Cài đặt gọn (03/11/2026). Xem chi tiết bên dưới. |
 | F05 Wizard + job.json | ✅ xong, đã merge vào main 03/11/2026 | Kèm các việc của Quyết định 03/11/2026 (realtime, luật hook, chỉ xuất hook). Xem chi tiết bên dưới. |
 | F06 Pipeline phân tích + Hàng đợi | ✅ xong, đã merge vào main 03/11/2026 | Xem chi tiết bên dưới. |
-| F07 Claude runner (JOB mode) | ⬜ | |
+| F07 Claude runner (JOB mode) | ✅ xong trên nhánh `feat/F07`, chờ duyệt merge | Chạy thật Gold Digger: plan đạt lần đầu. Xem chi tiết bên dưới. |
 | F08 Studio xem | ⬜ | |
 | F09 Studio chỉnh + QA + Xuất | ⬜ | |
 | F10 Hook Lab | ⬜ | |
@@ -142,6 +142,21 @@
 - **Chạy thật (03/11/2026)**: Gold Digger E1–E4 (sheet hook E3–E4) lần 1 82s, lần 2 0.0s (mọi bước "có sẵn"). E3: 57 shot, đuôi 2.2s đứng hình → `tailOut` 130.839 (câu cuối hết ở 130.588). Whisper thật trên E2 (19s) mất 9.4s. Job đầy đủ E1–E4 + E20–E21 (51 bước) qua màn Hàng đợi trên bản sao folder (video symlink, settings tạm), không đụng dữ liệu thật.
 - Tự kiểm: `npm run dev` → Tạo output → … → "Phân tích & tạo output" → màn Hàng đợi mở đúng job; xem chấm từng tập chạy, bấm Tạm dừng / Tiếp tục; xong có toast + thông báo macOS; tạo lại job cùng khoảng tập thì chạy gần như tức thì. File ở `<folder video>/.dramacut/episodes/`, `sheets/`, `jobs/<jobId>/state.json`.
 
+## F07 · đã làm
+- `services/claude-stream.js`: stream-json → sự kiện (`read`/`view` tập nào, `write`, `say`, `result` với `PLAN_OK`/`PLAN_FAIL`, nhận ra chưa đăng nhập). `services/claude-runner.js`: đọc cờ từ `claude --help` (thiếu cờ bắt buộc → `CLAUDE_FLAGS`), spawn không qua shell, `cwd` = repo, giải mã UTF-8 theo dòng chảy, timeout `claudeTimeoutMin` (SIGTERM rồi SIGKILL), hủy ngay khi tạm dừng/hủy, stream thô vào `claude.log.ndjson`.
+- **Quyền**: `--add-dir <.dramacut>`, `--permission-mode default`, Write/Edit chỉ trong `//<.dramacut>/**` (escape ký tự glob như `[실사]`), cấm Bash/WebFetch/WebSearch, `--strict-mcp-config`. Đã thử thật: ghi ngoài luật bị từ chối.
+- `pipeline/plan-step.js`: kiểm `claude` đã cài + đăng nhập (không tốn token) → JOB → `validatePlan` (mục `warning` chỉ nhắc) → lỗi chặn thì `errors.json` + FIX đúng 1 lần → vẫn lỗi: `review` → đạt: `buildPlan` theo `request.formats` vào `jobs/<id>/build/` + `result.json` (summary, CLIPPED). Plan cũ đổi tên `plan.prev.json`, `result.json` cũ bỏ trước khi chạy.
+- Hàng đợi: bước Claude là task cuối của job (`{ep: null}`, trạng thái `state.claude`), chỉ chạy khi bước máy không lỗi; chấm Claude từng tập theo tập Claude đọc/xem; job `done` / `review` / `error`; Chạy lại từ `review` và từ job cũ `analyzed` (state trước F07 tự chuyển định dạng). Log `claude-read|view|write|say|fix|built`. `GET /api/jobs/:id` trả thêm `result`. Thông báo macOS theo trạng thái mới.
+- Màn Hàng đợi: "Claude đang xem E3…", khối báo chưa đăng nhập / chưa cài / bản cũ (nút Mở Cài đặt), khối "Cần xem" liệt kê lỗi validator (≤5), cảnh báo CLIPPED; nút Mở Studio / Chạy lại Claude / Lên plan với Claude; Inspector mục Claude (số lần chạy, lượt, thời gian, thư mục build). Toast "Plan xong" có nút Mở Studio.
+- `--max-turns 120` (Trace chốt 03/11/2026, spec ghi 60).
+- Skill `drama-ua-cut` không đổi (bản trong `.claude/skills/` giống `skills-src/`, đã có Chế độ JOB).
+
+## F07 · cách kiểm tra
+- `npm test` (350 unit test: thêm `claude-stream` (gồm mẫu stream thật 2.1.316 `fixtures/claude/real-max-turns.ndjson`), `claude-runner`, `plan-step` (Claude giả `fixtures/claude/fake-claude.js`: đạt, sửa 1 lần, vẫn sai, JSON hỏng, PLAN_FAIL, chưa đăng nhập, không ra plan, timeout, hủy, dòng dài chữ Việt/emoji), `queue` (bước Claude, khởi động lại, ETA), `web/test/queue`), `npm run lint`.
+- `npm run e2e` (397 test): `queue.spec.js` thêm Claude đang xem / plan đạt / cần xem / chưa đăng nhập / job cũ; ảnh `queue-claude-{1280,1440,1920}-{light,dark}-{vi,ko,en}`, `queue-review-1440-*`, `queue-login-1440-*`, `queue-done-1440-*`.
+- **Chạy thật (03/11/2026)** trên bản sao Gold Digger (video symlink, `.dramacut` copy, settings tạm): 4 video, body E1–E8, hook trả phí E20–E22. Máy 3,5 phút, Claude 8 phút (98 turn trong stream, quy đổi ~$3,2 theo giá API, chạy bằng tài khoản đăng nhập). Plan đạt ngay lần đầu, không cần FIX: 1 body B1 4:13.54 (trong 3:45–4:15), A/A/B/C = GD_V1 (Pay Off E8), GD_V2 (Pay Off E7), GD_V3 (Pay Off E22), GD_V4 (Hook AI), không CLIPPED, không `permission_denials`, 13 file build. Folder phim thật không đổi file nào (so `stat` trước/sau), repo không đổi, thư mục xuất trống. `episodes/*.json` Claude ghi summary/beats vẫn đúng schema và giữ cache.
+- Tự kiểm: `npm run dev` → Tạo output → … → "Phân tích & tạo output" → màn Hàng đợi: máy xong thì chấm Claude chạy, dòng "Claude đang xem …", xong có toast "Plan xong" + Mở Studio; file ở `<folder video>/.dramacut/jobs/<jobId>/` (`plan.json`, `hooks.json`, `result.json`, `claude.log.ndjson`, `build/`).
+
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
 - **F11**: số creative đã làm trong chỉ tiêu (sidebar đang hiện `–/4`, Thư viện hiện `0/4`); cột Batch ở Thư viện bỏ tới khi có batch (F05+), Inspector đã có mục Batch.
@@ -152,17 +167,20 @@
 - Component trong `docs/03` chưa làm ở F01 (thuộc feature dùng chúng): RangeDual, Donut A:B:C, Table, Modal, Command palette, Progress, Timeline track, Player controls.
 - Ma trận ảnh chỉ chụp Kính và Đặc theo spec F01; chế độ Trong chưa có ảnh.
 - Kính/Trong/Đặc chỉ áp cho khung và lớp nổi; tấm nội dung luôn đặc (user chọn giữ, 01/11/2026).
-- **F07**: prompt JOB nhắc luật hook A/B + đọc `hookScan`; chế độ `request.mode = 'hooks'` gọi skill ở Chế độ CHỈ XUẤT HOOK; claude-runner coi mục `level: 'warning'` của validator là nhắc, không bắt Claude sửa. Báo cáo CutPlan/Report cho plan chỉ có hook (outputs dùng `segments`) đang ghi như creative thường (giống bản Python).
+- **F11**: báo cáo CutPlan/Report cho plan chỉ có hook (outputs dùng `segments`) đang ghi như creative thường (giống bản Python). Chế độ chỉ xuất hook đi qua bước Claude như job thường nhưng chưa chạy thật với Claude.
 - **F09**: tùy chọn "Chỉ xuất hook" trong Studio (Wizard đã có).
 - **F10**: thẻ hook A/B hiện loại cảnh (hôn/nóng, đánh nhau, cứu, vả mặt, bắt quả tang).
 - Wizard bước 2–4 để Inspector trống (lời nhắc mặc định); có thể dùng cho xem trước tập khi rê dải thumbnail.
 - **F09**: xuất MOV (user hỏi 02/11/2026, chốt để sau): làm cùng phần render, F03b chưa làm.
-- **F07**: claude-runner gọi `validatePlan(plan, {request: job.request})`, sai thì gửi `formatErrors()` lại Claude một lần.
 - **F08/F09**: route `/api/results/:jobId` (build + summary + cảnh báo) và export dùng `buildPlan` / `writeBuild`; chưa có route nào ở F03.
-- **F07**: validator chưa biết tập nào là nhánh (`branch` trong series.json) nên chưa chặn tập nhánh vào body (Wizard và job.json đã bỏ tập nhánh khỏi khoảng tập); thứ tự tập đang đọc từ số trong label.
+- **Validator**: chưa biết tập nào là nhánh (`branch` trong series.json) nên chưa chặn tập nhánh vào body (Wizard và job.json đã bỏ tập nhánh khỏi khoảng tập); thứ tự tập đang đọc từ số trong label.
 - Wrap sub giữ đúng bản Python: với max_chars < 32 có thể còn dòng dài hơn giới hạn khi không chia được 2 dòng ≥2 chữ (vd 24 ký tự: 4 dòng trên toàn bộ SRT Gold Digger). Sửa thì phải sửa cả `build_cuts.py` và sinh lại golden.
 - Tooltip làm bằng CSS (`data-tip`), hướng hiển thị chọn tay (`data-tip-side`), chưa tự lật khi sát mép màn.
-- **F07**: bước Claude đang là `claude: waiting` trong `state.json`, job dừng ở `analyzed`; F07 thêm task Claude vào hàng đợi (sau Đo/Frame/Thoại), trạng thái `done`, nút "Mở Studio" (toast + chi tiết job). Claude đọc `episodes/Ex.json` (cues, scenes, edges, sheets, hookSheets) thay vì tự đọc SRT/video.
+- **F07 · `--max-turns`**: Trace chốt nâng 60 → 120 (03/11/2026) sau lần chạy thật 4 video dùng ~49 lượt (stream ghi 98). Chưa chạy thật job 10 video; nếu vẫn chạm trần (`CLAUDE_NO_PLAN`, `error_max_turns`) thì đưa vào Cài đặt.
+- **F07**: `escapeGlob` chưa escape `(`, `)`, `+`, `@`. Đường dẫn `Video(영상)` đã chạy thật được; folder kiểu `a+(b)` chưa thử.
+- **F07**: Claude ghi đè cả file `episodes/*.json` khi điền summary/beats (lần chạy thật vẫn đúng schema, giữ cache). Nếu sau này sai schema thì pipeline đọc lại sẽ đo lại.
+- **F07**: bước Claude chiếm hàng đợi như bước nặng (job khác chờ cả ffmpeg); có thể cho chạy song song với ffmpeg.
+- **F08**: Studio đọc `result.json` (lỗi validator khi `review`, CLIPPED) và `build/`; nút "Mở Studio" đang mở màn chờ.
 - **F07/F09**: `headIn/tailOut` gộp cả đoạn lặng chạm mép (CLAUDE.md: cắt đen/đứng hình/lặng), chỉ kẹp theo cue; cảnh lặng có hình ở đầu tập có thể bị đề xuất cắt. Claude/editor xem sheet để quyết.
 - Thumbnail/poster chọn bằng điểm nét/tương phản/độ sáng, chưa nhận diện mặt (ffmpeg không làm được). Muốn chắc có mặt: dùng Vision của macOS qua một CLI Swift nhỏ.
 - % của bước Frame nhảy theo trang sheet (mỗi 72s video) vì ffmpeg chỉ báo thời gian của ảnh ghép; % Whisper với file ngắn nhảy 10% → 100%.

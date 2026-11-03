@@ -1,9 +1,11 @@
 // S3 Hàng đợi (F06): danh sách job, 4 chấm mỗi tập, log lọc theo tập, tạm dừng/tiếp/hủy/chạy lại, link #/queue/<id>,
 // chấm trạng thái trên top bar, "Xóa cache phân tích" ở Thư viện. Dữ liệu: lần chạy thật Gold Digger (fixtures/gd/queue).
-// Ảnh: queue-<rộng>-<theme>-<ngôn ngữ>.png, queue-error-*, queue-empty-* trong web/test-results/shots/.
+// F07: bước Claude (đang xem, plan đạt → Mở Studio, cần xem, chưa đăng nhập → Cài đặt, job cũ → Lên plan).
+// Ảnh: queue-<rộng>-<theme>-<ngôn ngữ>.png, queue-claude-*, queue-review-*, queue-login-*, queue-done-*, queue-error-*,
+// queue-empty-* trong web/test-results/shots/.
 import { test, expect } from '@playwright/test';
 import { withPrefs, gotoReady, overflowReport, QUOTAS, GD_SERIES } from './helpers.js';
-import { queueScene, withError } from './queue-fixtures.js';
+import { queueScene, withError, claudeRunning, claudeDone, claudeReview, claudeLogin, DONE_STATE, DONE_JOB, DONE_LOGS } from './queue-fixtures.js';
 
 const WIDTHS = [1280, 1440, 1920];
 const HEIGHT = { 1280: 800, 1440: 900, 1920: 1080 };
@@ -18,13 +20,14 @@ test('đang chạy: job mới trên cùng, chấm tiến độ, ETA, log lọc t
   await expect(detail(page).locator('.qd__batch')).toHaveText('Batch04');
   await expect(detail(page).locator('.badge')).toContainText('Đang chạy');
   await expect(detail(page).locator('.qd__eta')).toHaveText('còn ~2 phút');
-  // E3 đang cắt frame 42%; tập chỉ đọc chữ không có Đo/Frame; Claude chưa bật
+  // E3 đang cắt frame 42%; tập chỉ đọc chữ không có Đo/Frame; Claude chờ máy xong
   const e3 = detail(page).locator('tr[data-key="E3"]');
   await expect(e3.locator('.step-dot.is-running')).toContainText('42%');
   await expect(e3.locator('.step-dot').first()).toHaveClass(/is-done/);
   await expect(detail(page).locator('tr[data-key="E5"] .step-dot.is-na')).toHaveCount(2);
   await expect(detail(page).locator('tr[data-key="E5"]')).toContainText('chỉ đọc chữ');
-  await expect(detail(page).locator('.step-dot.is-waiting')).toHaveCount(35);
+  await expect(detail(page).locator('tr[data-key="E5"] .step-dot').last()).toHaveClass(/is-pending/);
+  await expect(detail(page).locator('.qd__claude')).toBeEmpty();
   await expect(page.locator('.top__dot')).toHaveAttribute('data-state', 'running');
 
   await page.getByRole('button', { name: 'Hiện log' }).click();
@@ -77,6 +80,63 @@ test('bước lỗi: Inspector ghi lý do, nút chạy lại bước lỗi', asy
   expect(jobActions).toEqual([{ id: '2026-11-03_GD_b01', action: 'retry' }]);
 });
 
+test('F07 Claude đang chạy: tập đang xem, chấm không có %, log của Claude', async ({ page }) => {
+  await withPrefs(page, {}, { series: [GD_SERIES], jobs: [claudeRunning()] });
+  await gotoReady(page, '#/queue');
+  await expect(detail(page).locator('.qd__claude')).toHaveText('Claude đang xem E3…');
+  const e3 = detail(page).locator('tr[data-key="E3"] .step-dot').last();
+  await expect(e3).toHaveClass(/is-running/);
+  await expect(e3.locator('.step-dot__pct')).toBeEmpty();
+  await expect(detail(page).locator('tr[data-key="E1"] .step-dot').last()).toHaveClass(/is-done/);
+  await page.getByRole('button', { name: 'Hiện log' }).click();
+  await expect(page.locator('.qlog__line').last()).toContainText('Claude xem sheet');
+  await expect(page.locator('.qlog__line').last()).toContainText('E3_1.jpg');
+});
+
+test('F07 plan đạt: Mở Studio, Inspector bước Claude', async ({ page }) => {
+  await withPrefs(page, {}, { series: [GD_SERIES], jobs: [claudeDone()] });
+  await gotoReady(page, '#/queue');
+  await expect(detail(page).locator('.badge')).toContainText('Plan xong');
+  await expect(detail(page).locator('.alert')).toHaveCount(0);
+  await expect(page.locator('#inspector')).toContainText('1 lần');
+  await expect(page.locator('#inspector')).toContainText('/build');
+  await detail(page).getByRole('button', { name: 'Mở Studio' }).click();
+  await expect(page).toHaveURL(/#\/studio\/2026-11-03_GD_b01$/);
+});
+
+test('F07 cần xem: liệt kê lỗi validator, chạy lại Claude', async ({ page }) => {
+  const { jobActions } = await withPrefs(page, {}, { series: [GD_SERIES], jobs: [claudeReview()] });
+  await gotoReady(page, '#/queue');
+  await expect(detail(page).locator('.badge')).toContainText('Cần xem');
+  const notice = detail(page).locator('.alert--warn');
+  await expect(notice).toContainText('Plan còn 5 lỗi');
+  await expect(notice).toContainText('body chỉ được đi tới');
+  await expect(notice.locator('li')).toHaveCount(5);
+  await expect(page.locator('#inspector')).toContainText('2 lần (có sửa)');
+  await expect(detail(page).getByRole('button', { name: 'Mở Studio' })).toBeVisible();
+  await detail(page).getByRole('button', { name: 'Chạy lại Claude' }).click();
+  expect(jobActions).toEqual([{ id: '2026-11-03_GD_b01', action: 'retry' }]);
+});
+
+test('F07 chưa đăng nhập: hướng dẫn + Mở Cài đặt', async ({ page }) => {
+  await withPrefs(page, {}, { series: [GD_SERIES], jobs: [claudeLogin()] });
+  await gotoReady(page, '#/queue');
+  const notice = detail(page).locator('.alert--err');
+  await expect(notice).toContainText('claude auth login');
+  await expect(page.locator('#inspector .item.is-err')).toContainText('Claude');
+  await expect(detail(page).locator('.qd__errs')).toContainText('1 lỗi');
+  await notice.getByRole('button', { name: 'Mở Cài đặt' }).click();
+  await expect(page).toHaveURL(/#\/settings$/);
+});
+
+test('F07 job phân tích trước F07: nút Lên plan với Claude', async ({ page }) => {
+  const { jobActions } = await withPrefs(page, {}, { series: [GD_SERIES], jobs: [{ state: DONE_STATE, job: DONE_JOB, logs: DONE_LOGS }] });
+  await gotoReady(page, '#/queue');
+  await expect(detail(page).locator('.badge')).toContainText('Đã phân tích');
+  await detail(page).getByRole('button', { name: 'Lên plan với Claude' }).click();
+  expect(jobActions).toEqual([{ id: '2026-11-03_GD_b01', action: 'retry' }]);
+});
+
 test('hàng đợi trống → Tạo output; chấm top bar mở Hàng đợi', async ({ page }) => {
   await withPrefs(page, {}, { series: [GD_SERIES] });
   await gotoReady(page, '#/library');
@@ -126,7 +186,23 @@ for (const width of WIDTHS) {
   }
 }
 
+for (const width of WIDTHS) {
+  for (const theme of ['light', 'dark']) {
+    for (const lang of ['vi', 'ko', 'en']) {
+      const name = `queue-claude-${width}-${theme}-${lang}`;
+      test(name, ({ page }) => shoot(page, { width, theme, lang, name, jobs: [claudeRunning()] }));
+    }
+  }
+}
+
 for (const theme of ['light', 'dark']) {
+  for (const lang of ['vi', 'ko', 'en']) {
+    for (const [scene, make] of [['review', claudeReview], ['login', claudeLogin]]) {
+      const name = `queue-${scene}-1440-${theme}-${lang}`;
+      test(name, ({ page }) => shoot(page, { width: 1440, theme, lang, name, jobs: [make()], log: false }));
+    }
+  }
+  test(`queue-done-1440-${theme}-vi`, ({ page }) => shoot(page, { width: 1440, theme, lang: 'vi', name: `queue-done-1440-${theme}-vi`, jobs: [claudeDone()] }));
   test(`queue-error-1440-${theme}-vi`, ({ page }) => shoot(page, { width: 1440, theme, lang: 'vi', name: `queue-error-1440-${theme}-vi`, jobs: [withError()] }));
   test(`queue-empty-1440-${theme}-vi`, ({ page }) => shoot(page, { width: 1440, theme, lang: 'vi', name: `queue-empty-1440-${theme}-vi`, jobs: [] }));
 }

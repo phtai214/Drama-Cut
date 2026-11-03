@@ -114,7 +114,7 @@ describe('/api/jobs', () => {
     await fs.mkdir(path.join(out, 'GD_Batch03'), { recursive: true });
     await fs.writeFile(path.join(video, '.dramacut', 'series.json'), JSON.stringify({ ...GD, videoDir: video, nextV: 7 }));
     // Pipeline giả: test route không chạy ffmpeg thật trên fixture
-    app = createApp({ settingsDir: path.join(root, 'home'), envCheck: fakeEnvCheck(), pipeline: { runTask: async () => { await gate; return { cached: false }; } } });
+    app = createApp({ settingsDir: path.join(root, 'home'), envCheck: fakeEnvCheck(), pipeline: { runTask: async (_job, task) => { await gate; return { cached: false, outcome: task.step === 'claude' ? 'review' : undefined }; } } });
     await request(app).put('/api/settings').send({ knownSeries: [video], outputRoot: out }).expect(200);
   });
   // Hàng đợi chạy xong trước khi xóa thư mục tạm
@@ -166,9 +166,10 @@ describe('/api/jobs', () => {
     release();
     await app.locals.queue.whenIdle();
     const list = await request(app).get('/api/jobs').expect(200);
-    expect(list.body.jobs.map((j) => [j.jobId, j.status])).toEqual([[id, 'analyzed']]);
+    expect(list.body.jobs.map((j) => [j.jobId, j.status])).toEqual([[id, 'review']]);
     const detail = await request(app).get(`/api/jobs/${id}`).expect(200);
-    expect(detail.body.logs.at(-1)).toMatchObject({ code: 'finished', note: 'analyzed' });
+    expect(detail.body.logs.at(-1)).toMatchObject({ code: 'finished', note: 'review' });
+    expect(detail.body.result).toBeNull();
     expect(detail.body.job.batch).toBe('Batch04');
     await expect(fs.access(path.join(video, '.dramacut', 'jobs', id, 'state.json'))).resolves.toBeUndefined();
     await request(app).post(`/api/jobs/${id}/pause`).expect(409);

@@ -44,14 +44,18 @@ settings.status.subscribe(({ state }) => {
 });
 events.on('open', () => env.get().error && env.load());
 
-// Job phân tích xong (chạy nền, user có thể đang ở màn khác): báo + nút mở Hàng đợi
-jobs.onDone(({ status, job }) => toast({
-  messageKey: status === 'error' ? 'queue.doneError' : 'queue.doneOk',
-  messageVars: { name: job ? `${job.title} · ${job.batch}` : '' },
-  tone: status === 'error' ? 'warn' : 'ok',
-  duration: 8000,
-  action: location.hash.startsWith('#/queue') ? undefined : { labelKey: 'queue.openQueue', onClick: () => navigate('queue', { id: job?.jobId }) },
-}));
+// Job xong (chạy nền, user có thể đang ở màn khác): plan đạt → nút Mở Studio; cần xem / lỗi → nút mở Hàng đợi
+const DONE_KEY = { done: 'queue.donePlan', review: 'queue.doneReview', error: 'queue.doneError', analyzed: 'queue.doneOk' };
+jobs.onDone(({ status, job }) => {
+  const openQueue = location.hash.startsWith('#/queue') ? undefined : { labelKey: 'queue.openQueue', onClick: () => navigate('queue', { id: job?.jobId }) };
+  toast({
+    messageKey: DONE_KEY[status] ?? 'queue.doneOk',
+    messageVars: { name: job ? `${job.title} · ${job.batch}` : '' },
+    tone: status === 'done' || status === 'analyzed' ? 'ok' : 'warn',
+    duration: 8000,
+    action: status === 'done' ? { labelKey: 'queue.action.studio', onClick: () => navigate('studio', { id: job?.jobId }) } : openQueue,
+  });
+});
 
 const ctx = { prefs, env, settings, series, jobs, inspector: shell.inspector, backdrop: shell.backdrop };
 let renderToken = 0;

@@ -62,22 +62,39 @@ Mọi thời gian trong JSON là **giây nguồn** (float, 2–3 số lẻ) tr�
 {
   "version": 1, "jobId": "2026-11-03_GD_b04", "seriesId": "mgd", "title": "Mistaken for a Gold Digger",
   "show": "GD", "batch": "Batch04", "mode": "full", "createdAt": "…",
-  "status": "running",                      // queued | running | paused | canceled | error | analyzed (máy xong, chờ Claude F07)
+  "status": "running",                      // queued | running | paused | canceled | error | done (plan đạt, đã build nháp) | review (plan cần xem) | analyzed (job trước F07: máy xong, chưa chạy Claude)
   "startedAt": "…", "finishedAt": null, "eta": 96,   // giây còn lại
-  "tasks": [{ "ep": "E1", "step": "speech" }, "…", { "ep": "E1", "step": "measure" }, { "ep": "E1", "step": "frame" }],
+  "claude": { "status": "done", "pct": 1, "ms": 412000, "error": null, "code": null, "outcome": "done" },   // bước Claude cả job; code: CLAUDE_LOGIN | CLAUDE_MISSING | CLAUDE_FLAGS | CLAUDE_TIMEOUT | CLAUDE_FAILED | CLAUDE_NO_PLAN; outcome: done | review
+  "tasks": [{ "ep": "E1", "step": "speech" }, "…", { "ep": "E1", "step": "measure" }, { "ep": "E1", "step": "frame" }, { "ep": null, "step": "claude" }],
   "episodes": [{
     "label": "E1", "dur": 87.38, "srt": true, "view": true,
-    "steps": {                              // pending | running | done | cached | error | na (không cần) | waiting (Claude, chờ F07)
+    "steps": {                              // pending | running | done | cached | error | na (không cần)
       "measure": { "status": "done", "pct": 1, "ms": 9120, "error": null },
       "frame": { "status": "running", "pct": 0.42, "ms": null, "error": null },
       "speech": { "status": "done", "pct": 1, "ms": 12, "error": null },
-      "claude": { "status": "waiting", "pct": 0, "ms": null, "error": null }
+      "claude": { "status": "done", "pct": 1, "ms": null, "error": null }      // Claude đã đọc/xem tập này (running = đang xem); theo state.claude khi xong/lỗi
     }
   }]
 }
 ```
 - Thứ tự `tasks` theo spec F06: đọc SRT mọi tập → Đo + Frame các tập `episodesToView` → Whisper cho tập thiếu SRT.
-- Khởi động server: job `running` về `queued`, bước `running` về `pending`, chạy tiếp. Job có `job.json` mà chưa có `state.json` (tạo trước F06) hiện ở trạng thái `paused`, không tự chạy.
+- Khởi động server: job `running` về `queued`, bước `running` về `pending`, chạy tiếp. Job có `job.json` mà chưa có `state.json` (tạo trước F06) hiện ở trạng thái `paused`, không tự chạy. State trước F07 (Claude `waiting`) được thêm `claude` + task Claude; job `analyzed` giữ nguyên tới khi user bấm "Lên plan với Claude".
+- `analyze.log` thêm mã của bước Claude: `claude-read` | `claude-view` | `claude-write` | `claude-say` | `claude-fix` | `built`; `finished` có note `done` | `review` | `error` | `analyzed`.
+
+## result.json (`.dramacut/jobs/<jobId>/result.json`), bước Claude ghi (F07)
+```json
+{
+  "version": 1, "status": "done",          // done | review
+  "at": "…",
+  "attempts": [{ "kind": "job", "subtype": "success", "ok": true, "turns": 41, "costUsd": 1.9, "ms": 409000,
+                 "marker": { "ok": true, "path": "…/plan.json" }, "denials": [] }],   // kind: job | fix
+  "errors": [],                            // validatePlan cuối (gồm mục level 'warning')
+  "reason": "…",                           // review do PLAN_FAIL
+  "buildError": "…",                       // review do builder từ chối plan
+  "summary": [], "warnings": [], "clipped": ["GD_V7_E3-7: CLIPPED '…' 3.mp4@25.7"], "files": ["GD_B1/GD_B1.xml", "…"]
+}
+```
+- `errors.json` (gửi Claude khi FIX): `{ errors: [lỗi chặn], text: formatErrors(...) }`.
 - `analyze.log` cạnh bên: mỗi dòng `{ t, ep, step, code, note }`, `code`: queued | start | done | cached | error | stopped | paused | resumed | canceled | retry | finished.
 
 ## job.json (`.dramacut/jobs/<jobId>/job.json`), do wizard tạo

@@ -657,7 +657,9 @@
       "paused": "Paused",
       "canceled": "Canceled",
       "error": "Errors",
-      "analyzed": "Analyzed"
+      "analyzed": "Analyzed",
+      "done": "Plan ready",
+      "review": "Needs review"
     },
     "step": {
       "measure": "Measure",
@@ -671,15 +673,17 @@
       "done": "Done",
       "cached": "From cache",
       "error": "Failed",
-      "na": "Not needed",
-      "waiting": "Not enabled"
+      "na": "Not needed"
     },
     "action": {
       "pause": "Pause",
       "resume": "Resume",
       "cancel": "Cancel job",
       "retry": "Continue",
-      "retryErrors": "Retry failed steps"
+      "retryErrors": "Retry failed steps",
+      "plan": "Plan with Claude",
+      "replan": "Run Claude again",
+      "studio": "Open Studio"
     },
     "cancelTitle": "Cancel this job?",
     "cancelBody": "Stops analyzing {name}. Finished work stays in the cache, so running it again won’t repeat it.",
@@ -705,7 +709,15 @@
       "canceled": "Canceled",
       "retry": "Retrying",
       "finished_analyzed": "Machine analysis finished",
-      "finished_error": "Finished with failed steps"
+      "finished_error": "Finished with failed steps",
+      "claude-read": "Claude read",
+      "claude-view": "Claude viewed sheet",
+      "claude-write": "Claude wrote",
+      "claude-say": "Claude",
+      "claude-fix": "blocking plan errors, sent to Claude for one fix:",
+      "built": "draft build done",
+      "finished_done": "Plan passed, draft built",
+      "finished_review": "Plan needs review"
     },
     "insp": {
       "request": "Request",
@@ -718,10 +730,29 @@
       "finished": "Finished",
       "errors": "Failed steps",
       "noErrors": "No failed steps.",
-      "claudeLater": "Claude plans the cut after machine analysis. This step isn’t enabled in this version yet."
+      "attempts": "Runs",
+      "attemptsOne": "1 run",
+      "attemptsFix": "{n} runs (with fix)",
+      "turns": "Turns",
+      "claudeTime": "Time",
+      "claudeNone": "This job has no Claude step."
     },
     "doneOk": "Analysis finished: {name}",
-    "doneError": "Analysis finished with errors: {name}",
-    "openQueue": "Open queue"
+    "doneError": "Job has failed steps: {name}",
+    "openQueue": "Open queue",
+    "claude": {
+      "viewing": "Claude is viewing {ep}…",
+      "working": "Claude is planning…",
+      "CLAUDE_LOGIN": "Claude Code is not signed in. Run “claude auth login” once in Terminal, then click Retry failed steps.",
+      "CLAUDE_MISSING": "Claude Code is not installed. See the install command in Settings › Tools, then click Retry failed steps.",
+      "CLAUDE_FLAGS": "The installed Claude Code is too old and lacks required flags. Update it, then click Retry failed steps.",
+      "failed": "Claude could not produce a plan. Click Retry failed steps to try again.",
+      "review": "The plan still has {n} errors after one fix by Claude. Review them below, run Claude again or open Studio to edit by hand.",
+      "clipped": "The build has {n} subtitle lines cut mid-line (CLIPPED). Check them in Studio before exporting.",
+      "more": "and {n} more",
+      "openSettings": "Open Settings"
+    },
+    "donePlan": "Plan ready: {name}",
+    "doneReview": "Plan needs review: {name}"
   }
 }

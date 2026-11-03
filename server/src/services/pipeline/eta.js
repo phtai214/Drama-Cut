@@ -1,6 +1,7 @@
 // Ước tính thời gian còn lại của job: mỗi bước tốn bao nhiêu giây cho một phút video. Bắt đầu từ hằng số đo trên
 // Gold Digger (Apple Silicon), rồi tự chỉnh theo các bước vừa chạy thật (không tính bước lấy từ cache).
-import { stepOf } from './job-state.js';
+import { stepOf, hasErrors } from './job-state.js';
+import { ESTIMATE } from '../jobs/estimate.js';
 
 export const RATE = {
   measure: 6, // giây / phút video: đếm frame + scene detect + đầu/đuôi (đo 03/11/2026, 2 luồng + VideoToolbox)
@@ -26,14 +27,19 @@ export function createRates(initial = RATE) {
   };
 }
 
+// Bước Claude (cả job): hằng số của Wizard bước 4, theo số tập xem ảnh
+const claudeSec = (state) => ESTIMATE.claudeBaseSec + state.episodes.filter((e) => e.view).length * ESTIMATE.claudeSecPerView;
+
 // Giây còn lại: bước đang chạy tính phần chưa xong, bước chờ tính đủ
 export function estimateRemaining(state, rates) {
   let sec = 0;
   for (const t of state.tasks) {
     const s = stepOf(state, t);
     if (s.status !== 'pending' && s.status !== 'running') continue;
+    // Có bước máy lỗi thì Claude không chạy (nextTask chặn): không tính vào thời gian còn lại
+    if (t.ep == null && s.status === 'pending' && hasErrors(state)) continue;
     const ep = state.episodes.find((e) => e.label === t.ep);
-    const full = rates.get(t.step, ep) * (ep.dur / 60);
+    const full = t.ep == null ? claudeSec(state) : rates.get(t.step, ep) * (ep.dur / 60);
     sec += s.status === 'running' ? full * (1 - s.pct) : full;
   }
   return Math.round(sec);

@@ -19,6 +19,8 @@ import { createJobService } from './services/jobs/index.js';
 import { createPipeline } from './services/pipeline/index.js';
 import { createNotifier } from './services/notify.js';
 import { createJobQueue } from './queue.js';
+import { createPlanStep } from './services/pipeline/plan-step.js';
+import { createClaudeRunner } from './services/claude-runner.js';
 
 export { PORT };
 
@@ -50,7 +52,7 @@ export function createApp({
     settings,
     series,
     hub,
-    pipeline: pipeline ?? createPipeline({ series, settings }),
+    pipeline: pipeline ?? createPipeline({ series, settings, planStep: createPlanStep({ runner: createClaudeRunner(), envCheck, settings }) }),
     notify: notifyDone ? createNotifier({ settings }) : undefined,
   });
   const app = express();

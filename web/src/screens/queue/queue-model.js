@@ -3,14 +3,17 @@ export const STEPS = ['measure', 'frame', 'speech', 'claude'];
 const FINISHED = ['done', 'cached', 'error'];
 
 // Badge trạng thái job (docs/03: màu chỉ cho trạng thái)
-export const STATUS_TONE = { queued: 'queued', running: 'running', paused: 'queued', canceled: 'queued', error: 'error', analyzed: 'done' };
+export const STATUS_TONE = { queued: 'queued', running: 'running', paused: 'queued', canceled: 'queued', error: 'error', analyzed: 'done', done: 'done', review: 'warning' };
+
+// Bước của một task; task Claude cả job có ep null (trạng thái ở state.claude)
+export const stepOf = (state, { ep, step }) => (ep == null ? state[step] : state.episodes.find((e) => e.label === ep)?.steps[step]);
 
 // Tiến độ cả job theo số bước (bước đang chạy tính phần %)
 export function jobProgress(state) {
   let done = 0;
   let part = 0;
   for (const t of state.tasks) {
-    const s = state.episodes.find((e) => e.label === t.ep)?.steps[t.step];
+    const s = stepOf(state, t);
     if (!s) continue;
     if (FINISHED.includes(s.status)) done++;
     else if (s.status === 'running') part += s.pct ?? 0;
@@ -19,7 +22,7 @@ export function jobProgress(state) {
   return { done, total, ratio: total ? Math.min(1, (done + part) / total) : 1 };
 }
 
-export const errorCount = (state) => state.episodes.reduce((n, e) => n + Object.values(e.steps).filter((s) => s.status === 'error').length, 0);
+export const errorCount = (state) => state.tasks.filter((t) => stepOf(state, t)?.status === 'error').length;
 
 // Nút ở đầu chi tiết job
 export function jobActions(state) {
@@ -33,6 +36,13 @@ export function jobActions(state) {
       return ['retry'];
     case 'canceled':
       return ['retry'];
+    // Job trước F07: máy xong, chưa lên plan
+    case 'analyzed':
+      return ['plan'];
+    case 'review':
+      return ['studio', 'replan'];
+    case 'done':
+      return ['studio'];
     default:
       return [];
   }
@@ -61,3 +71,27 @@ export const filterLogs = (logs, ep) => (ep ? logs.filter((l) => l.ep === ep) : 
 
 // Giờ máy (HH:MM:SS) cho cột thời gian của log
 export const clock = (iso) => (iso ? new Date(iso).toTimeString().slice(0, 8) : '');
+
+// Tập Claude đang đọc/xem (chấm Claude của tập đang chạy)
+export const claudeEpisode = (state) => state.episodes.find((e) => e.steps.claude?.status === 'running')?.label ?? null;
+
+// Lỗi máy của bước Claude cần chỉ sang Cài đặt (cài / đăng nhập / bản quá cũ)
+const SETUP_CODES = ['CLAUDE_LOGIN', 'CLAUDE_MISSING', 'CLAUDE_FLAGS'];
+const NOTICE_MAX = 5;
+
+// Khối thông báo trên bảng tập theo bước Claude; result = result.json (lỗi validator, CLIPPED) nếu đã tải
+export function claudeNotice(state, result) {
+  const c = state.claude;
+  if (!c) return null;
+  if (c.status === 'error') {
+    if (SETUP_CODES.includes(c.code)) return { tone: 'err', key: `queue.claude.${c.code}`, settings: true };
+    return { tone: 'err', key: 'queue.claude.failed', lines: [c.error].filter(Boolean) };
+  }
+  if (state.status === 'review') {
+    const errs = (result?.errors ?? []).filter((e) => e.level !== 'warning');
+    const lines = result?.reason ? [result.reason] : result?.buildError ? [result.buildError] : errs.slice(0, NOTICE_MAX).map((e) => e.message);
+    return { tone: 'warn', key: 'queue.claude.review', vars: { n: errs.length }, lines, more: Math.max(0, errs.length - NOTICE_MAX) };
+  }
+  if (state.status === 'done' && result?.clipped?.length) return { tone: 'warn', key: 'queue.claude.clipped', vars: { n: result.clipped.length }, lines: result.clipped.slice(0, NOTICE_MAX) };
+  return null;
+}

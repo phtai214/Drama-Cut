@@ -1,4 +1,5 @@
-// Inspector của Hàng đợi: yêu cầu của job (job.json), thư mục xuất, thời gian, các bước lỗi kèm lý do.
+// Inspector của Hàng đợi: yêu cầu của job (job.json), thư mục xuất, thời gian, các bước lỗi kèm lý do,
+// bước Claude (số lần chạy, lượt, thời gian, thư mục build nháp; result.json).
 // Dùng lại khung lib-insp__ của Thư viện để mọi Inspector cùng một kiểu.
 import { h } from '../../lib/dom.js';
 import { getLang } from '../../lib/i18n.js';
@@ -8,7 +9,7 @@ import { i18nText } from '../../components/ui/text.js';
 import { item, itemGroup } from '../../components/ui/item.js';
 import { icon } from '../../lib/icons.js';
 import { skeleton } from '../../components/ui/skeleton.js';
-import { STATUS_TONE } from './queue-model.js';
+import { STATUS_TONE, formatSeconds } from './queue-model.js';
 
 const row = (key, value) => h('div.qi__row', {}, [i18nText(key, 'dt'), h('dd', {}, value)]);
 const mono = (v) => h('span.mono', {}, String(v));
@@ -19,12 +20,32 @@ const section = (key, children, end) => h('section.lib-insp__section', {}, [h('d
 function errors(state) {
   const list = [];
   for (const ep of state.episodes) {
-    for (const [step, s] of Object.entries(ep.steps)) if (s.status === 'error') list.push({ ep: ep.label, step, error: s.error });
+    // Chấm Claude từng tập chỉ phản ánh bước Claude cả job: lỗi ghi một lần bên dưới
+    for (const [step, s] of Object.entries(ep.steps)) if (s.status === 'error' && step !== 'claude') list.push({ ep: ep.label, step, error: s.error });
   }
+  if (state.claude?.status === 'error') list.push({ ep: null, step: 'claude', error: state.claude.error });
   return list;
 }
 
-export function jobInspector(state, job) {
+function claudeSection(state, job, result) {
+  const c = state.claude;
+  if (!c) return section('queue.step.claude', [i18nText('queue.insp.claudeNone', 'p', { class: 'lib-insp__muted' })]);
+  // Đang chạy lại: result.json là của lần trước, chưa hiện
+  const attempts = c.status === 'done' || c.status === 'error' ? result?.attempts ?? [] : [];
+  const turns = attempts.reduce((n, a) => n + (a.turns ?? 0), 0);
+  const label = state.status === 'review' || state.status === 'done' ? `queue.status.${state.status}` : `queue.stepStatus.${c.status}`;
+  return section('queue.step.claude', [
+    h('dl.qi__list', {}, [
+      row('queue.col.status', i18nText(label)),
+      row('queue.insp.attempts', attempts.length ? i18nText(attempts.length > 1 ? 'queue.insp.attemptsFix' : 'queue.insp.attemptsOne', 'span', {}, { n: attempts.length }) : mono('–')),
+      row('queue.insp.turns', mono(turns || '–')),
+      row('queue.insp.claudeTime', mono(c.ms ? formatSeconds(c.ms / 1000) : '–')),
+    ]),
+    result?.status === 'done' ? h('p.lib-insp__path.mono', { title: `${job.cacheDir}/jobs/${state.jobId}/build` }, shortPath(`${job.cacheDir}/jobs/${state.jobId}/build`)) : null,
+  ]);
+}
+
+export function jobInspector(state, job, result) {
   const head = h('header.lib-insp__head', {}, [
     h('div.lib-insp__title-row', {}, h('h3.lib-insp__title', {}, state.title)),
     h('p.lib-insp__path.mono', {}, state.jobId),
@@ -53,11 +74,11 @@ export function jobInspector(state, job) {
     section('queue.insp.errors', errs.length
       ? [itemGroup(errs.map((e) => item({
         media: icon('TriangleAlert'),
-        title: h('span', {}, [h('b.mono', {}, e.ep), ' · ', i18nText(`queue.step.${e.step}`)]),
+        title: h('span', {}, e.ep ? [h('b.mono', {}, e.ep), ' · ', i18nText(`queue.step.${e.step}`)] : i18nText(`queue.step.${e.step}`)),
         description: h('span.qi__err', { title: e.error }, e.error),
         tone: 'err',
       })))]
       : [i18nText('queue.insp.noErrors', 'p', { class: 'lib-insp__muted' })], errs.length),
-    section('queue.step.claude', [i18nText('queue.insp.claudeLater', 'p', { class: 'lib-insp__muted' })]),
+    claudeSection(state, job, result),
   ]);
 }
