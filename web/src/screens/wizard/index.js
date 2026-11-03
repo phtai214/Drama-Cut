@@ -89,7 +89,7 @@ export function renderWizard(ctx, { id } = {}) {
       const { job } = await api('/jobs', { method: 'POST', body: toRequest(draft, id) });
       clearDraft(id);
       toast({ messageKey: 'wizard.created', messageVars: { id: job.jobId }, tone: 'ok' });
-      navigate('queue');
+      navigate('queue', { id: job.jobId });
     } catch (err) {
       failToast(err);
     } finally {

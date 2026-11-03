@@ -1,0 +1,1342 @@
+{
+  "version": 1,
+  "jobId": "2026-11-03_GD_b01",
+  "seriesId": "mgd",
+  "title": "Mistaken for a Gold Digger",
+  "show": "GD",
+  "batch": "Batch01",
+  "mode": "full",
+  "createdAt": "2026-11-03T07:00:38.985Z",
+  "status": "analyzed",
+  "startedAt": "2026-11-03T07:00:38.989Z",
+  "finishedAt": "2026-11-03T07:04:00.900Z",
+  "eta": 0,
+  "tasks": [
+    {
+      "ep": "E1",
+      "step": "speech"
+    },
+    {
+      "ep": "E2",
+      "step": "speech"
+    },
+    {
+      "ep": "E2.1",
+      "step": "speech"
+    },
+    {
+      "ep": "E2.2",
+      "step": "speech"
+    },
+    {
+      "ep": "E3",
+      "step": "speech"
+    },
+    {
+      "ep": "E4",
+      "step": "speech"
+    },
+    {
+      "ep": "E5",
+      "step": "speech"
+    },
+    {
+      "ep": "E6",
+      "step": "speech"
+    },
+    {
+      "ep": "E7",
+      "step": "speech"
+    },
+    {
+      "ep": "E8",
+      "step": "speech"
+    },
+    {
+      "ep": "E9",
+      "step": "speech"
+    },
+    {
+      "ep": "E10",
+      "step": "speech"
+    },
+    {
+      "ep": "E11",
+      "step": "speech"
+    },
+    {
+      "ep": "E12",
+      "step": "speech"
+    },
+    {
+      "ep": "E13",
+      "step": "speech"
+    },
+    {
+      "ep": "E14",
+      "step": "speech"
+    },
+    {
+      "ep": "E15",
+      "step": "speech"
+    },
+    {
+      "ep": "E16",
+      "step": "speech"
+    },
+    {
+      "ep": "E17",
+      "step": "speech"
+    },
+    {
+      "ep": "E18",
+      "step": "speech"
+    },
+    {
+      "ep": "E19",
+      "step": "speech"
+    },
+    {
+      "ep": "E20",
+      "step": "speech"
+    },
+    {
+      "ep": "E21",
+      "step": "speech"
+    },
+    {
+      "ep": "E22",
+      "step": "speech"
+    },
+    {
+      "ep": "E23",
+      "step": "speech"
+    },
+    {
+      "ep": "E24",
+      "step": "speech"
+    },
+    {
+      "ep": "E25",
+      "step": "speech"
+    },
+    {
+      "ep": "E26",
+      "step": "speech"
+    },
+    {
+      "ep": "E27",
+      "step": "speech"
+    },
+    {
+      "ep": "E28",
+      "step": "speech"
+    },
+    {
+      "ep": "E29",
+      "step": "speech"
+    },
+    {
+      "ep": "E30",
+      "step": "speech"
+    },
+    {
+      "ep": "E31",
+      "step": "speech"
+    },
+    {
+      "ep": "E32",
+      "step": "speech"
+    },
+    {
+      "ep": "E33",
+      "step": "speech"
+    },
+    {
+      "ep": "E1",
+      "step": "measure"
+    },
+    {
+      "ep": "E1",
+      "step": "frame"
+    },
+    {
+      "ep": "E2",
+      "step": "measure"
+    },
+    {
+      "ep": "E2",
+      "step": "frame"
+    },
+    {
+      "ep": "E2.1",
+      "step": "measure"
+    },
+    {
+      "ep": "E2.1",
+      "step": "frame"
+    },
+    {
+      "ep": "E2.2",
+      "step": "measure"
+    },
+    {
+      "ep": "E2.2",
+      "step": "frame"
+    },
+    {
+      "ep": "E3",
+      "step": "measure"
+    },
+    {
+      "ep": "E3",
+      "step": "frame"
+    },
+    {
+      "ep": "E4",
+      "step": "measure"
+    },
+    {
+      "ep": "E4",
+      "step": "frame"
+    },
+    {
+      "ep": "E20",
+      "step": "measure"
+    },
+    {
+      "ep": "E20",
+      "step": "frame"
+    },
+    {
+      "ep": "E21",
+      "step": "measure"
+    },
+    {
+      "ep": "E21",
+      "step": "frame"
+    }
+  ],
+  "episodes": [
+    {
+      "label": "E1",
+      "dur": 87.379,
+      "srt": true,
+      "view": true,
+      "steps": {
+        "measure": {
+          "status": "done",
+          "pct": 1,
+          "ms": 8208,
+          "error": null
+        },
+        "frame": {
+          "status": "done",
+          "pct": 1,
+          "ms": 15136,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 2137,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E2",
+      "dur": 18.81,
+      "srt": true,
+      "view": true,
+      "steps": {
+        "measure": {
+          "status": "done",
+          "pct": 1,
+          "ms": 2463,
+          "error": null
+        },
+        "frame": {
+          "status": "done",
+          "pct": 1,
+          "ms": 3620,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 2,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E2.1",
+      "dur": 90.924,
+      "srt": true,
+      "view": true,
+      "steps": {
+        "measure": {
+          "status": "done",
+          "pct": 1,
+          "ms": 8373,
+          "error": null
+        },
+        "frame": {
+          "status": "done",
+          "pct": 1,
+          "ms": 15900,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 3,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E2.2",
+      "dur": 27.694,
+      "srt": true,
+      "view": true,
+      "steps": {
+        "measure": {
+          "status": "done",
+          "pct": 1,
+          "ms": 3141,
+          "error": null
+        },
+        "frame": {
+          "status": "done",
+          "pct": 1,
+          "ms": 4782,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 3,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E3",
+      "dur": 133.05,
+      "srt": true,
+      "view": true,
+      "steps": {
+        "measure": {
+          "status": "done",
+          "pct": 1,
+          "ms": 11894,
+          "error": null
+        },
+        "frame": {
+          "status": "done",
+          "pct": 1,
+          "ms": 23560,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 1,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E4",
+      "dur": 75.117,
+      "srt": true,
+      "view": true,
+      "steps": {
+        "measure": {
+          "status": "done",
+          "pct": 1,
+          "ms": 7708,
+          "error": null
+        },
+        "frame": {
+          "status": "done",
+          "pct": 1,
+          "ms": 13807,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 1,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E5",
+      "dur": 70.32,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 1,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E6",
+      "dur": 108,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 1,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E7",
+      "dur": 92.417,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 1,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E8",
+      "dur": 122.25,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 4,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E9",
+      "dur": 84.458,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 1,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E10",
+      "dur": 108.167,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 1,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E11",
+      "dur": 78.208,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 1,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E12",
+      "dur": 125.083,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 1,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E13",
+      "dur": 78.375,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 1,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E14",
+      "dur": 75.417,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 2,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E15",
+      "dur": 84.25,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 2,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E16",
+      "dur": 59.667,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 1,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E17",
+      "dur": 119.083,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 1,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E18",
+      "dur": 110.125,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 1,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E19",
+      "dur": 69.125,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 1,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E20",
+      "dur": 91.667,
+      "srt": true,
+      "view": true,
+      "steps": {
+        "measure": {
+          "status": "done",
+          "pct": 1,
+          "ms": 11004,
+          "error": null
+        },
+        "frame": {
+          "status": "done",
+          "pct": 1,
+          "ms": 16776,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 3,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E21",
+      "dur": 75.875,
+      "srt": true,
+      "view": true,
+      "steps": {
+        "measure": {
+          "status": "done",
+          "pct": 1,
+          "ms": 8491,
+          "error": null
+        },
+        "frame": {
+          "status": "done",
+          "pct": 1,
+          "ms": 15632,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 2,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E22",
+      "dur": 68.083,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 2,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E23",
+      "dur": 74.375,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 1,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E24",
+      "dur": 110.542,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 1,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E25",
+      "dur": 65.583,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 1,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E26",
+      "dur": 69,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 1,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E27",
+      "dur": 94.5,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 3,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E28",
+      "dur": 62.333,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 1,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E29",
+      "dur": 51.667,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 1,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E30",
+      "dur": 70.25,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 1,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E31",
+      "dur": 71.333,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 0,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E32",
+      "dur": 77.375,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 0,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "label": "E33",
+      "dur": 194.75,
+      "srt": true,
+      "view": false,
+      "steps": {
+        "measure": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "frame": {
+          "status": "na",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        },
+        "speech": {
+          "status": "done",
+          "pct": 1,
+          "ms": 1,
+          "error": null
+        },
+        "claude": {
+          "status": "waiting",
+          "pct": 0,
+          "ms": null,
+          "error": null
+        }
+      }
+    }
+  ]
+}

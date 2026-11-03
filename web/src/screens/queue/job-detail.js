@@ -1,0 +1,137 @@
+// Chi tiết một job: tiêu đề + nút (tạm dừng, tiếp tục, hủy, chạy lại), thanh tổng có dải sáng, bảng tập với
+// 4 chấm Đo → Frame → Thoại → Claude, log. Tiến độ SSE chỉ sửa ô đang chạy, không dựng lại bảng.
+import { h } from '../../lib/dom.js';
+import { formatDuration } from '../../lib/format.js';
+import { button, setLoading } from '../../components/ui/button.js';
+import { badge } from '../../components/ui/badge.js';
+import { dataTable } from '../../components/ui/data-table.js';
+import { stepDot } from '../../components/ui/step-dot.js';
+import { openModal } from '../../components/ui/modal.js';
+import { i18nText } from '../../components/ui/text.js';
+import { failToast } from '../library/series-actions.js';
+import { STEPS, STATUS_TONE, jobProgress, jobActions, etaLabel, episodeSeconds, formatSeconds, errorCount } from './queue-model.js';
+import { jobLog } from './job-log.js';
+
+const ACTION = {
+  pause: { icon: 'Pause', labelKey: 'queue.action.pause' },
+  resume: { icon: 'Play', labelKey: 'queue.action.resume' },
+  cancel: { icon: 'Square', labelKey: 'queue.action.cancel' },
+  retry: { icon: 'RotateCcw', labelKey: 'queue.action.retry' },
+};
+
+function confirmCancel(state, run) {
+  const ok = button({ labelKey: 'queue.action.cancel', variant: 'danger', onClick: async () => {
+    setLoading(ok, true);
+    await run();
+    modal.close();
+  } });
+  const modal = openModal({
+    titleKey: 'queue.cancelTitle',
+    body: i18nText('queue.cancelBody', 'p', { class: 'modal__desc' }, { name: `${state.title} · ${state.batch}` }),
+    footer: [button({ labelKey: 'queue.cancelKeep', variant: 'ghost', onClick: () => modal.close() }), ok],
+  });
+}
+
+export function jobDetail({ jobs, onFilter }) {
+  let state = null;
+  let filter = null;
+  const dots = new Map();
+
+  const title = h('h2.qd__title');
+  const status = h('span.qd__status');
+  const actions = h('div.qd__actions');
+  const fill = h('span.qbar__fill');
+  const bar = h('div.qbar', { role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100' }, fill);
+  const count = h('span.qd__count.mono');
+  const eta = h('span.qd__eta');
+
+  const stepColumn = (step) => ({
+    id: step,
+    labelKey: `queue.step.${step}`,
+    class: 'qd__step',
+    render: (ep) => {
+      const dot = stepDot(ep.steps[step], { labelKey: `queue.step.${step}` });
+      dots.set(`${ep.label}:${step}`, dot);
+      return dot;
+    },
+  });
+  const table = dataTable({
+    labelKey: 'queue.episodesLabel',
+    class: 'qd__table',
+    getKey: (ep) => ep.label,
+    columns: [
+      { id: 'ep', labelKey: 'queue.col.episode', render: (ep) => h('span.qd__ep', {}, [h('b.mono', {}, ep.label), ep.view ? null : i18nText('queue.readOnly', 'span', { class: 'qd__tag' })]) },
+      { id: 'dur', labelKey: 'queue.col.duration', align: 'end', class: 'is-opt', render: (ep) => h('span.mono', {}, formatDuration(ep.dur)) },
+      ...STEPS.map(stepColumn),
+      { id: 'time', labelKey: 'queue.col.time', align: 'end', render: (ep) => h('span.mono.qd__time', {}, formatSeconds(episodeSeconds(ep))) },
+    ],
+    onSelect: (ep) => {
+      filter = ep.label;
+      onFilter?.(filter);
+    },
+  });
+  const log = jobLog({ onClearFilter: () => { filter = null; table.select(null, { notify: false }); onFilter?.(null); } });
+
+  const el = h('section.qd', {}, [
+    h('header.qd__head', {}, [h('div.qd__heading', {}, [title, status]), actions]),
+    h('div.qd__progress', {}, [bar, h('div.qd__meta', {}, [count, eta])]),
+    h('div.qd__table-wrap', {}, table.el),
+    log.el,
+  ]);
+
+  async function run(btn, action) {
+    if (btn) setLoading(btn, true);
+    try {
+      await jobs[action](state.jobId);
+    } catch (err) {
+      failToast(err);
+    } finally {
+      if (btn?.isConnected) setLoading(btn, false);
+    }
+  }
+
+  function renderActions() {
+    actions.replaceChildren(...jobActions(state).map((a) => {
+      const btn = button({ ...ACTION[a], labelKey: a === 'retry' && state.status === 'error' ? 'queue.action.retryErrors' : ACTION[a].labelKey, variant: a === 'resume' || a === 'retry' ? 'primary' : 'secondary', size: 'sm', onClick: () => (a === 'cancel' ? confirmCancel(state, () => run(null, 'cancel')) : run(btn, a)) });
+      return btn;
+    }));
+  }
+
+  // Phần đổi theo % (gọi mỗi lần SSE báo tiến độ)
+  function syncProgress() {
+    const p = jobProgress(state);
+    fill.style.width = `${Math.round(p.ratio * 1000) / 10}%`;
+    bar.setAttribute('aria-valuenow', String(Math.round(p.ratio * 100)));
+    bar.classList.toggle('is-running', state.status === 'running');
+    const errs = errorCount(state);
+    count.replaceChildren(i18nText('queue.stepsDone', 'span', {}, { done: p.done, total: p.total }), errs ? i18nText('queue.errors', 'span', { class: 'qd__errs' }, { n: errs }) : '');
+    const e = etaLabel(state);
+    eta.replaceChildren(e ? i18nText(e.key, 'span', {}, e.vars) : '');
+    for (const ep of state.episodes) {
+      for (const step of STEPS) {
+        const s = ep.steps[step];
+        if (s.status === 'running') dots.get(`${ep.label}:${step}`)?.update(s);
+      }
+    }
+  }
+
+  return {
+    el,
+    // Dựng lại khi state đổi (bước xong, đổi trạng thái); logs có thể chưa tải
+    show(next, logs) {
+      const changedJob = state?.jobId !== next.jobId;
+      state = next;
+      if (changedJob) filter = null;
+      title.replaceChildren(h('span', {}, next.title), h('span.qd__batch.mono', {}, next.batch));
+      status.replaceChildren(badge({ tone: STATUS_TONE[next.status], labelKey: `queue.status.${next.status}` }));
+      renderActions();
+      dots.clear();
+      table.setRows(next.episodes);
+      if (filter) table.select(filter, { notify: false });
+      syncProgress();
+      log.show(logs, filter);
+    },
+    progress: () => state && syncProgress(),
+    showLogs: (logs) => log.show(logs, filter),
+  };
+}

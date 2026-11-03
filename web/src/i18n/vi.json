@@ -34,7 +34,10 @@
       "login": "Cần đăng nhập: bấm để xem hướng dẫn",
       "missing": "Chưa cài Claude Code: bấm để xem hướng dẫn",
       "offline": "Không kết nối được server"
-    }
+    },
+    "jobRunning": "Đang phân tích {name}",
+    "jobError": "{name}: có bước lỗi",
+    "jobPaused": "{name} đang tạm dừng"
   },
   "theme": {
     "title": "Chế độ màu",
@@ -359,7 +362,10 @@
       "PICKER_FAILED": "Không mở được hộp thoại chọn folder.",
       "SERIES_NOT_FOUND": "Không tìm thấy phim này trong Thư viện.",
       "VALIDATION": "Giá trị không hợp lệ, chưa lưu.",
-      "generic": "Có lỗi xảy ra, thử lại sau."
+      "generic": "Có lỗi xảy ra, thử lại sau.",
+      "JOB_RUNNING": "Phim đang có job phân tích. Tạm dừng hoặc hủy job trước.",
+      "JOB_STATE": "Job đang ở trạng thái không làm được thao tác này.",
+      "JOB_NOT_FOUND": "Không tìm thấy job này."
     }
   },
   "library": {
@@ -413,8 +419,13 @@
     "menu": {
       "more": "Thao tác khác",
       "mapping": "Mở bảng ghép tập",
-      "removeQuota": "Xóa chỉ tiêu"
-    }
+      "removeQuota": "Xóa chỉ tiêu",
+      "clearCache": "Xóa cache phân tích"
+    },
+    "clearCacheTitle": "Xóa cache phân tích?",
+    "clearCacheBody": "Xóa kết quả đo và contact sheet của {n} tập phim {title}.",
+    "clearCacheKeep": "Video, SRT, phụ đề Whisper, job và story bible giữ nguyên. Lần phân tích sau sẽ đo lại các tập này.",
+    "cacheCleared": "Đã xóa cache phân tích"
   },
   "wizard": {
     "stepsLabel": "Các bước tạo output",
@@ -626,5 +637,91 @@
     "doneScan": "Đã thêm {title}",
     "doneQuota": "Đã lưu chỉ tiêu",
     "moreFolders": "Folder khác ({n})"
+  },
+  "queue": {
+    "tableLabel": "Danh sách job",
+    "episodesLabel": "Tiến độ từng tập",
+    "col": {
+      "job": "Job",
+      "status": "Trạng thái",
+      "progress": "Tiến độ",
+      "eta": "Còn lại",
+      "created": "Tạo lúc",
+      "episode": "Tập",
+      "duration": "Thời lượng",
+      "time": "Máy chạy"
+    },
+    "status": {
+      "queued": "Đang chờ",
+      "running": "Đang chạy",
+      "paused": "Tạm dừng",
+      "canceled": "Đã hủy",
+      "error": "Có lỗi",
+      "analyzed": "Đã phân tích"
+    },
+    "step": {
+      "measure": "Đo",
+      "frame": "Frame",
+      "speech": "Thoại",
+      "claude": "Claude"
+    },
+    "stepStatus": {
+      "pending": "Chờ",
+      "running": "Đang chạy",
+      "done": "Xong",
+      "cached": "Có sẵn (cache)",
+      "error": "Lỗi",
+      "na": "Không cần",
+      "waiting": "Chưa bật"
+    },
+    "action": {
+      "pause": "Tạm dừng",
+      "resume": "Tiếp tục",
+      "cancel": "Hủy job",
+      "retry": "Chạy tiếp",
+      "retryErrors": "Chạy lại bước lỗi"
+    },
+    "cancelTitle": "Hủy job này?",
+    "cancelBody": "Dừng phân tích {name}. Phần đã xong được giữ trong cache, chạy lại sau sẽ không làm lại.",
+    "cancelKeep": "Không hủy",
+    "stepsDone": "{done}/{total} bước",
+    "errors": " · {n} lỗi",
+    "eta": "còn ~{n} phút",
+    "etaSoon": "sắp xong",
+    "readOnly": "chỉ đọc chữ",
+    "logTitle": "Log",
+    "logShow": "Hiện log",
+    "logHide": "Ẩn log",
+    "logEmpty": "Chưa có dòng log nào.",
+    "log": {
+      "queued": "Đã xếp hàng",
+      "start": "bắt đầu",
+      "done": "xong",
+      "cached": "có sẵn trong cache",
+      "error": "lỗi",
+      "stopped": "dừng giữa chừng, sẽ chạy lại",
+      "paused": "Tạm dừng",
+      "resumed": "Tiếp tục",
+      "canceled": "Đã hủy",
+      "retry": "Chạy lại",
+      "finished_analyzed": "Phân tích máy xong",
+      "finished_error": "Xong, có bước lỗi"
+    },
+    "insp": {
+      "request": "Yêu cầu",
+      "read": "Đọc SRT",
+      "view": "Xem ảnh",
+      "output": "Xuất vào",
+      "times": "Thời gian",
+      "created": "Tạo",
+      "started": "Bắt đầu",
+      "finished": "Xong",
+      "errors": "Bước lỗi",
+      "noErrors": "Không có bước lỗi.",
+      "claudeLater": "Claude lên plan sau khi máy phân tích xong. Bước này chưa bật trong bản hiện tại."
+    },
+    "doneOk": "Phân tích xong: {name}",
+    "doneError": "Phân tích xong, có bước lỗi: {name}",
+    "openQueue": "Xem hàng đợi"
   }
 }

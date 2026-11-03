@@ -3,7 +3,7 @@
 import { setLoading } from '../../components/ui/button.js';
 import { toast } from '../../components/ui/toast.js';
 
-const KNOWN = ['OFFLINE', 'BAD_PATH', 'FOLDER_NOT_FOUND', 'NO_VIDEOS', 'SRT_FOLDER_NOT_FOUND', 'CACHE_NOT_WRITABLE', 'PICKER_FAILED', 'SERIES_NOT_FOUND', 'VALIDATION'];
+const KNOWN = ['OFFLINE', 'BAD_PATH', 'FOLDER_NOT_FOUND', 'NO_VIDEOS', 'SRT_FOLDER_NOT_FOUND', 'CACHE_NOT_WRITABLE', 'PICKER_FAILED', 'SERIES_NOT_FOUND', 'VALIDATION', 'JOB_RUNNING', 'JOB_STATE', 'JOB_NOT_FOUND'];
 export const errorKey = (err) => `series.error.${KNOWN.includes(err?.code) ? err.code : 'generic'}`;
 
 export const failToast = (err) => toast({ messageKey: errorKey(err), tone: err?.code === 'OFFLINE' ? 'warn' : 'err' });

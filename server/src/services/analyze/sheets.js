@@ -1,5 +1,5 @@
-// Thumbnail mỗi tập (1 frame) + poster của phim, lưu ở .dramacut/thumbs/. Bản tạm của F04: F06 làm contact sheet
-// và chọn frame đẹp hơn. Ghi file tạm rồi rename; ảnh mới hơn video thì không làm lại.
+// Thumbnail mỗi tập (1 frame ở 40%) + poster của phim lúc quét, lưu ở .dramacut/thumbs/. Pipeline phân tích (F06)
+// thay bằng frame đẹp hơn cho các tập đã xem (grabFrame). Ghi file tạm rồi rename; ảnh mới hơn video thì không làm lại.
 import { execFile } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -16,14 +16,14 @@ export const POSTER = { w: 360, h: 640 };
 // Frame ở 40% tập: qua đoạn mở đầu/recap, chưa tới cliffhanger
 const AT = 0.4;
 
-function defaultRun(args) {
+export function defaultRun(args) {
   return new Promise((resolve, reject) => {
     execFile('ffmpeg', args, { timeout: TIMEOUT_MS, env: toolEnv() }, (err) => (err ? reject(err) : resolve()));
   });
 }
 
 export function frameArgs(input, t, out, { w, h }) {
-  return ['-v', 'error', '-ss', t.toFixed(3), '-i', input, '-frames:v', '1', '-vf', `scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h}`, '-q:v', '4', '-threads', '2', '-y', out];
+  return ['-v', 'error', '-threads', '2', '-ss', t.toFixed(3), '-i', input, '-frames:v', '1', '-vf', `scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h}`, '-q:v', '4', '-threads', '2', '-y', out];
 }
 
 // Tập giữa của nửa đầu phim (khoảng body mặc định), bỏ nhánh phụ và tập không đo được
@@ -39,7 +39,7 @@ const fresh = async (out, videoMtime) => {
   return st && st.mtimeMs >= videoMtime;
 };
 
-async function grab(run, input, t, out, size) {
+export async function grab(run, input, t, out, size) {
   const tmp = `${out}.tmp.jpg`;
   try {
     await run(frameArgs(input, t, tmp, size));

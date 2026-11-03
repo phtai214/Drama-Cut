@@ -58,7 +58,7 @@ export const FOLDERS = [
   { videoDir: '/Users/trace/Downloads/video_hyperreels/kích thích', episodes: 4, title: 'kích thích', code: 'KT', srtDir: null, known: false },
 ];
 
-export async function mockApi(page, { settings = {}, env = ENV_READY, series = [], folders = FOLDERS } = {}) {
+export async function mockApi(page, { settings = {}, env = ENV_READY, series = [], folders = FOLDERS, jobs = [] } = {}) {
   const state = { editor: 'trace', density: 'comfy', transparency: 20, reduceTransparency: false, reduceMotion: false, quotas: [], whisperModel: ENV_READY.tools.whisperModel.path, claudeTimeoutMin: 15, knownSeries: [], outputRoot: OUTPUT_ROOT, exportFormats: ['xml', 'srt'], ...settings };
   const puts = [];
   await page.route('**/api/settings', async (route) => {
@@ -72,13 +72,13 @@ export async function mockApi(page, { settings = {}, env = ENV_READY, series = [
   await page.route('**/api/system/env*', (route) => route.fulfill({ json: env }));
   await page.route('**/api/events', (route) => route.fulfill({ status: 204 }));
   const seriesPuts = await mockSeries(page, series, folders);
-  const jobPosts = await mockJobs(page, series, state);
-  return { state, puts, seriesPuts, jobPosts };
+  const { posts: jobPosts, actions: jobActions } = await mockJobs(page, series, state, jobs);
+  return { state, puts, seriesPuts, jobPosts, jobActions };
 }
 
 // Đặt prefs trước khi trang chạy (giống user đã chọn từ lần trước): cả cache localStorage lẫn server giả.
 // Cache chỉ ghi ở lần nạp đầu để test reload kiểm được việc lưu; gọi một lần mỗi test.
-export async function withPrefs(page, prefs, { env, series, folders } = {}) {
+export async function withPrefs(page, prefs, { env, series, folders, jobs } = {}) {
   const value = { theme: 'light', lang: 'vi', display: 'glass', sidebarCollapsed: false, inspectorOpen: true, ...prefs };
   await page.addInitScript((v) => {
     if (!sessionStorage.getItem('e2e-prefs-set')) {
@@ -87,7 +87,7 @@ export async function withPrefs(page, prefs, { env, series, folders } = {}) {
     }
   }, value);
   const settings = Object.fromEntries(Object.entries(value).filter(([k]) => !['sidebarCollapsed', 'inspectorOpen'].includes(k)));
-  return mockApi(page, { settings, env, series, folders });
+  return mockApi(page, { settings, env, series, folders, jobs });
 }
 
 export async function gotoReady(page, hash) {
@@ -173,10 +173,24 @@ async function mockSeries(page, list, folders) {
 
 // /api/jobs giả, tính bằng đúng các hàm thuần của server (chọn tập, kiểm yêu cầu, ước tính).
 // Batch luôn 04 (Gold Digger đã giao Batch03), job đã tạo ghi vào jobPosts.
-async function mockJobs(page, list, settings) {
+// queue: [{ state, job, logs }] cho màn Hàng đợi; thao tác (pause/resume/cancel/retry) đổi status và ghi vào actions.
+const NEXT_STATUS = { pause: 'paused', resume: 'queued', cancel: 'canceled', retry: 'queued' };
+async function mockJobs(page, list, settings, queue) {
   const posts = [];
+  const actions = [];
+  const jobs = queue.map((j) => structuredClone(j));
   await page.route('**/api/jobs**', async (route) => {
     const req = route.request();
+    const parts = new URL(req.url()).pathname.split('/').slice(3).map(decodeURIComponent);
+    if (req.method() === 'GET' && !parts.length) return route.fulfill({ json: { jobs: jobs.map((j) => j.state) } });
+    const found = parts[0] && jobs.find((j) => j.state.jobId === parts[0]);
+    if (req.method() === 'GET' && found) return route.fulfill({ json: found });
+    if (found && NEXT_STATUS[parts[1]]) {
+      actions.push({ id: parts[0], action: parts[1] });
+      found.state.status = NEXT_STATUS[parts[1]];
+      return route.fulfill({ json: { state: found.state } });
+    }
+    if (req.method() === 'GET') return route.fulfill({ status: 404, json: { error: 'Job not found', code: 'JOB_NOT_FOUND' } });
     const body = req.postDataJSON();
     const s = list.find((x) => x.id === body.seriesId);
     if (!s) return route.fulfill({ status: 404, json: { error: 'Unknown series', code: 'SERIES_NOT_FOUND' } });
@@ -197,7 +211,7 @@ async function mockJobs(page, list, settings) {
     posts.push(body);
     return route.fulfill({ status: 201, json: { job, estimate } });
   });
-  return posts;
+  return { posts, actions };
 }
 
 // Nháp có sẵn: hook trả phí E20–E25, đứng ở bước cho trước

@@ -6,7 +6,7 @@ import { HttpError } from '../http-error.js';
 import { scanSeries } from './scan/index.js';
 import { applyWarnings } from './scan/warnings.js';
 import { LABEL_RE, compareEpisodes } from './scan/labels.js';
-import { createSeriesStore, uniqueId } from './series-store.js';
+import { createSeriesStore, uniqueId, cacheDir } from './series-store.js';
 import { makeThumbs } from './analyze/sheets.js';
 import { episodeDir } from './folder-suggest.js';
 
@@ -38,6 +38,8 @@ export function summarize({ videoDir, missing, series }) {
     analyzed: eps.filter((ep) => ep.status?.understood).length,
     totalDur: Math.round(eps.reduce((s, ep) => s + (ep.dur ?? 0), 0) * 1000) / 1000,
     warnings: eps.filter((ep) => ep.warn.length).length,
+    // Số tập đã có kết quả đo/contact sheet (Thư viện hiện "Xóa cache phân tích")
+    cached: eps.filter((ep) => ep.status?.scenes || ep.status?.sheets).length,
     seqFps: series.seqFps ?? null,
     scannedAt: series.scannedAt ?? null,
   };
@@ -177,7 +179,20 @@ export function createSeriesService({ settings, hub, probe, runFfmpeg, store = c
     hub.broadcast('series', { videoDir, removed: true });
   }
 
+  // Chỉ xóa episodes/ và sheets/ trong .dramacut; transcripts Whisper (tốn thời gian), thumbs, jobs, story-bible giữ nguyên
+  async function clearCache(id) {
+    const { videoDir } = await find(id);
+    for (const sub of ['episodes', 'sheets']) await fs.rm(path.join(cacheDir(videoDir), sub), { recursive: true, force: true });
+    const next = await store.update(videoDir, (s) => {
+      s.episodes.forEach((ep) => Object.assign(ep.status, { scenes: false, edges: false, sheets: false }));
+      return s;
+    });
+    hub.broadcast('series', { id });
+    return next;
+  }
+
   return {
+    clearCache,
     list: async () => (await store.list(await known())).map(summarize),
     get: find,
     // Đọc → sửa → ghi series.json trong hàng đợi của folder (job giữ số Batch/V)

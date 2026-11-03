@@ -34,7 +34,10 @@
       "login": "Sign-in needed: click for steps",
       "missing": "Claude Code not installed: click for steps",
       "offline": "Cannot reach the server"
-    }
+    },
+    "jobRunning": "Analyzing {name}",
+    "jobError": "{name}: some steps failed",
+    "jobPaused": "{name} is paused"
   },
   "theme": {
     "title": "Color mode",
@@ -359,7 +362,10 @@
       "PICKER_FAILED": "Could not open the folder dialog.",
       "SERIES_NOT_FOUND": "This series is not in the Library.",
       "VALIDATION": "Invalid value, not saved.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Try again.",
+      "JOB_RUNNING": "This series has an analysis job running. Pause or cancel it first.",
+      "JOB_STATE": "The job can’t do that in its current state.",
+      "JOB_NOT_FOUND": "Job not found."
     }
   },
   "library": {
@@ -413,8 +419,13 @@
     "menu": {
       "more": "More actions",
       "mapping": "Open episode mapping",
-      "removeQuota": "Remove quota"
-    }
+      "removeQuota": "Remove quota",
+      "clearCache": "Clear analysis cache"
+    },
+    "clearCacheTitle": "Clear analysis cache?",
+    "clearCacheBody": "Deletes measurements and contact sheets for {n} episodes of {title}.",
+    "clearCacheKeep": "Videos, SRT, Whisper subtitles, jobs and the story bible stay. The next analysis measures these episodes again.",
+    "cacheCleared": "Analysis cache cleared"
   },
   "wizard": {
     "stepsLabel": "Create output steps",
@@ -626,5 +637,91 @@
     "doneScan": "Added {title}",
     "doneQuota": "Quota saved",
     "moreFolders": "Other folders ({n})"
+  },
+  "queue": {
+    "tableLabel": "Jobs",
+    "episodesLabel": "Progress by episode",
+    "col": {
+      "job": "Job",
+      "status": "Status",
+      "progress": "Progress",
+      "eta": "Remaining",
+      "created": "Created",
+      "episode": "Episode",
+      "duration": "Duration",
+      "time": "Machine time"
+    },
+    "status": {
+      "queued": "Queued",
+      "running": "Running",
+      "paused": "Paused",
+      "canceled": "Canceled",
+      "error": "Errors",
+      "analyzed": "Analyzed"
+    },
+    "step": {
+      "measure": "Measure",
+      "frame": "Frames",
+      "speech": "Dialogue",
+      "claude": "Claude"
+    },
+    "stepStatus": {
+      "pending": "Waiting",
+      "running": "Running",
+      "done": "Done",
+      "cached": "From cache",
+      "error": "Failed",
+      "na": "Not needed",
+      "waiting": "Not enabled"
+    },
+    "action": {
+      "pause": "Pause",
+      "resume": "Resume",
+      "cancel": "Cancel job",
+      "retry": "Continue",
+      "retryErrors": "Retry failed steps"
+    },
+    "cancelTitle": "Cancel this job?",
+    "cancelBody": "Stops analyzing {name}. Finished work stays in the cache, so running it again won’t repeat it.",
+    "cancelKeep": "Keep running",
+    "stepsDone": "{done}/{total} steps",
+    "errors": " · {n} failed",
+    "eta": "~{n} min left",
+    "etaSoon": "almost done",
+    "readOnly": "text only",
+    "logTitle": "Log",
+    "logShow": "Show log",
+    "logHide": "Hide log",
+    "logEmpty": "No log lines yet.",
+    "log": {
+      "queued": "Queued",
+      "start": "started",
+      "done": "done",
+      "cached": "found in cache",
+      "error": "failed",
+      "stopped": "stopped, will rerun",
+      "paused": "Paused",
+      "resumed": "Resumed",
+      "canceled": "Canceled",
+      "retry": "Retrying",
+      "finished_analyzed": "Machine analysis finished",
+      "finished_error": "Finished with failed steps"
+    },
+    "insp": {
+      "request": "Request",
+      "read": "Read SRT",
+      "view": "View frames",
+      "output": "Export to",
+      "times": "Times",
+      "created": "Created",
+      "started": "Started",
+      "finished": "Finished",
+      "errors": "Failed steps",
+      "noErrors": "No failed steps.",
+      "claudeLater": "Claude plans the cut after machine analysis. This step isn’t enabled in this version yet."
+    },
+    "doneOk": "Analysis finished: {name}",
+    "doneError": "Analysis finished with errors: {name}",
+    "openQueue": "Open queue"
   }
 }

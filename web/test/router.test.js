@@ -19,6 +19,8 @@ describe('router', () => {
   it('wizard có id phim (F04)', () => {
     expect(parseHash('#/wizard/gd')).toEqual({ name: 'wizard', params: { id: 'gd' } });
     expect(parseHash('#/wizard/gd/x').name).toBe('not-found');
+    expect(parseHash('#/queue/2026-11-03_GD_b04')).toEqual({ name: 'queue', params: { id: '2026-11-03_GD_b04' } });
+    expect(toHash('queue', { id: '2026-11-03_GD_b04' })).toBe('#/queue/2026-11-03_GD_b04');
     expect(toHash('wizard', { id: 'gd-2' })).toBe('#/wizard/gd-2');
   });
 

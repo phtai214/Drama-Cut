@@ -34,14 +34,17 @@ Mọi thời gian trong JSON là **giây nguồn** (float, 2–3 số lẻ) tr�
 ```json
 {
   "label": "E3", "file": "3.mp4", "dur": 133.07, "fps": [24000, 1001],
+  "frames": 3190,                            // ffprobe -count_packets → clips[*].frames của plan
   "scenes": [5.01, 6.46, 8.47],              // điểm đổi shot (giây), từ scene detect 0.3
   "edges": {
     "headIn": 0.0,                           // IN đề xuất sau màn đen/flash/recap
     "tailOut": 132.95,                       // OUT đề xuất trước freeze/đen/lặng
     "freeze": [[131.2, 133.07]], "black": [], "silence": [[130.8, 133.0]]
   },
-  "sheets": ["sheets/E3_1.jpg", "sheets/E3_2.jpg"],
-  "thumb": "thumbs/E3.jpg",
+  "sheets": ["sheets/E3_1.jpg", "sheets/E3_2.jpg"],     // 1 fps, ô thứ i = giây (trang-1)*72 + i, số giây ghi ở góc
+  "hookSheets": { "key": "<vân tay>|<spec>", "files": ["sheets/E3_h_1.jpg"] },   // chỉ tập trong job.hookScan
+  "thumb": "thumbs/3.jpg", "thumbAt": 63,    // frame đẹp nhất trong 20–70% tập (frame-score.js)
+  "transcript": "srt", "srtFile": "/…/Subtitle(자막[srt])/3.srt",   // whisper: "transcripts/E3.srt"
   "cues": [{ "s": 3.753, "e": 5.005, "t": "Not here either." }],
   "summary": "Marcus tìm sếp; Sophia băng bó vết thương; Victoria xé áo Sophia.",   // Claude điền
   "beats": [                                                                          // Claude điền
@@ -51,6 +54,31 @@ Mọi thời gian trong JSON là **giây nguồn** (float, 2–3 số lẻ) tr�
 }
 ```
 `kind`: `hook` | `payoff` | `cliff` | `dead` (đoạn dư nên bỏ) | `recap`.
+- `cache`: `{ measure|frame|hook|cues: { v, key } }`. `key` = `size:mtime` của video (cues từ SRT: của file SRT). Bước nào có `v` = `STEP_VERSION` hiện tại, đúng `key` và file ảnh/SRT còn đủ thì hàng đợi bỏ qua. Schema: `server/src/schemas/episode.schema.json`.
+- `headIn`/`tailOut`: gộp đen + đứng hình + lặng chạm mép đầu/cuối, kẹp theo cue đầu/cuối để không cắt vào thoại.
+
+## state.json (`.dramacut/jobs/<jobId>/state.json`), hàng đợi ghi
+```json
+{
+  "version": 1, "jobId": "2026-11-03_GD_b04", "seriesId": "mgd", "title": "Mistaken for a Gold Digger",
+  "show": "GD", "batch": "Batch04", "mode": "full", "createdAt": "…",
+  "status": "running",                      // queued | running | paused | canceled | error | analyzed (máy xong, chờ Claude F07)
+  "startedAt": "…", "finishedAt": null, "eta": 96,   // giây còn lại
+  "tasks": [{ "ep": "E1", "step": "speech" }, "…", { "ep": "E1", "step": "measure" }, { "ep": "E1", "step": "frame" }],
+  "episodes": [{
+    "label": "E1", "dur": 87.38, "srt": true, "view": true,
+    "steps": {                              // pending | running | done | cached | error | na (không cần) | waiting (Claude, chờ F07)
+      "measure": { "status": "done", "pct": 1, "ms": 9120, "error": null },
+      "frame": { "status": "running", "pct": 0.42, "ms": null, "error": null },
+      "speech": { "status": "done", "pct": 1, "ms": 12, "error": null },
+      "claude": { "status": "waiting", "pct": 0, "ms": null, "error": null }
+    }
+  }]
+}
+```
+- Thứ tự `tasks` theo spec F06: đọc SRT mọi tập → Đo + Frame các tập `episodesToView` → Whisper cho tập thiếu SRT.
+- Khởi động server: job `running` về `queued`, bước `running` về `pending`, chạy tiếp. Job có `job.json` mà chưa có `state.json` (tạo trước F06) hiện ở trạng thái `paused`, không tự chạy.
+- `analyze.log` cạnh bên: mỗi dòng `{ t, ep, step, code, note }`, `code`: queued | start | done | cached | error | stopped | paused | resumed | canceled | retry | finished.
 
 ## job.json (`.dramacut/jobs/<jobId>/job.json`), do wizard tạo
 ```json

@@ -1,16 +1,17 @@
 import { h } from '../../lib/dom.js';
 import { icon } from '../../lib/icons.js';
-import { t, getLang } from '../../lib/i18n.js';
+import { t, getLang, onLangChange } from '../../lib/i18n.js';
 import { button } from '../ui/button.js';
 import { menuSelect } from '../ui/menu-select.js';
 import { kbd } from '../ui/kbd.js';
 import { i18nText } from '../ui/text.js';
 import { createAppearanceMenu } from './appearance-menu.js';
 import { claudeState } from '../../state/env.js';
+import { jobDot } from '../../state/jobs.js';
 
 const crumbKey = (route) => (route.name === 'dev-components' ? 'nav.devComponents' : `screens.${route.name}.title`);
 
-export function createTopbar(prefs, env) {
+export function createTopbar(prefs, env, jobs) {
   const inspBtn = button({ variant: 'ghost', size: 'sm', iconOnly: true, icon: 'PanelRight', tooltipKey: 'shell.toggleInspector', onClick: () => prefs.set({ inspectorOpen: !prefs.get().inspectorOpen }) });
   inspBtn.dataset.tipSide = 'left';
 
@@ -31,8 +32,17 @@ export function createTopbar(prefs, env) {
   // Ô tìm là chỗ cho command palette (F12); hiện để giữ bố cục, chưa mở được
   const search = h('div.top__search', { 'aria-disabled': 'true' }, [icon('Search'), i18nText('shell.search', 'span', { class: 'top__search-text' }), kbd(['⌘', 'K'])]);
 
-  // Chấm job: F06 nối SSE
-  const job = h('span.top__dot', { role: 'status', dataset: { tip: t('shell.jobIdle'), i18nAttr: 'aria-label:shell.jobIdle;data-tip:shell.jobIdle' }, 'aria-label': t('shell.jobIdle'), tabindex: '0' });
+  // Chấm job theo hàng đợi (SSE); bấm mở Hàng đợi
+  const job = h('a.top__dot', { href: '#/queue', role: 'status' });
+  const syncJob = () => {
+    const d = jobDot(jobs?.get().list);
+    job.dataset.state = d.state;
+    job.dataset.tip = t(d.key, d.vars);
+    job.setAttribute('aria-label', job.dataset.tip);
+  };
+  syncJob();
+  jobs?.subscribe((next, prev) => next.list !== prev.list && syncJob());
+  onLangChange(syncJob);
   // Badge Claude theo env-check; bấm mở Cài đặt › Công cụ để xem hướng dẫn
   const claude = h('a.top__claude', { href: '#/settings', dataset: { tipSide: 'left' } }, [h('span.top__claude-dot', { 'aria-hidden': 'true' }), 'Claude']);
   const syncClaude = () => {

@@ -19,6 +19,7 @@ import { withButton, failToast } from './series-actions.js';
 import { openAddSeries } from './add-series-dialog.js';
 import { upsertQuota, removeQuota, findQuota } from './quota-model.js';
 import { scanStrip } from './scan-strip.js';
+import { confirmClearCache } from './clear-cache-dialog.js';
 
 // Giữ lựa chọn khi quay lại màn (router dựng lại DOM mỗi lần)
 const memory = { selected: null, sort: {}, query: '' };
@@ -37,6 +38,10 @@ export function renderLibrary(ctx) {
       toast({ messageKey: 'library.rescanned', tone: 'ok' });
     }),
     remove: (row) => series.remove(row.videoDir).then(() => toast({ messageKey: 'library.removed', tone: 'ok' }), failToast),
+    clearCache: (row) => confirmClearCache(row, () => series.clearCache(row.id).then(() => {
+      details.delete(row.key);
+      toast({ messageKey: 'library.cacheCleared', tone: 'ok' });
+    })),
     // Hàng chỉ tiêu chưa có folder: mở hộp thoại với tên + số có sẵn, folder trùng tên được chọn sẵn
     scanForQuota: (row) => openAddSeries(ctx, { title: row.title, target: row.quota }, select),
     setQuota(row, target) {

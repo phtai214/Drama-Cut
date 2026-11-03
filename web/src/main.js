@@ -4,6 +4,7 @@ import { createPrefs } from './state/prefs.js';
 import { connectSettings } from './state/settings-sync.js';
 import { createEnv } from './state/env.js';
 import { createSeriesState } from './state/series.js';
+import { createJobsState } from './state/jobs.js';
 import { api } from './lib/api.js';
 import { connectEvents } from './lib/sse.js';
 import { bindAppearance } from './lib/theme.js';
@@ -25,8 +26,10 @@ const settings = connectSettings(prefs, { api, events });
 const env = createEnv({ api });
 env.load();
 const series = createSeriesState({ api, events });
+const jobs = createJobsState({ api, events });
+jobs.load();
 
-const shell = createShell(prefs, { env });
+const shell = createShell(prefs, { env, jobs });
 document.getElementById('app').replaceWith(shell.el);
 
 // Đổi ngôn ngữ: dịch lại tại chỗ, không dựng lại DOM (giữ focus, chữ đang gõ)
@@ -41,7 +44,16 @@ settings.status.subscribe(({ state }) => {
 });
 events.on('open', () => env.get().error && env.load());
 
-const ctx = { prefs, env, settings, series, inspector: shell.inspector, backdrop: shell.backdrop };
+// Job phân tích xong (chạy nền, user có thể đang ở màn khác): báo + nút mở Hàng đợi
+jobs.onDone(({ status, job }) => toast({
+  messageKey: status === 'error' ? 'queue.doneError' : 'queue.doneOk',
+  messageVars: { name: job ? `${job.title} · ${job.batch}` : '' },
+  tone: status === 'error' ? 'warn' : 'ok',
+  duration: 8000,
+  action: location.hash.startsWith('#/queue') ? undefined : { labelKey: 'queue.openQueue', onClick: () => navigate('queue', { id: job?.jobId }) },
+}));
+
+const ctx = { prefs, env, settings, series, jobs, inspector: shell.inspector, backdrop: shell.backdrop };
 let renderToken = 0;
 startRouter(async (route) => {
   const token = ++renderToken;

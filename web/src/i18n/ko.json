@@ -34,7 +34,10 @@
       "login": "로그인 필요: 눌러서 안내 보기",
       "missing": "Claude Code 미설치: 눌러서 안내 보기",
       "offline": "서버에 연결할 수 없음"
-    }
+    },
+    "jobRunning": "{name} 분석 중",
+    "jobError": "{name}: 오류 단계 있음",
+    "jobPaused": "{name} 일시정지됨"
   },
   "theme": {
     "title": "색상 모드",
@@ -359,7 +362,10 @@
       "PICKER_FAILED": "폴더 선택 창을 열 수 없습니다.",
       "SERIES_NOT_FOUND": "라이브러리에 없는 작품입니다.",
       "VALIDATION": "값이 올바르지 않아 저장하지 않았습니다.",
-      "generic": "문제가 생겼습니다. 다시 시도하세요."
+      "generic": "문제가 생겼습니다. 다시 시도하세요.",
+      "JOB_RUNNING": "이 작품은 분석 작업이 진행 중입니다. 먼저 일시정지하거나 취소하세요.",
+      "JOB_STATE": "작업이 이 동작을 할 수 없는 상태입니다.",
+      "JOB_NOT_FOUND": "작업을 찾을 수 없습니다."
     }
   },
   "library": {
@@ -413,8 +419,13 @@
     "menu": {
       "more": "더 보기",
       "mapping": "회차 매칭표 열기",
-      "removeQuota": "할당 삭제"
-    }
+      "removeQuota": "할당 삭제",
+      "clearCache": "분석 캐시 삭제"
+    },
+    "clearCacheTitle": "분석 캐시를 삭제할까요?",
+    "clearCacheBody": "{title}의 {n}개 에피소드 측정 결과와 컨택트 시트를 삭제합니다.",
+    "clearCacheKeep": "영상, SRT, Whisper 자막, 작업, 스토리 바이블은 그대로 둡니다. 다음 분석 때 이 에피소드를 다시 측정합니다.",
+    "cacheCleared": "분석 캐시를 삭제했습니다"
   },
   "wizard": {
     "stepsLabel": "출력 만들기 단계",
@@ -626,5 +637,91 @@
     "doneScan": "{title} 추가됨",
     "doneQuota": "할당을 저장했습니다",
     "moreFolders": "기타 폴더 ({n})"
+  },
+  "queue": {
+    "tableLabel": "작업 목록",
+    "episodesLabel": "에피소드별 진행",
+    "col": {
+      "job": "작업",
+      "status": "상태",
+      "progress": "진행",
+      "eta": "남은 시간",
+      "created": "생성",
+      "episode": "회차",
+      "duration": "길이",
+      "time": "처리 시간"
+    },
+    "status": {
+      "queued": "대기 중",
+      "running": "실행 중",
+      "paused": "일시정지",
+      "canceled": "취소됨",
+      "error": "오류",
+      "analyzed": "분석 완료"
+    },
+    "step": {
+      "measure": "측정",
+      "frame": "프레임",
+      "speech": "대사",
+      "claude": "Claude"
+    },
+    "stepStatus": {
+      "pending": "대기",
+      "running": "실행 중",
+      "done": "완료",
+      "cached": "캐시 사용",
+      "error": "오류",
+      "na": "불필요",
+      "waiting": "미사용"
+    },
+    "action": {
+      "pause": "일시정지",
+      "resume": "계속",
+      "cancel": "작업 취소",
+      "retry": "이어서 실행",
+      "retryErrors": "오류 단계 다시 실행"
+    },
+    "cancelTitle": "이 작업을 취소할까요?",
+    "cancelBody": "{name} 분석을 멈춥니다. 끝난 부분은 캐시에 남아 다시 실행해도 반복하지 않습니다.",
+    "cancelKeep": "취소 안 함",
+    "stepsDone": "{done}/{total} 단계",
+    "errors": " · 오류 {n}",
+    "eta": "약 {n}분 남음",
+    "etaSoon": "곧 완료",
+    "readOnly": "자막만",
+    "logTitle": "로그",
+    "logShow": "로그 보기",
+    "logHide": "로그 숨기기",
+    "logEmpty": "아직 로그가 없습니다.",
+    "log": {
+      "queued": "대기열에 추가",
+      "start": "시작",
+      "done": "완료",
+      "cached": "캐시에 있음",
+      "error": "오류",
+      "stopped": "중단됨, 다시 실행 예정",
+      "paused": "일시정지",
+      "resumed": "계속",
+      "canceled": "취소됨",
+      "retry": "다시 실행",
+      "finished_analyzed": "기계 분석 완료",
+      "finished_error": "완료, 오류 단계 있음"
+    },
+    "insp": {
+      "request": "요청",
+      "read": "SRT 읽기",
+      "view": "이미지 보기",
+      "output": "출력 폴더",
+      "times": "시간",
+      "created": "생성",
+      "started": "시작",
+      "finished": "완료",
+      "errors": "오류 단계",
+      "noErrors": "오류 단계가 없습니다.",
+      "claudeLater": "기계 분석이 끝나면 Claude가 플랜을 세웁니다. 이 단계는 현재 버전에서 아직 꺼져 있습니다."
+    },
+    "doneOk": "분석 완료: {name}",
+    "doneError": "분석 완료, 오류 단계 있음: {name}",
+    "openQueue": "대기열 보기"
   }
 }

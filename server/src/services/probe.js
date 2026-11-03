@@ -39,6 +39,17 @@ export function createProbe({ run = defaultRun } = {}) {
   return async (file) => parseProbe(await run(file));
 }
 
+// Số frame thật (clips[*].frames của plan): đếm packet, không giải mã nên nhanh. Lỗi → null (builder tự tính từ dur × fps)
+export function countFrames(file, { signal } = {}) {
+  const args = ['-v', 'error', '-select_streams', 'v:0', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', file];
+  return new Promise((resolve) => {
+    execFile('ffprobe', args, { timeout: TIMEOUT_MS, env: toolEnv(), signal }, (err, stdout) => {
+      const n = Number.parseInt(String(stdout), 10);
+      resolve(!err && n > 0 ? n : null);
+    });
+  });
+}
+
 // Chạy fn trên từng phần tử, tối đa `limit` cùng lúc, giữ đúng thứ tự kết quả
 export async function mapLimit(items, limit, fn) {
   const out = new Array(items.length);
