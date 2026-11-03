@@ -43,6 +43,7 @@
           "size": { "type": "number" },
           "mtimeMs": { "type": "number" },
           "branch": { "type": "boolean" },
+          "realtime": { "type": "boolean" },
           "thumb": { "type": "string" },
           "labelManual": { "type": "boolean" },
           "srtManual": { "type": "boolean" },

@@ -307,7 +307,8 @@
       "no-srt": "Missing SRT",
       "name-mismatch": "SRT name mismatch",
       "srt-too-long": "SRT longer than video",
-      "fps-differs": "Different fps"
+      "fps-differs": "Different fps",
+      "fps-realtime": "High fps, real time"
     },
     "warnTip": {
       "unlabeled": "Type an episode label, e.g. E12",
@@ -316,7 +317,8 @@
       "no-srt": "No SRT yet: pick one, or let Whisper make it during analysis",
       "name-mismatch": "SRT name does not match the video: double-check",
       "srt-too-long": "Last subtitle starts after the video ends",
-      "fps-differs": "Differs from the main fps: remember Interpret Footage in Premiere"
+      "fps-differs": "Differs from the main fps: remember Interpret Footage in Premiere",
+      "fps-realtime": "Far above the main fps: built in real time, do NOT Interpret"
     },
     "warnDetail": {
       "unlabeled": "{file}: no episode number in the name. Type a label (e.g. E12) in the Episode column.",
@@ -325,7 +327,8 @@
       "no-srt": "{label}: no SRT. Pick a file, or let Whisper make one during analysis.",
       "name-mismatch": "{label} ({file}) uses {srt}: names differ, matched by dialogue length. Double-check.",
       "srt-too-long": "{srt}: last line at {srtEnd}, but the video is only {dur}.",
-      "fps-differs": "{label}: {fps} fps, most episodes are {seq} fps. Remember Interpret Footage in Premiere."
+      "fps-differs": "{label}: {fps} fps, most episodes are {seq} fps. Remember Interpret Footage in Premiere.",
+      "fps-realtime": "{label}: {fps} fps, most episodes are {seq} fps. Built in real time: do not Interpret Footage this clip."
     },
     "attn": {
       "fpsOne": "{from}: {fps} fps, not {seq} fps",
@@ -337,7 +340,9 @@
       "name-mismatch": "{label}: {file} → {srt}, SRT name mismatch",
       "srt-too-long": "{label}: {srt} longer than video",
       "branch": "{label}: {file}, side branch, excluded",
-      "orphan": "Unused SRT: {files}"
+      "orphan": "Unused SRT: {files}",
+      "fpsRealtimeOne": "{from}: {fps} fps, built in real time (no Interpret)",
+      "fpsRealtimeRange": "{from}–{to}: {fps} fps, built in real time (no Interpret)"
     },
     "error": {
       "OFFLINE": "Cannot reach the server. Run npm run dev and try again.",

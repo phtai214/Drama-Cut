@@ -307,7 +307,8 @@
       "no-srt": "Thiếu SRT",
       "name-mismatch": "Tên SRT lệch",
       "srt-too-long": "SRT dài hơn video",
-      "fps-differs": "fps khác"
+      "fps-differs": "fps khác",
+      "fps-realtime": "fps lớn, giữ thời gian thật"
     },
     "warnTip": {
       "unlabeled": "Gõ số tập, vd. E12",
@@ -316,7 +317,8 @@
       "no-srt": "Chưa ghép SRT: chọn file, hoặc để Whisper tạo ở bước phân tích",
       "name-mismatch": "Tên SRT không khớp tên video: kiểm tra lại",
       "srt-too-long": "Câu thoại cuối nằm sau khi video kết thúc",
-      "fps-differs": "Khác fps số đông: nhớ Interpret Footage trong Premiere"
+      "fps-differs": "Khác fps số đông: nhớ Interpret Footage trong Premiere",
+      "fps-realtime": "fps cao gấp đôi số đông: tool dựng theo thời gian thật, KHÔNG Interpret"
     },
     "warnDetail": {
       "unlabeled": "{file}: tên không đọc ra số tập. Gõ nhãn (vd. E12) ở cột Tập.",
@@ -325,7 +327,8 @@
       "no-srt": "{label}: chưa có SRT. Chọn file, hoặc để Whisper tạo khi phân tích.",
       "name-mismatch": "{label} ({file}) dùng {srt}: tên lệch, tool ghép theo độ dài thoại. Kiểm tra lại.",
       "srt-too-long": "{srt}: câu thoại cuối ở {srtEnd}, video chỉ dài {dur}.",
-      "fps-differs": "{label}: {fps} fps, số đông là {seq} fps. Nhớ Interpret Footage trong Premiere."
+      "fps-differs": "{label}: {fps} fps, số đông là {seq} fps. Nhớ Interpret Footage trong Premiere.",
+      "fps-realtime": "{label}: {fps} fps, số đông là {seq} fps. Tool dựng theo thời gian thật, đừng Interpret Footage clip này."
     },
     "attn": {
       "fpsOne": "{from}: {fps} fps, khác {seq} fps",
@@ -337,7 +340,9 @@
       "name-mismatch": "{label}: {file} → {srt}, tên SRT lệch",
       "srt-too-long": "{label}: {srt} dài hơn video",
       "branch": "{label}: {file}, nhánh phụ, loại",
-      "orphan": "SRT thừa: {files}"
+      "orphan": "SRT thừa: {files}",
+      "fpsRealtimeOne": "{from}: {fps} fps, dựng theo thời gian thật (không Interpret)",
+      "fpsRealtimeRange": "{from}–{to}: {fps} fps, dựng theo thời gian thật (không Interpret)"
     },
     "error": {
       "OFFLINE": "Không kết nối được server. Chạy npm run dev rồi thử lại.",

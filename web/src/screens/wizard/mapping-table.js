@@ -14,7 +14,7 @@ const LABEL_RE = /^E\d{1,4}(\.\d{1,2})?$/;
 const CELL_WARN = {
   label: ['dup-number', 'unlabeled'],
   dur: ['probe-failed'],
-  fps: ['fps-differs'],
+  fps: ['fps-differs', 'fps-realtime'],
   srt: ['srt-too-long', 'name-mismatch', 'no-srt'],
 };
 const firstWarn = (ep, cell) => CELL_WARN[cell].find((w) => ep.warn.includes(w));

@@ -8,12 +8,13 @@ function fpsRuns(episodes) {
   const runs = [];
   for (const ep of episodes) {
     const last = runs.at(-1);
-    if (!ep.warn.includes('fps-differs')) {
+    const realtime = ep.warn.includes('fps-realtime');
+    if (!realtime && !ep.warn.includes('fps-differs')) {
       if (last) last.closed = true;
       continue;
     }
     if (last && !last.closed && fpsKey(last.fps) === fpsKey(ep.fps)) last.to = ep.label;
-    else runs.push({ kind: 'fps', from: ep.label, to: ep.label, fps: ep.fps });
+    else runs.push({ kind: 'fps', from: ep.label, to: ep.label, fps: ep.fps, realtime });
   }
   return runs;
 }
@@ -24,7 +25,7 @@ export function attentionItems(series) {
   const seq = formatFps(series.seqFps);
   const items = fpsRuns(eps).map((r) => ({
     kind: 'fps',
-    key: r.from === r.to ? 'series.attn.fpsOne' : 'series.attn.fpsRange',
+    key: `series.attn.${r.realtime ? 'fpsRealtime' : 'fps'}${r.from === r.to ? 'One' : 'Range'}`,
     vars: { from: r.from, to: r.to, fps: formatFps(r.fps), seq },
   }));
   for (const w of PER_EPISODE) {

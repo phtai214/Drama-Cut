@@ -4,7 +4,7 @@ import path from 'node:path';
 import { tempDir } from './helpers.js';
 import { parseEpisodeName, compareEpisodes } from '../src/services/scan/labels.js';
 import { pairSrts } from '../src/services/scan/pair-srt.js';
-import { majorityFps } from '../src/services/scan/warnings.js';
+import { applyWarnings, isRealtimeFps, majorityFps } from '../src/services/scan/warnings.js';
 import { scanSeries, guessTitle, guessCode, guessSrtDir } from '../src/services/scan/index.js';
 
 const NTSC = [24000, 1001];
@@ -178,5 +178,24 @@ describe('scanSeries (Gold Digger giả lập)', () => {
     const dir = await tempDir();
     await expect(scanSeries({ videoDir: dir, probe: fakeProbe() })).rejects.toMatchObject({ code: 'NO_VIDEOS' });
     await expect(scanSeries({ videoDir: path.join(dir, 'nope'), probe: fakeProbe() })).rejects.toMatchObject({ code: 'FOLDER_NOT_FOUND' });
+  });
+});
+
+describe('realtime clips (JEM EP9 50 fps trong sequence 24)', () => {
+  it('marks only big fps gaps as realtime', () => {
+    expect(isRealtimeFps([50, 1], [24, 1])).toBe(true);
+    expect(isRealtimeFps([60000, 1001], [30, 1])).toBe(true);
+    expect(isRealtimeFps([24000, 1001], [24, 1])).toBe(false);
+    expect(isRealtimeFps([30, 1], [24, 1])).toBe(false);
+    expect(isRealtimeFps(null, [24, 1])).toBe(false);
+  });
+
+  it('warns fps-realtime instead of fps-differs (no Interpret)', () => {
+    const ep = (file, fps) => ({ label: `E${file}`, file: `${file}.mp4`, srt: `${file}.srt`, fps, status: {} });
+    const series = applyWarnings({ episodes: [ep(8, [24, 1]), ep(9, [50, 1]), ep(10, [24, 1]), ep(1, [24000, 1001])], srtFiles: [] });
+    const by = Object.fromEntries(series.episodes.map((e) => [e.label, e]));
+    expect(by.E9).toMatchObject({ realtime: true, warn: ['fps-realtime'] });
+    expect(by.E1).toMatchObject({ realtime: false, warn: ['fps-differs'] });
+    expect(by.E8).toMatchObject({ realtime: false, warn: [] });
   });
 });

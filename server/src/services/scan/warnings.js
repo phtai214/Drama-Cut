@@ -3,9 +3,14 @@
 import { parseEpisodeName } from './labels.js';
 import { srtFits } from './pair-srt.js';
 
-export const WARNINGS = ['unlabeled', 'dup-number', 'probe-failed', 'no-srt', 'name-mismatch', 'srt-too-long', 'fps-differs'];
+export const WARNINGS = ['unlabeled', 'dup-number', 'probe-failed', 'no-srt', 'name-mismatch', 'srt-too-long', 'fps-differs', 'fps-realtime'];
 
 export const fpsKey = (fps) => (fps ? `${fps[0]}/${fps[1]}` : null);
+
+// Lệch fps lớn (50/60 trong sequence 24/25/30): builder dựng theo thời gian thật, user không Interpret.
+// Lệch nhỏ (23.976 so với 24) vẫn Interpret như cũ.
+export const REALTIME_RATIO = 1.5;
+export const isRealtimeFps = (fps, seqFps) => Boolean(fps && seqFps) && fps[0] / fps[1] > REALTIME_RATIO * (seqFps[0] / seqFps[1]);
 
 // fps nhiều tập nhất; hòa thì lấy fps của tập xuất hiện trước
 export function majorityFps(episodes) {
@@ -38,7 +43,9 @@ export function applyWarnings(series) {
       const srt = srtByFile.get(ep.srt);
       if (srt && !srtFits(ep, srt)) warn.push('srt-too-long');
     }
-    if (seqFps && ep.fps && fpsKey(ep.fps) !== fpsKey(seqFps)) warn.push('fps-differs');
+    ep.realtime = isRealtimeFps(ep.fps, seqFps);
+    if (ep.realtime) warn.push('fps-realtime');
+    else if (seqFps && ep.fps && fpsKey(ep.fps) !== fpsKey(seqFps)) warn.push('fps-differs');
     ep.warn = warn;
     ep.status = { ...ep.status, transcript: ep.srt ? 'srt' : null };
   }
