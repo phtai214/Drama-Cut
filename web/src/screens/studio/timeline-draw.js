@@ -52,8 +52,8 @@ function hatch(ctx, x, y, w, h, colors) {
 }
 
 // Chữ trong khối: cắt bớt cho vừa, không vẽ nếu khối quá hẹp
-function label(ctx, text, x, y, w, h, color, font) {
-  if (w < 18 || !text) return;
+function label(ctx, text, x, y, w, h, color, font, minW = 18) {
+  if (w < minW || !text) return;
   ctx.save();
   ctx.beginPath();
   ctx.rect(x, y, w, h);
@@ -103,7 +103,9 @@ export function drawTimeline(ctx, view) {
     ctx.moveTo(x, R.y + R.h - 8);
     ctx.lineTo(x, R.y + R.h);
     ctx.stroke();
-    ctx.fillText(clock(s), x + 4, R.y + R.h / 2 - 2);
+    // Nhãn sát mép phải bị cắt dở thì bỏ, không in "3:3"
+    const text = clock(s);
+    if (x + 4 + ctx.measureText(text).width <= width) ctx.fillText(text, x + 4, R.y + R.h / 2 - 2);
   }
   ctx.beginPath();
   ctx.moveTo(0, R.y + R.h - 0.5);
@@ -154,7 +156,7 @@ export function drawTimeline(ctx, view) {
       ctx.lineTo(x + w - 2, S.y + S.h / 2);
       ctx.stroke();
     }
-    label(ctx, c.t.replace(/\n/g, ' '), x, S.y, w, S.h, c.clipped ? C.err : C['text-2'], C.sans);
+    label(ctx, c.t.replace(/\n/g, ' '), x, S.y, w, S.h, c.clipped ? C.err : C['text-2'], C.sans, 48);
   }
 
   // Sóng âm: mỗi cột pixel đổi về giây nguồn của clip rồi lấy đỉnh (đúng cả clip realtime/Interpret)

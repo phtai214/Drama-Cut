@@ -90,3 +90,15 @@
   text-align: center;
   white-space: nowrap;
 }
+
+// So sánh B1 | B2: hai player chia đều bề ngang, khung co theo bề rộng (giữ 9:16)
+.pl.is-compact {
+  width: 100%;
+  min-width: 0;
+
+  .pl__frame {
+    width: 100%;
+    height: auto;
+    max-height: var(--pl-h);
+  }
+}

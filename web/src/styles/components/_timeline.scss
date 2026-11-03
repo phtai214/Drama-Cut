@@ -73,7 +73,8 @@
   z-index: 5;
   display: flex;
   gap: var(--sp-2);
-  width: 264px;
+  width: max-content;
+  max-width: 264px;
   padding: var(--sp-2);
   pointer-events: none;
 
@@ -97,6 +98,7 @@
 
 .tl-hover__body {
   display: flex;
+  max-width: 168px;
   flex-direction: column;
   gap: var(--sp-1);
   min-width: 0;

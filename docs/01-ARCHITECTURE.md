@@ -62,7 +62,8 @@ dramacut-studio/
 │  │  │  │  ├─ edl.js            CMX3600
 │  │  │  │  ├─ report.js         scenario, CutPlan.md, Report.csv
 │  │  │  │  └─ index.js          build(plan) → files
-│  │  │  ├─ preview.js           render preview 540p có sub
+│  │  │  ├─ preview/             graph.js (lệnh ffmpeg) · index.js (cache, SSE) · ffmpeg-full.js (tìm ffmpeg có libass)
+│  │  │  ├─ results/             index.js (dữ liệu Studio) · peaks.js · frame-grab.js
 │  │  │  ├─ qa.js                frame tại điểm cắt, cảnh báo
 │  │  │  ├─ refs.js              xuất ảnh nhân vật/bối cảnh
 │  │  │  ├─ export-rename.js     đặt tên video export, ID tăng dần
@@ -104,7 +105,8 @@ dramacut-studio/
     transcripts/E3.srt            SRT do Whisper tạo (nếu thiếu)
     jobs/<jobId>/                 job.json · state.json (hàng đợi) · analyze.log (ndjson) · plan.json · hooks.json · claude.log.ndjson (stream thô)
                                   errors.json (lỗi gửi Claude sửa) · result.json (kết quả bước Claude) · plan.prev.json · build/ (build nháp)
-    previews/<name>.mp4           preview 540p
+    previews/<name>.<hash>.mp4    preview 540p có sub (hash theo đoạn + sub + video; F08)
+    peaks/E3.json · frames/E3_<f>.jpg  sóng âm + ảnh frame cho Studio (F08)
   EDL_Cuts/<SHOW>_Batch<NN>/      đầu ra (docs/02 mục Output)
   EDL_Cuts/_archive_old_names/
 ```
@@ -130,9 +132,11 @@ dramacut-studio/
 | POST | /api/jobs/:id/pause · /resume · /cancel · /retry | đổi trạng thái → `{state}`; sai trạng thái → 409 `JOB_STATE`. Tạm dừng/hủy dừng ngay ffmpeg/claude đang chạy, bước đó quay về chờ. Retry: bước lỗi về chờ; job `analyzed` (trước F07) / `review` thì chạy lại cả bước Claude; job `done` không retry |
 | POST | /api/series/:id/clear-cache | xóa `episodes/` + `sheets/` (giữ transcripts, thumbs, jobs, story-bible); đang có job chạy → 409 `JOB_RUNNING` |
 | GET | /api/events | SSE: `job` (cả state), `job-progress` {jobId, ep, step, pct, eta}, `job-log` {jobId, entry}, `job-done` {jobId, status}; F04 thêm series, series-scan, series-thumbs |
-| GET | /api/results/:jobId | plan + build summary + warnings |
+| GET | /api/results/:jobId | Studio (F08): `{job, result, plan (gọn), timelines: [{name, kind, type, body, leadIn, len, segments, cues, summary, preview}], episodes}`; plan thiếu/hỏng → `timelines: []` + `buildError` |
+| GET | /api/results/:jobId/peaks/:clip | sóng âm clip trong plan `{rate: 100, data: base64 0–255}`, cache `.dramacut/peaks/` |
+| GET | /api/results/:jobId/frame?clip&f | JPEG 270px đúng frame `f` (fps gốc của clip), cache `.dramacut/frames/` |
 | PUT | /api/results/:jobId/plan | lưu plan đã chỉnh (studio) → build lại |
-| POST | /api/results/:jobId/preview/:name | render preview |
+| POST | /api/results/:jobId/preview/:name | preview 540p có sub: `ready` (có file) hoặc bắt đầu render → `rendering`; SSE `preview-progress` {jobId, name, pct}, `preview-done` {jobId, name, status, file \| code}; thiếu libass → 503 `PREVIEW_NO_LIBASS` |
 | GET | /api/results/:jobId/qa/:name | frame tại điểm cắt |
 | POST | /api/results/:jobId/export | ghi EDL_Cuts/… |
 | GET/PUT | /api/hooks/:jobId | brief hook, trạng thái, tag |
@@ -157,5 +161,5 @@ dramacut-studio/
 
 ## Hiệu năng
 - Hàng đợi chạy **1 bước nặng một lúc**, ffmpeg `-threads 2` đặt **trước `-i`** (giới hạn cả phần giải mã) + `-filter_threads 2`, giải mã bằng VideoToolbox trên macOS, sharp 2 luồng. Đo trên Gold Digger E1–E4 (5,2 phút video): 82s, CPU trung bình ~40%; chạy lần 2 lấy từ cache gần như tức thì. Whisper (`-t 4`) chỉ chạy khi thiếu SRT, ~30s mỗi phút video.
-- Contact sheet nhỏ (144x256). Preview 540p, CRF 30.
+- Contact sheet nhỏ (144x256). Preview 540p, CRF 30, x264 veryfast 2 luồng: 4 phút ~14s (JEM thật). Burn sub cần ffmpeg có libass (`brew install ffmpeg-full`, keg-only, pipeline vẫn dùng `ffmpeg`).
 - Web: kính (`backdrop-filter`) tối đa 2 lớp chồng; không đặt kính lên video đang phát.

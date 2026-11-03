@@ -78,6 +78,7 @@
 
 .st-tag {
   display: inline-grid;
+  white-space: nowrap;
   place-items: center;
   min-width: 22px;
   height: 22px;
@@ -165,7 +166,8 @@
 
 .st-now__stats {
   display: flex;
-  gap: var(--sp-5);
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-5);
   margin: 0;
   padding: var(--sp-3) 0;
   border-block: 1px solid var(--line);
@@ -173,11 +175,13 @@
   dt {
     font-size: var(--fs-12);
     color: var(--text-2);
+    white-space: nowrap;
   }
 
   dd {
     margin: 0;
     font-size: var(--fs-16);
+    white-space: nowrap;
   }
 }
 
@@ -328,14 +332,26 @@
   white-space: nowrap;
 }
 
-// Khung hẹp (1280 có sidebar + inspector): danh sách lên trên, cuộn trong
+// Khung hẹp (1280 có sidebar + inspector): danh sách hẹp lại (bỏ cột độ dài, độ dài vẫn ở khung "đang phát"),
+// ẩn bảng phím để player + timeline vừa một màn
 @container (width < 760px) {
   .st-body {
-    grid-template: 'side' auto 'top' auto 'tracks' auto / minmax(0, 1fr);
+    grid-template-columns: 184px minmax(0, 1fr);
+    gap: var(--sp-4);
   }
 
-  .st-list-wrap {
-    max-height: 196px;
-    overflow: auto;
+  .st-list th:last-child,
+  .st-list td:last-child {
+    display: none;
   }
+
+  .st-keys {
+    display: none;
+  }
+}
+
+.st-top.is-compare .deck {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 280px;
 }
