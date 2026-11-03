@@ -1,0 +1,10 @@
+// Thanh cuộn chung cả app: mảnh, bo tròn, rãnh trong suốt, màu theo theme (token --scroll-thumb).
+// Chuẩn scrollbar-color (Chrome 121+, Safari 18+) thay cho thanh xám mặc định của hệ điều hành.
+* {
+  scrollbar-color: var(--scroll-thumb) transparent;
+  scrollbar-width: thin;
+}
+
+*:hover {
+  scrollbar-color: var(--scroll-thumb-hover) transparent;
+}

@@ -754,5 +754,75 @@
     },
     "donePlan": "Plan xong: {name}",
     "doneReview": "Plan cần xem lại: {name}"
+  },
+  "studio": {
+    "listLabel": "Danh sách timeline",
+    "bodyShared": "Body chung",
+    "compare": "So sánh B1 | B2",
+    "playBoth": "Phát cả hai",
+    "col": {
+      "type": "Loại",
+      "timeline": "Timeline",
+      "length": "Độ dài"
+    },
+    "track": {
+      "hook": "Hook",
+      "body": "Body",
+      "sub": "Sub",
+      "wave": "Âm thanh"
+    },
+    "zoomIn": "Phóng to (⌘+)",
+    "zoomOut": "Thu nhỏ (⌘−)",
+    "zoomFit": "Vừa khung",
+    "aiHook": "AI hook {n}s",
+    "timelineAria": "Timeline {name}, {n} đoạn",
+    "play": "Phát / dừng (Space)",
+    "prevCut": "Điểm cắt trước (↑)",
+    "nextCut": "Điểm cắt sau (↓)",
+    "speed": "Tốc độ phát",
+    "rendering": "Đang dựng preview 540p có sub…",
+    "noLibass": "Cần ffmpeg có libass để in sub lên preview",
+    "renderFailed": "Không dựng được preview",
+    "liveCue": "Câu đang phát",
+    "key": {
+      "play": "Phát / dừng",
+      "jkl": "Lùi · dừng · tới (nhấn lặp để nhanh hơn)",
+      "cut": "Điểm cắt trước / sau",
+      "frame": "Lùi / tới 1 frame",
+      "zoom": "Phóng to / thu nhỏ timeline"
+    },
+    "part": {
+      "hook": "Hook",
+      "body": "Body"
+    },
+    "insp": {
+      "length": "Độ dài",
+      "bodyLen": "Body",
+      "episodes": "Tập",
+      "cuts": "Đoạn",
+      "cues": "Câu sub",
+      "hook": "Hook",
+      "cliff": "Cliffhanger",
+      "warnings": "Cảnh báo",
+      "noWarnings": "Không có cảnh báo.",
+      "notes": "Ghi chú của plan",
+      "claude": "Ghi chú Claude",
+      "noNotes": "Claude không ghi giả định nào.",
+      "frameIn": "IN",
+      "frameOut": "OUT",
+      "file": "File",
+      "srcInOut": "Nguồn IN → OUT",
+      "recInOut": "Timeline IN → OUT",
+      "srcSec": "Giây nguồn",
+      "why": "Lý do chọn",
+      "noReason": "Plan không ghi lý do cho đoạn này.",
+      "summary": "Tóm tắt tập"
+    },
+    "buildError": "Plan chưa dựng được",
+    "noPlan": "Job chưa có plan đạt để xem",
+    "openQueue": "Mở Hàng đợi",
+    "reviewNote": "Plan còn lỗi cần xem (xem Inspector). Timeline vẫn xem được.",
+    "notFoundTitle": "Không tìm thấy job này",
+    "notFoundBody": "Job có thể đã bị xóa hoặc folder phim chưa có trong Thư viện."
   }
 }

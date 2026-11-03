@@ -1,5 +1,17 @@
 # Changelog
 
+## F08 · Studio xem kết quả (03/11/2026)
+- **Màn Studio** mở từ "Mở Studio" ở Hàng đợi (hoặc mục Studio: tự mở job xong gần nhất): bên trái B1, B2 và các creative (ô A/B/C, scenario, độ dài).
+- **Preview 540p có sub in lên hình**, tự dựng lần đầu mở (4 phút preview ~14 giây), có thanh tiến độ; dựng một lần rồi lưu lại, plan đổi mới dựng lại. Clip 50/60 fps chạy đúng thời gian thật, 23.976 tự Interpret như Premiere.
+- **Timeline**: track Hook (A xanh, B xanh nhạt, C sọc "AI hook Ns"), Body tô màu theo tập, Sub (câu bị cắt ngang viền đỏ), sóng âm; thước timecode; phóng to/thu nhỏ (⌘+/⌘−, pinch, nút), cuộn ngang; rê chuột thấy ô contact sheet + câu thoại; bấm đoạn → player nhảy tới đó.
+- **Player**: Space, J/K/L (nhấn lặp nhanh 2×/4×), ↑/↓ điểm cắt trước/sau, ←/→ từng frame, tốc độ 0.5–2×; "Câu đang phát" hiện to bên cạnh để soát sub.
+- **So sánh B1 | B2** cạnh nhau, cùng thang thời gian, nút phát cả hai.
+- **Inspector**: đoạn đang chọn (tập, file, TC nguồn và timeline, ảnh frame IN/OUT, lý do chọn từ hook + beat của tập), cảnh báo (CLIPPED, body ngoài khoảng, lỗi khi job "Cần xem"), ghi chú Claude (giả định, cắt đầu/đuôi tập).
+- Cần thêm `brew install ffmpeg-full` (libass) cho sub trên preview; thiếu thì Studio hiện lệnh cài.
+- Nghiệm thu thật: Gold Digger Batch03, cả 4 timeline khớp đúng từng frame với XML chuẩn; sub preview lệch < 0,2s so với Whisper nghe lại ở 6 câu rải đều.
+- Theo góp ý: thanh cuộn mảnh đồng bộ cả app; màu tập đủ sắc kiểu nhãn clip Premiere, hook nổi nhất (A xanh, B magenta, C sọc đậm), áp cả vòng A:B:C ở Tạo output và thước tập Thư viện; kéo tua trên timeline (thước hoặc track), so sánh B1 | B2 tua cùng nhau.
+- Test: 375 unit test, 432 test Playwright.
+
 ## F07 · Claude lên plan (03/11/2026)
 - Máy phân tích xong là Claude Code tự chạy ngầm (skill `drama-ua-cut`, tài khoản đã đăng nhập): đọc thoại cả bộ, xem contact sheet các tập đã chọn, viết kế hoạch cắt và brief hook. Màn Hàng đợi hiện "Claude đang xem E3…", chấm Claude của từng tập sáng dần.
 - Tool tự soát kế hoạch theo luật cứng; sai thì gửi Claude sửa một lần, vẫn sai thì job "Cần xem" và liệt kê lỗi. Đạt thì dựng nháp XML + SRT + CutPlan ngay (chưa ghi ra thư mục xuất).

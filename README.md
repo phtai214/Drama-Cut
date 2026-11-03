@@ -8,6 +8,7 @@ Tool local (macOS) cắt creative UA cho phim ngắn nhiều tập → Premiere 
 ## Cài (tóm tắt)
 ```bash
 brew install node ffmpeg whisper-cpp
+brew install ffmpeg-full   # có libass: preview Studio in sub lên hình (F08), cài riêng, không thay ffmpeg
 npm i -g @anthropic-ai/claude-code && claude      # đăng nhập tài khoản Claude (Team)
 # tải model Whisper (khoảng 1.6GB) vào ~/Library/Application Support/DramaCut/models/
 #   ggml-large-v3-turbo.bin  (hướng dẫn chi tiết trong màn Cài đặt)

@@ -754,5 +754,75 @@
     },
     "donePlan": "플랜 완료: {name}",
     "doneReview": "플랜 검토 필요: {name}"
+  },
+  "studio": {
+    "listLabel": "타임라인 목록",
+    "bodyShared": "공용 바디",
+    "compare": "B1 | B2 비교",
+    "playBoth": "둘 다 재생",
+    "col": {
+      "type": "유형",
+      "timeline": "타임라인",
+      "length": "길이"
+    },
+    "track": {
+      "hook": "Hook",
+      "body": "Body",
+      "sub": "자막",
+      "wave": "오디오"
+    },
+    "zoomIn": "확대 (⌘+)",
+    "zoomOut": "축소 (⌘−)",
+    "zoomFit": "화면에 맞추기",
+    "aiHook": "AI hook {n}초",
+    "timelineAria": "타임라인 {name}, 구간 {n}개",
+    "play": "재생 / 정지 (Space)",
+    "prevCut": "이전 컷 (↑)",
+    "nextCut": "다음 컷 (↓)",
+    "speed": "재생 속도",
+    "rendering": "자막 포함 540p 미리보기 생성 중…",
+    "noLibass": "미리보기에 자막을 입히려면 libass가 포함된 ffmpeg가 필요합니다",
+    "renderFailed": "미리보기를 만들지 못했습니다",
+    "liveCue": "현재 대사",
+    "key": {
+      "play": "재생 / 정지",
+      "jkl": "뒤로 · 정지 · 앞으로 (반복하면 빨라짐)",
+      "cut": "이전 / 다음 컷",
+      "frame": "1프레임 이동",
+      "zoom": "타임라인 확대 / 축소"
+    },
+    "part": {
+      "hook": "Hook",
+      "body": "Body"
+    },
+    "insp": {
+      "length": "길이",
+      "bodyLen": "바디",
+      "episodes": "회차",
+      "cuts": "구간",
+      "cues": "자막 줄",
+      "hook": "Hook",
+      "cliff": "클리프행어",
+      "warnings": "경고",
+      "noWarnings": "경고 없음.",
+      "notes": "플랜 메모",
+      "claude": "Claude 메모",
+      "noNotes": "Claude가 남긴 가정이 없습니다.",
+      "frameIn": "IN",
+      "frameOut": "OUT",
+      "file": "파일",
+      "srcInOut": "원본 IN → OUT",
+      "recInOut": "타임라인 IN → OUT",
+      "srcSec": "원본 초",
+      "why": "선택 이유",
+      "noReason": "플랜에 이 구간의 이유가 없습니다.",
+      "summary": "회차 요약"
+    },
+    "buildError": "플랜을 빌드하지 못했습니다",
+    "noPlan": "볼 수 있는 통과된 플랜이 없습니다",
+    "openQueue": "대기열 열기",
+    "reviewNote": "플랜에 검토할 오류가 남아 있습니다 (Inspector 참고). 타임라인은 볼 수 있습니다.",
+    "notFoundTitle": "작업을 찾을 수 없습니다",
+    "notFoundBody": "작업이 삭제되었거나 작품 폴더가 라이브러리에 없습니다."
   }
 }

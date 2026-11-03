@@ -1,0 +1,357 @@
+// S4 · Studio (F08): danh sách timeline bên trái, bàn xem (player + "đang phát" hoặc B1 | B2) ở trên, timeline ở dưới.
+.studio {
+  container-type: inline-size;
+}
+
+.st-head {
+  justify-content: space-between;
+}
+
+.st-heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.st-heading__job {
+  display: flex;
+  gap: var(--sp-2);
+  overflow: hidden;
+  font-size: var(--fs-14);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.st-actions {
+  display: flex;
+  gap: var(--sp-2);
+
+  [aria-pressed='true'] {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+}
+
+.st-body {
+  display: grid;
+  grid-template: 'side top' auto 'tracks tracks' auto / 264px minmax(0, 1fr);
+  gap: var(--sp-5);
+  align-items: start;
+}
+
+.st-side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.st-list-wrap {
+  // Cao bằng khoảng player để timeline luôn ngay dưới; 10 video trở lên cuộn trong
+  max-height: clamp(340px, calc(44vh + 48px), 568px);
+  overflow: auto;
+  border-bottom: 1px solid var(--line);
+}
+
+.st-list {
+  width: 100%;
+  table-layout: fixed;
+
+  &.is-muted {
+    opacity: 0.6;
+  }
+
+  td {
+    padding-block: var(--sp-2);
+  }
+
+  th.st-col-tag {
+    width: 44px;
+  }
+
+  th:last-child {
+    width: 80px;
+  }
+}
+
+.st-tag {
+  display: inline-grid;
+  white-space: nowrap;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 var(--sp-1);
+  font-size: var(--fs-12);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+}
+
+.st-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.st-name__title {
+  overflow: hidden;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-name__sub {
+  overflow: hidden;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-top {
+  grid-area: top;
+  display: flex;
+  gap: var(--sp-5);
+  min-width: 0;
+
+  &.is-compare {
+    gap: var(--sp-4);
+  }
+}
+
+.deck {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.deck__label:empty {
+  display: none;
+}
+
+.deck__label {
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+}
+
+.st-now {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.st-now__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.st-now__name {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--fs-20);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-now__scenario {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.st-now__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-5);
+  margin: 0;
+  padding: var(--sp-3) 0;
+  border-block: 1px solid var(--line);
+
+  dt {
+    font-size: var(--fs-12);
+    color: var(--text-2);
+    white-space: nowrap;
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--fs-16);
+    white-space: nowrap;
+  }
+}
+
+.st-now__live {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-height: 72px;
+}
+
+.st-now__live-label {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.st-now__cue {
+  margin: 0;
+  font-size: var(--fs-16);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-body);
+}
+
+.st-keys {
+  display: grid;
+  gap: var(--sp-2);
+  margin: auto 0 0;
+
+  div {
+    display: grid;
+    grid-template-columns: 80px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--sp-2);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--fs-12);
+    color: var(--text-2);
+  }
+}
+
+.st-tracks {
+  grid-area: tracks;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+
+.st-track-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.st-track-row__name {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.st-review {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  max-width: 720px;
+}
+
+// Inspector Studio
+.st-frames {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+}
+
+.st-frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+}
+
+.st-frame__img {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  background: var(--surface-2);
+  border-radius: var(--r-xs);
+}
+
+.st-frame__cap {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.st-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding-left: var(--sp-4);
+  font-size: var(--fs-13);
+  line-height: var(--lh-body);
+}
+
+.st-reasons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st-reason {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: var(--sp-2);
+  font-size: var(--fs-13);
+}
+
+.st-reason__kind {
+  color: var(--text-2);
+}
+
+.st-trim {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-2);
+}
+
+.st-why,
+.st-summary {
+  font-size: var(--fs-13);
+  color: var(--text-2);
+}
+
+.st-summary {
+  margin: 0;
+  line-height: var(--lh-body);
+}
+
+.st-warn {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Khung hẹp (1280 có sidebar + inspector): danh sách hẹp lại (bỏ cột độ dài, độ dài vẫn ở khung "đang phát"),
+// ẩn bảng phím để player + timeline vừa một màn
+@container (width < 760px) {
+  .st-body {
+    grid-template-columns: 184px minmax(0, 1fr);
+    gap: var(--sp-4);
+  }
+
+  .st-list th:last-child,
+  .st-list td:last-child {
+    display: none;
+  }
+
+  .st-keys {
+    display: none;
+  }
+}
+
+.st-top.is-compare .deck {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 280px;
+}

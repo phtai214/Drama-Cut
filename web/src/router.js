@@ -8,7 +8,7 @@ export function parseHash(hash) {
   const [first, second] = parts;
   if (!first) return DEFAULT_ROUTE;
   if (first === 'dev' && second === 'components') return { name: 'dev-components', params: {} };
-  // studio, wizard, queue nhận thêm một id: #/studio/GD_Batch03, #/wizard/gd, #/queue/2026-11-03_GD_b04
+  // studio, wizard, queue nhận thêm một id: #/studio/2026-11-03_GD_b03, #/wizard/gd, #/queue/2026-11-03_GD_b04
   if (WITH_ID.includes(first) && parts.length <= 2) return { name: first, params: second ? { id: second } : {} };
   if (SCREENS.includes(first) && parts.length === 1) return { name: first, params: {} };
   return { name: 'not-found', params: { path: parts.join('/') } };

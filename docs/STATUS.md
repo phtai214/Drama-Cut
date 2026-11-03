@@ -10,8 +10,8 @@
 | F05 Wizard + job.json | ✅ xong, đã merge vào main 03/11/2026 | Kèm các việc của Quyết định 03/11/2026 (realtime, luật hook, chỉ xuất hook). Xem chi tiết bên dưới. |
 | F06 Pipeline phân tích + Hàng đợi | ✅ xong, đã merge vào main 03/11/2026 | Xem chi tiết bên dưới. |
 | F07 Claude runner (JOB mode) | ✅ xong, đã merge vào main 03/11/2026 | Chạy thật Gold Digger: plan đạt lần đầu. Xem chi tiết bên dưới. |
-| F08 Studio xem | ⬜ | |
-| F09 Studio chỉnh + QA + Xuất | ⬜ | |
+| F08 Studio xem | ✅ xong trên nhánh `feat/F08` (kèm chỉnh màu, thanh cuộn, kéo tua), chờ duyệt merge | Nghiệm thu thật Gold Digger + JEM. Xem chi tiết bên dưới. |
+| F09 Studio chỉnh + QA + Xuất | ⬜ | Có yêu cầu bổ sung của Trace trong spec F09 (mục "Bổ sung"). |
 | F10 Hook Lab | ⬜ | |
 | F11 Báo cáo + đặt tên + quét ngược | ⬜ | |
 | F12 Hoàn thiện + đóng gói | ⬜ | |
@@ -157,8 +157,26 @@
 - **Chạy thật (03/11/2026)** trên bản sao Gold Digger (video symlink, `.dramacut` copy, settings tạm): 4 video, body E1–E8, hook trả phí E20–E22. Máy 3,5 phút, Claude 8 phút (98 turn trong stream, quy đổi ~$3,2 theo giá API, chạy bằng tài khoản đăng nhập). Plan đạt ngay lần đầu, không cần FIX: 1 body B1 4:13.54 (trong 3:45–4:15), A/A/B/C = GD_V1 (Pay Off E8), GD_V2 (Pay Off E7), GD_V3 (Pay Off E22), GD_V4 (Hook AI), không CLIPPED, không `permission_denials`, 13 file build. Folder phim thật không đổi file nào (so `stat` trước/sau), repo không đổi, thư mục xuất trống. `episodes/*.json` Claude ghi summary/beats vẫn đúng schema và giữ cache.
 - Tự kiểm: `npm run dev` → Tạo output → … → "Phân tích & tạo output" → màn Hàng đợi: máy xong thì chấm Claude chạy, dòng "Claude đang xem …", xong có toast "Plan xong" + Mở Studio; file ở `<folder video>/.dramacut/jobs/<jobId>/` (`plan.json`, `hooks.json`, `result.json`, `claude.log.ndjson`, `build/`).
 
+## F08 · đã làm
+- **Server**: `builder/index.js` trả thêm `timelines` (đoạn: clip, tập, hook/body, frame nguồn `fa/fb`, giây nguồn, rec IN/OUT, realtime; câu sub đã re-time + cờ CLIPPED) lấy thẳng từ vòng dựng nên khớp byte với SRT/EDL (output builder không đổi, golden giữ nguyên). `services/results/index.js` (plan + result.json + timeline + episodes/Ex.json gọn; `clipPath` chỉ nhận clip có trong plan), `results/peaks.js` (đỉnh mỗi 10ms, cache `.dramacut/peaks/`), `results/frame-grab.js` (1 frame 270px, cache `.dramacut/frames/`), `preview/graph.js` (lệnh ffmpeg: trim theo frame + `setpts=N/(fps*TB)`, `atempo` cho Interpret, `fps=` cho realtime, màn đen `ai_len` cho loại C, `subtitles=` burn SRT của builder), `preview/index.js` (cache theo hash đoạn + sub + size:mtime video → `previews/<name>.<hash>.mp4`, mỗi lần một render, SSE `preview-progress` / `preview-done`, xóa bản cũ của cùng timeline), `preview/ffmpeg-full.js` (tìm ffmpeg có libass: `DRAMACUT_FFMPEG`, `/opt/homebrew/opt/ffmpeg-full/bin/ffmpeg`, rồi `ffmpeg`; thiếu → 503 `PREVIEW_NO_LIBASS` + hint). `routes/results.js`: `GET /api/results/:jobId` (kèm trạng thái preview từng timeline), `GET …/peaks/:clip`, `GET …/frame?clip&f`, `POST …/preview/:name`.
+- **Web** (`screens/studio/`): `studio-model.js` (TC như builder, màu tập, đoạn/câu tại t, giây nguồn, điểm cắt, zoom quanh chuột, ô contact sheet, lý do), `timeline-draw.js` + `timeline-view.js` (canvas DPR, chỉ vẽ phần thấy, rAF khi đổi, vẽ dần 600ms, đọc lại token khi đổi theme), `timeline-hover.js`, `player.js` (J lùi bằng tua theo rAF vì Chrome không phát lùi), `deck.js` (player + timeline, tự xin render), `studio-inspector.js`, `studio-keys.js`, `studio-data.js`, `index.js`. `ctx.events` thêm cho màn. Icon thêm SkipBack/SkipForward/ZoomIn/ZoomOut/Columns2/MoveHorizontal.
+- ffmpeg-full 9.0.2 đã cài trên máy Trace (keg-only, không thay `ffmpeg` của pipeline). README + SETUP-GUIDE thêm dòng cài.
+
+- **Chỉnh sau góp ý Trace (03/11/2026)**: thanh cuộn chung cả app mảnh, bo, theo theme (`base/_scrollbar.scss`, token `--scroll-thumb`); bảng màu tập mới = 10 màu nhãn kiểu Premiere đủ sắc (không xanh dương/magenta/màu trạng thái, có `--ep-inkN` cho chữ), hook là màu rực nhất: A `--hook-a` xanh điện, B `--hook-b` magenta, C sọc đậm `--hatch-ink`; áp cho timeline, vòng A:B:C + bảng body ở Tạo output, ô A/B/C, thước tập Thư viện, khoảng hook ở Wizard (docs/03 đã sửa). **Kéo tua**: nhấn trên thước là tua ngay, kéo > 4px trên track là tua (bấm không kéo vẫn chọn đoạn), một seek một lúc; so sánh B1 | B2 tua một bên thì bên kia theo.
+
+## F08 · cách kiểm tra
+- `npm test` (375): thêm `builder-timeline.test.js` (mọi golden plan: câu sub = SRT builder từng byte, rec IN/OUT = EDL), `preview.test.js` (lệnh ffmpeg, đỉnh sóng âm, results/clipPath, ảnh frame, render thật trong folder có emoji/chữ Hàn/dấu nháy: 540×960, số frame = len×24, cache, SSE), `web/test/studio-model.test.js`.
+- `npm run e2e` (431): `studio.spec.js` (click đoạn → player tua đúng, ↑/↓, đổi timeline, đang render, thiếu libass, so sánh, không id, job lạ) + ảnh `studio-{1280,1440,1920}-{light,dark}-{vi,ko,en}`, `studio-{seg,compare,render}-{1280,1440}-{light,dark}-vi`. Dữ liệu: plan Gold Digger Batch03 thật, sheet/sóng âm/preview cắt từ lần chạy thật (`fixtures/gd/studio/`, 684 KB).
+- **Chạy thật (03/11/2026)**: job JEM_b02 thật (8 timeline, EP9 50 fps realtime, folder `Jared's` có emoji): preview 4:03 dựng 14s, 5847 frame đúng, sub in đúng ở 6 câu. Gold Digger Batch03 trên bản sao symlink (folder phim gốc không bị ghi): 4 timeline khớp đúng từng frame với `fixtures/expected/gd_batch03/*.xml`; Whisper nghe lại audio preview GD_V7, 6 câu rải đều lệch 0,02–0,22s so với sub.
+- Tự kiểm: `npm run dev` → Hàng đợi → job xong → Mở Studio.
+
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
+- **F08**: preview chạy riêng hàng đợi phân tích (đề xuất trong kế hoạch F08, Trace duyệt 03/11/2026), có thể cùng lúc với một bước ffmpeg nặng của hàng đợi. Nếu máy nóng thì cho preview chờ bước nặng.
+- **F08**: thẻ rê chuột dùng ô contact sheet 1 fps (lệch tối đa 1s so với frame thật); ảnh frame IN/OUT trong Inspector là frame thật.
+- **F08**: Cài đặt › Công cụ chưa hiện ffmpeg-full (libass); Studio tự báo lệnh cài khi thiếu. F12 có thể thêm dòng này vào màn Cài đặt.
+- **F09 (Trace yêu cầu 03/11/2026)**: chỉnh timeline (kéo mép bám shot, thêm cut `B`/⌘K, xóa/thêm đoạn, đổi hook, undo/redo) + nút Xuất XML + SRT khớp trong Studio. Ghi đủ trong `docs/features/F09-*.md` mục "Bổ sung".
+- e2e `settings-missing-1440-*` (screenshots.spec) thỉnh thoảng lỗi khi chạy cả bộ song song, chạy riêng thì qua; có cả trên main (trước F08).
 - **F11**: số creative đã làm trong chỉ tiêu (sidebar đang hiện `–/4`, Thư viện hiện `0/4`); cột Batch ở Thư viện bỏ tới khi có batch (F05+), Inspector đã có mục Batch.
 - **F09**: nút Xuất trong Studio hiện cùng dòng "Xuất vào … [Đổi]" như Wizard bước 4. Validator/wizard dùng `branch` trong series.json để loại tập nhánh khỏi body.
 - Id phim lấy từ mã lúc quét đầu và không đổi khi sửa mã (URL ổn định): Gold Digger thật có id `mgd`.
@@ -172,7 +190,7 @@
 - **F10**: thẻ hook A/B hiện loại cảnh (hôn/nóng, đánh nhau, cứu, vả mặt, bắt quả tang).
 - Wizard bước 2–4 để Inspector trống (lời nhắc mặc định); có thể dùng cho xem trước tập khi rê dải thumbnail.
 - **F09**: xuất MOV (user hỏi 02/11/2026, chốt để sau): làm cùng phần render, F03b chưa làm.
-- **F08/F09**: route `/api/results/:jobId` (build + summary + cảnh báo) và export dùng `buildPlan` / `writeBuild`; chưa có route nào ở F03.
+- **F09**: export dùng `buildPlan` / `writeBuild` (route `/api/results/:jobId` đã có ở F08).
 - **Validator**: chưa biết tập nào là nhánh (`branch` trong series.json) nên chưa chặn tập nhánh vào body (Wizard và job.json đã bỏ tập nhánh khỏi khoảng tập); thứ tự tập đang đọc từ số trong label.
 - Wrap sub giữ đúng bản Python: với max_chars < 32 có thể còn dòng dài hơn giới hạn khi không chia được 2 dòng ≥2 chữ (vd 24 ký tự: 4 dòng trên toàn bộ SRT Gold Digger). Sửa thì phải sửa cả `build_cuts.py` và sinh lại golden.
 - Tooltip làm bằng CSS (`data-tip`), hướng hiển thị chọn tay (`data-tip-side`), chưa tự lật khi sát mép màn.
@@ -180,7 +198,6 @@
 - **F07**: `escapeGlob` chưa escape `(`, `)`, `+`, `@`. Đường dẫn `Video(영상)` đã chạy thật được; folder kiểu `a+(b)` chưa thử.
 - **F07**: Claude ghi đè cả file `episodes/*.json` khi điền summary/beats (lần chạy thật vẫn đúng schema, giữ cache). Nếu sau này sai schema thì pipeline đọc lại sẽ đo lại.
 - **F07**: bước Claude chiếm hàng đợi như bước nặng (job khác chờ cả ffmpeg); có thể cho chạy song song với ffmpeg.
-- **F08**: Studio đọc `result.json` (lỗi validator khi `review`, CLIPPED) và `build/`; nút "Mở Studio" đang mở màn chờ.
 - **F07/F09**: `headIn/tailOut` gộp cả đoạn lặng chạm mép (CLAUDE.md: cắt đen/đứng hình/lặng), chỉ kẹp theo cue; cảnh lặng có hình ở đầu tập có thể bị đề xuất cắt. Claude/editor xem sheet để quyết.
 - Thumbnail/poster chọn bằng điểm nét/tương phản/độ sáng, chưa nhận diện mặt (ffmpeg không làm được). Muốn chắc có mặt: dùng Vision của macOS qua một CLI Swift nhỏ.
 - % của bước Frame nhảy theo trang sheet (mỗi 72s video) vì ffmpeg chỉ báo thời gian của ảnh ghép; % Whisper với file ngắn nhảy 10% → 100%.

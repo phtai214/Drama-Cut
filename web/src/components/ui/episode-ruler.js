@@ -70,7 +70,10 @@ export function episodeRuler({ episodes, thumbUrl = () => null }) {
     const seg = h(`span.ruler__seg${ep.branch ? '.is-branch' : ''}`, { style: { flexGrow: String(ep.dur) }, dataset: { file: ep.file } },
       h('span.ruler__seg-label.mono', {}, ep.label ?? '?'));
     // Biến CSS phải gán bằng setProperty (Object.assign lên style bỏ qua tên có "--")
-    if (tone != null) seg.style.setProperty('--seg', `var(--ep${tone})`);
+    if (tone != null) {
+      seg.style.setProperty('--seg', `var(--ep${tone})`);
+      seg.style.setProperty('--seg-ink', `var(--ep-ink${tone})`);
+    }
     return seg;
   }));
   // Đo sau khi có layout và mỗi lần đổi cỡ: nhãn không vừa đoạn thì ẩn hẳn, không cắt dở thành "E"

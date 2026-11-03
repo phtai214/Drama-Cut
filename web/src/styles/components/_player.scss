@@ -1,0 +1,104 @@
+@use '../tokens/glass';
+
+// Player preview: khung 9:16 nền đặc, thanh điều khiển kính nằm dưới khung (không đè lên video đang phát).
+.pl {
+  --pl-h: clamp(300px, 44vh, 520px);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  width: calc(var(--pl-h) * 9 / 16 + 56px);
+  min-width: 236px;
+
+  &.is-compact {
+    --pl-h: clamp(280px, 38vh, 440px);
+  }
+}
+
+.pl__frame {
+  position: relative;
+  height: var(--pl-h);
+  aspect-ratio: 9 / 16;
+  max-width: 100%;
+  overflow: hidden;
+  background: #000;
+  border-radius: var(--r-sm);
+}
+
+.pl__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pl__overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: flex-end;
+  padding: var(--sp-3);
+  background: var(--surface-2);
+
+  &.is-on {
+    display: flex;
+  }
+}
+
+.pl-state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  width: 100%;
+}
+
+.pl-state__title {
+  margin: 0;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+  color: var(--text);
+
+  .is-error & {
+    color: var(--err);
+  }
+}
+
+.pl-state__detail {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pl__controls {
+  @include glass.glass-float;
+
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+}
+
+.pl__time {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  text-align: center;
+  white-space: nowrap;
+}
+
+// So sánh B1 | B2: hai player chia đều bề ngang, khung co theo bề rộng (giữ 9:16)
+.pl.is-compact {
+  width: 100%;
+  min-width: 0;
+
+  .pl__frame {
+    width: 100%;
+    height: auto;
+    max-height: var(--pl-h);
+  }
+}
