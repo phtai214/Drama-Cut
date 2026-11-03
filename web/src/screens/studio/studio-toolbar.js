@@ -2,6 +2,7 @@
 // Một nút chính duy nhất (Xuất) ở cuối hàng, như mọi màn khác.
 import { h } from '../../lib/dom.js';
 import { icon } from '../../lib/icons.js';
+import { t } from '../../lib/i18n.js';
 import { button } from '../../components/ui/button.js';
 import { dropdownMenu } from '../../components/ui/dropdown-menu.js';
 import { segmented } from '../../components/ui/segmented.js';
@@ -33,7 +34,9 @@ export function studioToolbar({ onUndo, onRedo, onErrors, onSingleLine, onRestor
     },
     setStatus(s) {
       status.dataset.state = s;
-      status.replaceChildren(icon(STATUS_ICON[s] ?? 'Check'), i18nText(`studio.save.${s}`));
+      // Chữ ẩn khi thanh trên chật (container query): giữ nghĩa qua title
+      status.title = t(`studio.save.${s}`);
+      status.replaceChildren(icon(STATUS_ICON[s] ?? 'Check'), i18nText(`studio.save.${s}`, 'span', { class: 'st-save__text' }));
     },
     // n lỗi chặn (đỏ) / chỉ nhắc (vàng)
     setErrors(blocking, warnings) {

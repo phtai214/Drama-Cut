@@ -2,6 +2,7 @@
 // timeline (Hook / Body / Sub / Sóng âm), so sánh B1 | B2, Inspector đoạn đang chọn (F08).
 // Sửa plan, QA, Xuất (F09): studio-edit.js; so sánh B1 | B2 chỉ xem.
 import { h } from '../../lib/dom.js';
+import { t } from '../../lib/i18n.js';
 import { api } from '../../lib/api.js';
 import { formatDuration } from '../../lib/format.js';
 import { navigate, toHash } from '../../router.js';
@@ -58,7 +59,7 @@ export function renderStudio(ctx, { id } = {}) {
   let mainEditor = null;
 
   const list = dataTable({ columns: listColumns(), getKey: (r) => r.name, labelKey: 'studio.listLabel', class: 'st-list', onSelect: (r) => open(r.name) });
-  const compareBtn = button({ variant: 'secondary', size: 'sm', icon: 'Columns2', labelKey: 'studio.compare', onClick: () => setCompare(!compare) });
+  const compareBtn = button({ variant: 'secondary', size: 'sm', icon: 'Columns2', labelKey: 'studio.compare', class: 'st-compare', 'aria-label': t('studio.compare'), dataset: { i18nAttr: 'aria-label:studio.compare' }, onClick: () => setCompare(!compare) });
   const playBoth = button({ variant: 'secondary', size: 'sm', icon: 'Play', labelKey: 'studio.playBoth', onClick: () => togglePlay() });
   const top = h('div.st-top');
   const tracks = h('div.st-tracks');
