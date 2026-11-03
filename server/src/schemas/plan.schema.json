@@ -92,7 +92,7 @@
       "anyOf": [{ "required": ["body"] }, { "required": ["segments"] }],
       "allOf": [
         {
-          "if": { "required": ["type"], "properties": { "type": { "enum": ["A", "B"] } } },
+          "if": { "required": ["type", "body"], "properties": { "type": { "enum": ["A", "B"] } } },
           "then": { "required": ["hook"], "properties": { "hook": { "type": "object", "required": ["segments"] } } }
         },
         {

@@ -1,5 +1,6 @@
 // Kiểm plan.json trước khi build: JSON Schema rồi luật nghiệp vụ (docs/00, docs/01 mục claude-runner).
 // Lỗi gồm rule (để web dịch qua i18n) + message tiếng Việt; formatErrors() ra văn bản gửi lại Claude sửa.
+// Mục có level 'warning' chỉ nhắc (vd. hook hơi ngắn/dài), không chặn build.
 import { createRequire } from 'node:module';
 import Ajv from 'ajv';
 import { segmentsLength } from './builder/index.js';
@@ -11,6 +12,8 @@ const validateSchema = new Ajv({ allErrors: true }).compile(schema);
 
 // Sai số giống builder (build_cuts.py dừng khi out > dur + 0.01)
 const DUR_TOLERANCE = 0.01;
+// Luật hook A/B (Trace chốt 03/11/2026): đích 15–30s, ngoài 8–40s mới nhắc
+export const HOOK_WARN = { min: 8, max: 40 };
 
 // "E3", "Ep3", "E2.1" → [3, 0], [3, 0], [2, 1] để so thứ tự tập
 export function episodeKey(label) {
@@ -31,6 +34,9 @@ export function validatePlan(plan, { request } = {}) {
   }
   const errors = [];
   const add = (rule, path, message, params = {}) => errors.push({ rule, path, params, message });
+  const warn = (rule, path, message, params = {}) => errors.push({ rule, path, params, message, level: 'warning' });
+  // Chế độ CHỈ XUẤT HOOK: không có body, mỗi output là một hook A/B nằm trong outputs[].segments
+  const hooksOnly = request?.mode === 'hooks';
   const label = (c) => plan.clips[c]?.label || c;
   const bodies = plan.bodies ?? {};
 
@@ -85,6 +91,22 @@ export function validatePlan(plan, { request } = {}) {
     }
   }
 
+  // Mỗi hook nằm trong đúng 1 tập (luật hook A/B); độ dài ngoài 8–40s thì nhắc
+  function checkHook(segs, path) {
+    const files = [...new Set(segs.map(([c]) => c))];
+    if (files.length > 1) add('hook-one-episode', path, `${path}: hook dùng ${files.length} tập (${files.map(label).join(', ')}), mỗi hook chỉ lấy trong 1 tập`, { eps: files.map(label) });
+    const len = segmentsLength(plan, segs);
+    if (len < HOOK_WARN.min || len > HOOK_WARN.max) warn('hook-length', path, `${path}: hook dài ${len.toFixed(1)}s, nên 15–30s`, { length: len, ...HOOK_WARN });
+  }
+
+  // Tên hook rời: <SHOW>_Hook<A|B><n>_E<tập>_<Mo_ta_khong_dau>, tập trong tên khớp tập của hook
+  function checkHookName(o, path) {
+    const m = new RegExp(`^${plan.show}_Hook([AB])\\d+_E(\\d+(?:\\.\\d+)?)_[A-Za-z0-9_]+$`).exec(o.name);
+    const ep = o.segments?.[0] && label(o.segments[0][0]);
+    const bad = !m || m[1] !== o.type || (ep && episodeKey(ep) && cmpKey(episodeKey(ep), episodeKey(`E${m[2]}`)));
+    if (bad) add('hook-name', path, `${path}: tên "${o.name}" phải là ${plan.show}_Hook${o.type ?? 'A'}<n>_${ep ?? 'E<tập>'}_<Mo_ta>`, { name: o.name, ep });
+  }
+
   // Mỗi body đúng số video đã chia; mỗi loại A/B/C lệch giữa các body tối đa 1 (đều đầu ra)
   function checkSpread(want, perBody) {
     for (const b of want) {
@@ -108,7 +130,7 @@ export function validatePlan(plan, { request } = {}) {
     const b = wantBodies?.find((x) => x.name === bn);
     return b ? [b.min, b.max] : [plan.body_min, plan.body_max];
   };
-  if (wantBodies) {
+  if (wantBodies && !hooksOnly) {
     const want = wantBodies.map((b) => b.name).sort().join(', ');
     const got = Object.keys(bodies).sort().join(', ');
     if (want !== got) add('bodies-match', '/bodies', `Cần body ${want} (đang có: ${got || 'không có'})`, { want, got });
@@ -137,12 +159,24 @@ export function validatePlan(plan, { request } = {}) {
       perBody[o.body].all += 1;
       if (o.type) perBody[o.body][o.type] += 1;
     }
+    if (hooksOnly) {
+      if (o.type !== 'A' && o.type !== 'B') add('hooks-type', path, `${path}: chế độ chỉ xuất hook chỉ có loại A/B`, { type: o.type });
+      checkHookName(o, path);
+      if (o.segments && checkSegments(o.segments, `${path}.segments`)) {
+        checkForward(o.segments, `${path}.segments`);
+        checkHook(o.segments, `${path}.segments`);
+        const range = o.type === 'B' ? request.hookRange : request.bodyRange;
+        checkRange(o.segments, `${path}.segments`, range, o.type === 'B' ? 'hook-b-range' : 'hook-a-range', `hook ${o.type}`);
+      }
+      return;
+    }
     checkName(o, path);
     if (o.body && !bodies[o.body]) add('body-unknown', path, `${path}: body "${o.body}" không có trong bodies`, { body: o.body });
     if (o.segments && checkSegments(o.segments, `${path}.segments`)) checkForward(o.segments, `${path}.segments`);
     const hookSegs = o.hook?.segments;
     if (o.type === 'C' && hookSegs) add('hook-c-segments', `${path}.hook`, `${path}: hook loại C là hook AI, không lấy đoạn từ phim`);
     if ((o.type === 'A' || o.type === 'B') && checkSegments(hookSegs, `${path}.hook.segments`)) {
+      checkHook(hookSegs, `${path}.hook.segments`);
       if (o.type === 'A') checkRange(hookSegs, `${path}.hook.segments`, request?.bodyRange, 'hook-a-range', 'hook A');
       else checkRange(hookSegs, `${path}.hook.segments`, request?.hookRange, 'hook-b-range', 'hook B (tập trả phí)');
     }
@@ -151,15 +185,16 @@ export function validatePlan(plan, { request } = {}) {
   if (request?.ratio) {
     for (const t of ['A', 'B', 'C']) {
       const want = request.ratio[t] ?? 0;
-      if (counts[t] !== want) add('ratio', '/outputs', `Cần ${want} output loại ${t}, đang có ${counts[t]}`, { type: t, want, got: counts[t] });
+      // chỉ xuất hook: Claude xuất dư để editor chọn, chỉ tiêu là mức tối thiểu
+      if (hooksOnly ? counts[t] < want : counts[t] !== want) add('ratio', '/outputs', `Cần ${want} output loại ${t}, đang có ${counts[t]}`, { type: t, want, got: counts[t] });
     }
   }
   if (wantBodies?.every((b) => perBody[b.name])) checkSpread(wantBodies, perBody);
-  if (request?.count != null && plan.outputs.length !== request.count) {
+  if (!hooksOnly && request?.count != null && plan.outputs.length !== request.count) {
     add('count', '/outputs', `Cần ${request.count} output, đang có ${plan.outputs.length}`, { want: request.count, got: plan.outputs.length });
   }
   return errors;
 }
 
 // Danh sách lỗi → văn bản gạch đầu dòng để gửi lại Claude
-export const formatErrors = (errors) => errors.map((e) => `- [${e.rule}] ${e.message}`).join('\n');
+export const formatErrors = (errors) => errors.map((e) => `- [${e.rule}]${e.level === 'warning' ? ' (nhắc)' : ''} ${e.message}`).join('\n');
