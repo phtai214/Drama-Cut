@@ -10,7 +10,7 @@
 | F05 Wizard + job.json | ✅ xong, đã merge vào main 03/11/2026 | Kèm các việc của Quyết định 03/11/2026 (realtime, luật hook, chỉ xuất hook). Xem chi tiết bên dưới. |
 | F06 Pipeline phân tích + Hàng đợi | ✅ xong, đã merge vào main 03/11/2026 | Xem chi tiết bên dưới. |
 | F07 Claude runner (JOB mode) | ✅ xong, đã merge vào main 03/11/2026 | Chạy thật Gold Digger: plan đạt lần đầu. Xem chi tiết bên dưới. |
-| F08 Studio xem | ✅ xong trên nhánh `feat/F08` (kèm chỉnh màu, thanh cuộn, kéo tua), chờ duyệt merge | Nghiệm thu thật Gold Digger + JEM. Xem chi tiết bên dưới. |
+| F08 Studio xem | ✅ xong, đã merge vào main 03/11/2026 (kèm chỉnh màu, thanh cuộn, kéo tua) | Nghiệm thu thật Gold Digger + JEM. Xem chi tiết bên dưới. |
 | F09 Studio chỉnh + QA + Xuất | ⬜ | Có yêu cầu bổ sung của Trace trong spec F09 (mục "Bổ sung"). |
 | F10 Hook Lab | ⬜ | |
 | F11 Báo cáo + đặt tên + quét ngược | ⬜ | |
