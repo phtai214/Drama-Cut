@@ -5,6 +5,7 @@ import { errorHandler, HttpError } from './http-error.js';
 import { createSseHub } from './sse-hub.js';
 import { resultRoutes } from './routes/results.js';
 import { createResults } from './services/results/index.js';
+import { createPlanEdit } from './services/results/plan-edit.js';
 import { createPeaks } from './services/results/peaks.js';
 import { createFrameGrab } from './services/results/frame-grab.js';
 import { createPreviews } from './services/preview/index.js';
@@ -72,7 +73,7 @@ export function createApp({
   app.use('/api/series', seriesRoutes({ series, suggestFolders, settings, reveal, queue }));
   app.use('/api/jobs', jobRoutes({ jobs: createJobService({ settings, series }), queue }));
   const results = createResults({ queue });
-  app.use('/api/results', resultRoutes({ results, previews: previews ?? createPreviews({ results, hub }), peaks: createPeaks(), frames: createFrameGrab() }));
+  app.use('/api/results', resultRoutes({ results, planEdit: createPlanEdit({ queue, results, series }), previews: previews ?? createPreviews({ results, hub }), peaks: createPeaks(), frames: createFrameGrab() }));
   app.use('/api/media', mediaRoutes({ settings }));
   app.get('/api/events', hub.handler);
   app.use('/api', (_req, _res, next) => next(new HttpError(404, 'NOT_FOUND', 'Unknown API route')));

@@ -84,7 +84,8 @@ describe.runIf(hasFfmpeg)('results + media', () => {
     expect(m.timelines[1].segments[0]).toMatchObject({ part: 'hook', realtime: true, fa: 20, fb: 70 });
     expect(m.timelines[2].leadIn).toBe(1);
     expect(m.episodes.E1.sheets).toEqual([path.join(cacheDir, 'sheets/E1_1.jpg')]);
-    expect(m.episodes.E1.cues).toBeUndefined();
+    // F09: cues gốc để kéo mép không cắt ngang câu
+    expect(Array.isArray(m.episodes.E1.cues)).toBe(true);
     await expect(results.clipPath('j1', '../x.mp4')).rejects.toMatchObject({ code: 'CLIP_NOT_FOUND' });
   });
 

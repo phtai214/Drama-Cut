@@ -88,8 +88,22 @@ export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.
   const files = [];
   // Studio (F08) đọc đoạn + câu sub đã re-time của từng timeline từ đây, không tính lại cho khỏi lệch builder
   const timelines = {};
+  // Studio (F09) sửa từng đoạn của plan (chưa gộp): mỗi đoạn biết chỗ của nó trong plan + rec IN/OUT để kéo mép, cắt, xóa
+  function pieces(segs, paths, leadIn) {
+    let rec = roundHalfEven(leadIn * FPS);
+    return segs.map(([c, a, b], i) => {
+      const cf = cfps(c);
+      const fa = toFrames(a, cf);
+      const fb = toFrames(b, cf);
+      const n = isRealtime(plan, c) ? roundHalfEven(((fb - fa) * FPS) / cf) : fb - fa;
+      const p = { path: paths[i], clip: c, label: lab(c), a, b, recIn: rec / FPS, recOut: (rec + n) / FPS };
+      rec += n;
+      return p;
+    });
+  }
+
   // Một timeline: XML / EDL / SRT; leadIn = số giây trống đầu timeline (chỗ cho hook AI loại C); nHook = số đoạn hook ở đầu
-  function build(name, segs, leadIn = 0, nHook = 0) {
+  function build(name, segs, leadIn = 0, nHook = 0, paths = []) {
     let rec = roundHalfEven(leadIn * FPS);
     const E = edlHeader(name);
     const S = [];
@@ -131,7 +145,7 @@ export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.
       rec += n;
     });
     S.sort(cmpCue);
-    timelines[name] = { leadIn, len: rec / FPS, segments: parts, cues: S.map((q) => ({ s: q[0], e: q[1], t: q[2], ...q.meta })) };
+    timelines[name] = { leadIn, len: rec / FPS, segments: parts, pieces: pieces(segs, paths, leadIn), cues: S.map((q) => ({ s: q[0], e: q[1], t: q[2], ...q.meta })) };
     if (want.has('xml')) files.push({ rel: `${name}/${name}.xml`, data: timelineXml(name, merged, leadIn, xmlCtx, uuid) });
     if (want.has('edl')) files.push({ rel: `${name}/${name}.edl`, data: edlText(E) });
     if (want.has('srt')) files.push({ rel: `${name}/${name}.srt`, data: S.map(([x, y, t], k) => `${k + 1}\n${fmtSrt(x)} --> ${fmtSrt(y)}\n${t}\n\n`).join('') });
@@ -146,7 +160,7 @@ export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.
   const { body_min: DMIN, body_max: DMAX } = plan;
   for (const [bn, bs] of Object.entries(plan.bodies ?? {})) {
     const name = `${plan.show}_${bn}`;
-    const { T, rows, W, cues } = build(name, bs);
+    const { T, rows, W, cues } = build(name, bs, 0, 0, bs.map((_, i) => ['bodies', bn, i]));
     const warnings = [...W];
     if (DMIN && T < DMIN) warnings.push(`BODY ${hms(T)} < min ${hms(DMIN)}`);
     if (DMAX && T > DMAX) warnings.push(`BODY ${hms(T)} > max ${hms(DMAX)}`);
@@ -154,14 +168,16 @@ export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.
     summary.push({ name, kind: 'body', eps: eps(bs), timelineLen: T, bodyLen: T, cues, warnings });
     md.push(...bodySection(name, T, eps(bs), rows));
   }
-  for (const o of plan.outputs) {
+  plan.outputs.forEach((o, oi) => {
     const type = o.type ?? '';
     const hook = o.hook && typeof o.hook === 'object' ? o.hook : { desc: o.hook ?? '' };
     const body = o.body ? plan.bodies?.[o.body] : o.segments;
     if (!body?.length) throw new BuildError(`${o.name}: body ${o.body ?? '(segments)'} missing`);
     const hsegs = type === 'A' || type === 'B' ? (hook.segments ?? []) : [];
     const lead = type === 'C' ? Number(hook.ai_len ?? 0) : 0;
-    const { T, rows, W, cues } = build(o.name, [...hsegs, ...body], lead, hsegs.length);
+    const bodyPaths = o.body ? body.map((_, i) => ['bodies', o.body, i]) : body.map((_, i) => ['outputs', oi, 'segments', i]);
+    const paths = [...hsegs.map((_, i) => ['outputs', oi, 'hook', 'segments', i]), ...bodyPaths];
+    const { T, rows, W, cues } = build(o.name, [...hsegs, ...body], lead, hsegs.length, paths);
     const bodyT = seglen(body);
     const hookEps = eps(hsegs);
     const bodyEps = eps(body);
@@ -172,7 +188,7 @@ export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.
     summary.push({ name: o.name, kind: 'output', type, scenario: scen, timelineLen: T, bodyLen: bodyT, cues, warnings: W });
     report.push(reportRow(o, { type, scen, hook, hookEps, bodyEps, T, bodyT }));
     md.push(...outputSection(o, { type, scen, T, bodyT, hook, lead, used, rows }));
-  }
+  });
   if (want.has('xml')) files.push({ rel: `${plan.show}_All.xml`, data: batchXml(plan.show, [...groups.values()], xmlCtx, uuid && (() => uuid)) });
   files.push({ rel: `_Docs/${plan.show}_CutPlan.md`, data: md.join('\n') });
   if (report.length) files.push({ rel: `_Docs/${plan.show}_Report.csv`, data: reportCsv(report) });

@@ -1,5 +1,6 @@
 // Dữ liệu cho Studio (F08): plan + result.json + timeline đã dựng (đoạn, câu sub re-time) + số đo từng tập.
 // Dựng lại từ plan.json mỗi lần đọc (vài ms) để Studio luôn khớp đúng thứ builder sẽ ghi ra.
+import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { readJson } from '../../store.js';
@@ -7,11 +8,24 @@ import { HttpError } from '../../http-error.js';
 import { buildPlan } from '../builder/index.js';
 import { jobDir } from '../pipeline/job-state.js';
 import { readResult } from '../pipeline/plan-step.js';
+import { validatePlan } from '../plan-validate.js';
 
 export const planFile = (job) => path.join(jobDir(job), 'plan.json');
+// Bản Claude giữ nguyên khi Studio sửa lần đầu (F09), để "Về bản Claude"
+export const originalPlanFile = (job) => path.join(jobDir(job), 'plan.claude.json');
+// Phiên bản plan: web gửi kèm khi lưu, server từ chối nếu plan đã đổi ở chỗ khác (hai tab, Claude chạy lại)
+export const planRev = (plan) => crypto.createHash('sha1').update(JSON.stringify(plan)).digest('hex').slice(0, 12);
 
-// Phần của episodes/Ex.json Studio cần (cues đã nằm trong timeline, không gửi lại)
-const EP_KEYS = ['label', 'file', 'dur', 'fps', 'frames', 'scenes', 'edges', 'sheets', 'summary', 'beats'];
+// Phần của episodes/Ex.json Studio cần; cues gốc để kéo mép không cắt ngang câu (F09)
+const EP_KEYS = ['label', 'file', 'dur', 'fps', 'frames', 'scenes', 'edges', 'sheets', 'summary', 'beats', 'cues'];
+
+// Tập Studio cần số đo: tập trong plan + tập job đã xem (thêm đoạn, đổi hook)
+const jobLabels = (job) => [...new Set([...(job.episodesToView ?? []), ...(job.hookScan?.episodes ?? [])])];
+
+// Cảnh báo CLIPPED của builder (cắt ngang câu) thành mục validator để Studio hiện chung một chỗ; chỉ nhắc, không chặn
+const clippedErrors = (summary) => summary.flatMap((s) => s.warnings.filter((w) => w.startsWith('CLIPPED')).map((w) => ({
+  rule: 'cut-dialogue', path: s.name, params: { name: s.name }, message: `${s.name}: ${w}`, level: 'warning',
+})));
 
 async function readEpisode(job, label) {
   const { data } = await readJson(path.join(job.cacheDir, 'episodes', `${label}.json`)).catch(() => ({ data: null }));
@@ -45,6 +59,9 @@ export function createResults({ queue }) {
       timelines: [],
       episodes: {},
       buildError: result?.buildError ?? null,
+      rev: plan ? planRev(plan) : null,
+      errors: [],
+      edit: null,
     };
     if (!plan) return base;
 
@@ -62,7 +79,7 @@ export function createResults({ queue }) {
       ...outputs.map((o) => ({ name: o.name, kind: 'output', type: o.type, body: o.body })),
     ].map((t) => ({ ...t, ...built.timelines[t.name], summary: byName.get(t.name) ?? null }));
 
-    const labels = [...new Set(Object.values(plan.clips).map((c) => c.label).filter(Boolean))];
+    const labels = [...new Set([...Object.values(plan.clips).map((c) => c.label).filter(Boolean), ...jobLabels(job)])];
     const episodes = Object.fromEntries((await Promise.all(labels.map(async (l) => [l, await readEpisode(job, l)]))).filter(([, ep]) => ep));
 
     return {
@@ -74,6 +91,13 @@ export function createResults({ queue }) {
       },
       timelines,
       episodes,
+      errors: [...validatePlan(plan, { request: job.request }), ...clippedErrors(built.summary)],
+      // Phần plan Studio sửa được (F09): web sửa bản này rồi PUT lại cùng rev
+      edit: {
+        bodies: plan.bodies ?? {}, outputs: plan.outputs ?? [], sub: plan.sub ?? {},
+        request: { bodyRange: job.request?.bodyRange ?? null, hookRange: job.request?.hookRange ?? null, bodies: job.request?.bodies ?? [], mode: job.request?.mode ?? 'full' },
+        hasOriginal: await fs.access(originalPlanFile(job)).then(() => true, () => false),
+      },
     };
   }
 

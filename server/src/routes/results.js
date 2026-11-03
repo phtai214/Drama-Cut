@@ -2,16 +2,20 @@ import { Router } from 'express';
 import { HttpError } from '../http-error.js';
 
 // Studio (F08): đọc kết quả job, sóng âm/ảnh frame theo clip trong plan, render preview từng timeline
-export function resultRoutes({ results, previews, peaks, frames }) {
+// F09: lưu plan đã chỉnh, về bản Claude
+export function resultRoutes({ results, planEdit, previews, peaks, frames }) {
   const r = Router();
 
-  r.get('/:jobId', async (req, res) => {
-    const model = await results.load(req.params.jobId);
-    // Trạng thái preview mỗi timeline để web biết bản nào đã có sẵn
-    const status = await Promise.all(model.timelines.map((t) => (t.segments ? previews.status(req.params.jobId, t.name).catch(() => ({ status: 'none' })) : { status: 'none' })));
+  // Trạng thái preview mỗi timeline để web biết bản nào đã có sẵn
+  async function withPreview(jobId, model) {
+    const status = await Promise.all(model.timelines.map((t) => (t.segments ? previews.status(jobId, t.name).catch(() => ({ status: 'none' })) : { status: 'none' })));
     model.timelines.forEach((t, i) => { t.preview = status[i]; });
-    res.json(model);
-  });
+    return model;
+  }
+
+  r.get('/:jobId', async (req, res) => res.json(await withPreview(req.params.jobId, await results.load(req.params.jobId))));
+  r.put('/:jobId/plan', async (req, res) => res.json(await withPreview(req.params.jobId, await planEdit.save(req.params.jobId, req.body))));
+  r.post('/:jobId/plan/restore', async (req, res) => res.json(await withPreview(req.params.jobId, await planEdit.restore(req.params.jobId))));
 
   r.get('/:jobId/peaks/:clip', async (req, res) => {
     const { job, plan, file } = await results.clipPath(req.params.jobId, req.params.clip);
