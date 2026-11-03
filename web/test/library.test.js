@@ -60,6 +60,14 @@ describe('attentionItems (Gold Digger thật)', () => {
     expect(items[0].vars).toMatchObject({ from: 'E1', to: 'E5', fps: '23.976', seq: '24' });
     expect(attentionCounts(items)).toEqual({ fps: 1, 'name-mismatch': 2, branch: 1 });
   });
+
+  it('clip realtime (50 fps) có dòng riêng: không Interpret', () => {
+    const series = structuredClone(GD);
+    const e9 = series.episodes.find((e) => e.label === 'E9');
+    Object.assign(e9, { fps: [50, 1], realtime: true, warn: ['fps-realtime'] });
+    const fps = attentionItems(series).filter((i) => i.kind === 'fps');
+    expect(fps.map((i) => [i.key, i.vars.from])).toEqual([['series.attn.fpsRange', 'E1'], ['series.attn.fpsRealtimeOne', 'E9']]);
+  });
 });
 
 describe('format', () => {

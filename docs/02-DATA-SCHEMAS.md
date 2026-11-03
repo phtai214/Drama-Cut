@@ -10,15 +10,16 @@ Mọi thời gian trong JSON là **giây nguồn** (float, 2–3 số lẻ) tr�
   "videoDir": "/Users/…/Video(영상)", "srtDir": "/Users/…/SRT",
   "seqFps": [24, 1],
   "editor": "trace",
-  "nextV": 7, "nextBatch": 3, "nextExportId": 90041,
+  "nextV": 7, "nextBatch": 3, "nextHooks": 1, "nextExportId": 90041,   // POST /api/jobs giữ chỗ
   "episodes": [
     { "label": "E1", "n": 1, "file": "1.mp4", "srt": "1.srt", "dur": 87.40,
       "fps": [24000, 1001], "w": 1080, "h": 1920,
       "branch": false,                       // true = nhánh bad ending, loại khỏi body (user đánh dấu)
+      "realtime": false,                     // fps > 1.5 × seqFps (50/60 trong 24): builder giữ thời gian thật, không Interpret
       "thumb": "thumbs/1.jpg",               // 144x256, frame ở 40% tập (F04, tạm tới F06)
       "size": 172407180, "mtimeMs": 1783876116000,   // file không đổi thì quét lại không đo lại
       "labelManual": false, "srtManual": false,       // user sửa tay: quét lại giữ nguyên
-      "warn": [],                            // unlabeled | dup-number | probe-failed | no-srt | name-mismatch | srt-too-long | fps-differs
+      "warn": [],                            // unlabeled | dup-number | probe-failed | no-srt | name-mismatch | srt-too-long | fps-differs | fps-realtime
       "status": { "probe": true, "scenes": false, "edges": false, "sheets": false, "transcript": "srt", "understood": false } }
   ],
   "srtFiles": [ { "file": "2_2.srt", "label": "E2.2", "lastEnd": 86.377 } ],   // mọi SRT trong srtDir + câu thoại cuối
@@ -54,26 +55,36 @@ Mọi thời gian trong JSON là **giây nguồn** (float, 2–3 số lẻ) tr�
 ## job.json (`.dramacut/jobs/<jobId>/job.json`), do wizard tạo
 ```json
 {
-  "jobId": "2026-11-03_GD_b03", "createdAt": "2026-11-03T09:12:00+07:00",
+  "version": 1,
+  "jobId": "2026-11-03_GD_b04", "createdAt": "2026-11-03T02:12:00.000Z",
+  "seriesId": "mgd",
   "seriesDir": "/Users/…/Video(영상)", "cacheDir": "/Users/…/Video(영상)/.dramacut",
-  "outDir": "/Users/…/Downloads/claude_output/GD_Batch03",
-  "show": "GD", "batch": "Batch03", "nextV": 7, "seqFps": [24, 1],
+  "outDir": "/Users/…/Downloads/claude_output/GD_Batch04",   // chỉ xuất hook: …/GD_Hooks01
+  "show": "GD", "batch": "Batch04", "nextV": 7, "seqFps": [24, 1],
   "request": {
+    "mode": "full",                         // full | hooks (chỉ xuất hook: không body, không loại C)
     "count": 4, "ratio": { "A": 2, "B": 1, "C": 1 },
-    "bodies": [                             // mặc định theo số video (server/src/services/body-plan.js), sửa được
+    "bodies": [                             // mặc định theo số video (server/src/services/body-plan.js), sửa được; mode hooks: []
       { "name": "B1", "min": 180, "max": 210, "outputs": 2 },
       { "name": "B2", "min": 375, "max": 405, "outputs": 2 }
     ],                                      // ≤4 video: chỉ B1 225–255 (~4:00)
-    "bodyRange": ["E1", "E10"], "hookRange": ["E12", "E15"],
-    "aiHookLen": 10, "timer": true,
+    "bodyRange": ["E1", "E10"], "hookRange": ["E12", "E15"],   // hookRange null khi không có loại B
+    "aiHookLen": 10, "timer": true,         // mode hooks: aiHookLen 0
     "sub": { "maxChars": 32, "singleLine": false },
     "intensityMax": "hot",                  // romance | hot | very hot
+    "formats": ["xml", "srt"],              // mặc định settings.exportFormats, đổi theo job
     "notes": "ghi chú tự do của user"
   },
-  "episodesToRead": ["E1", "…", "E30"],     // đọc SRT (chữ)
-  "episodesToView": ["E1", "…", "E10", "E12", "…", "E15"]   // xem contact sheet
+  "episodesToRead": ["E1", "…", "E30"],     // đọc SRT (chữ): mọi tập dùng được (bỏ nhánh phụ)
+  "episodesToView": ["E1", "…", "E10", "E12", "…", "E15"],   // contact sheet: body ∪ hook (mode hooks: = hookScan.episodes)
+  "hookScan": {                             // luật hook A/B 03/11/2026: Claude quét sheet trước khi chọn hook
+    "episodes": ["E1", "…", "E10", "E12", "…", "E15"],       // A>0: khoảng body; B>0: khoảng trả phí
+    "sheet": { "fps": 0.5, "w": 108, "h": 192, "tile": [10, 8] }
+  }
 }
 ```
+- Schema: `server/src/schemas/job.schema.json`. Số Batch/Hooks = max(`series.nextBatch`/`nextHooks`, folder `<SHOW>_BatchNN` lớn nhất đã có trong thư mục xuất + 1), giữ chỗ ngay khi tạo job (job hủy để lại số trống). `nextV` giữ chỗ `count` số V (mode hooks không giữ).
+- `outRoot` (tùy chọn, trong body POST): thư mục xuất riêng cho batch này, mặc định `settings.outputRoot`.
 
 ## plan.json, do Claude (skill JOB mode) ghi, builder đọc
 Trùng schema của `engine-reference/build_cuts.py`, thêm vài trường mô tả:

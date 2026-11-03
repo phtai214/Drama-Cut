@@ -1,0 +1,57 @@
+// Ô số có nút − / + (số video, ký tự mỗi dòng)
+.stepper-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-h);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  inline-size: max-content;
+
+  &:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+}
+
+.stepper__btn {
+  display: grid;
+  place-items: center;
+  inline-size: var(--control-h);
+  block-size: 100%;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: var(--text);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.stepper__input {
+  inline-size: 4ch;
+  border: 0;
+  background: none;
+  font-size: var(--fs-14);
+  text-align: center;
+  color: var(--text);
+  outline: none;
+}
+
+.stepper__suffix {
+  padding-right: var(--sp-2);
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}

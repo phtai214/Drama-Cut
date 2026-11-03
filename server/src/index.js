@@ -14,6 +14,8 @@ import { settingsRoutes } from './routes/settings.js';
 import { systemRoutes } from './routes/system.js';
 import { mediaRoutes } from './routes/media.js';
 import { seriesRoutes } from './routes/series.js';
+import { jobRoutes } from './routes/jobs.js';
+import { createJobService } from './services/jobs/index.js';
 
 export { PORT };
 
@@ -48,6 +50,7 @@ export function createApp({
   app.use('/api/settings', settingsRoutes({ settings, hub }));
   app.use('/api/system', systemRoutes({ settings, envCheck, pickFolder, reveal }));
   app.use('/api/series', seriesRoutes({ series, suggestFolders, settings, reveal }));
+  app.use('/api/jobs', jobRoutes({ jobs: createJobService({ settings, series }) }));
   app.use('/api/media', mediaRoutes({ settings }));
   app.get('/api/events', hub.handler);
   app.use('/api', (_req, _res, next) => next(new HttpError(404, 'NOT_FOUND', 'Unknown API route')));

@@ -180,6 +180,8 @@ export function createSeriesService({ settings, hub, probe, runFfmpeg, store = c
   return {
     list: async () => (await store.list(await known())).map(summarize),
     get: find,
+    // Đọc → sửa → ghi series.json trong hàng đợi của folder (job giữ số Batch/V)
+    update: async (id, fn) => store.update((await find(id)).videoDir, fn),
     scan,
     updateMapping,
     updateMeta,

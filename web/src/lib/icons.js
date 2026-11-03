@@ -7,6 +7,7 @@ import {
   ChartColumn,
   Check,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   CircleAlert,
   CircleCheck,
@@ -23,6 +24,7 @@ import {
   Library,
   ListOrdered,
   LoaderCircle,
+  Minus,
   Monitor,
   Moon,
   PanelLeft,
@@ -42,9 +44,9 @@ import {
 } from 'lucide';
 
 const ICONS = {
-  ArrowDown, ArrowUp, ArrowUpDown, ChartColumn, Check, ChevronDown, ChevronRight, CircleAlert, CircleCheck,
+  ArrowDown, ArrowUp, ArrowUpDown, ChartColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck,
   Clapperboard, Copy, Ellipsis, ExternalLink, FileText, FolderOpen, FolderSearch, GitBranch, ImageOff, Info, Library,
-  ListOrdered, LoaderCircle, Monitor, Moon, PanelLeft, PanelRight, Pencil, Plus, RefreshCw, Search, Settings,
+  ListOrdered, LoaderCircle, Minus, Monitor, Moon, PanelLeft, PanelRight, Pencil, Plus, RefreshCw, Search, Settings,
   SlidersHorizontal, Sparkles, SquarePlus, Sun, Trash2, TriangleAlert, X,
 };
 

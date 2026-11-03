@@ -10,11 +10,12 @@ import { parseSrt, wrapCue } from './srt.js';
 import { fixed, fmtSrt, hms, pyFloat, roundHalfEven, tc, toFrames } from './timecode.js';
 import { batchXml, timelineXml } from './xml.js';
 import { hasNonAscii } from '../path-ascii.js';
+import { FORMATS } from './formats.js';
 
 export class BuildError extends Error {}
 
 const DEFAULT_SUB = { max_chars: 32, single_line: false };
-export const FORMATS = ['xml', 'edl', 'srt'];
+export { FORMATS };
 
 // Như bản Python: luôn XML + SRT, EDL khi plan.edl
 export const planFormats = (plan) => (plan.edl ? FORMATS : ['xml', 'srt']);
@@ -42,9 +43,17 @@ export function clipFps(plan, c) {
   return v[0] / v[1];
 }
 
+// Clip lệch fps lớn (50/60 trong sequence 24): record theo thời gian thật, user không Interpret
+const isRealtime = (plan, c) => Boolean(plan.clips[c]?.realtime);
+
 // Độ dài (giây) của chuỗi đoạn, tính theo frame như EDL; plan-validate dùng chung để so body min/max
-export const segmentsLength = (plan, segs) =>
-  segs.reduce((sum, [c, a, b]) => sum + toFrames(b, clipFps(plan, c)) - toFrames(a, clipFps(plan, c)), 0) / (plan.fps[0] / plan.fps[1]);
+export function segmentsLength(plan, segs) {
+  const FPS = plan.fps[0] / plan.fps[1];
+  return segs.reduce((sum, [c, a, b]) => {
+    const cf = clipFps(plan, c);
+    return sum + (toFrames(b, cf) - toFrames(a, cf)) * (isRealtime(plan, c) ? FPS / cf : 1);
+  }, 0) / FPS;
+}
 
 // formats: định dạng timeline cần ghi (Cài đặt / job); CutPlan.md và Report.csv luôn có
 export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.readFileSync(p, 'utf8'), formats = planFormats(plan), uuid } = {}) {
@@ -92,7 +101,10 @@ export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.
       const cf = cfps(c);
       const fa = toFrames(a, cf);
       const fb = toFrames(b, cf);
-      const n = fb - fa;
+      const rt = isRealtime(plan, c);
+      const n = rt ? roundHalfEven(((fb - fa) * FPS) / cf) : fb - fa;
+      // giây nguồn → giây timeline: realtime giữ nguyên, Interpret thì co giãn theo cf/FPS
+      const k = rt ? 1 : cf / FPS;
       E.push(...edlEvent(i, c, { fa, fb, rec, n }, NB));
       const sa = fa / cf;
       const sb = fb / cf;
@@ -107,7 +119,7 @@ export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.
           continue;
         }
         if (x2 > x + 0.05 || y2 < y - 0.05) W.push(`CLIPPED '${head}' ${c}@${pyFloat(x)}`);
-        S.push(...wrapCue(ra + ((x2 - sa) * cf) / FPS, ra + ((y2 - sa) * cf) / FPS, t, SUB));
+        S.push(...wrapCue(ra + (x2 - sa) * k, ra + (y2 - sa) * k, t, SUB));
       }
       rows.push(`| ${i} | ${c} | ${lab(c)} | ${tc(fa, NB)} | ${tc(fb, NB)} | ${tc(rec, NB)} | ${tc(rec + n, NB)} | ${fixed(n / FPS, 2)} |`);
       rec += n;

@@ -14,15 +14,17 @@ const REQUEST = {
 };
 const valid = () => load('abc_b1_b2_single.json');
 const rules = (plan, request = REQUEST) => validatePlan(plan, { request }).map((e) => e.rule);
+// Hook trong plan mẫu ngắn hơn 8s (dữ liệu thử builder), nên các ca cũ chỉ so lỗi chặn
+const blocking = (plan, opts) => validatePlan(plan, opts).filter((e) => e.level !== 'warning');
 
 describe('validatePlan', () => {
   it('accepts the real B1/B2 plan and every fixture plan', () => {
-    expect(validatePlan(valid(), { request: REQUEST })).toEqual([]);
-    for (const f of fs.readdirSync(PLANS).filter((n) => n !== 'abc_two_bodies.json')) expect(validatePlan(load(f)), f).toEqual([]);
+    expect(blocking(valid(), { request: REQUEST })).toEqual([]);
+    for (const f of fs.readdirSync(PLANS).filter((n) => n !== 'abc_two_bodies.json')) expect(blocking(load(f)), f).toEqual([]);
   });
 
   it('abc_two_bodies: body 6:56.25 over max 6:00 (build_cuts.py warns the same)', () => {
-    const errors = validatePlan(load('abc_two_bodies.json'));
+    const errors = blocking(load('abc_two_bodies.json'));
     expect(errors.map((e) => e.message)).toEqual(['Body B1 dài 6:56.25, phải trong 3:30.00–6:00.00']);
   });
 
@@ -61,6 +63,7 @@ describe('validatePlan', () => {
     ['name-dup', (p) => (p.outputs[1].name = 'GD_B1')],
     ['ratio', (p) => (p.outputs[1].type = 'B')],
     ['count', (p) => p.outputs.pop()],
+    ['hook-one-episode', (p) => (p.outputs[0].hook.segments = [['7.mp4', 62.96, 69.6], ['8.mp4', 10, 20]])],
   ];
   for (const [rule, mutate] of cases) {
     it(`flags ${rule}: ${mutate.toString().slice(7, 70)}`, () => {
@@ -72,7 +75,7 @@ describe('validatePlan', () => {
 
   it('each body has its own length range', () => {
     const request = { ...REQUEST, bodies: [{ name: 'B1', min: 180, max: 210, outputs: 2 }, { name: 'B2', min: 375, max: 405, outputs: 2 }] };
-    expect(validatePlan(valid(), { request }).map((e) => e.message)).toEqual([
+    expect(blocking(valid(), { request }).map((e) => e.message)).toEqual([
       'Body B1 dài 5:24.04, phải trong 3:00.00–3:30.00',
       'Body B2 dài 5:29.04, phải trong 6:15.00–6:45.00',
     ]);
@@ -82,7 +85,7 @@ describe('validatePlan', () => {
     const plan = valid();
     delete plan.bodies.B2;
     plan.outputs = plan.outputs.filter((o) => o.body === 'B1');
-    expect(validatePlan(plan)).toEqual([]);
+    expect(blocking(plan)).toEqual([]);
   });
 
   it('formats errors as a bullet list for Claude', () => {
@@ -91,4 +94,53 @@ describe('validatePlan', () => {
     const text = formatErrors(validatePlan(plan, { request: REQUEST }));
     expect(text).toMatch(/^- \[seg-over-dur\] bodies\.B1\[3\]: OUT 71 vượt thời lượng E5 \(70\.35s\)$/m);
   });
+});
+
+describe('hook rules (Trace chốt 03/11/2026)', () => {
+  it('warns, not blocks, when a hook is outside 8–40s', () => {
+    const plan = valid();
+    plan.outputs[0].hook.segments = [['7.mp4', 40, 85]];
+    const hit = validatePlan(plan, { request: REQUEST }).find((e) => e.rule === 'hook-length');
+    expect(hit).toMatchObject({ level: 'warning', path: 'outputs[0].hook.segments' });
+    expect(formatErrors([hit])).toMatch(/^- \[hook-length\] \(nhắc\) /);
+    plan.outputs[0].hook.segments = [['7.mp4', 50, 70]];
+    expect(validatePlan(plan, { request: REQUEST }).map((e) => e.path)).not.toContain('outputs[0].hook.segments');
+  });
+
+  // Plan chỉ xuất hook: không body, mỗi output là một hook trong segments, xuất dư chỉ tiêu được
+  const HOOKS_REQUEST = { mode: 'hooks', ratio: { A: 1, B: 1, C: 0 }, bodyRange: ['E5', 'E9'], hookRange: ['E10', 'E12'] };
+  const hooksPlan = () => {
+    const p = valid();
+    p.bodies = {};
+    delete p.body_min;
+    delete p.body_max;
+    p.outputs = [
+      { name: 'GD_HookA1_E7_Nga_xuong_ho', type: 'A', segments: [['7.mp4', 55, 75]], hook: { desc: 'bị gạt ngã xuống hồ' } },
+      { name: 'GD_HookA2_E8_Binh_hoa', type: 'A', segments: [['8.mp4', 30, 50]], hook: { desc: 'bình hoa rơi' } },
+      { name: 'GD_HookB1_E10_Ca_si_ngat', type: 'B', segments: [['10.mp4', 80, 98]], hook: { desc: 'ca sĩ ngất' } },
+    ];
+    return p;
+  };
+
+  it('accepts a hooks-only plan with more hooks than the quota', () => {
+    expect(validatePlan(hooksPlan(), { request: HOOKS_REQUEST })).toEqual([]);
+  });
+
+  const hookCases = [
+    ['hook-one-episode', (p) => p.outputs[0].segments.push(['8.mp4', 0, 5])],
+    ['hook-name', (p) => (p.outputs[0].name = 'GD_V1_E7-7')],
+    ['hook-name', (p) => (p.outputs[0].name = 'GD_HookA1_E8_Nga_xuong_ho')],
+    ['hook-name', (p) => (p.outputs[2].name = 'GD_HookA3_E10_Ca_si_ngat')],
+    ['hook-b-range', (p) => (p.outputs[2].segments = [['7.mp4', 55, 75]])],
+    ['hook-a-range', (p) => (p.outputs[0].segments = [['10.mp4', 80, 98]])],
+    ['hooks-type', (p) => { p.outputs[0].type = 'C'; p.outputs[0].hook = { ai_len: 10 }; }],
+    ['ratio', (p) => p.outputs.pop()],
+  ];
+  for (const [rule, mutate] of hookCases) {
+    it(`hooks-only flags ${rule}: ${mutate.toString().slice(7, 70)}`, () => {
+      const plan = hooksPlan();
+      mutate(plan);
+      expect(rules(plan, HOOKS_REQUEST)).toContain(rule);
+    });
+  }
 });

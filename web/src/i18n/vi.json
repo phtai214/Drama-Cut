@@ -102,7 +102,12 @@
     "seconds": "{n} giây",
     "notifications": "Thông báo",
     "copied": "Đã sao chép",
-    "copy": "Sao chép"
+    "copy": "Sao chép",
+    "rangeFrom": "đầu khoảng",
+    "rangeTo": "cuối khoảng",
+    "donutUnit": "video",
+    "donutAB": "Ranh giới A | B",
+    "donutBC": "Ranh giới B | C"
   },
   "status": {
     "done": "Xong",
@@ -307,7 +312,8 @@
       "no-srt": "Thiếu SRT",
       "name-mismatch": "Tên SRT lệch",
       "srt-too-long": "SRT dài hơn video",
-      "fps-differs": "fps khác"
+      "fps-differs": "fps khác",
+      "fps-realtime": "fps lớn, giữ thời gian thật"
     },
     "warnTip": {
       "unlabeled": "Gõ số tập, vd. E12",
@@ -316,7 +322,8 @@
       "no-srt": "Chưa ghép SRT: chọn file, hoặc để Whisper tạo ở bước phân tích",
       "name-mismatch": "Tên SRT không khớp tên video: kiểm tra lại",
       "srt-too-long": "Câu thoại cuối nằm sau khi video kết thúc",
-      "fps-differs": "Khác fps số đông: nhớ Interpret Footage trong Premiere"
+      "fps-differs": "Khác fps số đông: nhớ Interpret Footage trong Premiere",
+      "fps-realtime": "fps cao gấp đôi số đông: tool dựng theo thời gian thật, KHÔNG Interpret"
     },
     "warnDetail": {
       "unlabeled": "{file}: tên không đọc ra số tập. Gõ nhãn (vd. E12) ở cột Tập.",
@@ -325,7 +332,8 @@
       "no-srt": "{label}: chưa có SRT. Chọn file, hoặc để Whisper tạo khi phân tích.",
       "name-mismatch": "{label} ({file}) dùng {srt}: tên lệch, tool ghép theo độ dài thoại. Kiểm tra lại.",
       "srt-too-long": "{srt}: câu thoại cuối ở {srtEnd}, video chỉ dài {dur}.",
-      "fps-differs": "{label}: {fps} fps, số đông là {seq} fps. Nhớ Interpret Footage trong Premiere."
+      "fps-differs": "{label}: {fps} fps, số đông là {seq} fps. Nhớ Interpret Footage trong Premiere.",
+      "fps-realtime": "{label}: {fps} fps, số đông là {seq} fps. Tool dựng theo thời gian thật, đừng Interpret Footage clip này."
     },
     "attn": {
       "fpsOne": "{from}: {fps} fps, khác {seq} fps",
@@ -337,7 +345,9 @@
       "name-mismatch": "{label}: {file} → {srt}, tên SRT lệch",
       "srt-too-long": "{label}: {srt} dài hơn video",
       "branch": "{label}: {file}, nhánh phụ, loại",
-      "orphan": "SRT thừa: {files}"
+      "orphan": "SRT thừa: {files}",
+      "fpsRealtimeOne": "{from}: {fps} fps, dựng theo thời gian thật (không Interpret)",
+      "fpsRealtimeRange": "{from}–{to}: {fps} fps, dựng theo thời gian thật (không Interpret)"
     },
     "error": {
       "OFFLINE": "Không kết nối được server. Chạy npm run dev rồi thử lại.",
@@ -453,7 +463,6 @@
       "orphan": "{n} SRT thừa"
     },
     "next": "Tiếp: chọn tập",
-    "nextSoon": "Bước 2 có ở bản cập nhật tới",
     "summary": "{n} tập dùng được · {branches} nhánh phụ · tổng {total}",
     "backToLibrary": "Về Thư viện",
     "notFoundTitle": "Không tìm thấy phim",
@@ -468,6 +477,124 @@
       "intro": "Chọn phim để tạo output. Phim mở gần đây nhất ở trên cùng.",
       "emptyTitle": "Chưa có phim nào",
       "emptyBody": "Thêm phim ở Thư viện, rồi quay lại đây để tạo output."
+    },
+    "nextRequest": "Tiếp: yêu cầu",
+    "nextReview": "Tiếp: xem lại",
+    "back": "Quay lại",
+    "create": "Phân tích & tạo output",
+    "created": "Đã tạo job {id}. Phân tích chạy ở Hàng đợi.",
+    "ep": {
+      "intro": "Kéo trên dải để chọn khoảng tập. Body chỉ lấy tập miễn phí; hook loại B chỉ lấy trong khoảng trả phí.",
+      "keys": "Tay nắm: ← → một tập, Shift ×5, Home/End. Delete bỏ khoảng hook.",
+      "body": "Body",
+      "hook": "Hook trả phí",
+      "none": "Chưa chọn",
+      "clear": "Bỏ chọn",
+      "overlap": "Khoảng hook trả phí chồng lên khoảng body: hook B có thể spoil body.",
+      "hookNeeded": "Có {n} video loại B: kéo trên làn Hook trả phí để chọn khoảng tập."
+    },
+    "err": {
+      "bodyRangeRequired": "Chọn khoảng tập body.",
+      "rangeUnknown": "Khoảng tập có tập không còn trong phim (hoặc là nhánh phụ). Chọn lại.",
+      "rangeOrder": "Tập đầu phải đứng trước tập cuối.",
+      "hookRangeRequired": "Có video loại B: cần khoảng tập hook trả phí.",
+      "count": "Số video từ 1 đến 50.",
+      "ratioSum": "Tổng A + B + C phải bằng số video.",
+      "hooksNoC": "Chỉ xuất hook không có loại C (hook AI).",
+      "bodiesRequired": "Cần ít nhất một body.",
+      "bodyMinMax": "Độ dài body: min phải nhỏ hơn max, trong 0:30–20:00.",
+      "bodyOutputs": "Mỗi body cần ít nhất 1 video.",
+      "bodyOutputsSum": "Tổng số video của các body phải bằng số video.",
+      "aiHookLen": "Hook AI dài 1–30 giây.",
+      "sub": "Sub: 16–60 ký tự mỗi dòng.",
+      "intensity": "Chọn mức gợi cảm tối đa.",
+      "formats": "Cần ít nhất một timeline: XML hoặc EDL.",
+      "notes": "Ghi chú tối đa 2000 ký tự.",
+      "mode": "Chọn chế độ xuất.",
+      "outRoot": "Thư mục xuất phải là đường dẫn đầy đủ."
+    },
+    "req": {
+      "mode": "Chế độ",
+      "modeFull": "Đầy đủ",
+      "modeHooks": "Chỉ xuất hook",
+      "modeFullHint": "Hook + body chung, mỗi video một timeline.",
+      "modeHooksHint": "Không dựng body. Mỗi hook A/B một thư mục <SHOW>_Hooks<NN>, Claude xuất dư để chọn.",
+      "videos": "Số video và tỉ lệ",
+      "count": "Số video",
+      "hookCount": "Số hook",
+      "ratio": "Tỉ lệ A:B:C",
+      "ratioHint": "Mặc định 4:3:3, ưu tiên A. Kéo hai mốc trên vòng để chia lại.",
+      "ratioHooksHint": "Kéo mốc trên vòng để chia hook A và B.",
+      "typeA": "Pay Off trong tập miễn phí",
+      "typeB": "Cao trào tập trả phí",
+      "typeC": "Hook AI (chừa trống đầu timeline)",
+      "bodies": "Body",
+      "bodiesHint": "Độ dài là của body, nhập riêng từng body. A/B/C chia đều giữa các body.",
+      "col": {
+        "body": "Body",
+        "outputs": "Số video",
+        "types": "Loại",
+        "length": "Độ dài body (min–max)"
+      },
+      "bodyOutputs": "Số video",
+      "bodyMin": "Body ngắn nhất",
+      "bodyMax": "Body dài nhất",
+      "bodyLen": "Độ dài body",
+      "hooks": "Hook",
+      "aiHookLen": "Độ dài hook AI",
+      "seconds": "{n} giây",
+      "timer": "Time",
+      "timerHint": "Overlay đồng hồ \"Free for a limited time\" sau hook.",
+      "intensity": "Mức gợi cảm tối đa (hook C)",
+      "intensity_romance": "Romance",
+      "intensity_hot": "Hot",
+      "intensity_very_hot": "Very hot",
+      "sub": "Sub",
+      "subHint": "Không chữ mồ côi; câu dài tự tách cue.",
+      "maxChars": "Ký tự mỗi dòng",
+      "lines": "Số dòng",
+      "linesTwo": "2 dòng",
+      "linesOne": "1 dòng",
+      "preview": "Xem trước (câu thật Gold Digger E3)",
+      "output": "Xuất",
+      "formats": "Định dạng",
+      "formatsHint": "Mặc định lấy từ Cài đặt › Xuất, đổi ở đây chỉ cho batch này.",
+      "notes": "Ghi chú cho Claude",
+      "notesHint": "Ví dụ: cảnh nên tránh, nhân vật cần nổi bật, feedback của lead.",
+      "notesPlaceholder": "Tránh cảnh biển E3; ưu tiên Victoria…"
+    },
+    "review": {
+      "request": "Yêu cầu",
+      "estimate": "Ước tính",
+      "warnings": "Cảnh báo",
+      "noWarnings": "Không có gì cần lưu ý.",
+      "on": "Có",
+      "off": "Không",
+      "subOne": "{n} ký tự · 1 dòng",
+      "subTwo": "{n} ký tự · 2 dòng",
+      "read": "Đọc SRT",
+      "view": "Xem ảnh",
+      "eps": "{n} tập",
+      "time": "Thời gian",
+      "minutes": "~{n} phút",
+      "timeParts": "đo {analyze} · Whisper {whisper} · Claude {claude} phút",
+      "quota": "Quota Claude",
+      "quota_low": "Thấp",
+      "quota_mid": "Vừa",
+      "quota_high": "Cao",
+      "outTo": "Xuất vào",
+      "change": "Đổi",
+      "useDefault": "Dùng mặc định",
+      "pickOut": "Chọn thư mục xuất cho batch này",
+      "videos": "{n} video"
+    },
+    "warn": {
+      "bodyShort": "Body {body}: khoảng tập chỉ còn ~{usable}s sau khi cắt đầu/đuôi (~3s mỗi tập), có thể dưới min {min}s.",
+      "interpret": "{eps} lệch fps nhẹ: nhớ Interpret Footage về fps sequence trong Premiere.",
+      "realtime": "{eps} fps cao (50/60): dựng theo thời gian thật, KHÔNG Interpret.",
+      "whisper": "{eps} thiếu SRT: sẽ chạy Whisper (lâu hơn).",
+      "overlap": "Khoảng hook trả phí chồng khoảng body.",
+      "nonAscii": "Đường dẫn xuất có ký tự ngoài ASCII (emoji/chữ Hàn): Premiere có thể lỗi khi import XML."
     }
   },
   "addSeries": {
