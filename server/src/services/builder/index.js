@@ -10,11 +10,12 @@ import { parseSrt, wrapCue } from './srt.js';
 import { fixed, fmtSrt, hms, pyFloat, roundHalfEven, tc, toFrames } from './timecode.js';
 import { batchXml, timelineXml } from './xml.js';
 import { hasNonAscii } from '../path-ascii.js';
+import { FORMATS } from './formats.js';
 
 export class BuildError extends Error {}
 
 const DEFAULT_SUB = { max_chars: 32, single_line: false };
-export const FORMATS = ['xml', 'edl', 'srt'];
+export { FORMATS };
 
 // Như bản Python: luôn XML + SRT, EDL khi plan.edl
 export const planFormats = (plan) => (plan.edl ? FORMATS : ['xml', 'srt']);

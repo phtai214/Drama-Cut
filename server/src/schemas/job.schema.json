@@ -1,0 +1,88 @@
+{
+  "$id": "job.schema.json",
+  "title": "job.json (.dramacut/jobs/<jobId>/job.json), docs/02, do Wizard tạo",
+  "type": "object",
+  "required": ["version", "jobId", "createdAt", "seriesId", "seriesDir", "cacheDir", "outDir", "show", "batch", "nextV", "seqFps", "request", "episodesToRead", "episodesToView", "hookScan"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "jobId": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}_[A-Z0-9]{1,8}_[bh]\\d{2,}$" },
+    "createdAt": { "type": "string" },
+    "seriesId": { "type": "string" },
+    "seriesDir": { "type": "string", "pattern": "^/" },
+    "cacheDir": { "type": "string", "pattern": "^/" },
+    "outDir": { "type": "string", "pattern": "^/" },
+    "show": { "type": "string", "pattern": "^[A-Z0-9]{1,8}$" },
+    "batch": { "type": "string", "pattern": "^(Batch|Hooks)\\d{2,}$" },
+    "nextV": { "type": "integer", "minimum": 1 },
+    "seqFps": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 2, "maxItems": 2 },
+    "request": {
+      "type": "object",
+      "required": ["mode", "count", "ratio", "bodies", "bodyRange", "hookRange", "aiHookLen", "timer", "sub", "intensityMax", "formats", "notes"],
+      "additionalProperties": false,
+      "properties": {
+        "mode": { "enum": ["full", "hooks"] },
+        "count": { "type": "integer", "minimum": 1, "maximum": 50 },
+        "ratio": {
+          "type": "object",
+          "required": ["A", "B", "C"],
+          "additionalProperties": false,
+          "properties": { "A": { "$ref": "#/$defs/n" }, "B": { "$ref": "#/$defs/n" }, "C": { "$ref": "#/$defs/n" } }
+        },
+        "bodies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "min", "max", "outputs"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string", "pattern": "^B\\d$" },
+              "min": { "type": "integer", "minimum": 1 },
+              "max": { "type": "integer", "minimum": 1 },
+              "outputs": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "bodyRange": { "$ref": "#/$defs/range" },
+        "hookRange": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/range" }] },
+        "aiHookLen": { "type": "number", "minimum": 0 },
+        "timer": { "type": "boolean" },
+        "sub": {
+          "type": "object",
+          "required": ["maxChars", "singleLine"],
+          "additionalProperties": false,
+          "properties": { "maxChars": { "type": "integer", "minimum": 1 }, "singleLine": { "type": "boolean" } }
+        },
+        "intensityMax": { "enum": ["romance", "hot", "very hot"] },
+        "formats": { "type": "array", "minItems": 1, "items": { "enum": ["xml", "edl", "srt"] } },
+        "notes": { "type": "string" }
+      }
+    },
+    "episodesToRead": { "$ref": "#/$defs/labels" },
+    "episodesToView": { "$ref": "#/$defs/labels" },
+    "hookScan": {
+      "type": "object",
+      "required": ["episodes", "sheet"],
+      "additionalProperties": false,
+      "properties": {
+        "episodes": { "$ref": "#/$defs/labels" },
+        "sheet": {
+          "type": "object",
+          "required": ["fps", "w", "h", "tile"],
+          "properties": {
+            "fps": { "type": "number" },
+            "w": { "type": "integer" },
+            "h": { "type": "integer" },
+            "tile": { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "n": { "type": "integer", "minimum": 0 },
+    "label": { "type": "string", "pattern": "^E\\d{1,4}(\\.\\d{1,2})?$" },
+    "labels": { "type": "array", "items": { "$ref": "#/$defs/label" } },
+    "range": { "type": "array", "items": { "$ref": "#/$defs/label" }, "minItems": 2, "maxItems": 2 }
+  }
+}

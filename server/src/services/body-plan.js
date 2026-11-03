@@ -36,3 +36,15 @@ export function spreadTypes(ratio, bodies) {
   }
   return out;
 }
+
+// Tỉ lệ A:B:C mặc định 4:3:3 (docs/00): chia theo phần dư lớn nhất, hòa thì ưu tiên A rồi B.
+// 10 → 4/3/3, 6 → 2/2/2, 4 → 2/1/1, 7 → 3/2/2, 3 → 1/1/1, 1 → 1/0/0.
+export const RATIO_WEIGHTS = { A: 0.4, B: 0.3, C: 0.3 };
+export function defaultRatio(count) {
+  const exact = TYPES.map((t) => count * RATIO_WEIGHTS[t]);
+  const out = exact.map(Math.floor);
+  let left = count - out.reduce((a, b) => a + b, 0);
+  const order = TYPES.map((_, i) => i).sort((i, j) => exact[j] - out[j] - (exact[i] - out[i]) || i - j);
+  for (const i of order) if (left-- > 0) out[i] += 1;
+  return Object.fromEntries(TYPES.map((t, i) => [t, out[i]]));
+}
