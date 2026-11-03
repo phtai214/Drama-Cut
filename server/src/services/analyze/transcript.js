@@ -13,7 +13,7 @@ export async function readCues(file) {
 }
 
 // whisper.cpp cần WAV 16 kHz mono
-export const wavArgs = (input, out) => ['-hide_banner', '-nostats', '-v', 'error', '-i', input, '-vn', '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', ...THREADS, '-progress', 'pipe:1', '-y', out];
+export const wavArgs = (input, out) => ['-hide_banner', '-nostats', '-v', 'error', ...THREADS, '-i', input, '-vn', '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', ...THREADS, '-progress', 'pipe:1', '-y', out];
 export const whisperArgs = (model, wav, outBase) => ['-m', model, '-l', 'en', '-t', '4', '-pp', '-osrt', '-of', outBase, '-f', wav];
 
 // → 'transcripts/<label>.srt' (đường dẫn tương đối trong .dramacut)

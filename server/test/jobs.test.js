@@ -93,8 +93,8 @@ describe('estimateJob', () => {
   it('tính theo phút xem ảnh, tập thiếu SRT và số tập xem', () => {
     const e = (dur, srt = 'x.srt') => ({ dur, srt });
     const est = estimateJob({ read: [e(60), e(120, null)], view: [e(60), e(120, null)] });
-    expect(est.parts).toEqual({ analyze: 18, whisper: 40, claude: 170 });
-    expect(est).toMatchObject({ totalSec: 228, quota: 'low', viewCount: 2, whisperCount: 1 });
+    expect(est.parts).toEqual({ analyze: 45, whisper: 60, claude: 170 });
+    expect(est).toMatchObject({ totalSec: 275, quota: 'low', viewCount: 2, whisperCount: 1 });
     expect(estimateJob({ read: [], view: Array(26).fill(e(60)) }).quota).toBe('high');
   });
 });

@@ -6,6 +6,9 @@ import sharp from 'sharp';
 import { runTool, FFMPEG_HEAD, THREADS } from '../tool-run.js';
 import { scoreCells } from './frame-score.js';
 
+// libvips mặc định dùng mọi nhân: giữ 2 như ffmpeg
+sharp.concurrency(2);
+
 export const SHEET = { fps: 1, w: 144, h: 256, tile: [12, 6] };
 
 // Frame đầu tiên của mỗi ô 1/fps giây (bộ lọc fps lấy lệch ~¼ giây nên nhãn sẽ sai); escape dấu phẩy trong biểu thức

@@ -1,8 +1,9 @@
 // Ước tính cho Wizard bước 4: thời gian (đo + Whisper + Claude) và mức quota Claude.
-// Công thức thô có chủ đích (F05 spec): chỉ để editor biết job dài cỡ nào, chỉnh hằng số khi có số đo thật (F06/F07).
+// Công thức thô có chủ đích (F05 spec): chỉ để editor biết job dài cỡ nào. Phần máy chỉnh theo số đo thật F06
+// (Gold Digger E1–E4: 82s cho 5,2 phút video); phần Claude chỉnh ở F07.
 export const ESTIMATE = {
-  analyzeSecPerMin: 6, // ffprobe + scene detect + đầu/đuôi + contact sheet cho mỗi phút tập được xem
-  whisperSecPerMin: 20, // whisper-cli large-v3-turbo trên Apple Silicon, mỗi phút tập thiếu SRT
+  analyzeSecPerMin: 15, // đếm frame + scene detect + đầu/đuôi + contact sheet (+ sheet hook) cho mỗi phút tập được xem
+  whisperSecPerMin: 30, // whisper-cli large-v3-turbo trên Apple Silicon, mỗi phút tập thiếu SRT
   claudeBaseSec: 120, // đọc SRT cả bộ + lên plan
   claudeSecPerView: 25, // mỗi tập Claude xem contact sheet
   quota: { low: 10, mid: 25 }, // số tập xem ảnh: ≤10 thấp, ≤25 vừa, còn lại cao

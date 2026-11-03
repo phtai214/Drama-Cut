@@ -54,7 +54,11 @@ export function runTool(cmd, args, { signal, onPct, dur, cwd } = {}) {
   });
 }
 
-// Đầu mọi lệnh ffmpeg của pipeline: log đủ để đọc kết quả bộ lọc detect, không in thanh tiến độ
-export const FFMPEG_HEAD = ['-hide_banner', '-nostats', '-v', 'info'];
-// docs/01 Hiệu năng: mỗi lệnh 2 luồng để máy không nóng
+// docs/01 Hiệu năng: mỗi lệnh 2 luồng để máy không nóng. Đặt trước -i mới giới hạn được phần giải mã (nặng nhất),
+// filter_threads cho bộ lọc; THREADS sau -i giới hạn phần mã hóa ảnh.
 export const THREADS = ['-threads', '2'];
+// Giải mã bằng VideoToolbox trên macOS: cùng tốc độ, CPU ~50% thay vì ~200% (đo trên Gold Digger E3);
+// codec không hỗ trợ thì ffmpeg tự quay về giải mã phần mềm
+const HWACCEL = process.platform === 'darwin' ? ['-hwaccel', 'videotoolbox'] : [];
+// Đầu mọi lệnh ffmpeg của pipeline: log đủ để đọc kết quả bộ lọc detect, không in thanh tiến độ
+export const FFMPEG_HEAD = ['-hide_banner', '-nostats', '-v', 'info', '-filter_threads', '2', ...THREADS, ...HWACCEL];

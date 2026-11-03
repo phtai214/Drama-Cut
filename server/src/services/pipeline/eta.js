@@ -3,9 +3,9 @@
 import { stepOf } from './job-state.js';
 
 export const RATE = {
-  measure: 2.5, // giây / phút video: đếm frame + scene detect + đầu/đuôi
-  frame: 2.5, // contact sheet (+ sheet hook)
-  whisper: 20, // whisper-cli large-v3-turbo
+  measure: 6, // giây / phút video: đếm frame + scene detect + đầu/đuôi (đo 03/11/2026, 2 luồng + VideoToolbox)
+  frame: 8, // contact sheet + chọn thumbnail (+ sheet hook: ~11)
+  whisper: 30, // whisper-cli large-v3-turbo -t 4 (đo E2 Gold Digger: 9,4s cho 19s)
   srt: 0.05, // đọc SRT: gần như tức thì
 };
 

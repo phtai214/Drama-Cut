@@ -23,7 +23,7 @@ export function defaultRun(args) {
 }
 
 export function frameArgs(input, t, out, { w, h }) {
-  return ['-v', 'error', '-ss', t.toFixed(3), '-i', input, '-frames:v', '1', '-vf', `scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h}`, '-q:v', '4', '-threads', '2', '-y', out];
+  return ['-v', 'error', '-threads', '2', '-ss', t.toFixed(3), '-i', input, '-frames:v', '1', '-vf', `scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h}`, '-q:v', '4', '-threads', '2', '-y', out];
 }
 
 // Tập giữa của nửa đầu phim (khoảng body mặc định), bỏ nhánh phụ và tập không đo được
