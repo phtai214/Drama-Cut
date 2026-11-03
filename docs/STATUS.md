@@ -131,3 +131,12 @@
 - **F05/F06**: validator chưa biết tập nào là nhánh (`branch` trong series.json) nên chưa chặn tập nhánh vào body; thứ tự tập đang đọc từ số trong label.
 - Wrap sub giữ đúng bản Python: với max_chars < 32 có thể còn dòng dài hơn giới hạn khi không chia được 2 dòng ≥2 chữ (vd 24 ký tự: 4 dòng trên toàn bộ SRT Gold Digger). Sửa thì phải sửa cả `build_cuts.py` và sinh lại golden.
 - Tooltip làm bằng CSS (`data-tip`), hướng hiển thị chọn tay (`data-tip-side`), chưa tự lật khi sát mép màn.
+
+
+## Quyết định 03/11/2026 (Cowork, chưa code)
+- **Luật hook A/B cho mọi thể loại** đã ghi vào skill `drama-ua-cut` (mục LUẬT HOOK A/B, Chế độ CHỈ XUẤT HOOK) và CLAUDE.md. Tool cần áp dụng:
+  - Validator (F07): luật mới `hook-one-episode`: `hook.segments` của loại A/B chỉ được dùng 1 file; cảnh báo nếu hook < 8s hoặc > 40s.
+  - JOB: `episodesToView` phải gồm các tập trong hookRange (và tập ứng viên hook A trong bodyRange) để Claude xem contact sheet trước khi chọn hook. Sheet quét hook: 0.5 fps, 108x192, tile 10x8.
+  - Wizard/Studio: thêm tùy chọn "Chỉ xuất hook" (không dựng body, thư mục `<SHOW>_Hooks<NN>`, tên `<SHOW>_Hook<A|B><n>_E<tập>_<mo_ta>`).
+  - Hook Lab (F10): thẻ hook A/B hiện loại cảnh (hôn/nóng, đánh nhau, cứu, vả mặt, bắt quả tang).
+- **`clips[*].realtime`** (clip 50/60 fps trong sequence 24): đã thêm vào `engine-reference/build_cuts.py` và script trong skill. Builder JS (`builder/xml.js`, SRT) cần port giống hệt + thêm golden plan có clip realtime. Scan series nên tự gắn `realtime` khi fps lệch quá 1.5 lần `seqFps` (JEM EP9 = 50 fps).

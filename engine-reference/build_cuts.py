@@ -157,7 +157,7 @@ def build(name, segs, lead_in=0.0):
     for i, (c, a, b) in enumerate(merge(segs), 1):
         d0 = P["clips"][c].get("dur")
         if d0 and b > d0 + 0.01: sys.exit(f"{name}: {c} out {b} > dur {d0}")
-        cf = cfps(c); fa, fb = fr(a, cf), fr(b, cf); n = fb - fa
+        cf = cfps(c); fa, fb = fr(a, cf), fr(b, cf); RT = P['clips'][c].get('realtime'); n = round((fb - fa) * FPS / cf) if RT else fb - fa; k_ = 1.0 if RT else cf / FPS
         E += ["%03d  %-8s B     C        %s %s %s %s" % (i, os.path.splitext(c)[0][:8], tc(fa), tc(fb), tc(rec), tc(rec+n)), "* FROM CLIP NAME: " + c, ""]
         sa, sb, ra = fa/cf, fb/cf, rec/FPS
         for x, y, t in CUES.get(c, []):
@@ -165,7 +165,7 @@ def build(name, segs, lead_in=0.0):
             if y2 <= x2: continue
             if y2 - x2 < 0.3 and (x2 > x + 0.01 or y2 < y - 0.01): W.append(f"dropped sliver '{t[:30]}' {c}@{x}"); continue
             if x2 > x + 0.05 or y2 < y - 0.05: W.append(f"CLIPPED '{t[:30]}' {c}@{x}")
-            S += wrap_cue(ra + (x2 - sa)*cf/FPS, ra + (y2 - sa)*cf/FPS, t)
+            S += wrap_cue(ra + (x2 - sa)*k_, ra + (y2 - sa)*k_, t)
         rows.append(f"| {i} | {c} | {lab(c)} | {tc(fa)} | {tc(fb)} | {tc(rec)} | {tc(rec+n)} | {n/FPS:.2f} |")
         rec += n
     od = f"{out}/{name}"; os.makedirs(od, exist_ok=True)
@@ -180,7 +180,7 @@ def eps(segs):
     for c, _, _ in segs:
         if lab(c) not in seen: seen.append(lab(c))
     return seen
-def seglen(segs): return sum(fr(b, cfps(c)) - fr(a, cfps(c)) for c, a, b in segs) / FPS
+def seglen(segs): return sum((fr(b, cfps(c)) - fr(a, cfps(c))) * (FPS / cfps(c) if P['clips'][c].get('realtime') else 1) for c, a, b in segs) / FPS
 
 md, report, groups = [], [], {}
 DMIN, DMAX = P.get("body_min"), P.get("body_max")

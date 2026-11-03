@@ -29,11 +29,11 @@ Nhận diện: tham số bắt đầu bằng `JOB <đường dẫn job.json>` (c
 - **Các bước:**
   1. Đọc `story-bible.md` + `series.json` (tránh trùng hook/creative đã giao, lấy nhân vật, trang phục).
   2. Đọc `cues` mọi tập trong `episodesToRead` → ghi `summary` (1–2 câu) vào từng `episodes/<E>.json` và mục tóm tắt trong story bible.
-  3. Xem contact sheet các tập trong `episodesToView` (Read ảnh). Tập body: ghi `beats` (`payoff`/`cliff`/`hook`/`dead`/`recap`, điểm 1–10, mô tả). Tập hook trả phí: chỉ 2–4 beat cao trào nhất (6–15s, đứng được một mình).
+  3. Xem contact sheet các tập trong `episodesToView` (Read ảnh). Tập body: ghi `beats` (`payoff`/`cliff`/`hook`/`dead`/`recap`, điểm 1–10, mô tả). Tập hook (cả A trong bodyRange lẫn B trong hookRange): chọn theo **LUẬT HOOK A/B** bên dưới, ghi 2–4 beat `hook` là đỉnh cao trào nhìn thấy được (hôn/cảnh nóng, đánh nhau gắt, cứu người/đỡ đòn, vả mặt, bị bắt quả tang, VFX biến hình…), mỗi beat 15–30s, nằm gọn trong 1 tập. Không ghi beat `hook` cho cảnh chỉ có thoại.
   4. Lên đúng các body trong `request.bodies` theo LUẬT CỨNG (chỉ trong bodyRange, tập đi tới, mỗi body trong [min, max] của nó), dùng `edges.headIn/tailOut` để cắt đầu/đuôi tập, bám `scenes` (OUT sớm ≥0.1s, IN muộn ≥0.05s), không cắt ngang câu trong `cues`.
-  5. Chia creative đúng `ratio`, mỗi body đúng `outputs` video, loại A/B/C chia đều giữa các body (lệch tối đa 1), tên `<show>_V<nextV…>_E<từ>-<đến>`. A: payoff trong bodyRange. B: beat trong hookRange. C: `ai_len = aiHookLen`, mức gợi cảm ≤ `intensityMax`.
+  5. Chia creative đúng `ratio`, mỗi body đúng `outputs` video, loại A/B/C chia đều giữa các body (lệch tối đa 1), tên `<show>_V<nextV…>_E<từ>-<đến>`. A: đỉnh cao trào trong bodyRange. B: đỉnh cao trào trong hookRange. Hook A/B lấy trong **đúng 1 tập** (`hook.segments` chỉ 1 file, ưu tiên 1 đoạn liền). C: `ai_len = aiHookLen`, mức gợi cảm ≤ `intensityMax`.
   6. Ghi `<jobDir>/plan.json` (schema của `build_cuts.py` + `assumptions`, `edgeTrims`; `outdir` = `outDir`; `srcdir` = folder video tuyệt đối (`series.json`); `clips[*].frames` từ `episodes/<E>.json`; `clips[*].srt` = đường dẫn tuyệt đối; label tập dạng `E3`; `fps` = seqFps, clip lệch fps có `fps` riêng; `timer`, `sub` từ request; có 1 body thì `body_min`/`body_max` = min/max của body đó).
-  7. Ghi `<jobDir>/hooks.json`: A/B (`source` tập @ giây, `why`), C (brief đủ mục ở Bước 6, `refs` = nhân vật/bối cảnh + tập @ giây, chưa xuất ảnh).
+  7. Ghi `<jobDir>/hooks.json`: A/B (`source` 1 tập @ giây bắt đầu–kết thúc, `why` nêu rõ hành động/visual: hôn, đánh, cứu…), C (brief đủ mục ở Bước 6, `refs` = nhân vật/bối cảnh + tập @ giây, chưa xuất ảnh).
   8. Cập nhật `story-bible.md` (tóm tắt tập, beats chính, kế hoạch batch).
   9. Dòng cuối cùng in ra đúng: `PLAN_OK <đường dẫn plan.json>`. Lỗi không thể làm: `PLAN_FAIL <lý do ngắn>`.
 - **FIX:** đọc `errors.json` (lỗi từ validator của tool), chỉ sửa `plan.json`/`hooks.json` cho hết lỗi, giữ nguyên phần đúng, in lại `PLAN_OK …`.
@@ -56,6 +56,32 @@ Nhận diện: tham số bắt đầu bằng `JOB <đường dẫn job.json>` (c
 11. **Luôn bám video thật** để đo. Bảng md của user hay lệch nhãn/timecode → chỉ tham khảo nội dung.
 12. **Sub sạch:** không chữ mồ côi (mỗi dòng ≥2 chữ), tối đa 2 dòng, ≤32 ký tự/dòng (chỉnh `sub.max_chars`), câu dài tự tách cue. Có chế độ một dòng `sub.single_line`. Script tự làm.
 
+## LUẬT HOOK A/B (mọi thể loại phim, Trace chốt 03/11/2026)
+Hook là 15–30 giây quyết định người xem có ở lại không, nên **phải là đỉnh cao trào của tập, nhìn thấy được và visual đẹp**. Chọn bằng **mắt** (contact sheet), không chọn bằng sub. Sub chỉ dùng để định vị và đặt điểm cắt.
+1. **Ưu tiên theo thứ tự** (lấy cái mạnh nhất có trong tập):
+   - **Cảnh hôn / cảnh nóng**: hôn sâu, cởi áo, đè lên giường/tường, tắm chung, đánh dấu cổ. Chỉ gợi ý thân mật, không khỏa thân lộ liễu.
+   - **Đánh nhau gắt / hành động / VFX**: đấu tay đôi, một chọi nhiều, biến hình (hóa sói…), phép thuật, rượt đuổi, máu và thương tích.
+   - **Cứu người / đỡ đòn / cận chết**: lao ra đỡ dao, đỡ tên, nhảy xuống nước cứu, ôm người hấp hối.
+   - **Vả mặt / trả thù / lộ thân phận trước đám đông**: tát, tạt nước, xé áo, bị lôi đi, kẻ ác bị bắt.
+   - **Ghen / bị bắt quả tang / tình huống căng**: hôn người khác trước mặt người yêu, ép tường chất vấn, bị phát hiện.
+2. **Gợi ý theo thể loại** (vẫn theo thứ tự trên): BL/romance → hôn, cảnh nóng, ghen, đè giường. Werewolf/fantasy → biến hình, chiến đấu VFX, đỡ đòn. CEO/revenge/drama gia đình → vả mặt, xé áo, tạt nước, bị bắt, cảnh nóng. Action/mafia → đánh nhau, bắn súng, cứu con tin. Ma/kinh dị → jump scare, bị tấn công.
+3. **Loại bỏ**: cảnh chỉ có thoại (cãi nhau nhẹ, nhận vơ, độc thoại, tỏ tình đứng yên), cảnh chuyển, hồi tưởng chậm không hành động, cảnh tối hoặc mờ không đọc được hình. Có lời thoại đắt mà hình tĩnh thì vẫn không đủ.
+4. **1 hook = 1 tập.** Hook A và B đều lấy trong đúng 1 tập, ưu tiên 1 đoạn liền. Tối đa 2 đoạn cùng tập theo thứ tự thời gian, chỉ khi cần bỏ đoạn chết ở giữa. Không ghép 2 tập thành 1 hook.
+5. **Độ dài 15–30s** (tối đa ~35s nếu cả đoạn đều đỉnh). IN ở shot đầu tiên có hành động, hoặc ngay trước 1 câu thoại đắt dẫn vào hành động. OUT ở đỉnh: môi vừa chạm, đòn vừa trúng, người vừa gục, hoặc câu chốt. Bám điểm đổi shot, không cắt ngang câu.
+6. **Quy trình quét (tiết kiệm token):** mỗi tập ứng viên làm **1 contact sheet** (0.5 fps, 108x192, tile 10x8, nhãn `<tập>@<giây>`), Read từng tấm, khoanh cửa sổ đỉnh → scene detect hẹp trong cửa sổ + đọc cue có ms để đặt IN/OUT → soi frame IN/OUT (Bước 5). Ứng viên = tập có beat hành động/thân mật trong story bible + quét nhanh cả khoảng tập.
+```bash
+for f in <các tập>; do ffmpeg -nostats -loglevel error -y -i EP$f.mp4 -vf "fps=0.5,scale=108:192,drawtext=text='$f@%{eif\:t\:d}':x=2:y=2:fontsize=18:fontcolor=yellow:box=1:boxcolor=black,tile=10x8" -frames:v 1 -q:v 4 _claude_tmp/<show>_s_$f.jpg & done; wait
+```
+7. **Ghi pool ứng viên** (cả cái chưa dùng) vào story bible: tập @ giây IN–OUT, loại cảnh, điểm 1–10, để batch sau dùng tiếp, không quét lại.
+8. Ví dụ đã được duyệt (JEM, phim BL người sói): E9 hôn trên giường cởi trần · E10 hôn người khác trước mặt người yêu · E8 hóa sói bạc đánh bầy sói · E36 suối nước nóng hôn + đánh dấu · E14 một mình đánh bầy, bị cắn gục · E31 lao ra đỡ dao phù thủy. Ví dụ bị chê: cảnh đối thoại "why the hell you're still breathing", giáng chức bằng lời.
+
+## Chế độ CHỈ XUẤT HOOK (khi user nói "chỉ xuất hook", "không cần body")
+- Không dựng body. Mỗi hook 1 thư mục có `.xml` + `.srt` chỉ chứa đoạn hook đó, để editor tự ghép với body có sẵn. Tiết kiệm token.
+- Thư mục: `~/Downloads/claude_output/<SHOW>_Hooks<NN>/`. Tên: `<SHOW>_Hook<A|B><n>_E<tập>_<Mo_ta_khong_dau>` (ví dụ `JEM_HookB1_E36_Suoi_nong`).
+- Plan: `bodies: {}`, mỗi output dùng `"segments": [[file, in, out]]` (kiểu cũ), `hook.desc` mô tả cảnh. Không cần `body_min/max`.
+- Xuất **dư hơn chỉ tiêu** (ví dụ chỉ tiêu A2 B2 thì xuất A4 B6) để editor chọn; ghi các ứng viên chưa xuất vào story bible.
+- Báo cáo: bảng Hook · Tập @ giây · Dài · Cảnh.
+
 ## Bước 0: Đọc bộ nhớ truyện
 - Tìm story bible của phim (Project và/hoặc `.dramacut/story-bible.md`). Nếu folder đã có cache của DramaCut Studio (`.dramacut/series.json`, `episodes/*.json`, `sheets/`) thì dùng lại luôn, không đo lại tập đã có. Có rồi thì dùng lại: map tập/file/sub/fps, nhịp truyện, shot cut, ứng viên hook/cliff, body và creative đã giao, ID file kế tiếp, hook AI đã đề xuất (để không trùng).
 - User hỏi "ghép các tập trước làm output mới" → làm từ story bible, chỉ phân tích thêm tập mới. SRT tập cũ không còn trong session → tìm trong folder SRT/`claude_output/`/`EDL_Cuts/` (batch cũ) hoặc xin user gửi lại.
@@ -63,7 +89,7 @@ Nhận diện: tham số bắt đầu bằng `JOB <đường dẫn job.json>` (c
 ## Bước 1: Xác nhận đầu vào (gom 1 lần hỏi)
 - Folder video, folder SRT (nếu khác), **khoảng tập body**, **khoảng tập hook trả phí**, số creative (→ tỉ lệ A:B:C), **body min/max**, độ dài hook AI dự kiến, có overlay timer ("Time") không.
 - Map **tập ↔ file video ↔ file SRT**, bắt lỗi tên lệch (ví dụ `2_.mp4`, tập 2.1 = `2_A.mp4` nhưng sub là `2_2.srt`), nhánh phụ. Báo lại user tên file thật.
-- **FPS:** ffprobe từng file. Tập khác fps → hỏi fps sequence, ghi `"fps"` riêng cho clip lệch, nhắc user Interpret Footage về fps sequence (ghi ở đầu CutPlan).
+- **FPS:** ffprobe từng file. Tập khác fps → hỏi fps sequence, ghi `"fps"` riêng cho clip lệch. Lệch nhỏ (23.976 so với 24) → nhắc user Interpret Footage về fps sequence (ghi ở đầu CutPlan). **Lệch lớn (50/60 so với 24/25/30) → thêm `"realtime": true`**: Premiere tự chuyển frame theo thời gian thật, SRT tính theo thời gian thật, và dặn user **không** Interpret clip đó (Interpret sẽ làm clip chậm 2 lần). Ví dụ JEM EP9 là 50 fps.
 - Thiếu SRT → xin user. Trong lúc chờ cứ đo video.
 - **Cảnh báo sớm:** tổng thời lượng các tập body (sau khi trừ đầu/đuôi ~2–4s mỗi tập) không đủ body min → báo trước khi làm.
 
@@ -81,12 +107,12 @@ for f in $E; do d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 $
 # contact sheet 1 frame/giây (12x6 = 72s mỗi tấm)
 mkdir -p _claude_tmp; for f in $E; do ffmpeg -nostats -loglevel error -y -i $f.mp4 -vf "fps=1,scale=144:256,drawtext=text='%{eif\:t\:d}':x=4:y=4:fontsize=28:fontcolor=yellow:box=1:boxcolor=black,tile=12x6" -frames:v 3 _claude_tmp/sheet_${f}_%d.jpg & done; wait
 ```
-Xem contact sheet (Cowork: stage rồi Read). Với **tập body**: shot nào ở giây nào, thoại ở đâu, đoạn dư, payoff (cho A), cliffhanger. Với **tập hook**: chỉ tìm 2–4 khoảnh khắc cao trào nhất (cho B), mỗi đoạn 6–15s, tự đứng được không cần ngữ cảnh.
+Tập hook: quét bằng contact sheet 0.5 fps theo LUẬT HOOK A/B mục 6 (1 tấm/tập, rẻ hơn). Xem contact sheet (Cowork: stage rồi Read). Với **tập body**: shot nào ở giây nào, thoại ở đâu, đoạn dư, payoff (cho A), cliffhanger. Với **tập hook**: chỉ tìm 2–4 khoảnh khắc cao trào nhất theo LUẬT HOOK A/B, mỗi đoạn 15–30s trong 1 tập, tự đứng được không cần ngữ cảnh.
 Đuôi tập: OUT đặt trước `freeze_start` (giữ tối đa ~0.5s hình đứng nếu đó là frame cliff cố ý). Đầu tập: IN sau màn đen/flash và sau đoạn recap.
 
 ## Bước 3: Lên plan
 - **Body:** số body và độ dài theo LUẬT CỨNG 4 (hoặc theo yêu cầu riêng của user). B1 và B2 khác điểm bắt đầu và cliffhanger. Mỗi body trong [min, max] của nó (chỉ tính body).
-- **Creative:** chia A:B:C, chia đều video và loại giữa các body (LUẬT CỨNG 4), mỗi creative 1 hook khác nhau. A lấy payoff trong khoảng body (khác cảnh mở body). B lấy từ khoảng hook. C để `ai_len`.
+- **Creative:** chia A:B:C, chia đều video và loại giữa các body (LUẬT CỨNG 4), mỗi creative 1 hook khác nhau. A lấy đỉnh cao trào trong khoảng body (khác cảnh mở body). B lấy từ khoảng hook. Cả A và B theo LUẬT HOOK A/B (1 tập, cảnh hôn/nóng/đánh nhau/cứu/vả mặt, visual đẹp). C để `ai_len`.
 - **Nối tập:** OUT tập trước ngay sau beat cuối có ý nghĩa, IN tập sau ở shot mới đầu tiên (bỏ recap). Ưu tiên nối qua thoại/âm thanh (ví dụ giọng off "Sir! Where are you?" → "Not here either").
 - **Lệch 1 frame của scene detect:** OUT sớm hơn ≥0.1s, IN muộn hơn ≥0.05s so với giá trị đo.
 - **Tên:** body `<SHOW>_B1`, `<SHOW>_B2`. Creative `<SHOW>_V<n>_E<từ>-<đến>`, số V nối tiếp qua các batch (xem story bible). Label tập trong plan dạng `"E3"`, `"E2.1"` để scenario in đúng.
@@ -104,7 +130,7 @@ plan.json = {
  "edl": false,                                        # optional: also write legacy CMX3600 .edl
  "sub": {"max_chars": 32, "single_line": false},      # optional; no-orphan wrapping is always on
  "timer": true,                                       # adds "+ Time" to scenario strings
- "clips": {"1.mp4": {"srt": "subs/1.srt", "dur": 87.40, "frames": 2096, "label": "E1", "fps": [24000,1001]}, ...},  # frames = ffprobe -count_packets
+ "clips": {"1.mp4": {"srt": "subs/1.srt", "dur": 87.40, "frames": 2096, "label": "E1", "fps": [24000,1001]}, ...},  # frames = ffprobe -count_packets; add "realtime": true for 50/60fps clips (no interpret)
  "bodies": {"B1": [["1.mp4", 12.90, 23.48], ...], "B2": [...]},
  "outputs": [
    {"name": "GD_V7_E1-5", "type": "A", "body": "B1",
@@ -254,7 +280,7 @@ def build(name, segs, lead_in=0.0):
     for i, (c, a, b) in enumerate(merge(segs), 1):
         d0 = P["clips"][c].get("dur")
         if d0 and b > d0 + 0.01: sys.exit(f"{name}: {c} out {b} > dur {d0}")
-        cf = cfps(c); fa, fb = fr(a, cf), fr(b, cf); n = fb - fa
+        cf = cfps(c); fa, fb = fr(a, cf), fr(b, cf); RT = P['clips'][c].get('realtime'); n = round((fb - fa) * FPS / cf) if RT else fb - fa; k_ = 1.0 if RT else cf / FPS
         E += ["%03d  %-8s B     C        %s %s %s %s" % (i, os.path.splitext(c)[0][:8], tc(fa), tc(fb), tc(rec), tc(rec+n)), "* FROM CLIP NAME: " + c, ""]
         sa, sb, ra = fa/cf, fb/cf, rec/FPS
         for x, y, t in CUES.get(c, []):
@@ -262,7 +288,7 @@ def build(name, segs, lead_in=0.0):
             if y2 <= x2: continue
             if y2 - x2 < 0.3 and (x2 > x + 0.01 or y2 < y - 0.01): W.append(f"dropped sliver '{t[:30]}' {c}@{x}"); continue
             if x2 > x + 0.05 or y2 < y - 0.05: W.append(f"CLIPPED '{t[:30]}' {c}@{x}")
-            S += wrap_cue(ra + (x2 - sa)*cf/FPS, ra + (y2 - sa)*cf/FPS, t)
+            S += wrap_cue(ra + (x2 - sa)*k_, ra + (y2 - sa)*k_, t)
         rows.append(f"| {i} | {c} | {lab(c)} | {tc(fa)} | {tc(fb)} | {tc(rec)} | {tc(rec+n)} | {n/FPS:.2f} |")
         rec += n
     od = f"{out}/{name}"; os.makedirs(od, exist_ok=True)
@@ -277,7 +303,7 @@ def eps(segs):
     for c, _, _ in segs:
         if lab(c) not in seen: seen.append(lab(c))
     return seen
-def seglen(segs): return sum(fr(b, cfps(c)) - fr(a, cfps(c)) for c, a, b in segs) / FPS
+def seglen(segs): return sum((fr(b, cfps(c)) - fr(a, cfps(c))) * (FPS / cfps(c) if P['clips'][c].get('realtime') else 1) for c, a, b in segs) / FPS
 
 md, report, groups = [], [], {}
 DMIN, DMAX = P.get("body_min"), P.get("body_max")
@@ -329,7 +355,8 @@ IFS=';'; for e in $L; do IFS=' ' read t f lab <<< "$e"; ffmpeg -nostats -logleve
 ffmpeg -nostats -loglevel error -y -pattern_type glob -i "_claude_tmp/C_*.jpg" -vf tile=10x4 -frames:v 1 _claude_tmp/CHK.jpg
 ```
 OUT đã sang shot sau / IN còn dính shot trước → chỉnh rồi build lại. Frame đen/trắng ở IN → soi từng 0.3s. Dissolve không detect được → soi bằng frame. Kiểm tra frame cuối đúng cliffhanger, đuôi tập không còn hình đứng lâu.
-Khi nghi sub lệch: dựng preview thấp (trim theo frame + `setpts=N/<fps>/TB` + `atempo` nếu interpret fps, `subtitles=` burn SRT) rồi xem frame ở vài câu thoại.
+Lưu ý: không xóa được file cũ trong `_claude_tmp/` → đặt tiền tố riêng cho mỗi lần soi (ví dụ `C_b03_*`) để glob không lẫn ảnh cũ.
+Khi nghi sub lệch: dựng preview thấp (trim theo frame + `setpts=N/<fps>/TB` + `atempo` nếu interpret fps, `subtitles=` burn SRT) rồi xem frame ở vài câu thoại. Trích frame từ preview có burn sub thì dùng `-copyts -ss` để sub không bị lệch.
 
 ## Bước 6: Hook AI cho loại C (sau khi xong XML + SRT)
 Mỗi creative loại C có 1 brief, độ dài ~`ai_len` giây:
@@ -343,7 +370,7 @@ ffmpeg -nostats -loglevel error -y -ss <giây> -i <tập>.mp4 -frames:v 1 "<batc
 ```
   Ghi danh sách ảnh (nhân vật / bối cảnh / tập @ giây) trong brief.
 - Lưu `<V>/<V>_Hook.md`, gộp `_Docs/<SHOW>_Hook_Ideas.md`.
-- Loại A/B: ghi trong CutPlan hook lấy từ tập nào @ giây nào và vì sao chọn.
+- Loại A/B: ghi trong CutPlan hook lấy từ tập nào @ giây nào và vì sao chọn. **Theo LUẬT HOOK A/B**: cảnh cực cao trào nhìn thấy được (hôn/cảnh nóng, đánh nhau, cứu người, vả mặt, bị bắt…), trong 1 tập; cảnh chỉ có thoại không đủ làm hook. Luôn xem contact sheet trước khi chốt, vì sub có thể gây hiểu sai (ví dụ GD E21 "one-on-one" là bóng rổ, E29 người bị tạt là Victoria).
 
 ## Bước 7: Thư mục, giao file, báo cáo, ghi nhớ
 ```
@@ -362,4 +389,4 @@ ffmpeg -nostats -loglevel error -y -ss <giây> -i <tập>.mp4 -frames:v 1 "<batc
 - Nhắc user xóa `_claude_tmp/`.
 
 ## Import vào Premiere (nhắc khi cần)
-Import cả batch một lần: File > Import `<SHOW>_All.xml` → mỗi body một bin chứa body chung + các creative của nó. Hoặc từng file: File > Import `<tên>.xml` → Premiere tạo sẵn sequence đúng fps/kích thước, clip đã cắt đúng → kéo `.srt` cùng tên vào timeline, đầu file ở 00:00:00:00. Báo thiếu media → Locate 1 file tập, các tập khác tự nối, vẫn giữ điểm cắt. FPS lệch: Interpret Footage về fps sequence trước khi import. Loại C: timeline đã chừa `ai_len` giây đầu, đặt hook AI vào đó.
+Import cả batch một lần: File > Import `<SHOW>_All.xml` → mỗi body một bin chứa body chung + các creative của nó. Hoặc từng file: File > Import `<tên>.xml` → Premiere tạo sẵn sequence đúng fps/kích thước, clip đã cắt đúng → kéo `.srt` cùng tên vào timeline, đầu file ở 00:00:00:00. Báo thiếu media → Locate 1 file tập, các tập khác tự nối, vẫn giữ điểm cắt. FPS lệch nhỏ (23.976): Interpret Footage về fps sequence trước khi import. Clip `realtime` (50/60 fps): không Interpret. Loại C: timeline đã chừa `ai_len` giây đầu, đặt hook AI vào đó.
