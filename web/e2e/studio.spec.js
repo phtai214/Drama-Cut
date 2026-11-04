@@ -1,7 +1,7 @@
 // S4 Studio (F08, phần xem): danh sách B1/B2 + creative, timeline canvas, click đoạn → player nhảy đúng,
-// ↑/↓ điểm cắt, đang render / thiếu libass, so sánh B1 | B2, không có id → job xong gần nhất, job lạ.
+// ↑/↓ điểm cắt, player phát thẳng video gốc (sub chồng, hook AI), so sánh B1 | B2, không có id → job xong gần nhất, job lạ.
 // Dữ liệu: plan Gold Digger Batch03 thật (studio-fixtures.js). Ảnh: studio-<rộng>-<theme>-<ngôn ngữ>.png,
-// studio-seg-*, studio-compare-*, studio-render-* trong web/test-results/shots/.
+// studio-seg-*, studio-compare-* trong web/test-results/shots/.
 import { test, expect } from '@playwright/test';
 import { withPrefs, gotoReady, overflowReport, QUOTAS, GD_SERIES } from './helpers.js';
 import { DONE_STATE, DONE_JOB, DONE_LOGS } from './queue-fixtures.js';
@@ -37,16 +37,19 @@ test('mở job: danh sách, creative đầu tiên, click đoạn → player + In
   await clickBodyAt(page, (seg.recIn + seg.recOut) / 2, 'GD_V7_E9-11');
   await expect(page.locator('#inspector .lib-insp__title')).toContainText(seg.label);
   await expect(page.locator('#inspector')).toContainText('#3');
-  // Preview e2e chỉ dài 6s (cắt từ preview thật): player tua tới recIn, kẹp ở cuối video
-  const dur = await page.locator('.pl__video').first().evaluate((v) => v.duration);
-  await expect.poll(() => videoTime(page)).toBeCloseTo(Math.min(seg.recIn, dur), 1);
+  // Player (video ảo) tua đúng giây timeline của đầu đoạn
+  await expect.poll(() => videoTime(page)).toBeCloseTo(seg.recIn, 1);
 
-  // ↑: về điểm cắt trước (đầu timeline), ↓: điểm cắt đầu tiên sau 0
+  // ↑: điểm cắt liền trước, ↑ lần nữa về đầu timeline; ↓: điểm cắt kế tiếp
+  const segs = tl('GD_V7_E9-11').segments;
   await page.locator('.st-now').click();
+  await page.keyboard.press('ArrowUp');
+  await expect.poll(() => videoTime(page)).toBeCloseTo(segs[1].recIn, 1);
+  await page.keyboard.press('ArrowUp');
   await page.keyboard.press('ArrowUp');
   await expect.poll(() => videoTime(page)).toBeLessThan(0.05);
   await page.keyboard.press('ArrowDown');
-  await expect.poll(() => videoTime(page)).toBeCloseTo(Math.min(tl('GD_V7_E9-11').segments[1].recIn, dur), 1);
+  await expect.poll(() => videoTime(page)).toBeCloseTo(segs[1].recIn, 1);
 
   // Chọn B2 trong danh sách → timeline đổi, Inspector theo
   await page.locator('.st-list tr[data-key="GD_B2"]').click();
@@ -81,19 +84,22 @@ test('kéo tua trên thước và trên track: video chạy theo chuột, nhả 
   await expect(page.locator('#inspector .lib-insp__title')).toHaveText('GD_V7_E9-11');
 });
 
-test('chưa có preview: xin render, hiện tiến độ; thiếu libass → lệnh cài', async ({ page }) => {
+test('player phát thẳng video gốc: không có màn chờ dựng, sub vẽ chồng theo câu, hook AI là màn đen có nhãn', async ({ page }) => {
   await withPrefs(page, {}, { series: [GD_SERIES] });
-  const { posts } = await mockStudio(page, { model: studioModel({ preview: 'none' }) });
+  await mockStudio(page);
   await gotoReady(page, `#/studio/${JOB_ID}`);
-  await expect(page.locator('.pl-state__title')).toHaveText('Đang dựng preview 540p có sub…');
-  expect(posts).toEqual(['GD_V7_E9-11']);
-
-  await page.unrouteAll({ behavior: 'ignoreErrors' });
-  await withPrefs(page, {}, { series: [GD_SERIES] });
-  await mockStudio(page, { model: studioModel({ preview: 'none' }), render: { status: 'error', code: 'PREVIEW_NO_LIBASS', error: 'ffmpeg with libass required', hint: 'brew install ffmpeg-full' } });
-  await page.reload();
-  await expect(page.locator('.pl-state.is-error')).toContainText('libass');
-  await expect(page.locator('.pl-state .set-cmd__text')).toHaveText('brew install ffmpeg-full');
+  await expect(page.locator('.lv__layer.is-on')).toHaveCount(1);
+  // Lớp đang phát trỏ thẳng vào file gốc của đoạn đầu (8.mp4 = hook E8 của GD_V7)
+  await expect(page.locator('.lv__layer.is-on')).toHaveAttribute('src', /8\.mp4$/);
+  // Tua tới giữa một câu: sub đúng câu đó
+  const cue = tl('GD_V7_E9-11').cues[3];
+  await page.locator('.pl__video').first().evaluate((v, t) => { v.currentTime = t; }, (cue.s + cue.e) / 2);
+  await expect(page.locator('.lv__sub')).toHaveText(cue.t.replace(/\n/g, ' ').trim(), { useInnerText: true });
+  // Loại C: 8s đầu là màn đen "AI hook 8s"
+  await page.locator('.st-list tr[data-key="GD_V11_E8-11"]').click();
+  await expect(page.locator('.lv__lead')).toBeVisible();
+  await expect(page.locator('.lv__lead')).toHaveText('AI hook 8s');
+  await expect(page.locator('.lv__layer.is-on')).toHaveCount(0);
 });
 
 test('so sánh B1 | B2: hai player, hai timeline cùng thang', async ({ page }) => {
@@ -122,10 +128,11 @@ async function shoot(page, { width, theme, lang, name, scene = 'main' }) {
   await page.setViewportSize({ width, height: HEIGHT[width] });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await withPrefs(page, { theme, lang, quotas: QUOTAS }, { series: [GD_SERIES] });
-  await mockStudio(page, scene === 'render' ? { model: studioModel({ preview: 'none' }) } : {});
+  await mockStudio(page);
   await gotoReady(page, `#/studio/${JOB_ID}`);
   await page.locator('.tl__canvas').first().waitFor();
-  if (scene !== 'render') await page.locator('.pl__video').first().evaluate((v) => new Promise((r) => (v.readyState >= 2 ? r() : v.addEventListener('loadeddata', r, { once: true }))));
+  // Lớp video đang hiện đã có khung hình (ảnh chụp không đen)
+  await page.locator('.lv__layer.is-on').first().evaluate((v) => new Promise((r) => (v.readyState >= 2 ? r() : v.addEventListener('loadeddata', r, { once: true }))));
   if (scene === 'seg') {
     const seg = tl('GD_V7_E9-11').segments[1];
     await clickBodyAt(page, (seg.recIn + seg.recOut) / 2, 'GD_V7_E9-11');
@@ -154,7 +161,7 @@ for (const width of WIDTHS) {
 }
 
 for (const theme of ['light', 'dark']) {
-  for (const scene of ['seg', 'compare', 'render']) {
+  for (const scene of ['seg', 'compare']) {
     for (const width of [1280, 1440]) {
       const name = `studio-${scene}-${width}-${theme}-vi`;
       test(name, ({ page }) => shoot(page, { width, theme, lang: 'vi', name, scene }));
