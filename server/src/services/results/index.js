@@ -41,6 +41,9 @@ function outputInfo(o) {
   return { name: o.name, type: o.type ?? '', body: o.body ?? null, hookDesc: hook.desc ?? '', aiLen: hook.ai_len ?? null, cliff: o.cliff ?? '', notes: o.notes ?? [] };
 }
 
+// File video của clip: srcdir của plan, không có thì folder phim (cha của .dramacut)
+const clipFile = (job, plan, clip) => path.join(plan.srcdir || path.dirname(job.cacheDir), clip);
+
 export function createResults({ queue }) {
   // Job + plan đã đọc; plan thiếu/hỏng thì null (Studio hiện lỗi thay vì timeline)
   async function source(jobId) {
@@ -86,7 +89,8 @@ export function createResults({ queue }) {
       ...base,
       plan: {
         show: plan.show, fps: plan.fps, sub: plan.sub ?? null, outputs,
-        clips: Object.fromEntries(Object.entries(plan.clips).map(([c, v]) => [c, { label: v.label ?? null, dur: v.dur ?? null, fps: v.fps ?? plan.fps, realtime: Boolean(v.realtime) }])),
+        // path: file gốc để player phát thẳng qua /api/media (preview tức thì khi sửa)
+        clips: Object.fromEntries(Object.entries(plan.clips).map(([c, v]) => [c, { label: v.label ?? null, dur: v.dur ?? null, fps: v.fps ?? plan.fps, realtime: Boolean(v.realtime), path: clipFile(job, plan, c) }])),
         assumptions: plan.assumptions ?? [], edgeTrims: plan.edgeTrims ?? {},
       },
       timelines,
@@ -105,8 +109,7 @@ export function createResults({ queue }) {
   async function clipPath(jobId, clip) {
     const { job, plan } = await source(jobId);
     if (!plan?.clips?.[clip]) throw new HttpError(404, 'CLIP_NOT_FOUND', 'Clip not in plan');
-    const dir = plan.srcdir || path.dirname(job.cacheDir);
-    const file = path.join(dir, clip);
+    const file = clipFile(job, plan, clip);
     await fs.access(file).catch(() => { throw new HttpError(404, 'NOT_FOUND', 'Video file missing'); });
     return { job, plan, file };
   }

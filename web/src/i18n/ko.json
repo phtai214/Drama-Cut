@@ -781,9 +781,6 @@
     "prevCut": "이전 컷 (↑)",
     "nextCut": "다음 컷 (↓)",
     "speed": "재생 속도",
-    "rendering": "자막 포함 540p 미리보기 생성 중…",
-    "noLibass": "미리보기에 자막을 입히려면 libass가 포함된 ffmpeg가 필요합니다",
-    "renderFailed": "미리보기를 만들지 못했습니다",
     "liveCue": "현재 대사",
     "key": {
       "play": "재생 / 정지",

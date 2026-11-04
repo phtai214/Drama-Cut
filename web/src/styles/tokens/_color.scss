@@ -70,4 +70,8 @@ $episode-ink: #FFF, #2B2210, #FFF, #1B2A17, #FFF, #3A1520, #FFF, #221A40, #FFF, 
     --ep#{$i - 1}: #{list.nth($episodes, $i)};
     --ep-ink#{$i - 1}: #{list.nth($episode-ink, $i)};
   }
+
+  // Sub trên player: chữ trắng viền đen như sub burn của bản xuất, giống nhau ở cả hai theme (nằm trên hình)
+  --sub-ink: #FFF;
+  --sub-outline: #000;
 }

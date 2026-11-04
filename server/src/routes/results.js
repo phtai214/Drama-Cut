@@ -1,21 +1,15 @@
 import { Router } from 'express';
 import { HttpError } from '../http-error.js';
 
-// Studio (F08): đọc kết quả job, sóng âm/ảnh frame theo clip trong plan, render preview từng timeline
+// Studio (F08): đọc kết quả job, sóng âm/ảnh frame theo clip trong plan, render preview 540p từng timeline
+// (Studio phát thẳng video gốc từ 04/11/2026; route render giữ cho bản kiểm cuối)
 // F09: lưu plan đã chỉnh, về bản Claude, QA điểm cắt, Xuất (thử trước / ghi / mở Finder)
 export function resultRoutes({ results, planEdit, qa, exporter, reveal, previews, peaks, frames }) {
   const r = Router();
 
-  // Trạng thái preview mỗi timeline để web biết bản nào đã có sẵn
-  async function withPreview(jobId, model) {
-    const status = await Promise.all(model.timelines.map((t) => (t.segments ? previews.status(jobId, t.name).catch(() => ({ status: 'none' })) : { status: 'none' })));
-    model.timelines.forEach((t, i) => { t.preview = status[i]; });
-    return model;
-  }
-
-  r.get('/:jobId', async (req, res) => res.json(await withPreview(req.params.jobId, await results.load(req.params.jobId))));
-  r.put('/:jobId/plan', async (req, res) => res.json(await withPreview(req.params.jobId, await planEdit.save(req.params.jobId, req.body))));
-  r.post('/:jobId/plan/restore', async (req, res) => res.json(await withPreview(req.params.jobId, await planEdit.restore(req.params.jobId, req.body))));
+  r.get('/:jobId', async (req, res) => res.json(await results.load(req.params.jobId)));
+  r.put('/:jobId/plan', async (req, res) => res.json(await planEdit.save(req.params.jobId, req.body)));
+  r.post('/:jobId/plan/restore', async (req, res) => res.json(await planEdit.restore(req.params.jobId, req.body)));
 
   r.get('/:jobId/peaks/:clip', async (req, res) => {
     const { job, plan, file } = await results.clipPath(req.params.jobId, req.params.clip);

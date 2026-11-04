@@ -781,9 +781,6 @@
     "prevCut": "Previous cut (↑)",
     "nextCut": "Next cut (↓)",
     "speed": "Playback speed",
-    "rendering": "Rendering 540p preview with subs…",
-    "noLibass": "Burning subs into the preview needs ffmpeg with libass",
-    "renderFailed": "Preview render failed",
     "liveCue": "Current line",
     "key": {
       "play": "Play / pause",

@@ -781,9 +781,6 @@
     "prevCut": "Điểm cắt trước (↑)",
     "nextCut": "Điểm cắt sau (↓)",
     "speed": "Tốc độ phát",
-    "rendering": "Đang dựng preview 540p có sub…",
-    "noLibass": "Cần ffmpeg có libass để in sub lên preview",
-    "renderFailed": "Không dựng được preview",
     "liveCue": "Câu đang phát",
     "key": {
       "play": "Phát / dừng",
