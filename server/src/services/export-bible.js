@@ -22,8 +22,13 @@ export function insertDelivered(text, section) {
   const start = src.split('\n').findIndex((l) => l.trim() === DELIVERED_HEADING);
   if (start < 0) return `${src.replace(/\s*$/, '')}${src.trim() ? '\n\n' : ''}${DELIVERED_HEADING}\n\n${section}\n`;
   const lines = src.split('\n');
-  // Cuối mục: trước heading cấp 1–2 kế tiếp
-  let end = lines.findIndex((l, i) => i > start && /^#{1,2}\s/.test(l));
+  // Cuối mục: trước heading cấp 1–2 kế tiếp, bỏ qua dòng "# …" nằm trong khối code ```
+  let fence = false;
+  let end = lines.findIndex((l, i) => {
+    if (i <= start) return false;
+    if (/^\s*```/.test(l)) fence = !fence;
+    return !fence && /^#{1,2}\s/.test(l);
+  });
   if (end < 0) end = lines.length;
   while (end > start + 1 && lines[end - 1].trim() === '') end--;
   lines.splice(end, 0, '', section);

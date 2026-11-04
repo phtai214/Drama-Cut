@@ -15,7 +15,7 @@ export function resultRoutes({ results, planEdit, qa, exporter, reveal, previews
 
   r.get('/:jobId', async (req, res) => res.json(await withPreview(req.params.jobId, await results.load(req.params.jobId))));
   r.put('/:jobId/plan', async (req, res) => res.json(await withPreview(req.params.jobId, await planEdit.save(req.params.jobId, req.body))));
-  r.post('/:jobId/plan/restore', async (req, res) => res.json(await withPreview(req.params.jobId, await planEdit.restore(req.params.jobId))));
+  r.post('/:jobId/plan/restore', async (req, res) => res.json(await withPreview(req.params.jobId, await planEdit.restore(req.params.jobId, req.body))));
 
   r.get('/:jobId/peaks/:clip', async (req, res) => {
     const { job, plan, file } = await results.clipPath(req.params.jobId, req.params.clip);

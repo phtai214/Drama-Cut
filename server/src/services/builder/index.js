@@ -198,5 +198,11 @@ export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.
 
 // Ghi kết quả buildPlan vào outDir (mỗi file ghi tạm rồi rename)
 export async function writeBuild(outDir, files) {
-  for (const f of files) await writeFileAtomic(path.join(outDir, f.rel), f.data);
+  const root = path.resolve(outDir);
+  for (const f of files) {
+    const target = path.resolve(root, f.rel);
+    // Tên body/creative lạ ("..", "/") không bao giờ được ghi ra ngoài thư mục xuất
+    if (!target.startsWith(`${root}${path.sep}`)) throw new BuildError(`refusing to write outside ${outDir}: ${f.rel}`);
+    await writeFileAtomic(target, f.data);
+  }
 }

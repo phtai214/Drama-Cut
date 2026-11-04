@@ -857,7 +857,8 @@
       "invalid": "Edit rejected",
       "jobBusy": "This job is running again, so it can’t be edited. Reopen Studio when it finishes.",
       "conflictToast": "The plan changed in another tab or by a Claude rerun. Reload the page to keep editing the new version.",
-      "invalidToast": "The server rejected that edit, so it was undone."
+      "invalidToast": "The server rejected that edit, so it was undone.",
+      "notSaved": "Your edits are not saved yet (offline, or the plan changed elsewhere). Try again once the status shows \"Saved\"."
     },
     "add": {
       "title": "Add clip",

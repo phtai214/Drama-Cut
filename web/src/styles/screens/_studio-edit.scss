@@ -1,4 +1,4 @@
-// S4 · Studio, phần sửa (F09): thanh công cụ, mục Chỉnh sửa + QA trong Inspector, hộp thoại Thêm đoạn / Đổi hook / Xuất.
+// S4 · Studio, phần sửa (F09): thanh công cụ, mục Chỉnh sửa + QA trong Inspector. Hộp thoại: _studio-dialogs.scss.
 .st-history {
   display: flex;
   gap: 2px;
@@ -15,7 +15,7 @@
   white-space: nowrap;
 
   &[data-state='saving'] .lucide {
-    animation: st-spin 900ms linear infinite;
+    animation: st-spin var(--d-spin) linear infinite;
   }
 
   &[data-state='offline'],
@@ -173,180 +173,6 @@
 
 .qa-row__ok {
   color: var(--text-2);
-}
-
-// Thêm đoạn: chọn tập + thời lượng, dải contact sheet, khoảng IN/OUT kéo trên dải, số đo mono
-.add-seg {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
-}
-
-.add-seg__head {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--sp-3);
-}
-
-.add-seg__dur {
-  padding-bottom: var(--sp-2);
-  font-size: var(--fs-12);
-  color: var(--text-2);
-}
-
-.add-seg__track {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-}
-
-.add-strip {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  gap: 2px;
-  block-size: 72px;
-  overflow: hidden;
-  background: var(--surface-2);
-  border-radius: var(--r-sm);
-}
-
-.add-strip__cell {
-  background-color: var(--surface-2);
-  background-repeat: no-repeat;
-}
-
-.add-seg__readout {
-  display: grid;
-  grid-template-columns: repeat(3, auto) minmax(0, 1fr);
-  gap: var(--sp-5);
-  margin: 0;
-
-  dt {
-    font-size: var(--fs-12);
-    color: var(--text-2);
-  }
-
-  dd {
-    margin: 0;
-    font-size: var(--fs-14);
-  }
-}
-
-.add-seg__cue dd {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.add-seg__note {
-  margin: 0;
-  font-size: var(--fs-12);
-  color: var(--text-2);
-}
-
-// Đổi hook: bảng gọn (tập · thời điểm · cảnh · điểm), cột số mono căn phải, hàng đang dùng có vạch nhấn
-.hook-pick {
-  --hook-cols: 56px 104px minmax(0, 1fr) 48px;
-
-  display: flex;
-  flex-direction: column;
-  max-block-size: min(56vh, 480px);
-  overflow: auto;
-}
-
-.hook-pick__head {
-  position: sticky;
-  top: 0;
-  display: grid;
-  grid-template-columns: var(--hook-cols);
-  gap: var(--sp-3);
-  padding: var(--sp-2) var(--sp-3);
-  font-size: var(--fs-12);
-  color: var(--text-2);
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
-
-  span:last-child {
-    text-align: end;
-  }
-}
-
-.hook-pick__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.hook-pick__row {
-  display: grid;
-  grid-template-columns: var(--hook-cols);
-  align-items: center;
-  gap: var(--sp-3);
-  width: 100%;
-  min-block-size: 48px;
-  padding: 0 var(--sp-3);
-  font: inherit;
-  color: var(--text);
-  text-align: start;
-  cursor: pointer;
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-
-  &:hover {
-    background: var(--surface-2);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
-  }
-
-  &[aria-current='true'] {
-    background: var(--accent-soft);
-    box-shadow: inset 2px 0 0 var(--accent);
-  }
-}
-
-.hook-pick__tc,
-.hook-pick__ep {
-  font-size: var(--fs-13);
-}
-
-.hook-pick__desc {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.hook-pick__score {
-  text-align: end;
-}
-
-.hook-pick__cell {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  min-width: 0;
-}
-
-.hook-pick__cur {
-  flex: none;
-  font-size: var(--fs-12);
-  color: var(--accent);
-}
-
-// Xuất: dòng "Xuất vào … [Đổi]" như Wizard bước 4, rồi công tắc + cảnh báo
-.export {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
-}
-
-.export__out {
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
 }
 
 // Thanh trên chật (1280 + Inspector mở): tiêu đề giữ nguyên, bỏ tên job, So sánh chỉ còn icon, trạng thái lưu chỉ còn icon

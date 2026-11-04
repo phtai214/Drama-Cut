@@ -17,6 +17,7 @@ const pad2 = (n) => String(n).padStart(2, '0');
 const exists = (p) => fs.access(p).then(() => true, () => false);
 export const exportsFile = (job) => path.join(jobDir(job), 'exports.json');
 
+// prefix gồm mã phim (schema series: chỉ chữ/số) nên dựng RegExp trực tiếp được
 async function highestExisting(root, prefix) {
   const re = new RegExp(`^${prefix}(\\d+)(?:_\\d+)?$`);
   const names = await fs.readdir(root).catch(() => []);
@@ -67,20 +68,47 @@ export function createExporter({ results, settings, series, now = () => new Date
     return { dir: p.dir, exists: p.exists, suggestion: p.exists ? await freeDir(p.dir) : null, errors: p.errors, formats: p.formats, hooksOnly: p.hooksOnly, warnings: hasNonAscii(p.dir) ? ['non-ascii-path'] : [] };
   }
 
-  async function run(jobId, body = {}) {
+  // Giữ chỗ thư mục: mkdir không recursive là thao tác nguyên tử, hai lần xuất cùng lúc không bao giờ ghi chung một folder
+  async function claim(dir, newFolder) {
+    await fs.mkdir(path.dirname(dir), { recursive: true });
+    for (let target = dir; ; target = await freeDir(dir)) {
+      try {
+        await fs.mkdir(target);
+        return target;
+      } catch (err) {
+        if (err.code !== 'EEXIST') throw err;
+        if (!newFolder) throw new HttpError(409, 'EXPORT_EXISTS', 'Output folder already exists', { dir, suggestion: await freeDir(dir) });
+      }
+    }
+  }
+
+  // Mỗi job xuất lần lượt (bấm hai lần, hai tab)
+  const chains = new Map();
+  function run(jobId, body = {}) {
+    const next = (chains.get(jobId) ?? Promise.resolve()).then(() => runOnce(jobId, body), () => runOnce(jobId, body));
+    chains.set(jobId, next.catch(() => {}));
+    return next;
+  }
+
+  async function runOnce(jobId, body) {
     const p = await prepare(jobId, body);
     if (p.errors.length) throw new HttpError(422, 'EXPORT_BLOCKED', 'Plan has blocking errors', { errors: p.errors });
-    if (p.exists && !body.newFolder) throw new HttpError(409, 'EXPORT_EXISTS', 'Output folder already exists', { dir: p.dir, suggestion: await freeDir(p.dir) });
-    const dir = p.exists ? await freeDir(p.dir) : p.dir;
     const built = buildPlan(p.plan, { formats: p.formats });
-    await fs.mkdir(dir, { recursive: true });
+    const dir = await claim(p.dir, Boolean(body.newFolder));
     await writeBuild(dir, built.files);
 
-    await series.update(p.job.seriesId, (s) => ({ ...s, ...Object.fromEntries(Object.entries(p.counter).map(([k, v]) => [k, Math.max(s[k] ?? 1, v)])) }));
+    // Bộ đếm + story bible ghi trong hàng đợi của folder phim (cùng hàng với job khác của phim)
     const at = now();
-    const bible = path.join(p.job.cacheDir, 'story-bible.md');
-    const { data: old } = await fs.readFile(bible, 'utf8').then((data) => ({ data }), () => ({ data: '' }));
-    await writeFileAtomic(bible, insertDelivered(old, deliveredSection({ dir, at, summary: built.summary, hooksOnly: p.hooksOnly })));
+    await series.update(p.job.seriesId, async (s) => {
+      const bible = path.join(p.job.cacheDir, 'story-bible.md');
+      // Chỉ "chưa có file" mới coi là trống; lỗi đọc khác thì dừng, không bao giờ ghi đè story bible bằng bản rỗng
+      const old = await fs.readFile(bible, 'utf8').catch((err) => {
+        if (err.code === 'ENOENT') return '';
+        throw err;
+      });
+      await writeFileAtomic(bible, insertDelivered(old, deliveredSection({ dir, at, summary: built.summary, hooksOnly: p.hooksOnly })));
+      return { ...s, ...Object.fromEntries(Object.entries(p.counter).map(([k, v]) => [k, Math.max(s[k] ?? 1, v)])) };
+    });
     const { data: list } = await readJson(exportsFile(p.job));
     const entry = { dir, at: at.toISOString(), hooksOnly: p.hooksOnly, files: built.files.map((f) => f.rel) };
     await writeJsonAtomic(exportsFile(p.job), [...(Array.isArray(list) ? list : []), entry]);

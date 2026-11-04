@@ -38,13 +38,15 @@ export function openAddSegment({ model, edit, timeline, selectedPath, onInsert }
   let range = null;
   // Cùng tập với đoạn trước: IN không được lùi trước OUT của đoạn đó (tập chỉ đi tới)
   let minIn = 0;
+  let maxOut = Infinity;
   const insertBtn = button({ variant: 'primary', labelKey: 'studio.add.insert', icon: 'Plus', onClick: () => insert() });
   const readout = h('dl.add-seg__readout');
 
   const cfps = () => fpsOf(model.plan.clips[ep.file]?.fps ?? ep.fps ?? model.plan.fps);
   function snapped() {
-    const seg = snapRange(ep, Math.max(range[0], minIn), range[1] + 1, cfps());
+    const seg = snapRange(ep, Math.max(range[0], minIn), Math.min(range[1] + 1, maxOut), cfps());
     if (seg[1] < minIn) seg[1] = toFrameSec(minIn, cfps());
+    if (seg[2] > maxOut) seg[2] = toFrameSec(maxOut, cfps());
     return seg;
   }
 
@@ -67,6 +69,7 @@ export function openAddSegment({ model, edit, timeline, selectedPath, onInsert }
     ep = model.episodes[c.label];
     const n = Math.max(2, Math.ceil(ep.dur));
     minIn = c.start;
+    maxOut = c.end;
     const a = Math.min(Math.ceil(c.start), n - 2);
     range = [a, Math.min(n - 1, a + DEFAULT_LEN)];
     const rd = rangeDual({

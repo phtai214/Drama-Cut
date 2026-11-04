@@ -50,6 +50,8 @@ export function createPlanStep({ runner, envCheck, settings }) {
     // result.json cũ bỏ đi để lần này lỗi giữa chừng thì không hiện kết quả của lần trước
     await fs.rename(planFile, path.join(dir, 'plan.prev.json')).catch(() => {});
     await fs.rm(resultFile(job), { force: true });
+    // Bản Claude Studio giữ (F09) thuộc plan cũ: "Về bản Claude" không được quay về plan trước lần chạy lại
+    await fs.rm(path.join(dir, 'plan.claude.json'), { force: true });
 
     const total = new Set(job.episodesToRead).size || 1;
     const touched = new Set();

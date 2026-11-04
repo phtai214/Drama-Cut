@@ -33,7 +33,7 @@ export function createStudioEdit(host) {
     onRedo: () => actions.redo(),
     onErrors: () => host.openErrors(),
     onSingleLine: (single) => apply(setSingleLine(session.edit, single)),
-    onRestore: () => session?.restore().catch(failToast),
+    onRestore: () => session?.restore().then((ok) => ok || toast({ tone: 'warn', messageKey: 'studio.save.notSaved' })).catch(failToast),
     onExport: () => host.openExport(),
   });
 
@@ -65,12 +65,19 @@ export function createStudioEdit(host) {
     return true;
   }
 
-  const editor = () => timelineEditor({
-    fps: fps(),
-    episodes: host.model().episodes,
-    clipInfo,
-    onTrim: (piece, edge, t) => apply(setEdge(session.edit, piece.path, edge, t)),
-  });
+  // Lớp kéo mép của bàn xem chính; tắt khi đang chờ lưu (vị trí đoạn trên timeline chưa theo bản đang sửa)
+  let liveEditor = null;
+  const editor = () => {
+    liveEditor = timelineEditor({
+      fps: fps(),
+      episodes: host.model().episodes,
+      clipInfo,
+      onTrim: (piece, edge, t) => apply(setEdge(session.edit, piece.path, edge, t)),
+    });
+    return liveEditor;
+  };
+  // Chọn đoạn sau khi server trả timeline mới (vd. nửa sau của đoạn vừa cắt)
+  let nextSelect = null;
 
   const piece = () => host.timeline()?.pieces?.[host.selected()] ?? null;
   const outputIndex = (tl) => session.edit.outputs.findIndex((o) => o.name === tl.name);
@@ -92,12 +99,12 @@ export function createStudioEdit(host) {
       if (i < 0) return;
       const p = tl.pieces[i];
       const ci = { fps: fps(), ...clipInfo(p.clip) };
-      if (apply(splitAt(session.edit, p.path, pieceSourceTime(p, at, ci), ci.cfps))) host.select(i + 1);
+      if (apply(splitAt(session.edit, p.path, pieceSourceTime(p, at, ci), ci.cfps))) nextSelect = i + 1;
     },
     remove() {
       const p = piece();
       if (!p || !session) return;
-      if (apply(removeAt(session.edit, p.path))) host.select(Math.min(host.selected(), host.timeline().pieces.length - 2));
+      if (apply(removeAt(session.edit, p.path))) nextSelect = Math.min(host.selected(), host.timeline().pieces.length - 2);
     },
     // Chèn sau piece đang chọn nếu là đoạn body; không thì cuối body của timeline
     insert(seg) {
@@ -151,10 +158,17 @@ export function createStudioEdit(host) {
         onModel: (m) => {
           host.applyModel(m, pendingRenames);
           pendingRenames = null;
+          if (nextSelect != null) host.select(nextSelect);
+          nextSelect = null;
           syncToolbar();
         },
         onStatus: (s, code) => {
           toolbar.setStatus(s);
+          liveEditor?.setEnabled(s === 'saved' || s === 'invalid');
+          if (s === 'invalid' || s === 'conflict') {
+            pendingRenames = null;
+            nextSelect = null;
+          }
           if (s === 'conflict') toast({ tone: 'warn', messageKey: code === 'JOB_STATE' ? 'studio.save.jobBusy' : 'studio.save.conflictToast', duration: 0 });
           if (s === 'invalid') toast({ tone: 'err', messageKey: 'studio.save.invalidToast' });
           syncToolbar();

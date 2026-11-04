@@ -76,7 +76,7 @@ export async function mockEditableStudio(page) {
       }
     };
     if (parts.length === 1) return send(async () => ready(await s.results.load(JOB_ID)));
-    if (parts[1] === 'plan' && parts[2] === 'restore') return send(async () => ready(await s.planEdit.restore(JOB_ID)));
+    if (parts[1] === 'plan' && parts[2] === 'restore') return send(async () => ready(await s.planEdit.restore(JOB_ID, req.postDataJSON())));
     if (parts[1] === 'plan') {
       saves.push(req.postDataJSON());
       return send(async () => ready(await s.planEdit.save(JOB_ID, req.postDataJSON())));

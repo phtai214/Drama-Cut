@@ -74,9 +74,10 @@ export function createPlanEdit({ results, series }) {
   }
 
   // Về bản Claude: chép plan.claude.json đè lên plan.json (plan.json là bản tool tự ghi, bản Claude vẫn giữ)
-  async function restore(jobId) {
+  async function restore(jobId, body) {
     return serial(jobId, async () => {
-      const { job } = await editable(jobId);
+      const { job, plan } = await editable(jobId);
+      if (body?.rev !== planRev(plan)) throw new HttpError(409, 'PLAN_CHANGED', 'Plan changed since it was loaded');
       const { data } = await readJson(originalPlanFile(job));
       if (!data) throw new HttpError(404, 'NO_ORIGINAL', 'No original plan saved');
       await writeJsonAtomic(planFile(job), data);

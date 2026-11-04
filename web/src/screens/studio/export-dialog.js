@@ -72,7 +72,12 @@ export function openExport({ model, flush }) {
   async function load() {
     go.disabled = true;
     try {
-      await flush();
+      // Chưa lưu được phần đang sửa (mất kết nối, xung đột): không xuất bản trên đĩa thay cho bản đang thấy
+      const saved = await flush();
+      if (saved && saved !== 'saved' && saved !== 'invalid') {
+        body.replaceChildren(alert({ tone: 'err', titleKey: 'studio.save.notSaved' }));
+        return;
+      }
       state = await api(`/results/${enc(jobId)}/export/check`, { method: 'POST', body: opts });
       render();
     } catch (err) {

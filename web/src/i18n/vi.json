@@ -857,7 +857,8 @@
       "invalid": "Thao tác bị từ chối",
       "jobBusy": "Job đang chạy lại nên không sửa được. Mở lại Studio khi job xong.",
       "conflictToast": "Plan vừa đổi ở tab khác hoặc do Claude chạy lại. Tải lại trang để sửa tiếp trên bản mới.",
-      "invalidToast": "Server không nhận thao tác này, đã lùi về bước trước."
+      "invalidToast": "Server không nhận thao tác này, đã lùi về bước trước.",
+      "notSaved": "Chưa lưu xong phần đang sửa (mất kết nối hoặc plan đã đổi ở nơi khác). Thử lại khi trạng thái là \"Đã lưu\"."
     },
     "add": {
       "title": "Thêm đoạn",

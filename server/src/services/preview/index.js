@@ -68,7 +68,7 @@ export function createPreviews({ results, hub, ffmpeg = findSubtitleFfmpeg, run 
           if (entry) entry.pct = pct;
           if (pct - last < 0.02 && pct < 1) return;
           last = pct;
-          hub.broadcast('preview-progress', { jobId: p.job.jobId, name: p.name, pct });
+          hub.broadcast('preview-progress', { jobId: p.job.jobId, name: p.name, pct, key: p.key });
         },
       });
       await fs.rename(tmpOut, p.out);

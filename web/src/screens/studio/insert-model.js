@@ -37,6 +37,8 @@ export function insertChoices(model, edit, tl, piecePath) {
     allowed: (!lo || cmp(e.label, lo) >= 0) && (!hi || cmp(e.label, hi) <= 0),
     // Cùng tập với đoạn trước: bắt đầu ngay sau OUT của đoạn đó (tập chỉ đi tới trong một tập)
     start: prev && prev[0] === e.file ? prev[2] : (e.edges?.headIn ?? 0),
+    // Cùng tập với đoạn sau: không được vượt IN của đoạn đó (không lặp hình)
+    end: next && next[0] === e.file ? next[1] : e.dur,
   }));
 }
 

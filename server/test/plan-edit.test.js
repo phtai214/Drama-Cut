@@ -80,12 +80,13 @@ describe('plan edit', () => {
     expect(m.errors).toContainEqual(expect.objectContaining({ rule: 'cut-dialogue', level: 'warning' }));
   });
 
-  it('về bản Claude', async () => {
+  it('về bản Claude: cần rev đang cầm (không đè bản tab khác vừa lưu)', async () => {
     const { job, plan, results, edit } = await fixture();
-    await expect(edit.restore('j1')).rejects.toMatchObject({ code: 'NO_ORIGINAL' });
     const { rev } = await results.load('j1');
-    await edit.save('j1', { rev, bodies: { B1: [['1.mp4', 0.5, 4.0]] } });
-    const m = await edit.restore('j1');
+    await expect(edit.restore('j1', { rev })).rejects.toMatchObject({ code: 'NO_ORIGINAL' });
+    const saved = await edit.save('j1', { rev, bodies: { B1: [['1.mp4', 0.5, 4.0]] } });
+    await expect(edit.restore('j1', { rev })).rejects.toMatchObject({ status: 409, code: 'PLAN_CHANGED' });
+    const m = await edit.restore('j1', { rev: saved.rev });
     expect(JSON.parse(await fs.readFile(planFile(job), 'utf8'))).toEqual(plan);
     expect(m.edit.bodies.B1).toHaveLength(2);
   });

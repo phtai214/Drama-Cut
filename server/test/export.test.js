@@ -7,7 +7,7 @@ import { createResults } from '../src/services/results/index.js';
 import { createExporter } from '../src/services/export.js';
 import { DELIVERED_HEADING, insertDelivered } from '../src/services/export-bible.js';
 import { hooksOnlyPlan, slugDesc } from '../src/services/export-hooks.js';
-import { buildPlan } from '../src/services/builder/index.js';
+import { buildPlan, writeBuild } from '../src/services/builder/index.js';
 import { createQa, frozenTail } from '../src/services/qa.js';
 import { tempDir } from './helpers.js';
 
@@ -111,6 +111,45 @@ describe('export', () => {
   });
 });
 
+describe('export an toàn (review)', () => {
+  it('hai lần xuất cùng lúc không ghi chung một folder', async () => {
+    const { exporter, outRoot } = await fixture();
+    const [a, b] = await Promise.allSettled([exporter.run('j1', {}), exporter.run('j1', {})]);
+    expect(a.status).toBe('fulfilled');
+    expect(b.reason).toMatchObject({ code: 'EXPORT_EXISTS' });
+    const both = await Promise.all([exporter.run('j1', { newFolder: true }), exporter.run('j1', { newFolder: true })]);
+    expect(new Set(both.map((r) => r.dir)).size).toBe(2);
+    expect((await fs.readdir(outRoot)).sort()).toEqual(['GD_Batch03', 'GD_Batch03_2', 'GD_Batch03_3']);
+  });
+
+  it('đọc story bible lỗi (không phải "chưa có file") thì dừng, không ghi đè bằng bản rỗng', async () => {
+    const { exporter, cacheDir } = await fixture();
+    const bible = path.join(cacheDir, 'story-bible.md');
+    await fs.chmod(bible, 0o000);
+    try {
+      await expect(exporter.run('j1', {})).rejects.toMatchObject({ code: 'EACCES' });
+    } finally {
+      await fs.chmod(bible, 0o644);
+    }
+    expect(await read(bible)).toBe(BIBLE);
+  });
+
+  it('chưa có story bible thì tạo mới với mục Output đã giao', async () => {
+    const { exporter, cacheDir } = await fixture();
+    await fs.rm(path.join(cacheDir, 'story-bible.md'));
+    await exporter.run('j1', {});
+    expect(await read(path.join(cacheDir, 'story-bible.md'))).toMatch(new RegExp(`^${DELIVERED_HEADING}\n\n### GD_Batch03`));
+  });
+
+  it('writeBuild từ chối đường dẫn thoát khỏi thư mục xuất', async () => {
+    const dir = await tempDir();
+    await expect(writeBuild(dir, [{ rel: '../evil.xml', data: 'x' }])).rejects.toThrow(/outside/);
+    await expect(writeBuild(dir, [{ rel: '/tmp/evil.srt', data: 'x' }])).rejects.toThrow(/outside/);
+    await writeBuild(dir, [{ rel: 'GD_B1/GD_B1.srt', data: 'ok' }]);
+    expect(await read(path.join(dir, 'GD_B1/GD_B1.srt'))).toBe('ok');
+  });
+});
+
 describe('export helpers', () => {
   it('slugDesc bỏ tiền tố Pay Off, bỏ dấu, tối đa 4 từ', () => {
     expect(slugDesc('Pay Off E8: Alexander nhảy xuống hồ cứu Sophia')).toBe('Alexander_nhay_xuong_ho');
@@ -131,6 +170,9 @@ describe('export helpers', () => {
     const out = insertDelivered(text, '### Batch02\n- b');
     expect(out).toBe(`# T\n\n${DELIVERED_HEADING}\n\n### Batch01\n- a\n\n### Batch02\n- b\n\n## Ghi chú\nxyz\n`);
     expect(insertDelivered('', '### B')).toBe(`${DELIVERED_HEADING}\n\n### B\n`);
+    // Dòng "# …" trong khối code không phải heading
+    const fenced = `${DELIVERED_HEADING}\n\n\`\`\`\n# không phải heading\n\`\`\`\n\n## Sau\n`;
+    expect(insertDelivered(fenced, '### C')).toBe(`${DELIVERED_HEADING}\n\n\`\`\`\n# không phải heading\n\`\`\`\n\n### C\n\n## Sau\n`);
   });
 });
 
