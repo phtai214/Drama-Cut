@@ -41,6 +41,7 @@
     },
     "bodies": {
       "type": "object",
+      "propertyNames": { "pattern": "^[A-Za-z0-9_-]+$" },
       "additionalProperties": { "$ref": "#/definitions/segments" }
     },
     "outputs": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/output" } },
@@ -68,7 +69,7 @@
       "type": "object",
       "required": ["name"],
       "properties": {
-        "name": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$" },
+        "name": { "type": "string", "pattern": "^(?!\\.+$)[A-Za-z0-9._-]+$" },
         "type": { "enum": ["A", "B", "C"] },
         "body": { "type": "string" },
         "segments": { "$ref": "#/definitions/segments" },

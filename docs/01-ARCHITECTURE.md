@@ -64,7 +64,8 @@ dramacut-studio/
 │  │  │  │  └─ index.js          build(plan) → files
 │  │  │  ├─ preview/             graph.js (lệnh ffmpeg) · index.js (cache, SSE) · ffmpeg-full.js (tìm ffmpeg có libass)
 │  │  │  ├─ results/             index.js (dữ liệu Studio) · peaks.js · frame-grab.js
-│  │  │  ├─ qa.js                frame tại điểm cắt, cảnh báo
+│  │  │  ├─ qa.js                frame tại điểm cắt, cảnh báo (F09)
+│  │  │  ├─ export.js            Xuất từ Studio · export-hooks.js (chỉ hook) · export-bible.js (story bible)
 │  │  │  ├─ refs.js              xuất ảnh nhân vật/bối cảnh
 │  │  │  ├─ export-rename.js     đặt tên video export, ID tăng dần
 │  │  │  └─ match-outputs.js     quét ngược video export → scenario
@@ -105,6 +106,7 @@ dramacut-studio/
     transcripts/E3.srt            SRT do Whisper tạo (nếu thiếu)
     jobs/<jobId>/                 job.json · state.json (hàng đợi) · analyze.log (ndjson) · plan.json · hooks.json · claude.log.ndjson (stream thô)
                                   errors.json (lỗi gửi Claude sửa) · result.json (kết quả bước Claude) · plan.prev.json · build/ (build nháp)
+                                  plan.claude.json (bản Claude, giữ khi Studio sửa lần đầu, F09) · exports.json (các lần Xuất từ Studio)
     previews/<name>.<hash>.mp4    preview 540p có sub (hash theo đoạn + sub + video; F08)
     peaks/E3.json · frames/E3_<f>.jpg  sóng âm + ảnh frame cho Studio (F08)
   EDL_Cuts/<SHOW>_Batch<NN>/      đầu ra (docs/02 mục Output)
@@ -135,10 +137,13 @@ dramacut-studio/
 | GET | /api/results/:jobId | Studio (F08): `{job, result, plan (gọn), timelines: [{name, kind, type, body, leadIn, len, segments, cues, summary, preview}], episodes}`; plan thiếu/hỏng → `timelines: []` + `buildError` |
 | GET | /api/results/:jobId/peaks/:clip | sóng âm clip trong plan `{rate: 100, data: base64 0–255}`, cache `.dramacut/peaks/` |
 | GET | /api/results/:jobId/frame?clip&f | JPEG 270px đúng frame `f` (fps gốc của clip), cache `.dramacut/frames/` |
-| PUT | /api/results/:jobId/plan | lưu plan đã chỉnh (studio) → build lại |
+| PUT | /api/results/:jobId/plan | Studio (F09): `{rev, bodies, outputs, sub}` → ghép vào plan.json (thêm clip tập mới, lần đầu chép `plan.claude.json`) → trả dữ liệu Studio mới (timeline, `rev`, `errors`, `edit`); rev cũ → 409 `PLAN_CHANGED`, job đang chạy → 409 `JOB_STATE`, sai cấu trúc → 400 |
+| POST | /api/results/:jobId/plan/restore | về bản Claude (`plan.claude.json`) |
 | POST | /api/results/:jobId/preview/:name | preview 540p có sub: `ready` (có file) hoặc bắt đầu render → `rendering`; SSE `preview-progress` {jobId, name, pct}, `preview-done` {jobId, name, status, file \| code}; thiếu libass → 503 `PREVIEW_NO_LIBASS` |
-| GET | /api/results/:jobId/qa/:name | frame tại điểm cắt |
-| POST | /api/results/:jobId/export | ghi EDL_Cuts/… |
+| GET | /api/results/:jobId/qa/:name | QA mỗi event: `{points: [{index, clip, label, recIn, recOut, fIn, fOut, issues: black-in/out, white-in/out, short, freeze-tail}]}` |
+| POST | /api/results/:jobId/export/check | thư mục sẽ ghi, đã có chưa (+ gợi ý `_2`), lỗi chặn, định dạng; không ghi gì |
+| POST | /api/results/:jobId/export | `{outRoot?, hooksOnly?, newFolder?}` → ghi `<gốc>/<SHOW>_BatchNN/` (hoặc `_HooksNN`) từ một lần buildPlan; lỗi chặn → 422 `EXPORT_BLOCKED`; folder có rồi → 409 `EXPORT_EXISTS` + `suggestion`; cập nhật nextV/nextBatch/nextHooks (chỉ tăng), story bible "Output đã giao", `jobs/<id>/exports.json` |
+| POST | /api/results/:jobId/export/reveal | `{dir}` mở Finder, chỉ thư mục job này đã xuất |
 | GET/PUT | /api/hooks/:jobId | brief hook, trạng thái, tag |
 | POST | /api/hooks/:jobId/refs | xuất ảnh tham chiếu |
 | GET | /api/reports | tổng hợp tất cả batch |

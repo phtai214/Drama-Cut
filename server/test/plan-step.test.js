@@ -105,7 +105,10 @@ describe('plan-step', () => {
   it('không ghi plan (vd. hết lượt) → CLAUDE_NO_PLAN; plan cũ để sang plan.prev.json, không kiểm nhầm', async () => {
     const s = await setup([{ marker: 'none', subtype: 'error_max_turns' }]);
     await fs.writeFile(path.join(s.dir, 'plan.json'), JSON.stringify(await goodPlan()));
+    // Bản Claude Studio giữ (F09) thuộc plan cũ: chạy lại thì bỏ để "Về bản Claude" không quay về plan cũ
+    await fs.writeFile(path.join(s.dir, 'plan.claude.json'), '{}');
     await expect(s.run()).rejects.toMatchObject({ code: 'CLAUDE_NO_PLAN', message: expect.stringContaining('error_max_turns') });
     await expect(fs.access(path.join(s.dir, 'plan.prev.json'))).resolves.toBeUndefined();
+    await expect(fs.access(path.join(s.dir, 'plan.claude.json'))).rejects.toThrow();
   });
 });

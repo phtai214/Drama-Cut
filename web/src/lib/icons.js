@@ -51,6 +51,11 @@ import {
   ZoomOut,
   Columns2,
   MoveHorizontal,
+  Undo2,
+  Redo2,
+  Scissors,
+  Replace,
+  FolderOutput,
   X,
 } from 'lucide';
 
@@ -59,7 +64,7 @@ const ICONS = {
   Clapperboard, Copy, Ellipsis, Eraser, ExternalLink, FileText, FolderOpen, FolderSearch, GitBranch, ImageOff, Info, Library,
   ListOrdered, LoaderCircle, Minus, Monitor, Moon, PanelLeft, PanelRight, Pause, Pencil, Play, Plus, RefreshCw, RotateCcw, Search,
   Settings, SlidersHorizontal, Sparkles, Square, SquarePlus, Sun, Trash2, TriangleAlert, X,
-  SkipBack, SkipForward, ZoomIn, ZoomOut, Columns2, MoveHorizontal,
+  SkipBack, SkipForward, ZoomIn, ZoomOut, Columns2, MoveHorizontal, Undo2, Redo2, Scissors, Replace, FolderOutput,
 };
 
 export function icon(name, { size = 16 } = {}) {

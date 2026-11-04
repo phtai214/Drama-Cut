@@ -1,7 +1,7 @@
 // Hàm thuần của Studio: timecode, màu tập, tìm đoạn/câu tại thời điểm, điểm cắt, đổi thời gian ↔ pixel, ô contact sheet.
 
 // Như builder: Python round() (hòa về số chẵn) để TC khớp CutPlan/EDL
-function roundHalfEven(x) {
+export function roundHalfEven(x) {
   const lo = Math.floor(x);
   const d = x - lo;
   if (d !== 0.5) return d < 0.5 ? lo : lo + 1;
@@ -121,4 +121,16 @@ export function listRow(tl) {
 export function compareBodies(timelines) {
   const bodies = timelines.filter((t) => t.kind === 'body' && t.segments);
   return bodies.length >= 2 ? bodies.slice(0, 2) : null;
+}
+
+// Piece (đoạn chưa gộp, F09) dưới dạng đoạn cho Inspector: frame IN/OUT, giây nguồn, rec của riêng piece
+export function pieceView(tl, i) {
+  const p = tl.pieces?.[i];
+  if (!p) return null;
+  const seg = tl.segments.find((s) => p.recIn >= s.recIn - 1e-6 && p.recIn < s.recOut) ?? tl.segments[0];
+  const cf = seg.cfps;
+  return {
+    ...seg, clip: p.clip, label: p.label, path: p.path, part: p.path[2] === 'hook' ? 'hook' : 'body',
+    srcIn: p.a, srcOut: p.b, fa: roundHalfEven(p.a * cf), fb: roundHalfEven(p.b * cf), recIn: p.recIn, recOut: p.recOut,
+  };
 }

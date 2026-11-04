@@ -182,6 +182,7 @@ Trùng schema của `engine-reference/build_cuts.py`, thêm vài trường mô t
 - **SRT**: re-time theo record (giây = frame/seqFps), wrap không mồ côi (mỗi dòng ≥2 chữ, ≤`max_chars`, tối đa 2 dòng, tránh kết dòng bằng the/of/to…, câu dài tách cue theo tỉ lệ ký tự). UTF-8.
 - **Report.csv** (UTF-8 BOM): Output, Type, Scenario, Body, Hook, Hook ep, Body eps, Body length, EDL length (đổi thành "Timeline length" ở F03b), Cliffhanger.
 - Golden test: `fixtures/plans/*.json` → `fixtures/expected/<tên>/`, sinh bằng `npm run golden:update` (chạy `engine-reference/build_cuts.py`, bản XML từ F03b). Builder JS khớp từng byte; riêng `.xml` so sau khi bỏ `<uuid>` (ngẫu nhiên, script ghi rỗng vào đáp án).
+- **Xuất từ Studio (F09)**: thư mục mặc định = `job.outDir` (gốc chọn ở Wizard), đổi gốc được trong hộp Xuất; có rồi thì `<tên>_2`, `_3`… (không ghi đè). Định dạng theo `job.request.formats`, không có thì `settings.exportFormats`. Story bible thêm tiểu mục dưới `## Output đã giao` (thư mục, từng timeline: loại, scenario, độ dài). Chỉ xuất hook: `<SHOW>_HooksNN/<SHOW>_Hook<A|B><n>_E<tập>_<Mo_ta>/`.
 - Định dạng timeline ghi ra theo `settings.exportFormats` (mặc định `xml` + `srt`, có thể thêm `edl`). Plan không quy định thì như Python: XML + SRT, EDL khi `plan.edl`. CutPlan.md + Report.csv luôn có.
 
 ## Tên video export

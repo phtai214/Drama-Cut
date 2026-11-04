@@ -1,5 +1,5 @@
 // Inspector của Studio: timeline đang mở (scenario, độ dài, cảnh báo) hoặc đoạn đang chọn (tập, src IN/OUT,
-// frame IN và OUT, lý do chọn), kèm ghi chú Claude (assumptions, edgeTrims).
+// frame IN và OUT, lý do chọn), kèm ghi chú Claude (assumptions, edgeTrims). ed (F09): phần sửa, null khi chỉ xem.
 import { h } from '../../lib/dom.js';
 import { icon } from '../../lib/icons.js';
 import { formatDuration, formatFps } from '../../lib/format.js';
@@ -7,6 +7,7 @@ import { badge } from '../../components/ui/badge.js';
 import { item, itemGroup } from '../../components/ui/item.js';
 import { i18nText } from '../../components/ui/text.js';
 import { recTc, segmentReasons, tc } from './studio-model.js';
+import { pieceEditSection, timelineEditSection, timelineErrorSection } from './inspector-edit.js';
 
 const mono = (v) => h('span.mono', {}, String(v));
 const row = (key, value) => h('div.insp-list__row', {}, [i18nText(key, 'dt', { class: 'insp-list__key' }), h('dd.insp-list__value', {}, value)]);
@@ -44,7 +45,7 @@ function claudeNotes(model, labels) {
   ], assumptions.length || null);
 }
 
-export function timelineInspector(model, tl) {
+export function timelineInspector(model, tl, ed = null) {
   const out = model.plan?.outputs.find((o) => o.name === tl.name);
   const eps = [...new Set(tl.segments?.map((s) => s.label) ?? [])];
   const warns = warnings(tl, model.result);
@@ -62,15 +63,16 @@ export function timelineInspector(model, tl) {
       out?.hookDesc ? row('studio.insp.hook', h('span', {}, out.hookDesc)) : null,
       out?.cliff ? row('studio.insp.cliff', h('span', {}, out.cliff)) : null,
     ]),
-    section('studio.insp.warnings', warns.length
+    ed ? timelineEditSection(model, tl, ed) : null,
+    ...(ed ? timelineErrorSection(tl, ed) : [section('studio.insp.warnings', warns.length
       ? [itemGroup(warns.map((w) => item({ media: icon('TriangleAlert'), tone: w.tone, title: h('span.st-warn.mono', { title: w.text }, w.text) })))]
-      : [i18nText('studio.insp.noWarnings', 'p', { class: 'lib-insp__muted' })], warns.length || null),
+      : [i18nText('studio.insp.noWarnings', 'p', { class: 'lib-insp__muted' })], warns.length || null)]),
     out?.notes?.length ? section('studio.insp.notes', [h('ul.st-notes', {}, out.notes.map((n) => h('li', {}, n)))]) : null,
     claudeNotes(model, eps),
   ]);
 }
 
-export function segmentInspector(model, tl, seg, index) {
+export function segmentInspector(model, tl, seg, index, ed = null) {
   const fps = model.plan.fps[0] / model.plan.fps[1];
   const out = model.plan.outputs.find((o) => o.name === tl.name);
   const episode = model.episodes[seg.label];
@@ -82,6 +84,7 @@ export function segmentInspector(model, tl, seg, index) {
       h('p.lib-insp__path.mono', {}, `${tl.name} · #${index + 1}`),
       h('div.lib-insp__tags', {}, [tag(tl), seg.realtime ? h('span.st-tag.mono', { title: formatFps(clip?.fps) }, `realtime ${formatFps(clip?.fps)}`) : null]),
     ]),
+    ed ? pieceEditSection(model, tl, seg, ed) : null,
     h('div.st-frames', {}, [frameImg(model.job.jobId, seg, seg.fa, 'studio.insp.frameIn'), frameImg(model.job.jobId, seg, Math.max(seg.fa, seg.fb - 1), 'studio.insp.frameOut')]),
     h('dl.insp-list', {}, [
       row('studio.insp.file', mono(seg.clip)),

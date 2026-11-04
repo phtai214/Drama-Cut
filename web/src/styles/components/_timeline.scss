@@ -123,3 +123,52 @@
     color: var(--err);
   }
 }
+
+// F09 · kéo mép: con trỏ đổi khi đang trim, nhãn TC nổi đi theo mép (bám shot / chặn câu / cắt câu)
+.tl__stage.is-trimming {
+  cursor: col-resize;
+}
+
+.tl__edit-tip {
+  position: absolute;
+  top: var(--sp-1);
+  left: var(--x, 0);
+  z-index: 1;
+  padding: 2px var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  color: var(--text);
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: var(--r-sm);
+  transform: translateX(-50%);
+
+  &[data-tone='warn'] {
+    color: var(--warn-text);
+    border-color: var(--warn);
+  }
+
+  &[data-tone='err'] {
+    color: var(--err);
+    border-color: var(--err);
+  }
+}
+
+// Gợi ý phím sửa cạnh nút zoom: chữ nhỏ, đẩy về bên trái hàng công cụ
+.tl__hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-4);
+  margin-inline-end: auto;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.tl__hint-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+}

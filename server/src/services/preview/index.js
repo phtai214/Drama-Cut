@@ -68,7 +68,7 @@ export function createPreviews({ results, hub, ffmpeg = findSubtitleFfmpeg, run 
           if (entry) entry.pct = pct;
           if (pct - last < 0.02 && pct < 1) return;
           last = pct;
-          hub.broadcast('preview-progress', { jobId: p.job.jobId, name: p.name, pct });
+          hub.broadcast('preview-progress', { jobId: p.job.jobId, name: p.name, pct, key: p.key });
         },
       });
       await fs.rename(tmpOut, p.out);
@@ -95,13 +95,25 @@ export function createPreviews({ results, hub, ffmpeg = findSubtitleFfmpeg, run 
     const p = await plan(jobId, name);
     if (await exists(p.out)) return { status: 'ready', file: p.out, key: p.key };
     if (!jobsRunning.has(p.key)) {
-      const entry = { pct: 0 };
+      // Studio sửa liên tục (F09): bản cũ của cùng timeline còn chờ trong hàng thì bỏ, chỉ dựng bản mới nhất
+      for (const [k, e] of jobsRunning) {
+        if (e.jobId === jobId && e.name === name && !e.started) {
+          e.dropped = true;
+          jobsRunning.delete(k);
+        }
+      }
+      const entry = { pct: 0, jobId, name, started: false, dropped: false };
       jobsRunning.set(p.key, entry);
       // Xếp hàng: một render một lúc
-      entry.promise = tail = tail.then(() => render(p)).then(
-        () => hub.broadcast('preview-done', { jobId, name, status: 'ready', file: p.out, key: p.key }),
-        (err) => hub.broadcast('preview-done', { jobId, name, status: 'error', code: err.code ?? 'PREVIEW_FAILED', error: err.message, key: p.key }),
-      ).finally(() => jobsRunning.delete(p.key));
+      const step = () => {
+        if (entry.dropped) return null;
+        entry.started = true;
+        return render(p).then(
+          () => hub.broadcast('preview-done', { jobId, name, status: 'ready', file: p.out, key: p.key }),
+          (err) => hub.broadcast('preview-done', { jobId, name, status: 'error', code: err.code ?? 'PREVIEW_FAILED', error: err.message, key: p.key }),
+        ).finally(() => jobsRunning.delete(p.key));
+      };
+      entry.promise = tail = tail.then(step);
     }
     return { status: 'rendering', pct: jobsRunning.get(p.key).pct, key: p.key };
   }

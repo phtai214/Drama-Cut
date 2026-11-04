@@ -46,4 +46,22 @@ describe('buildPlan timelines', () => {
       expect(new Set(tl.cues.filter((c) => c.clipped).map((c) => `${c.clip}@${c.at}`)).size).toBe(clippedWarn);
     }
   });
+
+  // F09: pieces = đoạn chưa gộp của plan, trỏ đúng chỗ trong plan, nối liền và phủ đúng đoạn đã gộp
+  it('pieces point back into the plan and tile the merged segments', () => {
+    for (const file of fs.readdirSync(PLANS).filter((f) => f.endsWith('.json'))) {
+      const plan = load(file);
+      const { timelines } = buildPlan(plan, { baseDir: ROOT, formats: [] });
+      for (const tl of Object.values(timelines)) {
+        tl.pieces.forEach((p, i) => {
+          const seg = p.path.reduce((o, k) => o[k], plan);
+          expect(seg).toEqual([p.clip, p.a, p.b]);
+          if (i) expect(p.recIn).toBeCloseTo(tl.pieces[i - 1].recOut, 6);
+        });
+        expect(tl.pieces[0].recIn).toBeCloseTo(tl.leadIn, 1);
+        expect(tl.pieces.at(-1).recOut).toBeCloseTo(tl.len, 1);
+        for (const s of tl.segments) expect(tl.pieces.some((p) => Math.abs(p.recIn - s.recIn) < 1e-6)).toBe(true);
+      }
+    }
+  });
 });

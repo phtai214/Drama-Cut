@@ -110,7 +110,8 @@
     "rangeTo": "range end",
     "donutUnit": "videos",
     "donutAB": "A | B boundary",
-    "donutBC": "B | C boundary"
+    "donutBC": "B | C boundary",
+    "cancel": "Cancel"
   },
   "status": {
     "done": "Done",
@@ -823,6 +824,104 @@
     "openQueue": "Open Queue",
     "reviewNote": "The plan still has errors to review (see Inspector). Timelines are still viewable.",
     "notFoundTitle": "Job not found",
-    "notFoundBody": "The job may have been deleted, or its series folder is not in the Library."
+    "notFoundBody": "The job may have been deleted, or its series folder is not in the Library.",
+    "edit": {
+      "undo": "Undo",
+      "redo": "Redo",
+      "more": "More actions",
+      "restore": "Revert to Claude version",
+      "sub2": "2-line subs",
+      "sub1": "1-line subs",
+      "errors": "{n} errors",
+      "warnings": "{n} notes",
+      "failed": "Could not do that",
+      "title": "Edit",
+      "body": "Body",
+      "add": "Add clip",
+      "changeHook": "Change hook",
+      "sharedBody": "{body} is shared by {n} creatives: edits here change all of them",
+      "affects": "Editing this clip changes {n} creatives",
+      "cut": "Cut at playhead",
+      "remove": "Delete clip",
+      "altHint": "Hold while dragging an edge to skip shot snapping and allow cutting a line.",
+      "fixNames": "Fix names",
+      "blocked": "stopped at line edge (hold ⌥ to cut through)",
+      "crossing": "cuts a line",
+      "snapped": "snapped to shot change"
+    },
+    "save": {
+      "saved": "Saved",
+      "saving": "Saving…",
+      "offline": "Not saved, retrying",
+      "conflict": "Plan changed elsewhere",
+      "invalid": "Edit rejected",
+      "jobBusy": "This job is running again, so it can’t be edited. Reopen Studio when it finishes.",
+      "conflictToast": "The plan changed in another tab or by a Claude rerun. Reload the page to keep editing the new version.",
+      "invalidToast": "The server rejected that edit, so it was undone.",
+      "notSaved": "Your edits are not saved yet (offline, or the plan changed elsewhere). Try again once the status shows \"Saved\"."
+    },
+    "add": {
+      "title": "Add clip",
+      "desc": "Inserted after the selected body clip (or at the end of the body). Body-range episodes only, moving forward.",
+      "insert": "Insert clip",
+      "in": "IN",
+      "out": "OUT",
+      "firstLine": "First line",
+      "range": "Cut range",
+      "episode": "Episode",
+      "snapNote": "On insert, IN/OUT snap to the nearest shot change and never cut a line.",
+      "none": "No episode can be inserted here",
+      "noneBody": "The episode must be in the body range, analyzed, and not before the episode of the clip just before."
+    },
+    "hook": {
+      "titleA": "Change type A hook",
+      "titleB": "Change type B hook",
+      "desc": "Pick a climax. The hook runs 15–30s inside one episode and only changes this creative.",
+      "current": "In use",
+      "colEp": "Episode",
+      "colTime": "Time",
+      "colDesc": "Scene",
+      "colScore": "Score",
+      "none": "No climax to choose from",
+      "noneBody": "Claude has not recorded payoff/hook beats for episodes in this range."
+    },
+    "export": {
+      "button": "Export",
+      "go": "Export",
+      "goNew": "Export to {name}",
+      "title": "Export Premiere XML + SRT",
+      "desc": "Every file comes from the same build, so the SRT always matches the XML.",
+      "pick": "Choose the parent folder to export to",
+      "hooksOnly": "Hooks only",
+      "hooksHint": "One timeline per A/B hook, folder <SHOW>_HooksNN.",
+      "blocked": "Fix {n} errors before exporting",
+      "exists": "{name} already exists",
+      "existsBody": "Existing folders are never overwritten. This export goes to {name}.",
+      "clipped": "{n} lines are cut mid-sentence (red blocks on the Sub track). You can still export.",
+      "failed": "Export failed",
+      "done": "Exported {n} files to {name}",
+      "reveal": "Show in Finder"
+    },
+    "qa": {
+      "title": "Cut point QA",
+      "failed": "Could not read frames to check.",
+      "ok": "OK",
+      "issue": {
+        "black-in": "Black at IN",
+        "black-out": "Black at OUT",
+        "white-in": "White at IN",
+        "white-out": "White at OUT",
+        "short": "Clip < 1s",
+        "freeze-tail": "Freeze at tail",
+        "frame-in": "IN frame unreadable",
+        "frame-out": "OUT frame unreadable"
+      }
+    },
+    "hint": {
+      "blade": "cut at playhead",
+      "delete": "delete clip",
+      "undo": "undo",
+      "alt": "drag edge without snapping"
+    }
   }
 }

@@ -136,7 +136,7 @@ async function shoot(page, { width, theme, lang, name, scene = 'main' }) {
     await page.locator('.tl-hover:not([hidden])').waitFor();
   }
   if (scene === 'compare') {
-    await page.locator('.st-actions .btn').last().click();
+    await page.locator('.st-actions .btn[aria-pressed]').click();
     await expect(page.locator('.deck')).toHaveCount(2);
   }
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
