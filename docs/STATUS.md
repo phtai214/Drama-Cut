@@ -11,7 +11,7 @@
 | F06 Pipeline phân tích + Hàng đợi | ✅ xong, đã merge vào main 03/11/2026 | Xem chi tiết bên dưới. |
 | F07 Claude runner (JOB mode) | ✅ xong, đã merge vào main 03/11/2026 | Chạy thật Gold Digger: plan đạt lần đầu. Xem chi tiết bên dưới. |
 | F08 Studio xem | ✅ xong, đã merge vào main 03/11/2026 (kèm chỉnh màu, thanh cuộn, kéo tua) | Nghiệm thu thật Gold Digger + JEM. Xem chi tiết bên dưới. |
-| F09 Studio chỉnh + QA + Xuất | 🟡 xong trên nhánh `feat/F09`, chờ Trace duyệt + kiểm Premiere | Gồm mục "Bổ sung" của Trace. Xem chi tiết bên dưới. |
+| F09 Studio chỉnh + QA + Xuất | ✅ xong, đã merge vào main 04/11/2026 (chưa kiểm import Premiere) | Gồm mục "Bổ sung" của Trace. Nợ: preview cập nhật tức thì khi sửa (làm trước F10). Xem chi tiết bên dưới. |
 | F10 Hook Lab | ⬜ | |
 | F11 Báo cáo + đặt tên + quét ngược | ⬜ | |
 | F12 Hoàn thiện + đóng gói | ⬜ | |
