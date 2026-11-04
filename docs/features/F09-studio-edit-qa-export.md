@@ -25,3 +25,6 @@ Mục tiêu: editor chỉnh xong và xuất ngay trong Studio, không phải s�
 - **Nút Xuất trong Studio** (thanh trên): dòng "Xuất vào … [Đổi]" như Wizard bước 4; ghi `<outputRoot>/<SHOW>_BatchNN/` mỗi timeline XML + **SRT khớp đúng XML đó** (cùng plan, cùng builder golden), `_All.xml`, `_Docs/` CutPlan + Report; folder đã có thì hỏi, không ghi đè; cập nhật `nextV/nextBatch`, story bible "Output đã giao". Tùy chọn "Chỉ xuất hook" (nợ F05/F09).
 - QA như mục Làm ở trên (dải frame tại điểm cắt, đen/trắng, đoạn < 1s, đứng hình đuôi).
 - Quy trình: viết plan chi tiết (file, API, edge case, test) → chờ Trace duyệt → mới code.
+
+## Nợ sau khi duyệt (Trace 04/11/2026)
+- Preview phải cập nhật tức thì khi cắt/kéo mép, không dựng lại bằng ffmpeg mỗi lần sửa. Hướng làm ghi ở `docs/STATUS.md` (Nợ kỹ thuật, mục F09 · Preview cập nhật tức thì).
