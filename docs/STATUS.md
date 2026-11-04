@@ -191,7 +191,7 @@
 
 ## F09 · Preview tức thì · cách kiểm tra
 - `npm test` (420): thêm `web/test/live-video.test.js`.
-- `npm run e2e` (455): `studio.spec.js` (player phát thẳng file gốc, sub đúng câu, màn hook AI), `studio-edit.spec.js` (đang phát bấm B: vẫn phát tiếp, thời gian vẫn chạy, không có màn chờ).
+- `npm run e2e` (451): `studio.spec.js` (player phát thẳng file gốc, sub đúng câu, màn hook AI), `studio-edit.spec.js` (đang phát bấm B: vẫn phát tiếp, thời gian vẫn chạy, không có màn chờ).
 - **Chạy thật (04/11/2026)** trên bản sao JEM_b02 (các tập dùng trong plan chép thật vào bản sao vì `/api/media` chặn symlink ra ngoài thư viện): qua điểm cắt EP1 58.6 → 92.13 đổi thẻ đúng lúc, phát liền; đang phát bấm B: tốc độ giữ ~1× suốt lúc lưu, "Đã lưu" sau ~0.4s, không khựng.
 
 ## Nợ kỹ thuật

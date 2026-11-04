@@ -4,7 +4,7 @@
 - Player Studio phát thẳng video gốc theo các đoạn của timeline: mở timeline là xem được ngay, cắt / kéo mép / xóa / đổi hook xong là phát bản mới liền, không còn màn "Đang dựng preview".
 - Đang phát mà cắt (B) thì vẫn phát tiếp, không khựng. Sub hiện chồng lên hình theo đúng câu sẽ xuất; hook AI loại C là màn đen có nhãn.
 - Không còn cần ffmpeg-full để xem Studio.
-- Test: 420 unit test, 455 test Playwright.
+- Test: 420 unit test, 451 test Playwright (bỏ 6 ảnh + 1 test của màn "đang dựng preview").
 
 ## F09 · Studio chỉnh sửa + QA + Xuất (03/11/2026)
 - **Sửa ngay trong Studio**, không cần sửa lại trong Premiere: kéo mép đoạn để đổi IN/OUT, mép tự hút về điểm đổi shot gần nhất (±0.5s, OUT sớm 0.1s, IN muộn 0.05s như luật của skill), dừng ở mép câu nếu sắp cắt ngang thoại (giữ ⌥ để bỏ qua), có nhãn TC nổi theo mép.
