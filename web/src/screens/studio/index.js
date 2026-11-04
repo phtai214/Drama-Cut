@@ -42,7 +42,7 @@ function listColumns() {
 const KEYS = [['Space', 'studio.key.play'], ['J K L', 'studio.key.jkl'], ['↑ ↓', 'studio.key.cut'], ['← →', 'studio.key.frame'], ['⌘ + −', 'studio.key.zoom']];
 
 export function renderStudio(ctx, { id } = {}) {
-  const { jobs, inspector, events } = ctx;
+  const { jobs, inspector } = ctx;
   const data = createStudioData({ api });
   const title = h('div.st-heading');
   const actions = h('div.st-actions');
