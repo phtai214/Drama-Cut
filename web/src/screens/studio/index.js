@@ -42,8 +42,8 @@ function listColumns() {
 const KEYS = [['Space', 'studio.key.play'], ['J K L', 'studio.key.jkl'], ['↑ ↓', 'studio.key.cut'], ['← →', 'studio.key.frame'], ['⌘ + −', 'studio.key.zoom']];
 
 export function renderStudio(ctx, { id } = {}) {
-  const { jobs, inspector, events } = ctx;
-  const data = createStudioData({ api, events });
+  const { jobs, inspector } = ctx;
+  const data = createStudioData({ api });
   const title = h('div.st-heading');
   const actions = h('div.st-actions');
   const body = h('div.st-body', {}, skeleton({ rows: 6 }));
@@ -148,6 +148,8 @@ export function renderStudio(ctx, { id } = {}) {
   function makeDeck(tl, compact, sharedLen = null) {
     const deck = createDeck({
       data, jobId: model.job.jobId, fps: fpsOf(model.plan.fps), episodes: model.episodes, compact,
+      // Đọc model mới nhất: tập vừa chèn khi sửa cũng có đường dẫn
+      files: () => Object.fromEntries(Object.entries(model.plan.clips).map(([c, v]) => [c, v.path])),
       editor: compact ? null : mainEditor,
       onSelect: (t, i) => {
         if (!compact) sel = i;

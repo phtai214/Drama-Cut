@@ -47,7 +47,7 @@
 
 ## S4 · Studio kết quả (#/studio/:jobId), màn demo chính
 - Trái: danh sách timeline: **B1** (và **B2** khi từ 5 video) (body chung) rồi các creative (badge A/B/C, scenario, độ dài). Chọn để mở.
-- Giữa trên: **Player** (nền đặc) phát preview 540p có sub; thanh điều khiển nổi (kính) có play, J/K/L, nhảy tới điểm cắt trước/sau, tốc độ.
+- Giữa trên: **Player** (nền đặc) phát thẳng video gốc theo đoạn, sub vẽ chồng (sửa xong phát ngay, F09); thanh điều khiển nổi (kính) có play, J/K/L, nhảy tới điểm cắt trước/sau, tốc độ.
 - Giữa dưới: **Timeline** nền đặc: track Hook (A/B màu, C sọc chéo "AI hook 10s"), track Body tô màu theo tập (E3 / E4…), track Sub (khối câu, câu bị cắt ngang gạch đỏ), track Sóng âm. Thước timecode mono. Rê chuột → thumbnail + câu thoại. Kéo mép đoạn để chỉnh, **bám điểm đổi shot gần nhất** (hiện vạch hút). Zoom bằng pinch / ⌘+.
 - **So sánh B1 | B2** cạnh nhau (toggle).
 - Inspector: đoạn đang chọn (src IN/OUT, tập, lý do chọn, frame IN và OUT), cảnh báo QA, ghi chú Claude (assumptions, edgeTrims).

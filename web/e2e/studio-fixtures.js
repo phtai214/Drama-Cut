@@ -1,5 +1,6 @@
 // Studio giả cho e2e, dựng bằng đúng service của server (createResults) trên plan Gold Digger Batch03 thật
-// (fixtures/plans/gd_batch03.json + SRT thật). Sheet, sóng âm, preview cắt từ lần chạy thật (fixtures/gd/studio).
+// (fixtures/plans/gd_batch03.json + SRT thật). Sheet, sóng âm cắt từ lần chạy thật (fixtures/gd/studio); player phát
+// thẳng file gốc qua /api/media, e2e trả mọi .mp4 bằng một đoạn 6s cắt từ preview thật (fixtures/gd/studio/preview.mp4).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -27,14 +28,9 @@ const results = createResults({ queue: { get: () => ({ job, state }) } });
 const base = await results.load(JOB_ID);
 fs.rmSync(cacheDir, { recursive: true, force: true });
 
-// preview: 'ready' cho mọi timeline (mp4 nhỏ cắt từ preview thật) | 'rendering' | 'libass'
-export function studioModel({ preview = 'ready', result = { status: 'done', errors: [] } } = {}) {
+export function studioModel({ result = { status: 'done', errors: [] } } = {}) {
   const m = structuredClone(base);
   m.result = result;
-  for (const t of m.timelines) {
-    if (preview === 'ready') t.preview = { status: 'ready', file: `${STUDIO}/preview.mp4`, key: 'e2e' };
-    else t.preview = { status: 'none' };
-  }
   return m;
 }
 
@@ -52,9 +48,8 @@ function fulfillRange(route, file) {
   });
 }
 
-// /api/results/** + ảnh sheet/frame + mp4 preview. render: trả về khi POST preview (rendering 42% / thiếu libass)
-export async function mockStudio(page, { model = studioModel(), render = { status: 'rendering', pct: 0.42 } } = {}) {
-  const posts = [];
+// /api/results/** + ảnh sheet/frame + video (mọi file .mp4 của clip → đoạn 6s mẫu)
+export async function mockStudio(page, { model = studioModel() } = {}) {
   await page.route('**/api/results/**', (route) => {
     const req = route.request();
     const url = new URL(req.url());
@@ -63,18 +58,13 @@ export async function mockStudio(page, { model = studioModel(), render = { statu
     if (parts.length === 1) return route.fulfill({ json: model });
     if (parts[1] === 'peaks') return route.fulfill({ path: `${STUDIO}/peaks/${parts[2]}.json`, contentType: 'application/json' });
     if (parts[1] === 'frame') return route.fulfill({ path: `fixtures/gd/thumbs/${url.searchParams.get('clip').replace('.mp4', '.jpg')}`, contentType: 'image/jpeg' });
-    if (parts[1] === 'preview') {
-      posts.push(parts[2]);
-      return render.status === 'error' ? route.fulfill({ status: 503, json: render }) : route.fulfill({ json: render });
-    }
     return route.fulfill({ status: 404, json: { code: 'NOT_FOUND' } });
   });
   // Đăng ký sau mockApi nên được ưu tiên: sheet + mp4 của Studio, còn lại (thumbnail Thư viện) chuyển tiếp
   await page.route('**/api/media*', (route) => {
     const p = new URL(route.request().url()).searchParams.get('path');
-    if (p.endsWith('preview.mp4')) return fulfillRange(route, p);
+    if (p.endsWith('.mp4')) return fulfillRange(route, `${STUDIO}/preview.mp4`);
     if (p.includes('/sheets/')) return route.fulfill({ path: `${STUDIO}/sheets/${path.basename(p)}`, contentType: 'image/jpeg' });
     return route.fallback();
   });
-  return { posts };
 }

@@ -1,4 +1,4 @@
-// Dữ liệu Studio từ server: kết quả job (/api/results/:id), sóng âm từng clip (cache trong phiên), preview + SSE.
+// Dữ liệu Studio từ server: kết quả job (/api/results/:id), sóng âm từng clip (cache trong phiên).
 const peakCache = new Map();
 
 const enc = encodeURIComponent;
@@ -11,7 +11,7 @@ function decodePeaks({ rate, data }) {
   return { rate, data: out };
 }
 
-export function createStudioData({ api, events }) {
+export function createStudioData({ api }) {
   return {
     load: (jobId) => api(`/results/${enc(jobId)}`),
     // Sóng âm theo clip của mọi timeline đang mở; lỗi một clip thì bỏ qua clip đó (track trống)
@@ -23,12 +23,6 @@ export function createStudioData({ api, events }) {
         out[clip] = await peakCache.get(key).catch(() => null);
       }));
       return out;
-    },
-    requestPreview: (jobId, name) => api(`/results/${enc(jobId)}/preview/${enc(name)}`, { method: 'POST' }),
-    // Sự kiện preview của job này; trả hàm hủy
-    onPreview(jobId, fn) {
-      const offs = ['preview-progress', 'preview-done'].map((type) => events.on(type, (d) => d?.jobId === jobId && fn(type, d)));
-      return () => offs.forEach((off) => off());
     },
   };
 }

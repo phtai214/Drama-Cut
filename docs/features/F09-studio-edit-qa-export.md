@@ -10,7 +10,7 @@
 ## Nghiệm thu
 - [x] Undo/redo đúng qua 20 thao tác (`web/test/edit-model.test.js`).
 - [x] Kéo mép bám shot đúng (e2e trên điểm đổi shot đo thật); validator chặn vi phạm luật (Xuất khóa khi còn lỗi).
-- [ ] File xuất import được vào Premiere (kiểm tra thủ công lần đầu, ghi kết quả vào STATUS.md). Builder giống từng byte bản đã import được ở F03b; còn chờ Trace kiểm.
+- [x] File xuất import được vào Premiere (Trace kiểm 04/11/2026, OK).
 
 ## Bổ sung (Trace yêu cầu 03/11/2026, khi duyệt F08; làm ở session F09, nhánh `feat/F09` từ main sau khi merge F08)
 Mục tiêu: editor chỉnh xong và xuất ngay trong Studio, không phải sửa lại trong Premiere.
@@ -27,4 +27,4 @@ Mục tiêu: editor chỉnh xong và xuất ngay trong Studio, không phải s�
 - Quy trình: viết plan chi tiết (file, API, edge case, test) → chờ Trace duyệt → mới code.
 
 ## Nợ sau khi duyệt (Trace 04/11/2026)
-- Preview phải cập nhật tức thì khi cắt/kéo mép, không dựng lại bằng ffmpeg mỗi lần sửa. Hướng làm ghi ở `docs/STATUS.md` (Nợ kỹ thuật, mục F09 · Preview cập nhật tức thì).
+- [x] Preview cập nhật tức thì khi cắt/kéo mép, không dựng lại bằng ffmpeg mỗi lần sửa (xong 04/11/2026, `docs/STATUS.md` mục F09 · Preview tức thì).

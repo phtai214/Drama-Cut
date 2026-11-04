@@ -98,6 +98,26 @@ test('B cắt tại playhead, Delete xóa nửa sau (đoạn sau dồn lên), �
   expect(s.plan().bodies.B1).toEqual(last);
 });
 
+test('preview tức thì: đang phát mà cắt B thì vẫn phát tiếp, không có màn chờ dựng, timeline mới nạp ngay', async ({ page }) => {
+  const s = await open(page);
+  const video = page.locator('.pl__video').first();
+  const tl = await timeline(s);
+  const { x, box } = await xAt(page, 1, tl.len);
+  await page.mouse.click(x, box.y + 10);
+  await page.locator('.st-now').click();
+  await page.keyboard.press('Space');
+  await expect.poll(() => video.evaluate((v) => v.paused)).toBe(false);
+  await act(page, s, () => page.keyboard.press('b'));
+  expect(s.plan().bodies.B1).toHaveLength(tl.pieces.length + 1);
+  // Vẫn đang phát, thời gian vẫn chạy, không có lớp "đang dựng"
+  expect(await video.evaluate((v) => v.paused)).toBe(false);
+  const t0 = await video.evaluate((v) => v.currentTime);
+  await expect.poll(() => video.evaluate((v) => v.currentTime)).toBeGreaterThan(t0 + 0.2);
+  await expect(page.locator('.pl-state')).toHaveCount(0);
+  await expect(page.locator('.lv__layer.is-on')).toHaveCount(1);
+  await page.keyboard.press('Space');
+});
+
 test('đổi hook loại A từ beats; thêm đoạn từ tập cho phép; Về bản Claude', async ({ page }) => {
   const s = await open(page, { name: 'GD_V7_E9-11' });
   await page.locator('#inspector').getByRole('button', { name: /Đổi hook/ }).click();

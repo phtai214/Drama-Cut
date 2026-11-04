@@ -17,7 +17,7 @@ Ký hiệu: dòng bắt đầu bằng `$` là lệnh Terminal (không gõ ký t�
 2. **Node, ffmpeg, Whisper, git:**
    ```
    $ brew install node ffmpeg whisper-cpp git
-   $ brew install ffmpeg-full   # preview Studio có sub (libass), F08
+   $ brew install ffmpeg-full   # tùy chọn: render preview 540p có sub; Studio xem không cần (F09)
    $ node -v        # cần v22 trở lên
    ```
 3. **Claude Code** (đăng nhập bằng tài khoản Claude Team của bạn, không cần API key):

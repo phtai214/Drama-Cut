@@ -55,13 +55,9 @@ export function createEditableStudio() {
   };
 }
 
-// Như mockStudio (sheet, sóng âm, frame, mp4) nhưng GET/PUT/xuất đi qua service thật; preview luôn "ready"
+// Như mockStudio (sheet, sóng âm, frame, mp4) nhưng GET/PUT/xuất đi qua service thật
 export async function mockEditableStudio(page) {
   const s = createEditableStudio();
-  const ready = (m) => {
-    for (const t of m.timelines) t.preview = { status: 'ready', file: `${STUDIO}/preview.mp4`, key: 'e2e' };
-    return m;
-  };
   await mockStudio(page);
   const saves = [];
   await page.route('**/api/results/**', async (route) => {
@@ -75,11 +71,11 @@ export async function mockEditableStudio(page) {
         route.fulfill({ status: err.status ?? 500, json: { error: err.message, code: err.code ?? 'INTERNAL', ...err.extra } });
       }
     };
-    if (parts.length === 1) return send(async () => ready(await s.results.load(JOB_ID)));
-    if (parts[1] === 'plan' && parts[2] === 'restore') return send(async () => ready(await s.planEdit.restore(JOB_ID, req.postDataJSON())));
+    if (parts.length === 1) return send(async () => s.results.load(JOB_ID));
+    if (parts[1] === 'plan' && parts[2] === 'restore') return send(async () => s.planEdit.restore(JOB_ID, req.postDataJSON()));
     if (parts[1] === 'plan') {
       saves.push(req.postDataJSON());
-      return send(async () => ready(await s.planEdit.save(JOB_ID, req.postDataJSON())));
+      return send(async () => s.planEdit.save(JOB_ID, req.postDataJSON()));
     }
     if (parts[1] === 'qa') return send(() => s.qa.check(JOB_ID, parts[2]).catch(() => ({ name: parts[2], points: [] })));
     if (parts[1] === 'export' && parts[2] === 'check') return send(() => s.exporter.check(JOB_ID, req.postDataJSON()));

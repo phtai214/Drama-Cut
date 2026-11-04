@@ -32,44 +32,56 @@
   object-fit: contain;
 }
 
-.pl__overlay {
+// Video ảo (live-video.js): hai lớp <video> chồng nhau, chỉ lớp đang phát hiện; sub + màn hook AI vẽ đè.
+// Cỡ chữ / lề dưới theo chiều cao khung giống sub burn cũ (FontSize 13, MarginV 60 trên 288 dòng ASS).
+.lv {
+  position: relative;
+  overflow: hidden;
+  background: #000;
+}
+
+.lv__layer {
   position: absolute;
   inset: 0;
-  display: none;
-  align-items: flex-end;
-  padding: var(--sp-3);
-  background: var(--surface-2);
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  visibility: hidden;
 
   &.is-on {
-    display: flex;
+    visibility: visible;
   }
 }
 
-.pl-state {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  width: 100%;
+.lv__sub,
+.lv__lead {
+  position: absolute;
+  inset-inline: 6%;
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: calc(var(--pl-h) * 0.045);
+  font-weight: var(--fw-semibold);
+  line-height: 1.25;
+  color: var(--sub-ink);
+  text-align: center;
+  white-space: pre-line;
+  pointer-events: none;
+  text-shadow:
+    -1px -1px 0 var(--sub-outline),
+    1px -1px 0 var(--sub-outline),
+    -1px 1px 0 var(--sub-outline),
+    1px 1px 0 var(--sub-outline);
 }
 
-.pl-state__title {
-  margin: 0;
-  font-size: var(--fs-13);
-  font-weight: var(--fw-medium);
-  color: var(--text);
-
-  .is-error & {
-    color: var(--err);
-  }
+.lv__sub {
+  bottom: 20.8%;
 }
 
-.pl-state__detail {
-  margin: 0;
-  overflow: hidden;
-  font-size: var(--fs-12);
-  color: var(--text-2);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.lv__lead {
+  top: 50%;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+  transform: translateY(-50%);
 }
 
 .pl__controls {

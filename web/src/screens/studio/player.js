@@ -1,4 +1,4 @@
-// Player preview 540p (nền đặc) + thanh điều khiển kính bên dưới (không đặt kính đè lên video đang phát):
+// Player (nền đặc) + thanh điều khiển kính bên dưới (không đặt kính đè lên video đang phát):
 // phát/dừng, J/K/L như Premiere, nhảy điểm cắt trước/sau, tốc độ. Báo thời gian qua onTime mỗi khung khi đang phát.
 // Chrome không phát lùi được: J lùi bằng cách tua liên tục theo rAF (hơi giật, đủ để soát).
 import { h } from '../../lib/dom.js';
@@ -10,9 +10,8 @@ import { recTc } from './studio-model.js';
 const SPEEDS = ['0.5', '1', '1.5', '2'];
 const SHUTTLE = [1, 2, 4];
 
-export function player({ fps, onTime, onCut, compact = false }) {
-  const video = h('video.pl__video', { playsInline: true, preload: 'auto', disablePictureInPicture: true });
-  const overlay = h('div.pl__overlay');
+// video: phần tử có API như <video> (live-video.js: phát thẳng video gốc theo đoạn, currentTime = giây timeline)
+export function player({ fps, onTime, onCut, compact = false, video }) {
   const playBtn = button({ variant: 'ghost', size: 'sm', iconOnly: true, icon: 'Play', tooltipKey: 'studio.play', onClick: () => toggle() });
   const prev = button({ variant: 'ghost', size: 'sm', iconOnly: true, icon: 'SkipBack', tooltipKey: 'studio.prevCut', onClick: () => onCut?.(-1) });
   const next = button({ variant: 'ghost', size: 'sm', iconOnly: true, icon: 'SkipForward', tooltipKey: 'studio.nextCut', onClick: () => onCut?.(1) });
@@ -27,7 +26,7 @@ export function player({ fps, onTime, onCut, compact = false }) {
     align: 'end',
   });
   const controls = h('div.pl__controls', {}, [prev, playBtn, next, time, compact ? null : speedMenu]);
-  const el = h(`div.pl${compact ? '.is-compact' : ''}`, {}, [h('div.pl__frame', {}, [video, overlay]), controls]);
+  const el = h(`div.pl${compact ? '.is-compact' : ''}`, {}, [h('div.pl__frame', {}, video), controls]);
 
   let len = 0;
   let raf = 0;
@@ -73,7 +72,7 @@ export function player({ fps, onTime, onCut, compact = false }) {
   });
   video.addEventListener('loadedmetadata', () => { len = video.duration || len; syncTime(); });
 
-  const ready = () => Boolean(video.currentSrc) && !overlay.classList.contains('is-on');
+  const ready = () => Boolean(video.currentSrc);
 
   function stopReverse() {
     reverse = 0;
@@ -114,27 +113,9 @@ export function player({ fps, onTime, onCut, compact = false }) {
   return {
     el,
     video,
-    // url null: chưa có preview → khung trống + trạng thái (đang render / lỗi)
-    setSource(url, duration) {
-      len = duration ?? len;
-      stopReverse();
-      if (!url) {
-        video.removeAttribute('src');
-        video.load();
-      } else if (video.getAttribute('src') !== url) {
-        video.src = url;
-      }
-      syncTime();
-      syncButton();
-    },
     setLength(duration) {
       len = duration;
       syncTime();
-    },
-    // Lớp phủ trạng thái (đang render / lỗi); null = bỏ
-    setOverlay(node) {
-      overlay.replaceChildren(node ?? '');
-      overlay.classList.toggle('is-on', Boolean(node));
     },
     seek(sec) {
       stopReverse();
