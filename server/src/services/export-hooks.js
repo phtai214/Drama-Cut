@@ -4,11 +4,15 @@ const MAX_WORDS = 4;
 
 // "Pay Off E8: Alexander nhảy xuống hồ" → "Alexander_nhay_xuong_ho" (bỏ dấu, chỉ A-Z a-z 0-9 _)
 export function slugDesc(desc) {
-  const words = String(desc ?? '')
-    .replace(/^(pay\s*off|payoff|hook)\s+E[\d.]+\s*:\s*/i, '')
+  return asciiSlug(String(desc ?? '').replace(/^(pay\s*off|payoff|hook)\s+E[\d.]+\s*:\s*/i, ''), MAX_WORDS, 'Hook');
+}
+
+// Tên file ASCII (Premiere lỗi với chữ Hàn/emoji): bỏ dấu, chỉ A-Z a-z 0-9, nối bằng _
+export function asciiSlug(text, maxWords, fallback) {
+  const words = String(text ?? '')
     .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, (c) => (c === 'đ' ? 'd' : 'D'))
     .replace(/[^A-Za-z0-9]+/g, ' ').trim().split(/\s+/).filter(Boolean);
-  return words.slice(0, MAX_WORDS).join('_') || 'Hook';
+  return words.slice(0, maxWords).join('_') || fallback;
 }
 
 export function hooksOnlyPlan(plan) {

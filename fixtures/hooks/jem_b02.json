@@ -1,0 +1,72 @@
+[
+  {
+    "hookId": "a1", "output": "JEM_V1_E1-3", "type": "A",
+    "source": { "ep": "E9", "t": 79.85, "end": 106.86 },
+    "why": "Cảnh hôn trên giường phòng y tế: Brandon cởi trần băng bó, Jared nói 'I never accepted your rejection. Which means your life partly belongs to me.' rồi cúi xuống hôn sâu, tay vuốt ngực. Visual sáng đẹp, thân mật rõ, nằm gọn 1 đoạn liền trong E9. OUT ở shot môi lướt xuống ngực trước khi sang cảnh nói chuyện. E9 50fps (realtime)."
+  },
+  {
+    "hookId": "b1", "output": "JEM_V2_E1-3", "type": "B",
+    "source": { "ep": "E24", "t": 12.8, "end": 44.48 },
+    "why": "Đánh nhau VFX: Jared đeo mặt nạ bạc hét 'Don't even think about running!', sói bạc phát sáng điện xanh và sói xám Blaise lao vào sói đen mắt vàng trong rừng đêm, cắn xé, sói đen vồ lên sói bạc. 1 đoạn liền trong E24, OUT ngay đòn vồ của sói đen trước cú nổ."
+  },
+  {
+    "hookId": "c1", "output": "JEM_V3_E1-3", "type": "C", "tag": "hot", "status": "idea",
+    "title": "Mặt nạ bạc rơi trên giường Beta King",
+    "cliffLink": "Body B1 mở ở nhà cây E1 (Brandon hôn cổ Jared), kết E3 'the first thing I think about every morning is you too'",
+    "idea": "Hiện tại, đêm trong phòng ngủ Beta King ở lâu đài. Jared (áo choàng trắng-vàng, mặt nạ bạc nửa mặt) đè Brandon (sơ mi đen hở cổ, dây chuyền đá xanh) xuống giường nhung, tay bóp cằm. Hận và thèm khát lẫn lộn: Jared cúi sát cổ Brandon như sắp cắn đánh dấu. Brandon tự tay gỡ mặt nạ của Jared. Giây cuối: trăng máu lóe đỏ qua cửa sổ, Jared khựng lại. Cắt thẳng vào nhà cây năm 18 tuổi (frame đầu body: tay Brandon trên ngực Jared).",
+    "startFrame": "Cận trung: Jared đè Brandon trên giường nhung xanh đêm nến, mặt nạ bạc nửa mặt, tay Jared nắm cằm Brandon, hai mặt cách nhau vài cm.",
+    "beats": [
+      "0–2s: Jared ghì Brandon xuống giường, nến lay, mặt nạ bạc lóe sáng.",
+      "2–5s: Jared cúi sát cổ Brandon, hơi thở, Brandon nhắm mắt nghiêng cổ chịu đựng.",
+      "5–7s: Brandon gỡ mặt nạ khỏi mặt Jared, mặt nạ rơi xuống ga giường. Jared (EN): \"You rejected me once. You don't get to want me now.\"",
+      "7–9s: Môi Jared chạm cổ Brandon, răng nanh lộ nhẹ.",
+      "9–10s: Trăng máu lóe đỏ qua cửa sổ, Jared khựng lại, cắt thẳng sang nhà cây E1."
+    ],
+    "overlay": "5 YEARS AGO HE REJECTED ME",
+    "prompt": "@Image1 as start frame. Night, candlelit royal bedchamber in a gothic palace, green velvet bed. @Image2 (Jared: light-brown hair, ornate ivory-and-gold high-collar coat, silver filigree half-mask over the left side of his face) pins @Image3 (Brandon: black messy hair, open black silk shirt, blue gemstone pendant) down on the bed, gripping his jaw. Slow push-in. Jared lowers his face to Brandon's neck as if to bite and mark him; Brandon, eyes closed, tilts his neck. Brandon pulls the silver mask off Jared's face, it drops onto the sheets. Jared whispers: \"You rejected me once. You don't get to want me now.\" His lips brush Brandon's neck. Final second: a blood-red moon flares through the window, red light floods the room, Jared freezes. Cinematic, warm candle key light with cold blue moon rim, shallow depth of field, 9:16. Implied intimacy, no explicit nudity.",
+    "negative": "nudity, explicit sexual content, extra limbs, deformed hands, different face from reference, modern clothing, text artifacts, blurry faces, cartoon style",
+    "refs": [
+      { "who": "Jared (mặt nạ bạc, áo trắng-vàng)", "ep": "E2", "t": 64 },
+      { "who": "Jared (cận mặt)", "ep": "E3", "t": 22 },
+      { "who": "Brandon (sơ mi đen, dây chuyền xanh)", "ep": "E5", "t": 54 },
+      { "who": "Brandon (cận mặt)", "ep": "E3", "t": 26 },
+      { "who": "location: phòng ngủ lâu đài đêm, giường nhung xanh", "ep": "E16", "t": 2 },
+      { "who": "location: trăng máu", "ep": "E1", "t": 152 }
+    ]
+  },
+  {
+    "hookId": "a2", "output": "JEM_V4_E1-7", "type": "A",
+    "source": { "ep": "E8", "t": 41.76, "end": 72.1 },
+    "why": "Biến hình VFX: Jared bùng sáng trắng hóa sói bạc Silver Moon phát điện xanh, hú dưới trăng, bầy sói đỏ rogue vây quanh ('That silver gray fur… A Silver Moon wolf? Impossible'), sói bạc lao vào đánh. 1 đoạn liền trong E8, OUT ở cú sói đỏ bị trúng đòn."
+  },
+  {
+    "hookId": "b2", "output": "JEM_V5_E1-7", "type": "B",
+    "source": { "ep": "E16", "t": 104.25, "end": 134.55 },
+    "why": "Cảnh hôn trên giường: Jared cởi trần băng vai nói 'What you owe me, you couldn't pay it back in a lifetime', kéo Brandon đè lên giường nhung xanh hôn sâu, rồi 'First installment of your debt… Then pay it slowly. Over a lifetime.' Ánh nến ấm, thân mật rõ, 1 đoạn liền trong E16."
+  },
+  {
+    "hookId": "c2", "output": "JEM_V6_E1-7", "type": "C", "tag": "very hot", "status": "idea",
+    "title": "Nụ hôn trong bão trên tháp bắc",
+    "cliffLink": "Body B2 mở ở hội chợ sinh nhật E1 (cảnh từ chối), kết E7 'I had to do it' — 'You had to do what?'",
+    "idea": "Tháp bắc không mái, bão đêm (đúng bối cảnh E7). Brandon ướt sũng trong giáp da đen đứng gác. Jared, Beta King, đi lên trong áo sơ mi trắng ướt dính người, ép Brandon vào lan can đá, gào lên rồi hôn anh dưới mưa. Brandon đáp lại mãnh liệt, tay siết eo Jared. Giây cuối: sét đánh sáng trắng, Brandon khuỵu xuống trong tay Jared. Cắt thẳng vào hội chợ sinh nhật 5 năm trước (frame đầu body B2).",
+    "startFrame": "Tháp đá không mái trong bão đêm, mưa xối, Jared áo sơ mi trắng ướt nắm cổ áo giáp Brandon ép vào lan can, hai mặt sát nhau, nước chảy trên mặt.",
+    "beats": [
+      "0–2s: Mưa xối, Jared lôi cổ áo Brandon ép vào lan can đá tháp bắc.",
+      "2–4s: Jared (EN): \"Stand the whole night? You'd die before you disobey me?\"",
+      "4–7s: Jared hôn Brandon dữ dội dưới mưa, Brandon siết eo kéo Jared sát người, sơ mi trắng ướt dính da.",
+      "7–9s: Trán chạm trán, Brandon thì thầm: \"Order me to stop.\" Jared: \"Never.\"",
+      "9–10s: Sét đánh trắng xóa, Brandon khuỵu xuống trong tay Jared, cắt thẳng sang hội chợ sinh nhật E1."
+    ],
+    "overlay": "HE MADE HIS EX STAND IN THE STORM",
+    "prompt": "@Image1 as start frame. Night thunderstorm on a roofless stone watchtower of a gothic castle, heavy rain, lightning. @Image2 (Jared: light-brown hair, soaked white linen shirt clinging to his body, thin scar on cheek) grabs the collar of @Image3 (Brandon: black wet hair, black leather armor, blue gemstone pendant) and slams him against the stone parapet. Jared shouts: \"Stand the whole night? You'd die before you disobey me?\" Then kisses him hard in the pouring rain; Brandon pulls him close by the waist. Foreheads together, Brandon whispers: \"Order me to stop.\" Jared: \"Never.\" Final second: a lightning strike flashes the frame white and Brandon collapses into Jared's arms. Cinematic, cold blue storm light, rain particles, handheld intensity, 9:16. Implied intimacy, no explicit nudity.",
+    "negative": "nudity, explicit sexual content, extra limbs, deformed hands, different face from reference, modern clothing, umbrella, daylight, text artifacts, cartoon style",
+    "refs": [
+      { "who": "Jared (sơ mi trắng)", "ep": "E7", "t": 56 },
+      { "who": "Jared (cận mặt)", "ep": "E3", "t": 22 },
+      { "who": "Brandon (giáp da đen, ướt mưa)", "ep": "E7", "t": 46 },
+      { "who": "Brandon (cận mặt)", "ep": "E6", "t": 68 },
+      { "who": "location: tháp bắc trong bão", "ep": "E7", "t": 42 },
+      { "who": "location: lâu đài trong mưa", "ep": "E7", "t": 50 }
+    ]
+  }
+]

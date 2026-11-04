@@ -23,6 +23,9 @@ import { systemRoutes } from './routes/system.js';
 import { mediaRoutes } from './routes/media.js';
 import { seriesRoutes } from './routes/series.js';
 import { jobRoutes } from './routes/jobs.js';
+import { hookRoutes } from './routes/hooks.js';
+import { createHookLab } from './services/hooks/index.js';
+import { createRefs } from './services/hooks/refs.js';
 import { createJobService } from './services/jobs/index.js';
 import { createPipeline } from './services/pipeline/index.js';
 import { createNotifier } from './services/notify.js';
@@ -86,6 +89,7 @@ export function createApp({
     peaks: createPeaks(),
     frames,
   }));
+  app.use('/api/hooks', hookRoutes({ hookLab: createHookLab({ queue, series, refs: createRefs({ frames }) }) }));
   app.use('/api/media', mediaRoutes({ settings }));
   app.get('/api/events', hub.handler);
   app.use('/api', (_req, _res, next) => next(new HttpError(404, 'NOT_FOUND', 'Unknown API route')));

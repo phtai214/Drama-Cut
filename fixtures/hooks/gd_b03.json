@@ -1,0 +1,36 @@
+[
+  {
+    "hookId": "a1",
+    "output": "GD_V7_E9-11",
+    "type": "A",
+    "source": { "ep": "E8", "t": 9.09, "end": 24.74 },
+    "why": "Cứu người: Alexander thấy Sophia chìm dưới hồ bơi, vứt ly, chạy xuyên đám đông rồi nhảy xuống kéo cô lên ('You okay? Breathe.'). Một đoạn liền trong E8, OUT ngay khi kéo lên mặt nước."
+  },
+  {
+    "hookId": "c1",
+    "output": "GD_V11_E8-11",
+    "type": "C",
+    "tag": "hot",
+    "status": "idea",
+    "title": "Giường phòng y tế lúc tàu chòng chành",
+    "cliffLink": "Body B2 mở ở E8 hồ bơi, kết E11 @76.25",
+    "idea": "Phòng y tế trên du thuyền, tối. Sophia (áo bệnh nhân chấm bi, tóc còn ướt) ngồi trên giường, Alexander (sơ mi đen, quần trắng) cúi xuống lau tóc cho cô. Tàu chòng chành, anh mất thăng bằng ngã đè lên cô, mặt sát mặt như lần đầu gặp ở lan can. Giây cuối: cửa bật mở, gót giày đỏ của Victoria bước vào. Cắt thẳng vào hồ bơi E8 (frame đầu body).",
+    "startFrame": "Cận trung: Alexander chống tay hai bên gối, nhìn xuống Sophia nằm trên giường y tế trắng, khăn tắm trên vai cô, đèn tường vàng ấm, cửa sổ tròn thấy biển đêm.",
+    "beats": [
+      "0–2s: Alexander lau tóc ướt cho Sophia, tàu nghiêng nhẹ.",
+      "2–4s: Tàu chòng chành, anh ngã đè lên cô, mặt cách mặt vài cm.",
+      "4–6s: Sophia (EN): \"You saved me again. Why?\"",
+      "6–7s: Alexander nhìn xuống môi cô, cúi gần hơn.",
+      "7–8s: Cửa bật mở, gót giày đỏ bước vào, cắt sang hồ bơi E8."
+    ],
+    "overlay": "HE SAVED ME TWICE",
+    "prompt": "@Image1 as start frame. Night, small cruise ship infirmary with round porthole showing the dark sea, warm wall lamp. @Image2 (Alexander: short dark hair, black dress shirt, white trousers) leans over @Image3 (Sophia: wet brown hair, polka-dot hospital gown, white towel on her shoulders) lying on a white medical bed, his hands braced on either side of her head. The ship sways, he loses balance and falls closer, faces inches apart. Sophia whispers: \"You saved me again. Why?\" He looks at her lips and leans in. Final second: the door swings open and a red high heel steps in. Slow push-in, warm key light, shallow depth of field, 9:16. Implied intimacy, no explicit nudity.",
+    "negative": "nudity, explicit sexual content, extra limbs, deformed hands, different face from reference, modern hospital equipment, text artifacts, blurry faces, cartoon style",
+    "refs": [
+      { "who": "Sophia (áo bệnh nhân)", "ep": "E8", "t": 110.5 },
+      { "who": "Alexander (sơ mi đen)", "ep": "E9", "t": 0.9 },
+      { "who": "location: phòng y tế trên tàu", "ep": "E8", "t": 108.5 },
+      { "who": "Victoria (gót giày đỏ)", "ep": "E3", "t": 78 }
+    ]
+  }
+]
