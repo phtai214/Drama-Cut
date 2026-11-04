@@ -9,7 +9,8 @@
 - **QA điểm cắt** trong Inspector: frame IN và OUT−1 thật của từng điểm cắt, báo frame đen/trắng ngay tại điểm cắt, đoạn < 1s, đứng hình ở đuôi.
 - **Nút Xuất** trên thanh trên: "Xuất vào … [Đổi]" như Tạo output, ghi XML + SRT mỗi timeline, `_All.xml`, `_Docs/`. Mọi file ra từ cùng một lần dựng nên **SRT luôn khớp XML**. Thư mục đã có thì không ghi đè, xuất vào `_2`. Còn lỗi thì khóa nút và liệt kê lỗi. Tùy chọn **Chỉ xuất hook** (`<SHOW>_HooksNN`). Xong có toast "Mở trong Finder"; story bible được thêm mục "Output đã giao".
 - Nghiệm thu thật: job JEM_b02 trên bản sao (video symlink): kéo mép, cắt, xóa, đổi hook, thêm đoạn, hoàn tác, về bản Claude; xuất 19 file giống từng byte bản build của job.
-- Test: 409 unit test, 454 test Playwright.
+- Sửa sau review: lưu an toàn hơn khi server từ chối hoặc mất mạng, Xuất chỉ chạy khi đã lưu, hai lần Xuất cùng lúc không bao giờ ghi chung thư mục, story bible không bao giờ bị ghi đè khi đọc lỗi, tên plan lạ không ghi ra ngoài thư mục xuất.
+- Test: 417 unit test, 454 test Playwright.
 
 ## F08 · Studio xem kết quả (03/11/2026)
 - **Màn Studio** mở từ "Mở Studio" ở Hàng đợi (hoặc mục Studio: tự mở job xong gần nhất): bên trái B1, B2 và các creative (ô A/B/C, scenario, độ dài).
