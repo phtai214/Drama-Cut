@@ -920,5 +920,89 @@
       "undo": "undo",
       "alt": "drag edge without snapping"
     }
+  },
+  "hooklab": {
+    "search": "Search creative, title, idea",
+    "filter": {
+      "series": "Series",
+      "type": "Type",
+      "tag": "Heat"
+    },
+    "type": {
+      "A": "A · free-episode payoff",
+      "B": "B · paid-episode climax",
+      "C": "C · AI hook"
+    },
+    "tag": {
+      "romance": "Romance",
+      "hot": "Hot",
+      "veryHot": "Very hot"
+    },
+    "scene": {
+      "kiss": "Kiss / steamy",
+      "fight": "Fight / VFX",
+      "rescue": "Rescue / shield",
+      "slap": "Slap / revenge",
+      "caught": "Jealousy / caught",
+      "other": "Other"
+    },
+    "col": {
+      "idea": "Ideas",
+      "gen": "Generating",
+      "done": "Done"
+    },
+    "laneEmpty": "Drop cards here",
+    "used": "Used",
+    "play": "Play source clip",
+    "pause": "Pause",
+    "keys": "Drag a card to another column, or press ⌥← / ⌥→ on the selected card. ↑↓←→ move between cards.",
+    "copiedPrompt": "Prompt copied",
+    "copiedNegative": "Negative copied",
+    "copyFailed": "Couldn’t copy. Select the text in the box and press ⌘C.",
+    "refsExported": "Exported {n} reference images. They ship with the batch when you export from Studio.",
+    "refsExportedBatch": "Exported {n} reference images to {dir}/_Refs",
+    "docsWritten": "Wrote {n} hook documents to {dir}",
+    "insp": {
+      "status": "Status",
+      "tag": "Heat",
+      "scene": "Scene type",
+      "sceneGuess": "guessed from the reason",
+      "used": "Used",
+      "usedHint": "Mark once the hook is in a delivered video.",
+      "idea": "Idea",
+      "startFrame": "Start frame",
+      "beats": "Beats",
+      "overlay": "Text overlay",
+      "prompt": "Prompt",
+      "negative": "Negative",
+      "refs": "Reference images",
+      "refsHint": "Click an image to re-pick the frame within ±3s, then export a full-res PNG.",
+      "cliff": "Leads into",
+      "source": "Source clip",
+      "noMedia": "This episode isn’t in the Library.",
+      "why": "Why this scene",
+      "exportRefs": "Export all reference images (PNG)",
+      "openStudio": "Open creative in Studio",
+      "writeDocs": "Write hook docs to batch",
+      "writeDocsLocked": "Write hook docs",
+      "docsHint": "Writes <V>_Hook.md and _Docs/…_Hook_Ideas.md to {dir}.",
+      "docsLockedHint": "Batch not exported yet. Exporting from Studio includes hook docs and reference images."
+    },
+    "pick": {
+      "title": "Re-pick frame",
+      "desc": "Drag within ±3s of the frame Claude picked. The PNG is the exact frame shown, at full resolution.",
+      "reset": "Back to Claude’s frame",
+      "export": "Export PNG",
+      "hint": "← → on the slider: one frame. Shift + ← →: 10 frames."
+    },
+    "error": {
+      "NOT_EXPORTED": "Batch not exported yet. Export from Studio first.",
+      "BAD_TIME": "Pick within ±3s of the original frame.",
+      "EPISODE_NOT_FOUND": "This episode isn’t in the Library.",
+      "NOT_FOUND": "Video file not found (external drive unplugged?).",
+      "JOB_STATE": "Job is running. Edit once it finishes.",
+      "HOOK_NOT_FOUND": "Hook is no longer in hooks.json (Claude re-ran?). Reload the screen.",
+      "HOOKS_CORRUPT": "This job’s hooks.json is corrupt."
+    }
   }
 }

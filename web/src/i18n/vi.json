@@ -920,5 +920,89 @@
       "undo": "hoàn tác",
       "alt": "kéo mép không bám shot"
     }
+  },
+  "hooklab": {
+    "search": "Tìm creative, tiêu đề, ý tưởng",
+    "filter": {
+      "series": "Phim",
+      "type": "Loại",
+      "tag": "Mức độ"
+    },
+    "type": {
+      "A": "A · payoff tập miễn phí",
+      "B": "B · cao trào tập trả phí",
+      "C": "C · hook AI"
+    },
+    "tag": {
+      "romance": "Romance",
+      "hot": "Hot",
+      "veryHot": "Very hot"
+    },
+    "scene": {
+      "kiss": "Hôn / cảnh nóng",
+      "fight": "Đánh nhau / VFX",
+      "rescue": "Cứu người / đỡ đòn",
+      "slap": "Vả mặt / trả thù",
+      "caught": "Ghen / bắt quả tang",
+      "other": "Khác"
+    },
+    "col": {
+      "idea": "Ý tưởng",
+      "gen": "Đang gen",
+      "done": "Xong"
+    },
+    "laneEmpty": "Kéo thẻ vào đây",
+    "used": "Đã dùng",
+    "play": "Phát đoạn nguồn",
+    "pause": "Dừng",
+    "keys": "Kéo thẻ sang cột khác, hoặc ⌥← / ⌥→ trên thẻ đang chọn. ↑↓←→ di chuyển giữa các thẻ.",
+    "copiedPrompt": "Đã sao chép prompt",
+    "copiedNegative": "Đã sao chép negative",
+    "copyFailed": "Không sao chép được. Chọn chữ trong khung rồi ⌘C.",
+    "refsExported": "Đã xuất {n} ảnh ref. Ảnh sẽ đi kèm batch khi Xuất ở Studio.",
+    "refsExportedBatch": "Đã xuất {n} ảnh ref vào {dir}/_Refs",
+    "docsWritten": "Đã ghi {n} file tài liệu hook vào {dir}",
+    "insp": {
+      "status": "Trạng thái",
+      "tag": "Mức độ",
+      "scene": "Loại cảnh",
+      "sceneGuess": "đoán từ lý do chọn",
+      "used": "Đã dùng",
+      "usedHint": "Đánh dấu khi hook đã đưa vào video giao.",
+      "idea": "Ý tưởng",
+      "startFrame": "Start frame",
+      "beats": "Nhịp",
+      "overlay": "Text overlay",
+      "prompt": "Prompt",
+      "negative": "Negative",
+      "refs": "Ảnh tham chiếu",
+      "refsHint": "Bấm một ảnh để chọn lại frame trong ±3s rồi xuất PNG full-res.",
+      "cliff": "Nối với",
+      "source": "Đoạn nguồn",
+      "noMedia": "Không tìm thấy tập này trong Thư viện.",
+      "why": "Vì sao chọn",
+      "exportRefs": "Xuất mọi ảnh ref (PNG)",
+      "openStudio": "Mở creative trong Studio",
+      "writeDocs": "Ghi tài liệu hook vào batch",
+      "writeDocsLocked": "Ghi tài liệu hook",
+      "docsHint": "Ghi <V>_Hook.md và _Docs/…_Hook_Ideas.md vào {dir}.",
+      "docsLockedHint": "Batch chưa xuất. Khi Xuất ở Studio, tài liệu hook và ảnh ref tự đi kèm."
+    },
+    "pick": {
+      "title": "Chọn lại frame",
+      "desc": "Kéo trong ±3s quanh frame Claude chọn. Ảnh xuất đúng frame đang xem, đủ độ phân giải gốc.",
+      "reset": "Về frame Claude chọn",
+      "export": "Xuất PNG",
+      "hint": "← → trên thanh trượt: từng frame. Shift + ← →: 10 frame."
+    },
+    "error": {
+      "NOT_EXPORTED": "Batch chưa xuất. Xuất ở Studio trước.",
+      "BAD_TIME": "Chỉ chọn trong ±3s quanh frame gốc.",
+      "EPISODE_NOT_FOUND": "Tập này không có trong Thư viện.",
+      "NOT_FOUND": "Không tìm thấy file video (ổ rời chưa cắm?).",
+      "JOB_STATE": "Job đang chạy, chờ xong rồi sửa.",
+      "HOOK_NOT_FOUND": "Hook không còn trong hooks.json (Claude vừa chạy lại?). Tải lại màn.",
+      "HOOKS_CORRUPT": "hooks.json của job này bị hỏng."
+    }
   }
 }

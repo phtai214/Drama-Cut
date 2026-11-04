@@ -54,3 +54,8 @@
   padding: var(--sp-4) var(--sp-5);
   border-top: 1px solid var(--line);
 }
+
+// Đẩy nút phụ (vd. "Về frame Claude chọn") sang trái, Hủy + nút chính giữ bên phải
+.modal__spacer {
+  flex: 1;
+}
