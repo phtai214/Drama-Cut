@@ -27,4 +27,4 @@ Mục tiêu: editor chỉnh xong và xuất ngay trong Studio, không phải s�
 - Quy trình: viết plan chi tiết (file, API, edge case, test) → chờ Trace duyệt → mới code.
 
 ## Nợ sau khi duyệt (Trace 04/11/2026)
-- Preview phải cập nhật tức thì khi cắt/kéo mép, không dựng lại bằng ffmpeg mỗi lần sửa. Hướng làm ghi ở `docs/STATUS.md` (Nợ kỹ thuật, mục F09 · Preview cập nhật tức thì).
+- [x] Preview cập nhật tức thì khi cắt/kéo mép, không dựng lại bằng ffmpeg mỗi lần sửa (xong 04/11/2026, `docs/STATUS.md` mục F09 · Preview tức thì).

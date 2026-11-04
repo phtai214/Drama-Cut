@@ -134,7 +134,7 @@ dramacut-studio/
 | POST | /api/jobs/:id/pause · /resume · /cancel · /retry | đổi trạng thái → `{state}`; sai trạng thái → 409 `JOB_STATE`. Tạm dừng/hủy dừng ngay ffmpeg/claude đang chạy, bước đó quay về chờ. Retry: bước lỗi về chờ; job `analyzed` (trước F07) / `review` thì chạy lại cả bước Claude; job `done` không retry |
 | POST | /api/series/:id/clear-cache | xóa `episodes/` + `sheets/` (giữ transcripts, thumbs, jobs, story-bible); đang có job chạy → 409 `JOB_RUNNING` |
 | GET | /api/events | SSE: `job` (cả state), `job-progress` {jobId, ep, step, pct, eta}, `job-log` {jobId, entry}, `job-done` {jobId, status}; F04 thêm series, series-scan, series-thumbs |
-| GET | /api/results/:jobId | Studio (F08): `{job, result, plan (gọn), timelines: [{name, kind, type, body, leadIn, len, segments, cues, summary, preview}], episodes}`; plan thiếu/hỏng → `timelines: []` + `buildError` |
+| GET | /api/results/:jobId | Studio (F08): `{job, result, plan (gọn, `clips[*].path` = file gốc để player phát thẳng), timelines: [{name, kind, type, body, leadIn, len, segments, pieces, cues, summary}], episodes, rev, errors, edit}`; plan thiếu/hỏng → `timelines: []` + `buildError` |
 | GET | /api/results/:jobId/peaks/:clip | sóng âm clip trong plan `{rate: 100, data: base64 0–255}`, cache `.dramacut/peaks/` |
 | GET | /api/results/:jobId/frame?clip&f | JPEG 270px đúng frame `f` (fps gốc của clip), cache `.dramacut/frames/` |
 | PUT | /api/results/:jobId/plan | Studio (F09): `{rev, bodies, outputs, sub}` → ghép vào plan.json (thêm clip tập mới, lần đầu chép `plan.claude.json`) → trả dữ liệu Studio mới (timeline, `rev`, `errors`, `edit`); rev cũ → 409 `PLAN_CHANGED`, job đang chạy → 409 `JOB_STATE`, sai cấu trúc → 400 |

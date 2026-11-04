@@ -11,7 +11,7 @@
 | F06 Pipeline phân tích + Hàng đợi | ✅ xong, đã merge vào main 03/11/2026 | Xem chi tiết bên dưới. |
 | F07 Claude runner (JOB mode) | ✅ xong, đã merge vào main 03/11/2026 | Chạy thật Gold Digger: plan đạt lần đầu. Xem chi tiết bên dưới. |
 | F08 Studio xem | ✅ xong, đã merge vào main 03/11/2026 (kèm chỉnh màu, thanh cuộn, kéo tua) | Nghiệm thu thật Gold Digger + JEM. Xem chi tiết bên dưới. |
-| F09 Studio chỉnh + QA + Xuất | ✅ xong, đã merge vào main 04/11/2026, Premiere import OK | Gồm mục "Bổ sung" của Trace. Nợ: preview cập nhật tức thì khi sửa (làm trước F10). Xem chi tiết bên dưới. |
+| F09 Studio chỉnh + QA + Xuất | ✅ xong, đã merge vào main 04/11/2026, Premiere import OK | Gồm mục "Bổ sung" của Trace. Preview tức thì khi sửa (04/11/2026). Xem chi tiết bên dưới. |
 | F10 Hook Lab | ⬜ | |
 | F11 Báo cáo + đặt tên + quét ngược | ⬜ | |
 | F12 Hoàn thiện + đóng gói | ⬜ | |
@@ -183,11 +183,23 @@
 - **Premiere (Trace kiểm 04/11/2026)**: import batch xuất từ Studio vào Premiere OK.
 - Tự kiểm: `npm run dev` → Hàng đợi → job xong → Mở Studio → chọn đoạn, kéo mép, B, Delete, ⌘Z → Xuất.
 
+## F09 · Preview tức thì khi sửa (Trace yêu cầu 04/11/2026)
+- Studio không còn dựng preview 540p bằng ffmpeg để xem. `screens/studio/live-video.js` là "video ảo": hai thẻ `<video>` phát thẳng video gốc qua `/api/media` theo các đoạn của timeline (thẻ chờ tua sẵn đầu đoạn kế, tới điểm cắt thì đổi thẻ, sớm nửa frame), Interpret 23.976 phát `playbackRate` 1.001×, realtime 1×, hook AI loại C là màn đen "AI hook Ns" chạy theo đồng hồ, sub vẽ chồng theo câu đã re-time của builder (chữ trắng viền đen, cỡ/lề như sub burn cũ). `currentTime` của nó là giây timeline nên `player.js` dùng như `<video>`.
+- Sửa plan: `deck.update()` nạp danh sách đoạn mới ngay, giữ vị trí; đoạn đang phát không đổi (cắt/sửa ở đoạn khác, hoặc B cắt ngay đoạn đang phát vì builder gộp lại) thì không tua lại, phát liền. Trình duyệt chặn phát (chưa có thao tác) thì báo dừng.
+- `results/index.js` trả `plan.clips[*].path`; `GET/PUT /api/results/:jobId` thôi tính trạng thái preview từng timeline (mỗi lần lưu nhanh hơn). Route render preview ffmpeg (`POST …/preview/:name`) giữ cho bản kiểm cuối, web không gọi nữa; ffmpeg-full (libass) không còn cần để xem Studio.
+- Bỏ ở web: lớp "Đang dựng preview", lỗi thiếu libass, `setSource/setOverlay` của player, `requestPreview/onPreview`.
+
+## F09 · Preview tức thì · cách kiểm tra
+- `npm test` (420): thêm `web/test/live-video.test.js`.
+- `npm run e2e` (455): `studio.spec.js` (player phát thẳng file gốc, sub đúng câu, màn hook AI), `studio-edit.spec.js` (đang phát bấm B: vẫn phát tiếp, thời gian vẫn chạy, không có màn chờ).
+- **Chạy thật (04/11/2026)** trên bản sao JEM_b02 (các tập dùng trong plan chép thật vào bản sao vì `/api/media` chặn symlink ra ngoài thư viện): qua điểm cắt EP1 58.6 → 92.13 đổi thẻ đúng lúc, phát liền; đang phát bấm B: tốc độ giữ ~1× suốt lúc lưu, "Đã lưu" sau ~0.4s, không khựng.
+
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
 - **F08**: preview chạy riêng hàng đợi phân tích (đề xuất trong kế hoạch F08, Trace duyệt 03/11/2026), có thể cùng lúc với một bước ffmpeg nặng của hàng đợi. Nếu máy nóng thì cho preview chờ bước nặng.
 - **F08**: thẻ rê chuột dùng ô contact sheet 1 fps (lệch tối đa 1s so với frame thật); ảnh frame IN/OUT trong Inspector là frame thật.
-- **F08**: Cài đặt › Công cụ chưa hiện ffmpeg-full (libass); Studio tự báo lệnh cài khi thiếu. F12 có thể thêm dòng này vào màn Cài đặt.
+- **F08/F09**: route render preview ffmpeg (libass) giờ không có nút nào gọi; F12 quyết: thêm nút "Render bản kiểm" hoặc bỏ cả route + ffmpeg-full.
+- **F09 · Preview tức thì**: sửa chính đoạn đang phát (kéo mép, xóa) thì player tua lại tại chỗ (~0.1s); file gốc HEVC/codec Chrome không đọc được thì không có hình (Studio chưa báo lỗi riêng); hai file nối nhau phụ thuộc tốc độ đọc ổ (ổ ngoài chậm có thể khựng ở điểm cắt).
 - e2e `settings-missing-1440-*` (screenshots.spec) thỉnh thoảng lỗi khi chạy cả bộ song song, chạy riêng thì qua; có cả trên main (trước F08).
 - **F11**: số creative đã làm trong chỉ tiêu (sidebar đang hiện `–/4`, Thư viện hiện `0/4`); cột Batch ở Thư viện bỏ tới khi có batch (F05+), Inspector đã có mục Batch.
 - Id phim lấy từ mã lúc quét đầu và không đổi khi sửa mã (URL ổn định): Gold Digger thật có id `mgd`.
@@ -206,7 +218,6 @@
 - **F09**: QA đo độ sáng frame IN/OUT−1 (ngưỡng 16/240) và đứng hình đuôi theo `edges.freeze` đã đo; chưa so hai frame liền kề để bắt đứng hình ngắn hơn.
 - **F09**: không có nút "Render preview" riêng: preview tự dựng theo hash như F08 (Trace duyệt kế hoạch 03/11/2026).
 - **F09**: hai tab cùng sửa một job: tab sau nhận "Plan đã đổi ở nơi khác" và phải tải lại (không gộp).
-- **F09 · Preview cập nhật tức thì khi sửa (Trace yêu cầu 04/11/2026, làm trước F10)**: hiện mỗi lần cắt/kéo mép/xóa là preview 540p dựng lại bằng ffmpeg (~10–15s, khung "Đang dựng preview" che player), editor thấy khó chịu. Muốn: sửa xong là player phát ngay bản mới, không chờ dựng. Hướng làm: player "ảo" phát thẳng video gốc theo `pieces` của timeline (`/api/media` có Range, mỗi piece seek đúng giây nguồn, 2 thẻ `<video>` luân phiên để nối liền ở điểm cắt, 23.976 thì `playbackRate` như Interpret, realtime giữ 1×), sub vẽ bằng lớp chữ theo `cues` đã re-time (không burn), loại C hiện màn đen "AI hook Ns". Preview ffmpeg 540p chỉ còn là bản kiểm cuối (nút hoặc tự dựng khi rảnh), không chặn chỉnh sửa. Cần thử: độ mượt khi nối hai clip H.264 1080×1920 trong Chrome, J/K/L và kéo tua trên player ảo, so sánh B1 | B2.
 - **F09**: trong lúc chờ lưu (~300ms + dựng lại) thao tác theo vị trí đoạn bị bỏ qua; muốn sửa liên tục không chờ thì cần dựng `pieces` ngay ở web từ bản đang sửa.
 - **F09**: clip realtime (50/60 fps): rec IN/OUT của từng piece làm tròn riêng nên sau khi cắt có thể lệch ~1 frame so với đoạn đã gộp (chỉ ảnh hưởng hiển thị/chọn, file xuất không đổi).
 - **F09**: QA chạy lại mỗi rev khi mở Inspector của timeline, không hủy lần cũ; cache độ sáng frame nằm trong bộ nhớ server tới khi tắt.
