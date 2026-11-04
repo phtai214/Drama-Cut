@@ -66,7 +66,7 @@ dramacut-studio/
 │  │  │  ├─ results/             index.js (dữ liệu Studio) · peaks.js · frame-grab.js
 │  │  │  ├─ qa.js                frame tại điểm cắt, cảnh báo (F09)
 │  │  │  ├─ export.js            Xuất từ Studio · export-hooks.js (chỉ hook) · export-bible.js (story bible)
-│  │  │  ├─ refs.js              xuất ảnh nhân vật/bối cảnh
+│  │  │  ├─ hooks/               Hook Lab (F10): index.js (đọc/sửa hooks.json mọi job) · refs.js (ảnh ref PNG full-res, xem trước 270px) · docs.js (<V>_Hook.md, Hook_Ideas.md) · scene.js (đoán loại cảnh A/B)
 │  │  │  ├─ export-rename.js     đặt tên video export, ID tăng dần
 │  │  │  └─ match-outputs.js     quét ngược video export → scenario
 │  │  ├─ queue.js                hàng đợi job bền (state.json), 1 bước nặng một lúc, tạm dừng/hủy/chạy lại
@@ -107,6 +107,7 @@ dramacut-studio/
     jobs/<jobId>/                 job.json · state.json (hàng đợi) · analyze.log (ndjson) · plan.json · hooks.json · claude.log.ndjson (stream thô)
                                   errors.json (lỗi gửi Claude sửa) · result.json (kết quả bước Claude) · plan.prev.json · build/ (build nháp)
                                   plan.claude.json (bản Claude, giữ khi Studio sửa lần đầu, F09) · exports.json (các lần Xuất từ Studio)
+                                  refs/<Ten>_E8_110.5.png (ảnh ref Hook Lab xuất, chép vào <batch>/_Refs/ khi batch đã/được xuất; F10)
     previews/<name>.<hash>.mp4    preview 540p có sub (hash theo đoạn + sub + video; F08)
     peaks/E3.json · frames/E3_<f>.jpg  sóng âm + ảnh frame cho Studio (F08)
   EDL_Cuts/<SHOW>_Batch<NN>/      đầu ra (docs/02 mục Output)
@@ -144,8 +145,11 @@ dramacut-studio/
 | POST | /api/results/:jobId/export/check | thư mục sẽ ghi, đã có chưa (+ gợi ý `_2`), lỗi chặn, định dạng; không ghi gì |
 | POST | /api/results/:jobId/export | `{outRoot?, hooksOnly?, newFolder?}` → ghi `<gốc>/<SHOW>_BatchNN/` (hoặc `_HooksNN`) từ một lần buildPlan; lỗi chặn → 422 `EXPORT_BLOCKED`; folder có rồi → 409 `EXPORT_EXISTS` + `suggestion`; cập nhật nextV/nextBatch/nextHooks (chỉ tăng), story bible "Output đã giao", `jobs/<id>/exports.json` |
 | POST | /api/results/:jobId/export/reveal | `{dir}` mở Finder, chỉ thư mục job này đã xuất |
-| GET/PUT | /api/hooks/:jobId | brief hook, trạng thái, tag |
-| POST | /api/hooks/:jobId/refs | xuất ảnh tham chiếu |
+| GET | /api/hooks | hook của mọi job done/review: `{jobs: [{jobId, title, show, batch, seriesId, createdAt, batchDir}], hooks: [...hooks.json + status/used mặc định, scene đoán cho A/B, refs[*].file, media {path, fps} cho A/B]}` (F10) |
+| PUT | /api/hooks/:jobId/:hookId | `{status?, tag?, scene?, used?}` ghi vào hooks.json (giữ mọi trường khác); sai → 400; job đang chạy → 409 `JOB_STATE` |
+| GET | /api/hooks/:jobId/frame?ep&t | ảnh xem trước 270px của tập @ giây (thẻ, chọn lại frame) |
+| POST | /api/hooks/:jobId/refs | `{hookId, index?, t?}` xuất PNG full-res (bỏ index = mọi ref của hook); `t` chọn lại trong ±3s quanh frame Claude chọn (lưu `t`, giữ `t0`), ngoài khoảng → 400 `BAD_TIME` |
+| POST | /api/hooks/:jobId/docs | ghi `<V>/<V>_Hook.md` + `_Docs/<SHOW>_Hook_Ideas.md` vào batch đã xuất; chưa xuất → 409 `NOT_EXPORTED` (Xuất ở Studio tự kèm tài liệu + ảnh ref) |
 | GET | /api/reports | tổng hợp tất cả batch |
 | POST | /api/exports/rename | đổi tên video export (preview trước, xác nhận mới đổi) |
 | POST | /api/exports/match | quét ngược video export |
