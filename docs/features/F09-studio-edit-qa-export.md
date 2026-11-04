@@ -10,7 +10,7 @@
 ## Nghiệm thu
 - [x] Undo/redo đúng qua 20 thao tác (`web/test/edit-model.test.js`).
 - [x] Kéo mép bám shot đúng (e2e trên điểm đổi shot đo thật); validator chặn vi phạm luật (Xuất khóa khi còn lỗi).
-- [ ] File xuất import được vào Premiere (kiểm tra thủ công lần đầu, ghi kết quả vào STATUS.md). Builder giống từng byte bản đã import được ở F03b; còn chờ Trace kiểm.
+- [x] File xuất import được vào Premiere (Trace kiểm 04/11/2026, OK).
 
 ## Bổ sung (Trace yêu cầu 03/11/2026, khi duyệt F08; làm ở session F09, nhánh `feat/F09` từ main sau khi merge F08)
 Mục tiêu: editor chỉnh xong và xuất ngay trong Studio, không phải sửa lại trong Premiere.

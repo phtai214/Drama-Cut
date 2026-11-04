@@ -11,7 +11,7 @@
 | F06 Pipeline phân tích + Hàng đợi | ✅ xong, đã merge vào main 03/11/2026 | Xem chi tiết bên dưới. |
 | F07 Claude runner (JOB mode) | ✅ xong, đã merge vào main 03/11/2026 | Chạy thật Gold Digger: plan đạt lần đầu. Xem chi tiết bên dưới. |
 | F08 Studio xem | ✅ xong, đã merge vào main 03/11/2026 (kèm chỉnh màu, thanh cuộn, kéo tua) | Nghiệm thu thật Gold Digger + JEM. Xem chi tiết bên dưới. |
-| F09 Studio chỉnh + QA + Xuất | ✅ xong, đã merge vào main 04/11/2026 (chưa kiểm import Premiere) | Gồm mục "Bổ sung" của Trace. Nợ: preview cập nhật tức thì khi sửa (làm trước F10). Xem chi tiết bên dưới. |
+| F09 Studio chỉnh + QA + Xuất | ✅ xong, đã merge vào main 04/11/2026, Premiere import OK | Gồm mục "Bổ sung" của Trace. Nợ: preview cập nhật tức thì khi sửa (làm trước F10). Xem chi tiết bên dưới. |
 | F10 Hook Lab | ⬜ | |
 | F11 Báo cáo + đặt tên + quét ngược | ⬜ | |
 | F12 Hoàn thiện + đóng gói | ⬜ | |
@@ -180,7 +180,7 @@
 - `npm test` (417): thêm `web/test/edit-session.test.js` (từ chối khi đang có thao tác sau, gom rồi bị từ chối, flush chờ, ngoại tuyến), `plan-edit.test.js` (rev, giữ bản Claude, thêm clip tập mới có fps riêng/realtime, lưu song song, về bản Claude, bỏ render cũ), `export.test.js` (SRT + XML giống từng byte bản dựng trên cùng plan, folder có rồi → `_2`, đổi gốc, chặn khi lỗi, bộ đếm chỉ tăng, story bible chỉ chèn, chỉ xuất hook, mở Finder, QA đen/trắng/ngắn/đứng hình), `builder-timeline` (pieces), `web/test/edit-model.test.js` (bám shot, chặn câu, **undo/redo đúng qua 20 thao tác**), `web/test/insert-model.test.js`.
 - `npm run e2e` (454): `studio-edit.spec.js` chạy service server thật trên thư mục tạm (điểm đổi shot đo thật của Gold Digger E8–E11 ở `fixtures/gd/studio/scenes.json`): kéo mép bám đúng scene − 0.1s, B/⌘K/Delete, undo/redo, đổi hook, thêm đoạn, về bản Claude, xuất + `_2` + khóa khi lỗi. Ảnh `studio-edit-*` và `studio-export-*` (1280/1440/1920 × sáng/tối × vi/ko/en), `studio-hook-1440-*`, `studio-add-1440-*`.
 - **Chạy thật (03/11/2026)**: job JEM_b02 trên bản sao (video symlink, `.dramacut` chép, đường dẫn đổi sang bản sao, folder phim thật không bị ghi): kéo mép B1 3:36.63 → 3:24.88 (3 creative dùng B1 đổi theo), ⌘Z trả lại; B cắt tại 26.167s + Delete, câu bị cắt hiện đỏ; đổi hook V1 sang E8; thêm đoạn E3; Về bản Claude ra đúng plan gốc. Xuất 19 file: so với `jobs/2026-11-03_JEM_b02/build/` của F07 giống từng byte (XML bỏ `<uuid>`).
-- **Premiere**: chưa kiểm. Trace import một batch xuất từ Studio vào Premiere rồi ghi kết quả vào đây.
+- **Premiere (Trace kiểm 04/11/2026)**: import batch xuất từ Studio vào Premiere OK.
 - Tự kiểm: `npm run dev` → Hàng đợi → job xong → Mở Studio → chọn đoạn, kéo mép, B, Delete, ⌘Z → Xuất.
 
 ## Nợ kỹ thuật
