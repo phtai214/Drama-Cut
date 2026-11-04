@@ -11,6 +11,7 @@ import { hasNonAscii } from './path-ascii.js';
 import { jobDir } from './pipeline/job-state.js';
 import { hooksOnlyPlan } from './export-hooks.js';
 import { deliveredSection, insertDelivered } from './export-bible.js';
+import { hookExtras } from './hooks/index.js';
 
 const EDITABLE_STATUS = ['done', 'review'];
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -94,8 +95,12 @@ export function createExporter({ results, settings, series, now = () => new Date
     const p = await prepare(jobId, body);
     if (p.errors.length) throw new HttpError(422, 'EXPORT_BLOCKED', 'Plan has blocking errors', { errors: p.errors });
     const built = buildPlan(p.plan, { formats: p.formats });
+    // F10: batch đầy đủ kèm tài liệu hook (<V>_Hook.md, _Docs/<SHOW>_Hook_Ideas.md) + ảnh ref đã xuất ở Hook Lab
+    const extras = p.hooksOnly ? { docs: [], refs: [] } : await hookExtras(p.job, { show: p.plan.show, batch: p.job.batch });
     const dir = await claim(p.dir, Boolean(body.newFolder));
-    await writeBuild(dir, built.files);
+    await writeBuild(dir, [...built.files, ...extras.docs]);
+    if (extras.refs.length) await fs.mkdir(path.join(dir, '_Refs'));
+    for (const f of extras.refs) await fs.copyFile(f, path.join(dir, '_Refs', path.basename(f)));
 
     // Bộ đếm + story bible ghi trong hàng đợi của folder phim (cùng hàng với job khác của phim)
     const at = now();
@@ -110,7 +115,8 @@ export function createExporter({ results, settings, series, now = () => new Date
       return { ...s, ...Object.fromEntries(Object.entries(p.counter).map(([k, v]) => [k, Math.max(s[k] ?? 1, v)])) };
     });
     const { data: list } = await readJson(exportsFile(p.job));
-    const entry = { dir, at: at.toISOString(), hooksOnly: p.hooksOnly, files: built.files.map((f) => f.rel) };
+    const files = [...built.files, ...extras.docs].map((f) => f.rel).concat(extras.refs.map((f) => `_Refs/${path.basename(f)}`));
+    const entry = { dir, at: at.toISOString(), hooksOnly: p.hooksOnly, files };
     await writeJsonAtomic(exportsFile(p.job), [...(Array.isArray(list) ? list : []), entry]);
     const clipped = built.summary.reduce((n, s) => n + s.warnings.filter((w) => w.startsWith('CLIPPED')).length, 0);
     return { ...entry, clipped, warnings: [...built.warnings, ...(hasNonAscii(dir) ? ['non-ascii-path'] : [])] };

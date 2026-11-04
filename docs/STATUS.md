@@ -12,7 +12,7 @@
 | F07 Claude runner (JOB mode) | ✅ xong, đã merge vào main 03/11/2026 | Chạy thật Gold Digger: plan đạt lần đầu. Xem chi tiết bên dưới. |
 | F08 Studio xem | ✅ xong, đã merge vào main 03/11/2026 (kèm chỉnh màu, thanh cuộn, kéo tua) | Nghiệm thu thật Gold Digger + JEM. Xem chi tiết bên dưới. |
 | F09 Studio chỉnh + QA + Xuất | ✅ xong, đã merge vào main 04/11/2026, Premiere import OK | Gồm mục "Bổ sung" của Trace. Preview tức thì khi sửa (04/11/2026). Xem chi tiết bên dưới. |
-| F10 Hook Lab | ⬜ | |
+| F10 Hook Lab | ✅ xong trên nhánh `feat/F10-hook-lab` 04/11/2026, chờ Trace duyệt để merge | Xem chi tiết bên dưới. |
 | F11 Báo cáo + đặt tên + quét ngược | ⬜ | |
 | F12 Hoàn thiện + đóng gói | ⬜ | |
 
@@ -194,6 +194,18 @@
 - `npm run e2e` (451): `studio.spec.js` (player phát thẳng file gốc, sub đúng câu, màn hook AI), `studio-edit.spec.js` (đang phát bấm B: vẫn phát tiếp, thời gian vẫn chạy, không có màn chờ).
 - **Chạy thật (04/11/2026)** trên bản sao JEM_b02 (các tập dùng trong plan chép thật vào bản sao vì `/api/media` chặn symlink ra ngoài thư viện): qua điểm cắt EP1 58.6 → 92.13 đổi thẻ đúng lúc, phát liền; đang phát bấm B: tốc độ giữ ~1× suốt lúc lưu, "Đã lưu" sau ~0.4s, không khựng.
 
+## F10 · đã làm
+- **Server** `services/hooks/`: `index.js` (`GET /api/hooks` đọc `hooks.json` mọi job done/review, mặc định `status: idea`, `used: false`; sửa `status`/`tag`/`used`/`scene` bằng `PUT /api/hooks/:jobId/:hookId`, giữ nguyên mọi trường Claude ghi, ghi nối tiếp theo job, job đang chạy → 409; `hooks.json` hỏng của một job không làm mất cả bảng), `refs.js` (PNG full-res bằng ffmpeg, seek lùi nửa frame như frame-grab, vào `jobs/<id>/refs/` rồi chép sang `<batch>/_Refs/` nếu batch đã xuất; tên `<Ten>_E8_110.5.png` ASCII; ảnh xem trước 270px dùng lại frame-grab), `docs.js` (`<V>/<V>_Hook.md` cho mỗi C, `_Docs/<SHOW>_Hook_Ideas.md` gộp cả A/B; prompt/negative trong khối code giữ nguyên văn), `scene.js` (đoán loại cảnh A/B từ `why`: hôn/cảnh nóng, đánh nhau/VFX, cứu, vả mặt/trả thù, ghen/bắt quả tang; lấy hành động đứng đầu câu). Schema `schemas/hooks.schema.json`, `routes/hooks.js`.
+- **Xuất ở Studio** (`export.js`): batch đầy đủ tự kèm tài liệu hook + ảnh ref đang chọn (ảnh của lần chọn cũ không giao). Chỉ xuất hook thì không. `export-hooks.js` tách `asciiSlug` dùng chung.
+- **Web** `screens/hook-lab/`: `hook-model.js` (hàm thuần: lọc không dấu, số đếm theo bộ lọc, cột, ⌥←/→, ảnh thẻ, khoảng ±3s), `hook-data.js` (sửa lạc quan, lỗi thì trả lại), `board.js` (Kanban; kéo bằng pointer: thẻ cầm thành lớp kính theo con trỏ, cột đích sáng, thả xong spring về chỗ mới; phím ↑↓←→, ⌥←/→, Enter), `hook-card.js` (dải màu loại ở mép trái như nhãn clip, độ nóng 3 vạch, ảnh ref thu nhỏ, loại cảnh + độ dài đoạn A/B, "Đã dùng"), `hook-inspector.js` (trạng thái, mức độ C / loại cảnh A/B có nhãn "đoán từ lý do chọn", đã dùng, ý tưởng, start frame, nhịp cột giây thẳng hàng, overlay, prompt + negative có nút Sao chép, lưới ảnh ref có dấu đã xuất, nối với; A/B: player đoạn nguồn, vì sao chọn, **Mở creative trong Studio**), `source-player.js` (phát thẳng tập gốc chỉ trong [t, end]), `ref-picker.js` (hộp chọn lại frame: ảnh 9:16, thanh ±3s bước 1 frame, Shift 10 frame, Về frame Claude chọn, Xuất PNG). Bộ lọc toolbar nhận nhãn có sẵn (tên phim). Studio có `focusStudio(jobId, name)`. Icon thêm Image, ImageDown, Film.
+- Fixture `fixtures/hooks/jem_b02.json` (hooks.json thật của lần chạy Claude 03/11/2026) + `gd_b03.json` (Gold Digger Batch03: hook A E8 cứu ở hồ bơi theo plan thật, brief C dựng từ story bible).
+
+## F10 · cách kiểm tra
+- `npm test` (446: thêm `server/test/hooks.test.js` (đoán loại cảnh trên why thật, tên ảnh ref, prompt nguyên văn trong md, lưu trạng thái mở lại vẫn còn + giữ trường Claude, sửa song song, 400/404/409, chọn lại ±3s + `t0`, chép vào `_Refs/`, tài liệu khi chưa/đã xuất, **PNG đúng frame bằng ffmpeg thật** (clip có độ sáng = số frame), Xuất ở Studio kèm hook), `web/test/hook-lab.test.js`), `npm run lint`.
+- `npm run e2e` (493): `hook-lab.spec.js` (3 cột, copy prompt đọc lại clipboard đúng từng ký tự, kéo thẻ sang cột → PUT + reload vẫn còn, ⌥→ / ↓ / Inspector đổi trạng thái + đã dùng, lọc Loại/Mức độ có số đếm + Xóa lọc, chọn lại frame ±3s → POST đúng giây, A/B player + đổi loại cảnh + mở Studio, khóa ghi tài liệu khi chưa xuất, màn trống). Ảnh `hooks-{1280,1440,1920}-{light,dark}-{vi,ko,en}`, `hooks-ab-1440-*`, `hooks-pick-1440-*`, `hooks-drag-1440-{light,dark}-vi` ở `web/test-results/shots/`.
+- **Chạy thật (04/11/2026)** trên bản sao job JEM_b02 (video symlink, `.dramacut` chép, thư mục xuất tạm, settings tạm): danh sách 6 hook, loại cảnh đoán đúng cả 4 A/B; lưu trạng thái vào hooks.json của bản sao; xuất 6 ảnh ref của C1 mất 4,7s, PNG 1080×1920 đúng nhân vật; chọn lại E2 64 → 65.5 lưu `t0: 64`, chọn 70 bị chặn; ghi `JEM_V3_E1-3_Hook.md`, `JEM_V6_E1-7_Hook.md`, `_Docs/JEM_Hook_Ideas.md`. Folder phim thật và `~/Downloads/claude_output/JEM_Batch02` không đổi.
+- Tự kiểm: `npm run dev` → Hook Lab (⌘5) → kéo thẻ, bấm Sao chép ở Prompt, bấm ảnh ref → kéo thanh → Xuất PNG.
+
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
 - **F08**: preview chạy riêng hàng đợi phân tích (đề xuất trong kế hoạch F08, Trace duyệt 03/11/2026), có thể cùng lúc với một bước ffmpeg nặng của hàng đợi. Nếu máy nóng thì cho preview chờ bước nặng.
@@ -209,7 +221,11 @@
 - Ma trận ảnh chỉ chụp Kính và Đặc theo spec F01; chế độ Trong chưa có ảnh.
 - Kính/Trong/Đặc chỉ áp cho khung và lớp nổi; tấm nội dung luôn đặc (user chọn giữ, 01/11/2026).
 - **F11**: báo cáo CutPlan/Report cho plan chỉ có hook (outputs dùng `segments`) đang ghi như creative thường (giống bản Python). Chế độ chỉ xuất hook đi qua bước Claude như job thường nhưng chưa chạy thật với Claude.
-- **F10**: thẻ hook A/B hiện loại cảnh (hôn/nóng, đánh nhau, cứu, vả mặt, bắt quả tang).
+- **F10**: loại cảnh A/B đoán bằng từ khóa trong `why` (user chọn lại được); nên để skill ghi thẳng `scene` vào hooks.json (sửa skill thuộc phạm vi khác).
+- **F10**: chọn lại frame thì ảnh cũ trong `<batch>/_Refs/` vẫn còn (không xóa file đã giao); tài liệu hook chỉ liệt kê ảnh đang chọn.
+- **F10**: thanh chọn lại frame bước theo 24 fps; tập 50/60 fps (JEM EP9) vẫn xuất đúng frame gần nhất nhưng không đi được từng frame gốc.
+- **F10**: thứ tự thẻ trong cột cố định (job mới trước, theo hooks.json); kéo chỉ đổi cột, chưa đổi thứ tự trong cột.
+- **F10**: player A/B trong Inspector phát qua `/api/media` nên cũng không phát được file HEVC Chrome không đọc (như Studio).
 - Wizard bước 2–4 để Inspector trống (lời nhắc mặc định); có thể dùng cho xem trước tập khi rê dải thumbnail.
 - **F09**: xuất MOV (user hỏi 02/11/2026, chốt để sau): làm cùng phần render, F03b chưa làm.
 - **F09**: Validator vẫn chưa dùng `branch` của series.json (tập nhánh vào body không bị chặn); hộp Thêm đoạn chỉ cho tập job đã phân tích nên tập nhánh không xuất hiện.

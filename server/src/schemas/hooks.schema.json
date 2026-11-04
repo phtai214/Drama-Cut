@@ -1,0 +1,52 @@
+{
+  "$id": "hooks",
+  "title": "hooks.json (Claude ghi ở JOB, Hook Lab sửa status/tag/used/scene và thời điểm ảnh ref)",
+  "definitions": {
+    "status": { "enum": ["idea", "gen", "done"] },
+    "tag": { "enum": ["romance", "hot", "very hot"] },
+    "scene": { "enum": ["kiss", "fight", "rescue", "slap", "caught", "other"] },
+    "ref": {
+      "type": "object",
+      "required": ["who", "ep", "t"],
+      "properties": {
+        "who": { "type": "string", "minLength": 1 },
+        "ep": { "type": "string", "pattern": "^E[0-9]+(\\.[0-9]+)?$" },
+        "t": { "type": "number", "minimum": 0 },
+        "t0": { "type": "number", "minimum": 0 }
+      }
+    },
+    "hook": {
+      "type": "object",
+      "required": ["hookId", "output", "type"],
+      "properties": {
+        "hookId": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,40}$" },
+        "output": { "type": "string", "minLength": 1 },
+        "type": { "enum": ["A", "B", "C"] },
+        "status": { "$ref": "#/definitions/status" },
+        "tag": { "$ref": "#/definitions/tag" },
+        "scene": { "$ref": "#/definitions/scene" },
+        "used": { "type": "boolean" },
+        "beats": { "type": "array", "items": { "type": "string" } },
+        "refs": { "type": "array", "items": { "$ref": "#/definitions/ref" } },
+        "source": {
+          "type": "object",
+          "required": ["ep", "t", "end"],
+          "properties": { "ep": { "type": "string" }, "t": { "type": "number" }, "end": { "type": "number" } }
+        }
+      }
+    },
+    "patch": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "status": { "$ref": "#/definitions/status" },
+        "tag": { "$ref": "#/definitions/tag" },
+        "scene": { "$ref": "#/definitions/scene" },
+        "used": { "type": "boolean" }
+      }
+    }
+  },
+  "type": "array",
+  "items": { "$ref": "#/definitions/hook" }
+}

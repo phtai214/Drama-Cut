@@ -1,5 +1,13 @@
 # Changelog
 
+## F10 · Hook Lab (04/11/2026)
+- **Màn Hook Lab** (⌘5): mọi hook Claude đề xuất ở các job trên bảng 3 cột Ý tưởng → Đang gen → Xong. Kéo thẻ sang cột khác (hoặc ⌥← / ⌥→), trạng thái lưu vào `hooks.json` của job, mở lại vẫn còn.
+- Thẻ: loại A/B/C (dải màu ở mép như nhãn clip), creative gắn, tiêu đề, độ nóng (romance / hot / very hot), ảnh ref thu nhỏ; A/B có loại cảnh (hôn, đánh nhau, cứu, vả mặt, bắt quả tang) và độ dài đoạn.
+- Lọc theo phim, loại, mức độ (có số đếm), tìm không dấu; đánh dấu **Đã dùng**.
+- Chi tiết: ý tưởng, start frame, nhịp theo giây, overlay, **prompt + negative có nút Sao chép** (đúng nguyên văn), ảnh tham chiếu, nối với cliffhanger. A/B: phát đoạn nguồn ngay trong Inspector, nút mở creative trong Studio.
+- **Ảnh tham chiếu**: xuất PNG full-res đúng frame vào `_Refs/`; bấm một ảnh để chọn lại frame trong ±3s (xem trước từng frame) rồi xuất. Tài liệu `<V>_Hook.md` + `_Docs/<SHOW>_Hook_Ideas.md` ghi vào batch; Xuất ở Studio tự kèm cả hai.
+- Test: 446 unit test, 493 test Playwright.
+
 ## F09 · Preview tức thì khi sửa (04/11/2026)
 - Player Studio phát thẳng video gốc theo các đoạn của timeline: mở timeline là xem được ngay, cắt / kéo mép / xóa / đổi hook xong là phát bản mới liền, không còn màn "Đang dựng preview".
 - Đang phát mà cắt (B) thì vẫn phát tiếp, không khựng. Sub hiện chồng lên hình theo đúng câu sẽ xuất; hook AI loại C là màn đen có nhãn.

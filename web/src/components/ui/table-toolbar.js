@@ -5,7 +5,7 @@ import { icon } from '../../lib/icons.js';
 import { t } from '../../lib/i18n.js';
 import { anchorBelow } from '../../lib/popover.js';
 import { button } from './button.js';
-import { i18nText } from './text.js';
+import { i18nText, labelNode } from './text.js';
 
 export function searchInput({ placeholderKey, onInput }) {
   const input = h('input.search__input', {
@@ -20,7 +20,7 @@ export function searchInput({ placeholderKey, onInput }) {
   return el;
 }
 
-// options: [{ value, labelKey }]; setCounts({value: n}) cập nhật số đếm; onChange(Set)
+// options: [{ value, labelKey }] hoặc { value, label } (tên phim: chữ có sẵn, không qua i18n); setCounts({value: n}) cập nhật số đếm; onChange(Set)
 export function facetedFilter({ labelKey, options, onChange }) {
   const id = nextId('facet');
   let selected = new Set();
@@ -32,7 +32,7 @@ export function facetedFilter({ labelKey, options, onChange }) {
   const rows = options.map((o) => {
     const box = h('input.facet__check', { type: 'checkbox', value: o.value, onchange: () => toggle(o.value, box.checked) });
     const count = h('span.facet__count.mono');
-    return { o, box, count, el: h('label.facet__option', {}, [box, i18nText(o.labelKey, 'span', { class: 'facet__label' }), count]) };
+    return { o, box, count, el: h('label.facet__option', {}, [box, labelNode(o, 'span', { class: 'facet__label' }), count]) };
   });
   const clear = button({ labelKey: 'table.clearFilter', variant: 'ghost', size: 'sm', class: 'facet__clear', onClick: () => set(new Set(), true) });
   const panel = h('div.facet__panel.popover-glass', { id, popover: 'auto' }, [h('div.facet__list', {}, rows.map((r) => r.el)), clear]);
@@ -46,7 +46,7 @@ export function facetedFilter({ labelKey, options, onChange }) {
     const picked = rows.filter((r) => selected.has(r.o.value));
     chips.replaceChildren(...(picked.length > 2
       ? [i18nText('table.selected', 'span', { class: 'facet__chip' }, { n: picked.length })]
-      : picked.map((r) => i18nText(r.o.labelKey, 'span', { class: 'facet__chip' }))));
+      : picked.map((r) => labelNode(r.o, 'span', { class: 'facet__chip' }))));
   }
 
   function set(next, notify) {

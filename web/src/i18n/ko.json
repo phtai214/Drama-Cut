@@ -920,5 +920,89 @@
       "undo": "실행 취소",
       "alt": "샷 스냅 없이 끌기"
     }
+  },
+  "hooklab": {
+    "search": "크리에이티브, 제목, 아이디어 검색",
+    "filter": {
+      "series": "작품",
+      "type": "유형",
+      "tag": "수위"
+    },
+    "type": {
+      "A": "A · 무료 회차 페이오프",
+      "B": "B · 유료 회차 클라이맥스",
+      "C": "C · AI 훅"
+    },
+    "tag": {
+      "romance": "Romance",
+      "hot": "Hot",
+      "veryHot": "Very hot"
+    },
+    "scene": {
+      "kiss": "키스 / 수위 장면",
+      "fight": "싸움 / VFX",
+      "rescue": "구출 / 막아주기",
+      "slap": "따귀 / 복수",
+      "caught": "질투 / 현장 발각",
+      "other": "기타"
+    },
+    "col": {
+      "idea": "아이디어",
+      "gen": "생성 중",
+      "done": "완료"
+    },
+    "laneEmpty": "여기로 카드를 끌어 놓으세요",
+    "used": "사용함",
+    "play": "원본 구간 재생",
+    "pause": "정지",
+    "keys": "카드를 다른 열로 끌거나, 선택한 카드에서 ⌥← / ⌥→. ↑↓←→로 카드 간 이동.",
+    "copiedPrompt": "프롬프트를 복사했습니다",
+    "copiedNegative": "네거티브를 복사했습니다",
+    "copyFailed": "복사하지 못했습니다. 상자 안 텍스트를 선택해 ⌘C를 누르세요.",
+    "refsExported": "참고 이미지 {n}장을 내보냈습니다. Studio에서 내보낼 때 배치에 함께 들어갑니다.",
+    "refsExportedBatch": "참고 이미지 {n}장을 {dir}/_Refs에 내보냈습니다",
+    "docsWritten": "훅 문서 {n}개를 {dir}에 저장했습니다",
+    "insp": {
+      "status": "상태",
+      "tag": "수위",
+      "scene": "장면 유형",
+      "sceneGuess": "선정 이유로 추정",
+      "used": "사용함",
+      "usedHint": "훅이 납품 영상에 들어가면 표시하세요.",
+      "idea": "아이디어",
+      "startFrame": "시작 프레임",
+      "beats": "비트",
+      "overlay": "텍스트 오버레이",
+      "prompt": "프롬프트",
+      "negative": "네거티브",
+      "refs": "참고 이미지",
+      "refsHint": "이미지를 눌러 ±3초 안에서 프레임을 다시 고른 뒤 원본 해상도 PNG로 내보내세요.",
+      "cliff": "이어지는 장면",
+      "source": "원본 구간",
+      "noMedia": "이 회차가 라이브러리에 없습니다.",
+      "why": "선정 이유",
+      "exportRefs": "참고 이미지 모두 내보내기 (PNG)",
+      "openStudio": "Studio에서 크리에이티브 열기",
+      "writeDocs": "배치에 훅 문서 저장",
+      "writeDocsLocked": "훅 문서 저장",
+      "docsHint": "{dir}에 <V>_Hook.md와 _Docs/…_Hook_Ideas.md를 저장합니다.",
+      "docsLockedHint": "아직 배치를 내보내지 않았습니다. Studio에서 내보내면 훅 문서와 참고 이미지가 함께 들어갑니다."
+    },
+    "pick": {
+      "title": "프레임 다시 고르기",
+      "desc": "Claude가 고른 프레임 ±3초 안에서 끌어 보세요. 보이는 프레임 그대로 원본 해상도 PNG로 내보냅니다.",
+      "reset": "Claude가 고른 프레임으로",
+      "export": "PNG 내보내기",
+      "hint": "슬라이더에서 ← →: 한 프레임. Shift + ← →: 10프레임."
+    },
+    "error": {
+      "NOT_EXPORTED": "아직 배치를 내보내지 않았습니다. Studio에서 먼저 내보내세요.",
+      "BAD_TIME": "원래 프레임 ±3초 안에서만 고를 수 있습니다.",
+      "EPISODE_NOT_FOUND": "이 회차가 라이브러리에 없습니다.",
+      "NOT_FOUND": "영상 파일을 찾을 수 없습니다 (외장 드라이브 연결 확인).",
+      "JOB_STATE": "작업이 실행 중입니다. 끝난 뒤 수정하세요.",
+      "HOOK_NOT_FOUND": "hooks.json에 이 훅이 없습니다 (Claude가 다시 실행됨?). 화면을 새로 고치세요.",
+      "HOOKS_CORRUPT": "이 작업의 hooks.json이 손상되었습니다."
+    }
   }
 }

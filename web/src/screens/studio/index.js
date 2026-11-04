@@ -25,6 +25,11 @@ import { openHookPicker } from './hook-picker.js';
 import { openExport } from './export-dialog.js';
 
 const memory = { byJob: {} };
+
+// Hook Lab "Mở trong Studio": mở job ở đúng creative (hook nằm ở đầu timeline)
+export function focusStudio(jobId, name) {
+  memory.byJob[jobId] = name;
+}
 const PICKABLE = ['done', 'review'];
 
 function listColumns() {
