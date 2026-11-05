@@ -218,7 +218,10 @@
       "modelAbsolute": "/로 시작하는 전체 경로가 필요합니다",
       "claudeTurns": "Claude 최대 턴 수",
       "claudeTurnsHint": "영상 4개 작업은 약 50턴을 사용합니다. 영상 10개 작업에서 턴이 부족하면 늘리세요.",
-      "turns": "턴"
+      "turns": "턴",
+      "whisperThreads": "Whisper 스레드 수",
+      "whisperThreadsHint": "Whisper는 SRT가 없는 회차에만 실행됩니다. 4개는 빠르지만 발열이 큽니다. 뜨거우면 2로 줄이세요.",
+      "threads": "스레드"
     },
     "output": {
       "title": "내보내기",

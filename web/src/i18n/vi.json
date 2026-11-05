@@ -218,7 +218,10 @@
       "modelAbsolute": "Cần đường dẫn đầy đủ, bắt đầu bằng /",
       "claudeTurns": "Số lượt tối đa của Claude",
       "claudeTurnsHint": "Job 4 video dùng khoảng 50 lượt. Tăng lên nếu job 10 video báo hết lượt.",
-      "turns": "lượt"
+      "turns": "lượt",
+      "whisperThreads": "Số luồng Whisper",
+      "whisperThreadsHint": "Whisper chỉ chạy khi tập thiếu SRT. 4 luồng nhanh nhưng nóng máy; giảm còn 2 nếu máy nóng.",
+      "threads": "luồng"
     },
     "output": {
       "title": "Xuất",

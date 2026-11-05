@@ -94,22 +94,24 @@ export function createReports({ queue, series, settings, now = () => new Date() 
     return rows.map((r, i) => toRow(r, { key: job.jobId, meta }, i));
   }
 
-  // seen: nội dung Report đã đọc (hash) — cùng một Report.csv chép ở cả EDL_Cuts và claude_output chỉ đếm một lần
+  // seen: chữ ký batch đã đọc (tên output + độ dài timeline của mọi dòng) — cùng một batch chép ở cả EDL_Cuts và
+  // claude_output chỉ đếm một lần, kể cả khi một nơi có Report.csv, nơi kia chỉ còn CutPlan.md
   async function legacyRows(batchDir, s, issues, seen) {
     const found = await reportFileIn(batchDir);
     if (!found) return [];
     const csv = found.file;
     try {
       const [text, st] = await Promise.all([fs.readFile(csv, 'utf8'), fs.stat(csv)]);
-      const hash = crypto.createHash('sha1').update(`${s.id}\0${text.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n')}`).digest('hex');
-      if (seen.has(hash)) return [];
+      const records = found.kind === 'csv' ? readReport(text) : readCutPlan(text);
+      const timeline = (r) => r['Timeline length'] ?? r['EDL length'] ?? '';
+      const hash = crypto.createHash('sha1').update([s.id, ...records.map((r) => `${r.Output}|${timeline(r)}`)].join('\0')).digest('hex');
+      if (records.length && seen.has(hash)) return [];
       seen.add(hash);
       const date = st.mtime.toISOString();
       const meta = {
         seriesId: s.id, title: s.title, show: s.code, batch: batchOf(batchDir), source: 'legacy', jobId: null,
         status: 'done', delivered: true, hooksOnly: /_Hooks\d+$/i.test(batchDir), batchDir, date, week: isoWeek(date),
       };
-      const records = found.kind === 'csv' ? readReport(text) : readCutPlan(text);
       return records.map((r, i) => toRow(r, { key: batchDir, meta: { ...meta, fromCutPlan: found.kind === 'cutplan' } }, i));
     } catch {
       issues.push({ code: 'csv-corrupt', batch: batchOf(batchDir), title: s.title, file: csv });

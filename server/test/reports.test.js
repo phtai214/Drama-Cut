@@ -121,6 +121,10 @@ describe('createReports', () => {
     const cut = await fs.readFile(new URL('../../fixtures/expected/abc_b1_b2_single/_Docs/GD_CutPlan.md', import.meta.url), 'utf8');
     await fs.mkdir(path.join(video, 'EDL_Cuts', 'GD_Batch05', '_Docs'), { recursive: true });
     await fs.writeFile(path.join(video, 'EDL_Cuts', 'GD_Batch05', '_Docs', 'GD_CutPlan.md'), cut);
+    // Bản thứ ba của Batch05 chỉ còn Report.csv (khác định dạng): vẫn là một batch
+    const csv5 = await fs.readFile(new URL('../../fixtures/expected/abc_b1_b2_single/_Docs/GD_Report.csv', import.meta.url), 'utf8');
+    await fs.mkdir(path.join(outRoot, 'GD_Batch05', '_Docs'), { recursive: true });
+    await fs.writeFile(path.join(outRoot, 'GD_Batch05', '_Docs', 'GD_Report.csv'), csv5);
     const { rows } = await reports.load();
     expect(rows.filter((r) => r.output === 'GD_V4_E3-7')).toHaveLength(1);
     const b5 = rows.filter((r) => r.batch === 'Batch05');
@@ -140,6 +144,17 @@ describe('đọc CutPlan.md (batch không có Report.csv)', () => {
       const pick = (r) => Object.fromEntries(cols.map((c) => [c, r[c] ?? r['EDL length'] ?? '']).map(([c, v]) => [c, c === 'Timeline length' ? (r[c] ?? r['EDL length']) : v]));
       expect(readCutPlan(md).map(pick), name).toEqual(readReport(csv).map(pick));
     }
+  });
+
+  it('CutPlan chỉ-hook đọc ra đúng như Report.csv của cùng plan', async () => {
+    const { hooksOnlyPlan } = await import('../src/services/export-hooks.js');
+    const plan = JSON.parse(await fs.readFile(new URL('../../fixtures/plans/abc_b1_b2_single.json', import.meta.url), 'utf8'));
+    const files = buildPlan(hooksOnlyPlan(plan), { formats: [], readFile: () => '' }).files;
+    const md = String(files.find((f) => f.rel.endsWith('_CutPlan.md')).data);
+    const csv = String(files.find((f) => f.rel.endsWith('_Report.csv')).data);
+    const rows = readReport(csv);
+    expect(rows.length).toBeGreaterThan(0);
+    expect(readCutPlan(md)).toEqual(rows.map((r) => ({ ...r })));
   });
 });
 

@@ -14,10 +14,11 @@ export async function readCues(file) {
 
 // whisper.cpp cần WAV 16 kHz mono
 export const wavArgs = (input, out) => ['-hide_banner', '-nostats', '-v', 'error', ...THREADS, '-i', input, '-vn', '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', ...THREADS, '-progress', 'pipe:1', '-y', out];
-export const whisperArgs = (model, wav, outBase) => ['-m', model, '-l', 'en', '-t', '4', '-pp', '-osrt', '-of', outBase, '-f', wav];
+// threads: Cài đặt › Công cụ (mặc định 4; giảm khi máy nóng)
+export const whisperArgs = (model, wav, outBase, threads = 4) => ['-m', model, '-l', 'en', '-t', String(threads), '-pp', '-osrt', '-of', outBase, '-f', wav];
 
 // → 'transcripts/<label>.srt' (đường dẫn tương đối trong .dramacut)
-export async function transcribe(input, dur, { cacheDir, label, model, run = runTool, signal, onPct = () => {} }) {
+export async function transcribe(input, dur, { cacheDir, label, model, threads, run = runTool, signal, onPct = () => {} }) {
   if (!model) throw Object.assign(new Error('Chưa có model Whisper (Cài đặt › Công cụ)'), { code: 'WHISPER_MODEL_MISSING' });
   const dir = path.join(cacheDir, 'transcripts');
   const tmp = path.join(dir, `.tmp-${label}-${process.pid}`);
@@ -26,7 +27,7 @@ export async function transcribe(input, dur, { cacheDir, label, model, run = run
   try {
     const wav = path.join(tmp, 'audio.wav');
     await run('ffmpeg', wavArgs(input, wav), { signal, dur, onPct: (p) => onPct(p * 0.1) });
-    await run('whisper-cli', whisperArgs(model, wav, path.join(tmp, 'out')), { signal, onPct: (p) => onPct(0.1 + p * 0.9) });
+    await run('whisper-cli', whisperArgs(model, wav, path.join(tmp, 'out'), threads), { signal, onPct: (p) => onPct(0.1 + p * 0.9) });
     const rel = `transcripts/${label}.srt`;
     await fs.rename(path.join(tmp, 'out.srt'), path.join(cacheDir, rel));
     return rel;

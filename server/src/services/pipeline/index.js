@@ -89,8 +89,8 @@ export function createPipeline({ series, settings, planStep = null, run = runToo
     const key = `whisper:${await fingerprint(input)}`;
     const rel = `transcripts/${ep.label}.srt`;
     if (await isFresh(cacheDir, prev, 'cues', key, [rel])) return { cached: true };
-    const { whisperModel } = await settings.get();
-    await transcribe(input, ep.dur, { cacheDir, label: ep.label, model: whisperModel, run, signal, onPct });
+    const { whisperModel, whisperThreads } = await settings.get();
+    await transcribe(input, ep.dur, { cacheDir, label: ep.label, model: whisperModel, threads: whisperThreads, run, signal, onPct });
     const cues = await readCues(path.join(cacheDir, rel));
     await writeEpisode(cacheDir, ep.label, { cues, transcript: 'whisper', srtFile: rel }, { step: 'cues', key });
     await markSeries(job, ep.file, (e) => { e.status.transcript = 'whisper'; });

@@ -5,7 +5,7 @@ import { badge } from '../../components/ui/badge.js';
 import { button, setLoading } from '../../components/ui/button.js';
 import { skeleton } from '../../components/ui/skeleton.js';
 import { i18nText } from '../../components/ui/text.js';
-import { CLAUDE_TIMEOUT, CLAUDE_TURNS } from '../../state/prefs.js';
+import { CLAUDE_TIMEOUT, CLAUDE_TURNS, WHISPER_THREADS } from '../../state/prefs.js';
 import { live, liveLang, section, settingRow, textInput } from './parts.js';
 import { TOOL_ORDER, TOOL_NAME, toolStatus, needsAction } from './tool-status.js';
 import { toolInspector, commandBlock } from './tool-inspector.js';
@@ -143,6 +143,7 @@ export function toolsSection({ prefs, env, inspector }) {
   return section('settings.tools.title', 'settings.tools.desc', [
     toolsTable(env, inspector),
     numberRow(prefs, { key: 'claudeTimeoutMin', range: CLAUDE_TIMEOUT, labelKey: 'settings.tools.claudeTimeout', hintKey: 'settings.tools.claudeTimeoutHint', unitKey: 'settings.tools.minutes' }),
+    numberRow(prefs, { key: 'whisperThreads', range: WHISPER_THREADS, labelKey: 'settings.tools.whisperThreads', hintKey: 'settings.tools.whisperThreadsHint', unitKey: 'settings.tools.threads' }),
     numberRow(prefs, { key: 'claudeMaxTurns', range: CLAUDE_TURNS, labelKey: 'settings.tools.claudeTurns', hintKey: 'settings.tools.claudeTurnsHint', unitKey: 'settings.tools.turns' }),
     modelRow(prefs, env),
   ], h('div.set-section__actions', {}, [checkedAt(env), recheck]));

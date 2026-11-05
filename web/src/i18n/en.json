@@ -218,7 +218,10 @@
       "modelAbsolute": "Needs a full path starting with /",
       "claudeTurns": "Claude max turns",
       "claudeTurnsHint": "A 4-video job uses about 50 turns. Raise this if a 10-video job runs out of turns.",
-      "turns": "turns"
+      "turns": "turns",
+      "whisperThreads": "Whisper threads",
+      "whisperThreadsHint": "Whisper only runs when an episode has no SRT. 4 threads is fast but hot; use 2 if the machine gets hot.",
+      "threads": "threads"
     },
     "output": {
       "title": "Export",

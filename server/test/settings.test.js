@@ -33,7 +33,8 @@ describe('/api/settings', () => {
   it('F12: số lượt Claude 30–300 (mặc định 120), bật/tắt thông báo', async () => {
     const dir = await tempDir();
     const app = appIn(dir);
-    expect((await request(app).get('/api/settings')).body).toMatchObject({ claudeMaxTurns: 120, notifyDone: true });
+    expect((await request(app).get('/api/settings')).body).toMatchObject({ claudeMaxTurns: 120, notifyDone: true, whisperThreads: 4 });
+    expect((await request(app).put('/api/settings').send({ whisperThreads: 9 })).status).toBe(400);
     expect((await request(app).put('/api/settings').send({ claudeMaxTurns: 20 })).status).toBe(400);
     expect((await request(app).put('/api/settings').send({ claudeMaxTurns: 200, notifyDone: false })).body).toMatchObject({ claudeMaxTurns: 200, notifyDone: false });
   });
