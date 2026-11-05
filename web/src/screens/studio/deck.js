@@ -23,6 +23,7 @@ export function createDeck({ data, jobId, fps, episodes, files, compact = false,
   });
   const timeline = timelineView({
     fps, episodes, editor,
+    frameUrl: (clip, f) => `/api/results/${encodeURIComponent(jobId)}/frame?clip=${encodeURIComponent(clip)}&f=${f}`,
     onSeek: (sec) => seekAll(sec),
     onScrub: (sec) => { pl.scrub(sec); onSeekAll?.(sec, { scrub: true, from: deck }); },
     onScrubEnd: (sec) => seekAll(sec),

@@ -938,7 +938,17 @@
       "delete": "delete clip",
       "undo": "undo",
       "alt": "drag edge without snapping"
-    }
+    },
+    "render": {
+      "title": "Check render",
+      "desc": "540p with burned-in subtitles like the export, to review before editing in Premiere.",
+      "wait": "Rendering the check copy. You can close this dialog; it keeps rendering.",
+      "noLibass": "Burning subtitles needs ffmpeg with libass. Run this in Terminal, then try again:",
+      "failed": "Could not render the check copy. See the server log for details.",
+      "button": "Check render",
+      "tip": "Render a 540p check copy with subtitles"
+    },
+    "codecError": "The browser cannot play the source video (usually HEVC/H.265). Use Check render to make a playable H.264 copy."
   },
   "hooklab": {
     "search": "Search creative, title, idea",
@@ -1022,7 +1032,8 @@
       "JOB_STATE": "Job is running. Edit once it finishes.",
       "HOOK_NOT_FOUND": "Hook is no longer in hooks.json (Claude re-ran?). Reload the screen.",
       "HOOKS_CORRUPT": "This job’s hooks.json is corrupt."
-    }
+    },
+    "codecError": "The browser cannot play this episode (usually HEVC/H.265). Open it in Studio and use Check render for an H.264 copy."
   },
   "reports": {
     "tabs": {
@@ -1249,7 +1260,8 @@
       "create": "Create output · {name}",
       "openBatch": "Open {name}",
       "copyScenario": "Copy scenario · {name}",
-      "openCreative": "Open {name} in Studio"
+      "openCreative": "Open {name} in Studio",
+      "renderCheck": "Render check copy · {name}"
     }
   },
   "shortcuts": {

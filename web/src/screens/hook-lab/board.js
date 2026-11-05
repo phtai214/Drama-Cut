@@ -179,7 +179,8 @@ export function createBoard({ onSelect, onMove }) {
       e.preventDefault();
       const to = neighborColumn(at.col, e.key === 'ArrowLeft' ? -1 : 1);
       if (to) {
-        move(key, to, card.getBoundingClientRect());
+        // Giữ hàng đang đứng (thẻ không nhảy xuống cuối cột bên)
+        move(key, to, card.getBoundingClientRect(), Math.min(at.i, cols[to].length));
         requestAnimationFrame(() => cardEl(key)?.focus());
       }
       return;

@@ -1,4 +1,5 @@
 // Thẻ nổi khi rê chuột trên timeline: ô contact sheet ở giây nguồn đó (1 fps), tập + TC nguồn, câu thoại.
+// Rê yên ~250ms thì thay ô sheet bằng frame thật (route /frame, có cache) cho đúng từng frame (nợ F08).
 import { h } from '../../lib/dom.js';
 import { t as tr } from '../../lib/i18n.js';
 import { cueAt, recTc, segmentAt, sheetCell, sourceTime, SHEET } from './studio-model.js';
@@ -6,8 +7,29 @@ import { cueAt, recTc, segmentAt, sheetCell, sourceTime, SHEET } from './studio-
 const CARD_W = 72;
 const SCALE = CARD_W / SHEET.w;
 const media = (file) => `/api/media?path=${encodeURIComponent(file)}`;
+const SETTLE_MS = 250;
 
-export function hoverCard() {
+// frameUrl(clip, f): ảnh 270px đúng frame f của clip; không truyền thì chỉ dùng contact sheet
+export function hoverCard({ frameUrl = null } = {}) {
+  let timer = 0;
+  let want = null;
+  function exact(clip, f) {
+    clearTimeout(timer);
+    want = `${clip}|${f}`;
+    if (!frameUrl) return;
+    const key = want;
+    timer = setTimeout(() => {
+      const url = frameUrl(clip, f);
+      const pic = new Image();
+      pic.onload = () => {
+        if (want !== key) return;
+        img.style.backgroundImage = `url("${url}")`;
+        img.style.backgroundSize = 'cover';
+        img.style.backgroundPosition = 'center';
+      };
+      pic.src = url;
+    }, SETTLE_MS);
+  }
   const img = h('div.tl-hover__img');
   const meta = h('div.tl-hover__meta.mono');
   const text = h('p.tl-hover__text');
@@ -21,6 +43,8 @@ export function hoverCard() {
       const src = seg ? sourceTime(seg, t, fps) : null;
       const cell = seg ? sheetCell(episodes[seg.label]?.sheets, src) : null;
       img.hidden = !cell;
+      if (seg && src != null) exact(seg.clip, Math.round(src * seg.cfps));
+      else want = null;
       if (cell) {
         img.style.backgroundImage = `url("${media(cell.file)}")`;
         img.style.backgroundSize = `${SHEET.w * SHEET.cols * SCALE}px ${SHEET.h * SHEET.rows * SCALE}px`;
@@ -37,6 +61,8 @@ export function hoverCard() {
       el.style.transform = `translateX(${Math.max(0, left)}px)`;
     },
     hide() {
+      clearTimeout(timer);
+      want = null;
       el.hidden = true;
     },
   };

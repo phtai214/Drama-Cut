@@ -23,6 +23,8 @@ import { createStudioEdit } from './studio-edit.js';
 import { openAddSegment } from './add-segment-dialog.js';
 import { openHookPicker } from './hook-picker.js';
 import { openExport } from './export-dialog.js';
+import { renderCheckButton } from './render-check.js';
+import { registerStudioCommands } from './studio-commands.js';
 
 const memory = { byJob: {} };
 
@@ -66,6 +68,8 @@ export function renderStudio(ctx, { id } = {}) {
   const list = dataTable({ columns: listColumns(), getKey: (r) => r.name, labelKey: 'studio.listLabel', class: 'st-list', onSelect: (r) => open(r.name) });
   const compareBtn = button({ variant: 'secondary', size: 'sm', icon: 'Columns2', labelKey: 'studio.compare', class: 'st-compare', 'aria-label': t('studio.compare'), dataset: { i18nAttr: 'aria-label:studio.compare' }, onClick: () => setCompare(!compare) });
   const playBoth = button({ variant: 'secondary', size: 'sm', icon: 'Play', labelKey: 'studio.playBoth', onClick: () => togglePlay() });
+  const renderTarget = () => (model && current && !compare ? { jobId: model.job.jobId, name: current } : null);
+  const renderBtn = renderCheckButton({ target: renderTarget, events: ctx.events });
   const top = h('div.st-top');
   const tracks = h('div.st-tracks');
   const now = h('div.st-now');
@@ -227,6 +231,7 @@ export function renderStudio(ctx, { id } = {}) {
       editing() ? tb.sub : null,
       canCompare ? playBoth : null,
       canCompare ? compareBtn : null,
+      model && !compare ? renderBtn : null,
       edit.active ? tb.more : null,
       edit.active ? tb.exportBtn : null,
     ].filter(Boolean));
@@ -303,6 +308,13 @@ export function renderStudio(ctx, { id } = {}) {
     if (!el.isConnected) return offPlan?.();
     if (!model || model.job.jobId !== jobId || model.rev === rev || edit.hasPending()) return;
     load(jobId);
+  });
+
+  registerStudioCommands({
+    el, target: renderTarget, events: ctx.events,
+    scenario: () => find(current)?.summary?.scenario ?? null,
+    canExport: () => edit.active,
+    openExport: () => openExport({ model, flush: () => edit.flush() }),
   });
 
   if (id) load(id);

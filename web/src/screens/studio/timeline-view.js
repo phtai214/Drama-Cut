@@ -13,12 +13,12 @@ import { hoverCard } from './timeline-hover.js';
 const REVEAL_MS = 600;
 
 // editor (F09, timeline-edit.js): kéo mép piece; có editor thì chọn theo piece (đoạn chưa gộp của plan)
-export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, fps, editor = null }) {
+export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, fps, editor = null, frameUrl = null }) {
   const { height } = trackLayout();
   const canvas = h('canvas.tl__canvas', { role: 'img' });
   const stage = h('div.tl__stage', {}, canvas);
   const scrollbar = h('div.tl__scroll', {}, h('div.tl__scroll-inner'));
-  const hover = hoverCard();
+  const hover = hoverCard({ frameUrl });
   const labels = h('div.tl__labels', {}, TRACKS.map((tr) => (tr.id === 'ruler'
     ? h('span.tl__label', { style: { height: `${tr.h}px` } })
     : i18nText(`studio.track.${tr.id}`, 'span', { class: 'tl__label', style: { height: `${tr.h}px` } }))));

@@ -58,6 +58,8 @@ export async function mockStudio(page, { model = studioModel() } = {}) {
     if (parts.length === 1) return route.fulfill({ json: model });
     if (parts[1] === 'peaks') return route.fulfill({ path: `${STUDIO}/peaks/${parts[2]}.json`, contentType: 'application/json' });
     if (parts[1] === 'frame') return route.fulfill({ path: `fixtures/gd/thumbs/${url.searchParams.get('clip').replace('.mp4', '.jpg')}`, contentType: 'image/jpeg' });
+    // F12 Bản kiểm: có sẵn file 540p (preview thật của fixture)
+    if (parts[1] === 'preview') return route.fulfill({ json: { status: 'ready', file: `/fixtures/previews/${parts[2]}.mp4`, key: 'k' } });
     return route.fulfill({ status: 404, json: { code: 'NOT_FOUND' } });
   });
   // Đăng ký sau mockApi nên được ưu tiên: sheet + mp4 của Studio, còn lại (thumbnail Thư viện) chuyển tiếp

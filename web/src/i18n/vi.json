@@ -938,7 +938,17 @@
       "delete": "xóa đoạn",
       "undo": "hoàn tác",
       "alt": "kéo mép không bám shot"
-    }
+    },
+    "render": {
+      "title": "Bản kiểm",
+      "desc": "540p có sub burn như bản xuất, để xem lại trước khi dựng trong Premiere.",
+      "wait": "Đang dựng bản kiểm. Có thể đóng hộp thoại, tool vẫn dựng tiếp.",
+      "noLibass": "Cần ffmpeg có libass để burn sub. Chạy lệnh dưới trong Terminal rồi thử lại:",
+      "failed": "Không dựng được bản kiểm. Xem log server để biết lỗi.",
+      "button": "Bản kiểm",
+      "tip": "Render bản kiểm 540p có sub"
+    },
+    "codecError": "Trình duyệt không phát được video gốc (thường là HEVC/H.265). Bấm Bản kiểm để dựng bản H.264 xem được."
   },
   "hooklab": {
     "search": "Tìm creative, tiêu đề, ý tưởng",
@@ -1022,7 +1032,8 @@
       "JOB_STATE": "Job đang chạy, chờ xong rồi sửa.",
       "HOOK_NOT_FOUND": "Hook không còn trong hooks.json (Claude vừa chạy lại?). Tải lại màn.",
       "HOOKS_CORRUPT": "hooks.json của job này bị hỏng."
-    }
+    },
+    "codecError": "Trình duyệt không phát được tập gốc (thường là HEVC/H.265). Mở trong Studio và bấm Bản kiểm để xem bản H.264."
   },
   "reports": {
     "tabs": {
@@ -1249,7 +1260,8 @@
       "create": "Tạo output · {name}",
       "openBatch": "Mở {name}",
       "copyScenario": "Copy scenario · {name}",
-      "openCreative": "Mở {name} trong Studio"
+      "openCreative": "Mở {name} trong Studio",
+      "renderCheck": "Render bản kiểm · {name}"
     }
   },
   "shortcuts": {

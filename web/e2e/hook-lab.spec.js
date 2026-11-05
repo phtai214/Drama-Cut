@@ -59,7 +59,7 @@ test('kéo thẻ sang cột khác: lưu trạng thái, reload vẫn còn', async
   await page.mouse.up();
   await expect(page.locator('.hl-card--ghost')).toHaveCount(0);
   await expect(lane(page, 'done').locator(`.hl-card[data-key="${JEM_JOB.jobId}/a1"]`)).toHaveCount(1);
-  expect(calls).toContainEqual({ method: 'PUT', jobId: JEM_JOB.jobId, sub: 'a1', body: { status: 'done' } });
+  expect(calls).toContainEqual({ method: 'PUT', jobId: JEM_JOB.jobId, sub: 'a1', body: { status: 'done', order: expect.any(Number) } });
 
   await page.reload();
   await page.locator('.hl-card').first().waitFor();
@@ -73,7 +73,8 @@ test('bàn phím: ⌥→ chuyển cột, ↓ đi trong cột, Inspector đổi t
   await page.keyboard.press('Alt+ArrowRight');
   await expect(lane(page, 'gen').locator(`.hl-card[data-key="${key}"]`)).toHaveCount(1);
   await expect(card(page, key)).toBeFocused();
-  expect(calls.at(-1)).toMatchObject({ method: 'PUT', body: { status: 'gen' } });
+  // Chuyển cột kèm thứ tự mới trong cột (F12): thẻ a1 PUT status + order, thẻ khác chỉ order
+  expect(calls.find((c) => c.method === 'PUT' && c.sub === 'a1')).toMatchObject({ body: { status: 'gen', order: expect.any(Number) } });
   await page.keyboard.press('ArrowDown');
   await expect(page.locator('.hl-card[aria-selected="true"]')).not.toHaveAttribute('data-key', key);
 
@@ -202,3 +203,14 @@ test('hooks-1440 không chọn bộ lọc vẫn đủ 8 thẻ trên dữ liệu 
   await open(page, { scene: hookScene({ working: false }) });
   await expect(lane(page, 'idea').locator('.hl-card')).toHaveCount(8);
 });
+
+test('F12: ⌥↑ / ⌥↓ đổi thứ tự trong cột, lưu order', async ({ page }) => {
+  const { calls } = await open(page);
+  const first = page.locator('.hl-lane[data-status="idea"] .hl-card').first();
+  const key = await first.getAttribute('data-key');
+  await first.focus();
+  await page.keyboard.press('Alt+ArrowDown');
+  await expect(page.locator('.hl-lane[data-status="idea"] .hl-card').nth(1)).toHaveAttribute('data-key', key);
+  expect(calls.some((c) => c.method === 'PUT' && `${c.jobId}/${c.sub}` === key && c.body.order === 20)).toBe(true);
+});
+
