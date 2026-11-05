@@ -35,7 +35,7 @@ function rememberOpen(prefs, id) {
 
 export function renderWizard(ctx, { id } = {}) {
   if (!id) return renderSeriesPicker(ctx);
-  const { series: state, inspector, prefs } = ctx;
+  const { series: state, inspector, prefs, reports } = ctx;
   const seriesName = h('span.wiz-series');
   const bar = h('div.wiz-bar');
   const body = h('div.wiz-body');
@@ -117,7 +117,7 @@ export function renderWizard(ctx, { id } = {}) {
 
   function renderStep() {
     const step = draft.step;
-    if (step === 'source') body.replaceChildren(stepSource(current, { on, prefs, table }));
+    if (step === 'source') body.replaceChildren(stepSource(current, { on, prefs, table, reports }));
     else if (step === 'episodes') body.replaceChildren(stepEpisodes(current, draft, update));
     else if (step === 'request') body.replaceChildren(stepRequest(current, draft, update));
     else body.replaceChildren(stepReview(current, draft, update, { pickFolder: (key) => state.pickFolder(key) }));

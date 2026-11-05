@@ -91,7 +91,7 @@
     "reports": {
       "title": "리포트",
       "emptyTitle": "아직 크리에이티브가 없습니다",
-      "emptyBody": "첫 배치를 내보내면 시나리오 표, 내보내기 파일명 변경, 역매칭을 사용할 수 있습니다.",
+      "emptyBody": "첫 배치를 Studio에서 내보내면 크리에이티브 표, 영상 이름 정하기, 역추적, 통계가 표시됩니다.",
       "emptyAction": "라이브러리 열기"
     },
     "settings": {
@@ -401,7 +401,8 @@
       "duration": "길이",
       "warnings": "경고",
       "creative": "Creative",
-      "updated": "업데이트"
+      "updated": "업데이트",
+      "batch": "배치"
     },
     "insp": {
       "durations": "회차별 길이",
@@ -1004,5 +1005,198 @@
       "HOOK_NOT_FOUND": "hooks.json에 이 훅이 없습니다 (Claude가 다시 실행됨?). 화면을 새로 고치세요.",
       "HOOKS_CORRUPT": "이 작업의 hooks.json이 손상되었습니다."
     }
+  },
+  "reports": {
+    "tabs": {
+      "creative": "크리에이티브",
+      "rename": "내보내기 이름",
+      "match": "역추적",
+      "stats": "통계"
+    },
+    "search": "출력, 시나리오, 훅, 클리프행어 검색",
+    "filter": {
+      "film": "작품",
+      "week": "주",
+      "type": "유형",
+      "state": "상태"
+    },
+    "state": {
+      "delivered": "납품됨",
+      "pending": "미내보내기",
+      "hooks": "훅만"
+    },
+    "weekLabel": "{n}주 · {d}",
+    "copyScenario": "시나리오 열 복사",
+    "exportCsv": "CSV 내보내기",
+    "copied": "시나리오 {n}줄을 복사했습니다. 시트에 바로 붙여넣으세요",
+    "copiedOne": "복사했습니다",
+    "csvSaved": "CSV {n}줄을 다운로드에 저장했습니다",
+    "noMatch": "필터와 일치하는 크리에이티브가 없습니다.",
+    "emptyAction": "대기열 열기",
+    "col": {
+      "output": "출력",
+      "type": "유형",
+      "scenario": "시나리오",
+      "body": "바디",
+      "bodyEps": "바디 회차",
+      "hookEp": "훅 회차",
+      "bodyLen": "바디 길이",
+      "timelineLen": "타임라인",
+      "batch": "배치",
+      "hook": "훅",
+      "cliff": "클리프행어",
+      "length": "길이",
+      "bodyOf": "바디 {len}"
+    },
+    "csv": {
+      "film": "작품",
+      "output": "Output",
+      "type": "유형",
+      "scenario": "Scenario",
+      "body": "Body",
+      "bodyEps": "바디 회차",
+      "hook": "Hook",
+      "hookEp": "Hook ep",
+      "bodyLen": "Body length",
+      "timelineLen": "Timeline length",
+      "cliff": "Cliffhanger",
+      "batch": "Batch",
+      "date": "날짜"
+    },
+    "issue": {
+      "plan-corrupt": "{title} · {batch}: plan.json이 손상되어 표에서 빠졌습니다",
+      "plan-build": "{title} · {batch}: 플랜으로 보고서를 만들 수 없습니다",
+      "csv-corrupt": "{title} · {batch}: Report.csv 형식이 잘못되어 표에서 빠졌습니다"
+    },
+    "insp": {
+      "folder": "배치 폴더",
+      "openStudio": "Studio에서 열기",
+      "legacyHint": "툴 이전에 만든 배치: _Docs/Report.csv에서 읽었습니다.",
+      "pendingHint": "플랜은 완료됐지만 Studio에서 아직 내보내지 않았습니다. 목표에 포함되지 않습니다.",
+      "jobHint": "작업의 plan.json으로 다시 만든 내용이며 납품한 Report.csv와 같습니다."
+    },
+    "rename": {
+      "pick": "폴더 선택",
+      "pickPrompt": "내보낸 영상 폴더(Output) 선택",
+      "folder": "Output 폴더",
+      "series": "작품",
+      "noSeries": "작품 없음",
+      "startId": "시작 ID",
+      "editor": "에디터",
+      "editorEdit": "수정",
+      "noFolder": "폴더를 선택하지 않음",
+      "emptyTitle": "내보낸 영상 이름 정하기",
+      "emptyBody": "렌더링한 영상 폴더를 선택하세요. Output 번호순으로 정렬하고 길이를 측정해 video<ID>_hypereels_en_… 이름을 제안합니다. 미리 보고 확인해야 바뀝니다.",
+      "noVideos": "이 폴더에 .mp4 / .mov 영상이 없습니다.",
+      "applyN": "{n}개 파일 이름 변경",
+      "done": "{n}개 파일 이름을 바꿨습니다",
+      "donePartial": "{n}개 변경, {failed}개는 변경하지 못했습니다(이름 중복 또는 읽기 실패)",
+      "undo": "되돌리기",
+      "undone": "{n}개 파일을 원래 이름으로 되돌렸습니다",
+      "undonePartial": "{n}개 되돌림, {failed}개는 아직 되돌리지 못했습니다(문제 해결 후 다시 되돌리기)",
+      "history": "이름 변경 기록",
+      "historyEmpty": "아직 이름을 바꾼 적이 없습니다.",
+      "files": "{n}개 파일",
+      "undoneTag": "되돌림",
+      "reveal": "Finder에서 열기",
+      "col": {
+        "from": "기존 이름",
+        "to": "새 이름",
+        "secs": "길이",
+        "id": "ID",
+        "status": "상태"
+      },
+      "status": {
+        "ok": "변경 예정",
+        "conflict": "이름 중복",
+        "error": "읽을 수 없음",
+        "named": "이미 이름 있음"
+      },
+      "count": {
+        "ok": "{n}개 변경 예정 (ID {range})",
+        "conflict": "{n}개 이름 중복",
+        "error": "{n}개 읽기 실패",
+        "named": "{n}개 이미 이름 있음"
+      },
+      "error": {
+        "NO_EDITOR": "에디터 이름이 없습니다(영문). 설정 › 프로필에서 입력하세요.",
+        "NO_START_ID": "시작 ID를 입력하세요(처음 사용).",
+        "DIR_NOT_FOUND": "폴더를 찾을 수 없습니다.",
+        "PREVIEW_STALE": "미리보기 후 폴더가 바뀌었습니다. 표를 새로 불러왔으니 확인 후 다시 누르세요.",
+        "RENAME_NOT_FOUND": "이 이름 변경 기록을 찾을 수 없습니다.",
+        "ALREADY_UNDONE": "이미 되돌린 변경입니다.",
+        "START_ID_USED": "이미 사용한 ID입니다. 다음 ID는 {next}입니다."
+      },
+      "bibleFailed": "이름은 바꿨지만 작품 스토리 바이블에 기록하지 못했습니다."
+    },
+    "match": {
+      "pick": "폴더 선택",
+      "pickPrompt": "역추적할 내보낸 영상 폴더 선택",
+      "folder": "영상 폴더",
+      "pickSeries": "작품 선택",
+      "timer": "Time 오버레이 있음",
+      "timerHint": "시나리오에 \"+ Time\" 추가 (\"Free for a limited time\" 타이머).",
+      "start": "영상 {n}개 역추적",
+      "hint": "처음에는 원본 회차 프레임을 읽느라 몇 분 걸리고, 이후에는 훨씬 빠릅니다.",
+      "stripLabel": "{name} 시나리오",
+      "role": {
+        "ai-hook": "AI 훅",
+        "payoff": "페이오프",
+        "body": "바디",
+        "end-card": "엔드카드",
+        "unknown": "알 수 없음"
+      },
+      "roleLabel": "구간 역할",
+      "noMatch": "일치하는 회차 없음",
+      "edited": "수동 수정됨",
+      "scenarioHint": "필요하면 수정하세요. 비우거나 자동 결과와 같으면 자동 결과로 돌아갑니다.",
+      "aiLen": "AI 훅",
+      "payoff": "페이오프",
+      "endCard": "엔드카드",
+      "segments": "구간",
+      "reset": "자동 결과로 되돌리기",
+      "rolesHint": "구간 역할이 틀렸다면(예: 페이오프가 실제로는 바디) 오른쪽 메뉴에서 바꾸세요. 시나리오가 다시 계산됩니다.",
+      "copied": "시나리오를 복사했습니다",
+      "history": "역추적 기록",
+      "results": "역추적 결과",
+      "progress": "역추적 진행률",
+      "queued": "대기 중…",
+      "running": "원본 회차와 프레임 비교 중…",
+      "cancel": "취소",
+      "status": {
+        "error": "역추적 중 오류가 났습니다. 원본 영상이 작품 폴더에 있는지 확인하세요.",
+        "canceled": "이 역추적을 취소했습니다.",
+        "interrupted": "서버가 중간에 꺼져 역추적이 멈췄습니다. 다시 실행하세요."
+      },
+      "video": {
+        "pending": "대기 중…",
+        "error": "영상을 읽을 수 없음"
+      },
+      "done": {
+        "done": "영상 {n}개 역추적 완료",
+        "error": "역추적 오류",
+        "canceled": "역추적 취소됨"
+      },
+      "emptyTitle": "내보낸 영상 역추적",
+      "emptyBody": "렌더링한 영상 폴더를 선택하세요. 원본 회차와 프레임을 비교해 AI 훅/페이오프, 바디 회차, 엔드카드 길이를 찾아냅니다."
+    },
+    "stats": {
+      "type": {
+        "A": "A · 무료 회차 훅",
+        "B": "B · 유료 회차 훅",
+        "C": "C · AI 훅"
+      },
+      "quota": "목표",
+      "byFilm": "작품별 납품 크리에이티브",
+      "byWeek": "주별 (최근 12주)",
+      "noQuota": "설정된 목표가 없습니다.",
+      "setQuota": "라이브러리에서 설정",
+      "quotaFull": "목표 달성",
+      "quotaLeft": "{n}개 남음",
+      "emptyTitle": "아직 데이터가 없습니다",
+      "emptyBody": "통계는 내보낸 크리에이티브를 집계합니다. Studio에서 첫 배치를 내보내세요.",
+      "none": "납품한 크리에이티브가 없습니다."
+    },
+    "weekShort": "{n}주"
   }
 }

@@ -45,7 +45,7 @@ export function seriesInspector(row, detail, actions) {
   const warnTone = (kind) => (kind === 'branch' || kind === 'orphan' ? null : 'warn');
   return h('div.lib-insp', {}, [
     head(detail.title, detail.videoDir, tags, menu),
-    quotaControl(row.quota, (n) => actions.setQuota(row, n)),
+    quotaControl(row.quota, (n) => actions.setQuota(row, n), { made: row.made }),
     h('section.lib-insp__section', {}, [
       sectionHead('library.insp.durations', formatDuration(row.totalDur)),
       episodeRuler({ episodes: detail.episodes, thumbUrl: (ep) => cacheUrl(detail.videoDir, ep.thumb) }),
@@ -72,7 +72,7 @@ export function quotaInspector(row, actions) {
   return h('div.lib-insp', {}, [
     head(row.title, null, [], rowMenu(row, actions)),
     alert({ tone: 'info', titleKey: 'library.insp.quotaOnlyTitle', body: i18nText('library.insp.quotaOnly') }),
-    quotaControl(row.quota, (n) => actions.setQuota(row, n)),
+    quotaControl(row.quota, (n) => actions.setQuota(row, n), { made: row.made }),
     footer([button({ labelKey: 'library.scanFolder', variant: 'primary', icon: 'FolderSearch', onClick: (e) => actions.scanForQuota(row, e.currentTarget) })]),
   ]);
 }

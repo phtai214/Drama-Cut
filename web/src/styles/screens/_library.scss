@@ -369,3 +369,15 @@
 .pick-go {
   color: var(--text-2);
 }
+
+// Cột Batch (F11): batch đã giao gần nhất + số batch còn lại
+.lib-batch {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--sp-1);
+}
+
+.lib-batch__more {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}

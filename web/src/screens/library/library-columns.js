@@ -42,7 +42,11 @@ export function libraryColumns({ scanForQuota, open }) {
       id: 'warnings', labelKey: 'library.col.warnings', sortable: true, align: 'end',
       render: (r) => (r.warnings ? h('span.lib-warn', {}, [icon('TriangleAlert'), h('span.mono', {}, r.warnings)]) : dash()),
     },
-    { id: 'quota', labelKey: 'library.col.creative', sortable: true, align: 'end', render: (r) => (r.quota != null ? mono(`0/${r.quota}`) : dash()) },
+    { id: 'quota', labelKey: 'library.col.creative', sortable: true, align: 'end', render: (r) => (r.quota != null ? mono(`${r.made ?? '–'}/${r.quota}`) : dash()) },
+    {
+      id: 'batch', labelKey: 'library.col.batch', align: 'end', class: 'is-opt',
+      render: (r) => (r.batches?.latest ? h('span.lib-batch', { title: r.batches.latest.batchDir ?? '' }, [mono(r.batches.latest.batch), r.batches.count > 1 ? h('span.lib-batch__more.mono', {}, `+${r.batches.count - 1}`) : null]) : dash()),
+    },
     { id: 'scannedAt', labelKey: 'library.col.updated', sortable: true, align: 'end', class: 'is-opt', render: (r) => (r.scannedAt ? mono(formatDate(r.scannedAt, getLang())) : dash()) },
     // Đi tiếp: hiện ở hàng đang chọn / đang rê, vẫn bấm được bằng bàn phím (Tab)
     {

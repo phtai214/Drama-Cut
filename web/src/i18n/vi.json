@@ -91,7 +91,7 @@
     "reports": {
       "title": "Báo cáo",
       "emptyTitle": "Chưa có creative nào",
-      "emptyBody": "Bảng scenario, đặt tên video export và quét ngược sẽ có khi bạn xuất batch đầu tiên.",
+      "emptyBody": "Bảng creative, đặt tên video export, quét ngược và thống kê sẽ có khi bạn xuất batch đầu tiên ở Studio.",
       "emptyAction": "Mở Thư viện"
     },
     "settings": {
@@ -401,7 +401,8 @@
       "duration": "Thời lượng",
       "warnings": "Cảnh báo",
       "creative": "Creative",
-      "updated": "Cập nhật"
+      "updated": "Cập nhật",
+      "batch": "Batch"
     },
     "insp": {
       "durations": "Thời lượng từng tập",
@@ -1004,5 +1005,198 @@
       "HOOK_NOT_FOUND": "Hook không còn trong hooks.json (Claude vừa chạy lại?). Tải lại màn.",
       "HOOKS_CORRUPT": "hooks.json của job này bị hỏng."
     }
+  },
+  "reports": {
+    "tabs": {
+      "creative": "Creative",
+      "rename": "Đặt tên export",
+      "match": "Quét ngược",
+      "stats": "Thống kê"
+    },
+    "search": "Tìm output, scenario, hook, cliffhanger",
+    "filter": {
+      "film": "Phim",
+      "week": "Tuần",
+      "type": "Loại",
+      "state": "Trạng thái"
+    },
+    "state": {
+      "delivered": "Đã giao",
+      "pending": "Chưa xuất",
+      "hooks": "Chỉ hook"
+    },
+    "weekLabel": "T{n} · {d}",
+    "copyScenario": "Copy cột Scenario",
+    "exportCsv": "Xuất CSV",
+    "copied": "Đã copy {n} dòng scenario, dán thẳng vào sheet",
+    "copiedOne": "Đã copy",
+    "csvSaved": "Đã lưu CSV {n} dòng vào Tải về",
+    "noMatch": "Không có creative nào khớp bộ lọc.",
+    "emptyAction": "Mở Hàng đợi",
+    "col": {
+      "output": "Output",
+      "type": "Loại",
+      "scenario": "Scenario",
+      "body": "Body",
+      "bodyEps": "Tập body",
+      "hookEp": "Hook ep",
+      "bodyLen": "Body",
+      "timelineLen": "Timeline",
+      "batch": "Batch",
+      "hook": "Hook",
+      "cliff": "Cliffhanger",
+      "length": "Độ dài",
+      "bodyOf": "body {len}"
+    },
+    "csv": {
+      "film": "Phim",
+      "output": "Output",
+      "type": "Loại",
+      "scenario": "Scenario",
+      "body": "Body",
+      "bodyEps": "Tập body",
+      "hook": "Hook",
+      "hookEp": "Hook ep",
+      "bodyLen": "Body length",
+      "timelineLen": "Timeline length",
+      "cliff": "Cliffhanger",
+      "batch": "Batch",
+      "date": "Ngày"
+    },
+    "issue": {
+      "plan-corrupt": "{title} · {batch}: plan.json hỏng, batch này không có trong bảng",
+      "plan-build": "{title} · {batch}: không dựng được báo cáo từ plan",
+      "csv-corrupt": "{title} · {batch}: Report.csv sai định dạng, batch này không có trong bảng"
+    },
+    "insp": {
+      "folder": "Thư mục batch",
+      "openStudio": "Mở trong Studio",
+      "legacyHint": "Batch làm trước khi có tool: đọc từ _Docs/Report.csv.",
+      "pendingHint": "Plan đã xong nhưng chưa Xuất ở Studio: chưa tính vào chỉ tiêu.",
+      "jobHint": "Dựng lại từ plan.json của job, cùng chữ với Report.csv đã giao."
+    },
+    "rename": {
+      "pick": "Chọn folder",
+      "pickPrompt": "Chọn folder chứa video export (Output)",
+      "folder": "Folder Output",
+      "series": "Phim",
+      "noSeries": "Không gắn phim",
+      "startId": "ID bắt đầu",
+      "editor": "Editor",
+      "editorEdit": "Sửa",
+      "noFolder": "Chưa chọn folder",
+      "emptyTitle": "Đặt tên video export",
+      "emptyBody": "Chọn folder chứa video đã render. Tool xếp theo số Output, đo thời lượng và đề xuất tên video<ID>_hypereels_en_… để bạn xem trước rồi mới đổi.",
+      "noVideos": "Folder này không có video .mp4 / .mov.",
+      "applyN": "Đổi tên {n} file",
+      "done": "Đã đổi tên {n} file",
+      "donePartial": "Đã đổi tên {n} file, {failed} file không đổi được (tên đã có hoặc không đọc được)",
+      "undo": "Hoàn tác",
+      "undone": "Đã trả lại tên cũ cho {n} file",
+      "undonePartial": "Đã trả lại {n} file, {failed} file chưa trả được (bấm Hoàn tác lần nữa sau khi sửa)",
+      "history": "Lịch sử đổi tên",
+      "historyEmpty": "Chưa đổi tên lần nào.",
+      "files": "{n} file",
+      "undoneTag": "đã hoàn tác",
+      "reveal": "Mở trong Finder",
+      "col": {
+        "from": "Tên cũ",
+        "to": "Tên mới",
+        "secs": "Thời lượng",
+        "id": "ID",
+        "status": "Trạng thái"
+      },
+      "status": {
+        "ok": "Sẽ đổi",
+        "conflict": "Tên đã có",
+        "error": "Không đọc được",
+        "named": "Đã đặt tên"
+      },
+      "count": {
+        "ok": "{n} file sẽ đổi (ID {range})",
+        "conflict": "{n} tên đã có",
+        "error": "{n} không đọc được",
+        "named": "{n} đã đặt tên"
+      },
+      "error": {
+        "NO_EDITOR": "Chưa có tên editor (chữ không dấu). Đặt ở Cài đặt › Hồ sơ.",
+        "NO_START_ID": "Nhập ID bắt đầu (lần đầu dùng tool).",
+        "DIR_NOT_FOUND": "Không tìm thấy folder.",
+        "PREVIEW_STALE": "Folder đã đổi từ lúc xem trước. Đã tải lại bảng, kiểm tra rồi bấm lại.",
+        "RENAME_NOT_FOUND": "Không tìm thấy lần đổi tên này.",
+        "ALREADY_UNDONE": "Lần đổi này đã hoàn tác rồi.",
+        "START_ID_USED": "ID này đã cấp rồi. ID tiếp theo là {next}."
+      },
+      "bibleFailed": "Đã đổi tên nhưng không ghi được story bible của phim."
+    },
+    "match": {
+      "pick": "Chọn folder",
+      "pickPrompt": "Chọn folder chứa video export cần quét",
+      "folder": "Folder video",
+      "pickSeries": "Chọn phim",
+      "timer": "Có overlay Time",
+      "timerHint": "Thêm \"+ Time\" vào scenario (đồng hồ \"Free for a limited time\").",
+      "start": "Quét {n} video",
+      "hint": "Lần đầu đọc khung tập gốc của phim mất vài phút, các lần sau nhanh hơn nhiều.",
+      "stripLabel": "Scenario của {name}",
+      "role": {
+        "ai-hook": "Hook AI",
+        "payoff": "Payoff",
+        "body": "Body",
+        "end-card": "End card",
+        "unknown": "Không rõ"
+      },
+      "roleLabel": "Vai trò đoạn",
+      "noMatch": "Không khớp tập nào",
+      "edited": "Đã sửa tay",
+      "scenarioHint": "Sửa chữ nếu cần; để trống hoặc trùng chữ máy thì quay về chữ máy tính.",
+      "aiLen": "Hook AI",
+      "payoff": "Payoff",
+      "endCard": "End card",
+      "segments": "Các đoạn",
+      "reset": "Về kết quả máy",
+      "rolesHint": "Máy nhầm vai trò một đoạn (vd. payoff thật ra là body) thì đổi ở menu bên phải, scenario tự tính lại.",
+      "copied": "Đã copy scenario",
+      "history": "Lần quét",
+      "results": "Kết quả quét",
+      "progress": "Tiến độ quét",
+      "queued": "Đang chờ lượt…",
+      "running": "Đang so khung với tập gốc…",
+      "cancel": "Hủy",
+      "status": {
+        "error": "Quét lỗi giữa chừng. Kiểm tra video gốc còn trong folder phim.",
+        "canceled": "Đã hủy lần quét này.",
+        "interrupted": "Lần quét bị dừng vì server tắt giữa chừng. Quét lại để có kết quả."
+      },
+      "video": {
+        "pending": "Đang chờ…",
+        "error": "Không đọc được video"
+      },
+      "done": {
+        "done": "Quét xong {n} video",
+        "error": "Quét lỗi",
+        "canceled": "Đã hủy quét"
+      },
+      "emptyTitle": "Quét ngược video đã export",
+      "emptyBody": "Chọn folder video đã render. Tool so khung hình với các tập gốc để biết video dùng hook AI hay payoff tập nào, body từ tập mấy, end card dài bao nhiêu."
+    },
+    "stats": {
+      "type": {
+        "A": "A · hook trong tập free",
+        "B": "B · hook tập trả phí",
+        "C": "C · hook AI"
+      },
+      "quota": "Chỉ tiêu",
+      "byFilm": "Creative đã giao theo phim",
+      "byWeek": "Theo tuần (12 tuần gần nhất)",
+      "noQuota": "Chưa đặt chỉ tiêu cho phim nào.",
+      "setQuota": "Đặt ở Thư viện",
+      "quotaFull": "Đủ chỉ tiêu",
+      "quotaLeft": "Còn {n}",
+      "emptyTitle": "Chưa có số liệu",
+      "emptyBody": "Thống kê đếm creative đã xuất. Xuất batch đầu tiên ở Studio để có số.",
+      "none": "Chưa có creative đã giao."
+    },
+    "weekShort": "T{n}"
   }
 }

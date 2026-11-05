@@ -1,0 +1,314 @@
+// S6 · Báo cáo: tấm nền đặc, tab ở đầu, mỗi tab là bảng / form theo lưới thẳng hàng (hướng Sổ dựng).
+// Không thẻ bo: các khối ngăn bằng đường mảnh --line, số và timecode Geist Mono căn phải.
+
+.reports .tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-height: 0;
+}
+
+.rp-tab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+
+.rp-tab__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.rp-issues:empty {
+  display: none;
+}
+
+.rp-issues {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+// Vùng làm việc hẹp (1280 + Inspector mở): ẩn cột phụ (Body, Hook ep — có trong Inspector), còn chật thì cuộn ngang
+.rp-scroll {
+  overflow-x: auto;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+@container (width < 760px) {
+  .rp-table .is-opt {
+    display: none;
+  }
+}
+
+.rp-table {
+  min-width: 540px;
+
+  td {
+    vertical-align: middle;
+  }
+}
+
+.rp-col-output {
+  min-width: 168px;
+  max-width: 240px;
+}
+
+.rp-col-scenario {
+  min-width: 160px;
+  max-width: 300px;
+}
+
+.rp-col-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rp-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+
+  &.is-end {
+    align-items: flex-end;
+  }
+}
+
+.rp-cell__main,
+.rp-scenario,
+.rp-file {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+  min-width: 0;
+}
+
+.rp-cell__main {
+  font-weight: var(--fw-medium);
+}
+
+.rp-cell__sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.rp-file[data-dim] {
+  color: var(--text-2);
+  text-decoration: line-through;
+}
+
+// Trạng thái giao: chỉ chữ (đã giao = ok), không phải huy hiệu tô nền
+.rp-state {
+  font-size: var(--fs-12);
+  white-space: nowrap;
+  color: var(--text-2);
+}
+
+.rp-state--delivered {
+  color: var(--ok);
+}
+
+.rp-warn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: var(--fs-12);
+  color: var(--warn-text);
+}
+
+.rp-muted {
+  color: var(--text-2);
+}
+
+.rp-empty-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-4) 0;
+  color: var(--text-2);
+}
+
+.rp-link {
+  font-size: var(--fs-12);
+  color: var(--accent);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// Form một hàng: nhãn 12px ở trên, ô bên dưới, căn đáy theo lưới
+.rp-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-3) var(--sp-5);
+  padding-bottom: var(--sp-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.rp-form__label {
+  display: block;
+  inline-size: 100%;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.rp-pick,
+.rp-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-2);
+}
+
+.rp-pick {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.rp-pick__path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-13);
+}
+
+.rp-field--toggle {
+  flex: 0 1 300px;
+}
+
+.rp-start {
+  inline-size: 112px;
+}
+
+.rp-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding-top: var(--sp-3);
+}
+
+.rp-summary {
+  font-size: var(--fs-13);
+}
+
+.rp-preview {
+  display: flex;
+  flex-direction: column;
+}
+
+.rp-rename-table {
+  min-width: 640px;
+  table-layout: fixed;
+}
+
+.rp-col-batch {
+  min-width: 104px;
+  white-space: nowrap;
+}
+
+.rp-section-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  padding-bottom: var(--sp-2);
+
+  h2 {
+    font-size: var(--fs-14);
+    font-weight: var(--fw-semibold);
+  }
+}
+
+.rp-section-head__end {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-left: auto;
+}
+
+.rp-history {
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--line);
+}
+
+.rp-row-actions {
+  display: inline-flex;
+  gap: var(--sp-1);
+}
+
+// Danh sách video để quét: hàng gọn, tích chọn
+.rp-videos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 0 var(--sp-5);
+  max-block-size: 240px;
+  overflow: auto;
+  list-style: none;
+}
+
+.rp-video {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-2);
+  block-size: var(--row-h-dense);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-13);
+
+  input {
+    accent-color: var(--accent);
+  }
+}
+
+.rp-progress {
+  display: grid;
+  grid-template-columns: minmax(160px, 320px) 1fr auto;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0 var(--sp-3);
+  font-size: var(--fs-13);
+}
+
+.rp-match__results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+// Inspector
+.rp-insp__scenario {
+  font-size: var(--fs-16);
+  font-weight: var(--fw-medium);
+}
+
+.rp-insp__prose {
+  font-size: var(--fs-13);
+  line-height: var(--lh-body);
+}
+
+.rp-insp__file {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--fs-14);
+}
+
+.rp-scenario-input {
+  inline-size: 100%;
+}
