@@ -98,12 +98,16 @@ startRouter(async (route) => {
 // Danh sách phim / job tải xong sau màn: đặt lại nền poster
 const refreshPoster = () => currentRoute && currentRoute.name !== 'library' && shell.backdrop.set(posterFor(currentRoute));
 series.subscribe((n, p) => n.list !== p.list && refreshPoster());
-// Chỉ tiêu gắn id phim cũ → gắn lại theo tên khi danh sách phim tải xong (một lần ghi settings)
-series.subscribe((n, p) => {
-  if (!n.list || n.list === p.list) return;
-  const quotas = relinkQuotas(prefs.get().quotas, n.list);
+// Chỉ tiêu gắn id phim cũ → gắn lại theo tên. Chỉ chạy khi đã có cả settings từ server (không thì ghi đè
+// chỉ tiêu mới của server bằng bản cache trình duyệt) lẫn danh sách phim; chạy lại khi một trong hai đổi
+const relink = () => {
+  const { list } = series.get();
+  if (!list || settings.status.get().state === 'loading') return;
+  const quotas = relinkQuotas(prefs.get().quotas, list);
   if (quotas) prefs.set({ quotas });
-});
+};
+series.subscribe((n, p) => n.list !== p.list && relink());
+settings.status.subscribe((n, p) => p.state === 'loading' && n.state !== 'loading' && relink());
 jobs.subscribe((n, p) => n.list !== p.list && refreshPoster());
 
 setupAppCommands({ prefs, series, jobs, reports, currentScreen: () => screen });

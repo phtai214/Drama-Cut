@@ -19,7 +19,7 @@ import { createHookData } from './hook-data.js';
 import { createBoard } from './board.js';
 import { hookInspector } from './hook-inspector.js';
 import { openRefPicker } from './ref-picker.js';
-import { TAGS, TYPES, columns, facetCounts, filterHooks, reorder, seriesOptions, tagKey } from './hook-model.js';
+import { TAGS, TYPES, columns, facetCounts, filterHooks, fullIndex, reorder, seriesOptions, tagKey } from './hook-model.js';
 
 // Lỗi riêng của Hook Lab có câu riêng; còn lại dùng câu chung của Thư viện
 const HOOK_ERRORS = ['NOT_EXPORTED', 'BAD_TIME', 'EPISODE_NOT_FOUND', 'NOT_FOUND', 'JOB_STATE', 'HOOK_NOT_FOUND', 'HOOKS_CORRUPT'];
@@ -36,9 +36,12 @@ export function renderHookLab(ctx) {
   const board = createBoard({
     onSelect: (key) => select(key),
     // Đổi cột và/hoặc vị trí: đánh số lại cột đích đang hiện (chỉ PUT thẻ đổi số), thẻ chuyển cột kèm status mới
+    // col là cột đang hiện (có thể đã lọc): đặt thẻ ngay sau thẻ hiện đứng trước nó trong cột đầy đủ,
+    // đánh số lại cả cột đầy đủ để thẻ đang ẩn vì bộ lọc không bị trùng số
     onMove: (key, status, index, col) => {
       const moved = data.find(key);
-      for (const { key: k, order } of reorder(col, key, index)) {
+      const full = columns(data.get().hooks ?? [], data.get().jobs ?? [])[status];
+      for (const { key: k, order } of reorder(full, key, fullIndex(full, col, key, index))) {
         patch(k, k === key && moved?.status !== status ? { status, order } : { order });
       }
     },

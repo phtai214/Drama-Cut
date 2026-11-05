@@ -61,7 +61,7 @@ export function createPreviews({ results, hub, ffmpeg = findSubtitleFfmpeg, run 
       await fs.writeFile(srtFile, srtText(p.cues), 'utf8');
       const args = previewArgs({ segments: p.segments, leadIn: p.leadIn, fps: p.fps, srtFile, out: tmpOut });
       let last = 0;
-      const exec = () => run(bin, args, {
+      await run(bin, args, {
         dur: p.len,
         onPct: (pct) => {
           const entry = jobsRunning.get(p.key);
@@ -71,8 +71,6 @@ export function createPreviews({ results, hub, ffmpeg = findSubtitleFfmpeg, run 
           hub.broadcast('preview-progress', { jobId: p.job.jobId, name: p.name, pct, key: p.key });
         },
       });
-      // Chờ bước ffmpeg nặng của hàng đợi xong rồi mới render (nợ F08)
-      await (heavy ? heavy.run(exec) : exec());
       await fs.rename(tmpOut, p.out);
       // Bản cũ của cùng timeline là cache của tool trong .dramacut/previews, bỏ đi cho khỏi đầy ổ
       for (const f of await fs.readdir(previewDir(p.job))) {
@@ -107,7 +105,8 @@ export function createPreviews({ results, hub, ffmpeg = findSubtitleFfmpeg, run 
       const entry = { pct: 0, jobId, name, started: false, dropped: false };
       jobsRunning.set(p.key, entry);
       // Xếp hàng: một render một lúc
-      const step = () => {
+      // Chờ khe việc nặng (nợ F08) rồi mới đánh dấu started: bản sửa mới hơn vẫn bỏ được bản đang chờ khe
+      const go = () => {
         if (entry.dropped) return null;
         entry.started = true;
         return render(p).then(
@@ -115,6 +114,7 @@ export function createPreviews({ results, hub, ffmpeg = findSubtitleFfmpeg, run 
           (err) => hub.broadcast('preview-done', { jobId, name, status: 'error', code: err.code ?? 'PREVIEW_FAILED', error: err.message, key: p.key }),
         ).finally(() => jobsRunning.delete(p.key));
       };
+      const step = () => (entry.dropped ? null : heavy ? heavy.run(go) : go());
       entry.promise = tail = tail.then(step);
     }
     return { status: 'rendering', pct: jobsRunning.get(p.key).pct, key: p.key };

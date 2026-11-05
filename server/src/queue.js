@@ -126,7 +126,8 @@ export function createJobQueue({ settings, series, pipeline, hub, notify = async
     Object.assign(s, { status: 'running', pct: 0, error: null });
     const controller = new AbortController();
     active = { jobId: e.job.jobId, controller };
-    const started = now();
+    // Đổi thành lúc vào khe nặng: thời gian chờ preview / quét ngược không tính vào tốc độ học ETA
+    let started = now();
     eta(e);
     await persist(e);
     publish(e);
@@ -142,7 +143,10 @@ export function createJobQueue({ settings, series, pipeline, hub, notify = async
     };
     try {
       const onEvent = isClaude ? (ev) => claudeEvent(e, ev) : undefined;
-      const exec = () => pipeline.runTask(e.job, task, { signal: controller.signal, onPct, onEvent });
+      const exec = () => {
+        started = now();
+        return pipeline.runTask(e.job, task, { signal: controller.signal, onPct, onEvent });
+      };
       // Bước máy (ffmpeg, Whisper) vào khe nặng chung với preview / quét ngược; bước Claude không giải mã video
       const r = heavy && !isClaude ? await heavy.run(exec, { signal: controller.signal }) : await exec();
       const ms = now() - started;

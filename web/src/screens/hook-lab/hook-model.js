@@ -116,3 +116,14 @@ export function refWindow(ref, fps = 24, dur = null) {
 
 // Giây gắn vào lưới frame (để ảnh xem trước và PNG xuất cùng một frame)
 export const snapFrame = (t, fps = 24) => Math.round(t * fps) / fps;
+
+// Vị trí thả trong cột đang hiện (có thể đã lọc) → vị trí trong cột đầy đủ: ngay sau thẻ hiện đứng trước nó,
+// thả lên đầu thì ngay trước thẻ hiện đầu tiên; cột hiện trống thì cuối cột
+export function fullIndex(full, visible, key, index) {
+  const rest = full.filter((hk) => hookKey(hk) !== key);
+  const shown = visible.filter((hk) => hookKey(hk) !== key);
+  const pos = (hk) => rest.findIndex((x) => hookKey(x) === hookKey(hk));
+  const before = shown[index - 1];
+  if (before) return pos(before) + 1;
+  return shown.length ? Math.max(0, pos(shown[0])) : rest.length;
+}

@@ -196,8 +196,10 @@ describe('qa', () => {
     };
     const frames = { get: async (_c, _l, _f, f) => `f${f}` };
     const luma = async (file) => ({ f12: 5, f95: 120, f120: 250, f139: 100 })[file];
-    // OUT của đoạn 2 (f139) giống hệt f138: đứng hình ngắn ngay điểm cắt (F12)
-    const diff = async (x, y) => ([x, y].sort().join() === 'f138,f139' ? 0.3 : 20);
+    // OUT của đoạn 2: f137, f138, f139 giống hệt (đứng hình ngắn ngay điểm cắt, F12). Đoạn 1 IN: chỉ một cặp
+    // giống (frame lặp do đổi fps) → không báo
+    const SAME = ['f138,f139', 'f137,f138', 'f12,f13'];
+    const diff = async (x, y) => (SAME.includes([x, y].sort().join()) ? 0 : 20);
     const { points } = await createQa({ results, frames, luma, diff }).check('j1', 'GD_B1');
     expect(points.map((p) => [p.fIn, p.fOut, p.issues])).toEqual([[12, 95, ['black-in']], [120, 139, ['white-in', 'freeze-out', 'short']]]);
   });

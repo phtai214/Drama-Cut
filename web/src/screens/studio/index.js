@@ -302,7 +302,7 @@ export function renderStudio(ctx, { id } = {}) {
   });
   addEventListener('hashchange', onLeave);
 
-  watchPlanSaved({ el, events: ctx.events, model: () => model, busy: () => edit.hasPending(), reload: load });
+  watchPlanSaved({ el, events: ctx.events, model: () => model, busy: (rev) => edit.hasPending() || edit.isOwnRev(rev), reload: load });
 
   registerStudioCommands({
     el, target: renderTarget, events: ctx.events,

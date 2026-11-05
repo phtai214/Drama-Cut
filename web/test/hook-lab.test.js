@@ -128,3 +128,25 @@ describe('đổi thứ tự thẻ trong cột (F12)', async () => {
     expect(columns(hooks, [{ jobId: 'j1', createdAt: '2026-11-05' }]).idea.map((x) => x.hookId)).toEqual(['c', 'b', 'a', 'd']);
   });
 });
+
+describe('đổi thứ tự khi đang lọc (F12, sau review)', async () => {
+  const { fullIndex, reorder } = await import('../src/screens/hook-lab/hook-model.js');
+  const hk = (id, order) => ({ jobId: 'j1', hookId: id, status: 'idea', order });
+  const full = [hk('a', 10), hk('h1', 20), hk('b', 30), hk('h2', 40), hk('c', 50)];
+  const visible = [full[0], full[2], full[4]]; // h1, h2 đang ẩn vì bộ lọc
+
+  it('thả c giữa a và b (vị trí 1 trong cột đang hiện) → ngay sau a trong cột đầy đủ, thẻ ẩn không trùng số', () => {
+    const at = fullIndex(full, visible, 'j1/c', 1);
+    expect(at).toBe(1);
+    const changes = new Map(reorder(full, 'j1/c', at).map((x) => [x.key, x.order]));
+    const order = (id) => changes.get(`j1/${id}`) ?? full.find((x) => x.hookId === id).order;
+    const sorted = ['a', 'h1', 'b', 'h2', 'c'].sort((p, q) => order(p) - order(q));
+    expect(sorted).toEqual(['a', 'c', 'h1', 'b', 'h2']);
+    expect(new Set(sorted.map(order)).size).toBe(5);
+  });
+
+  it('thả lên đầu cột đang hiện → trước thẻ hiện đầu tiên; cột hiện trống → cuối', () => {
+    expect(fullIndex(full, visible, 'j1/c', 0)).toBe(0);
+    expect(fullIndex(full, [], 'j1/x', 0)).toBe(5);
+  });
+});

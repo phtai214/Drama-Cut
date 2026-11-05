@@ -33,7 +33,7 @@ export function watchPlanSaved({ el, events, model, busy, reload }) {
   const off = events?.on('plan-saved', ({ jobId, rev }) => {
     if (!el.isConnected) return off?.();
     const m = model();
-    if (!m || m.job.jobId !== jobId || m.rev === rev || busy()) return;
+    if (!m || m.job.jobId !== jobId || m.rev === rev || busy(rev)) return;
     reload(jobId);
   });
 }

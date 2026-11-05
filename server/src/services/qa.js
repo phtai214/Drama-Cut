@@ -1,6 +1,6 @@
 // QA điểm cắt của một timeline (F09): mỗi event (đoạn đã gộp, đúng thứ sẽ vào XML) lấy frame IN và OUT−1,
 // đo độ sáng để bắt frame đen/trắng ngay tại điểm cắt, báo đoạn < 1s và hình đứng > 0.5s ở đuôi (edges.freeze của tập).
-// F12: so hai frame liền kề ở IN (IN, IN+1) và OUT (OUT−2, OUT−1) để bắt đứng hình ngắn ngay điểm cắt mà
+// F12: so 3 frame liền ở IN (IN..IN+2) và OUT (OUT−3..OUT−1) để bắt đứng hình ngắn ngay điểm cắt mà
 // freezedetect (≥0.5s) bỏ sót; lần QA cũ của cùng timeline bị hủy khi có lần mới; cache trong bộ nhớ có trần.
 // Ảnh frame dùng chung cache với Inspector (.dramacut/frames/), nên lần sau gần như tức thì.
 import path from 'node:path';
@@ -14,8 +14,10 @@ export const LUMA = { black: 16, white: 240 };
 export const SHORT_SEC = 1;
 export const FREEZE_TAIL_SEC = 0.5;
 const CONCURRENCY = 3;
-// Sai khác trung bình (0–255) giữa hai frame liền kề thu nhỏ 32×57 xám: dưới ngưỡng = cùng một hình (đứng)
-export const FREEZE_DIFF = 1.2;
+// Sai khác trung bình (0–255) giữa hai frame liền kề thu nhỏ 32×57 xám. Đo trên Gold Digger thật (05/11/2026):
+// cảnh thoại tĩnh vẫn 0.25–0.6 (nhiễu nén), frame lặp do đổi fps cho 0 nhưng chỉ một cặp. Đứng hình thật = 3 frame
+// liền giống hệt, nên cần CẢ HAI cặp liền nhau dưới ngưỡng này
+export const FREEZE_DIFF = 0.1;
 const CACHE_MAX = 2000;
 
 // Map có trần: quá thì bỏ mục cũ nhất (thứ tự chèn), server chạy lâu không phình bộ nhớ (nợ F09)
@@ -92,13 +94,16 @@ export function createQa({ results, frames, luma = meanLuma, diff = frameDiff })
       const fOut = Math.max(s.fa, s.fb - 1);
       const grab = (f) => frames.get(job.cacheDir, s.label, file, f, s.cfps);
       const issues = [];
-      for (const [edge, f, near] of [['in', s.fa, s.fa + 1], ['out', fOut, fOut - 1]]) {
+      for (const [edge, f, dir] of [['in', s.fa, 1], ['out', fOut, -1]]) {
         try {
           const img = await grab(f);
           const t = tone(await lumaOf(img));
           if (t) issues.push(`${t}-${edge}`);
-          // Frame đen/trắng thì đã báo; đoạn quá ngắn (1–2 frame) thì không so được
-          else if (near > s.fa && near < s.fb && (await diffOf(img, await grab(near))) < FREEZE_DIFF) issues.push(`freeze-${edge}`);
+          // Frame đen/trắng thì đã báo; đoạn quá ngắn (< 3 frame) thì không so được
+          else if (s.fb - s.fa >= 3) {
+            const [b, c] = [await grab(f + dir), await grab(f + 2 * dir)];
+            if ((await diffOf(img, b)) < FREEZE_DIFF && (await diffOf(b, c)) < FREEZE_DIFF) issues.push(`freeze-${edge}`);
+          }
         } catch {
           issues.push(`frame-${edge}`);
         }

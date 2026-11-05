@@ -40,7 +40,10 @@ export async function diagnose({ envCheck = createEnvCheck(), settings = createS
 
   // Thư mục xuất mặc định phải ghi được (Premiere đọc XML từ đây)
   const out = s.outputRoot;
-  const writable = await fs.mkdir(out, { recursive: true }).then(() => fs.access(out, fs.constants.W_OK)).then(() => true, () => false);
+  // Chưa có thư mục thì xét thư mục cha gần nhất (app tự tạo khi Xuất); không tạo gì ở đây
+  let probe = out;
+  while (!(await fs.access(probe).then(() => true, () => false)) && path.dirname(probe) !== probe) probe = path.dirname(probe);
+  const writable = await fs.access(probe, fs.constants.W_OK).then(() => true, () => false);
   add('output', writable, { label: 'Thư mục xuất ghi được', detail: out, fix: `Kiểm tra quyền ghi: ${out}` });
   return items;
 }

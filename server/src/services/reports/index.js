@@ -110,7 +110,6 @@ export function createReports({ queue, series, settings, now = () => new Date() 
         status: 'done', delivered: true, hooksOnly: /_Hooks\d+$/i.test(batchDir), batchDir, date, week: isoWeek(date),
       };
       const records = found.kind === 'csv' ? readReport(text) : readCutPlan(text);
-      if (found.kind === 'cutplan' && !records.length) throw new Error('empty cutplan');
       return records.map((r, i) => toRow(r, { key: batchDir, meta: { ...meta, fromCutPlan: found.kind === 'cutplan' } }, i));
     } catch {
       issues.push({ code: 'csv-corrupt', batch: batchOf(batchDir), title: s.title, file: csv });

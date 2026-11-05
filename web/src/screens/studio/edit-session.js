@@ -18,6 +18,8 @@ export function createEditSession({ api, jobId, model, onModel, onStatus, onIdle
   // Bản server đã nhận gần nhất
   let lastSaved = edit;
   let rev = model.rev;
+  // Các rev do chính phiên này lưu: SSE plan-saved của chúng không phải "tab khác vừa sửa"
+  const own = new Set();
   let pending = false;
   let inflight = null;
   let timer = 0;
@@ -47,6 +49,7 @@ export function createEditSession({ api, jobId, model, onModel, onStatus, onIdle
       try {
         const m = await api(`/results/${enc(jobId)}/plan`, { method: 'PUT', body: { rev, bodies: sent.bodies, outputs: sent.outputs, sub: sent.sub } });
         rev = m.rev;
+        own.add(rev);
         lastSaved = sent;
         // Đã sửa tiếp trong lúc chờ: bản này cũ rồi, đợi lần lưu sau
         if (!pending) {
@@ -125,6 +128,7 @@ export function createEditSession({ api, jobId, model, onModel, onStatus, onIdle
       edit = structuredClone(m.edit);
       lastSaved = edit;
       rev = m.rev;
+      own.add(rev);
       setStatus('saved');
       onModel(m);
       return true;
@@ -138,5 +142,6 @@ export function createEditSession({ api, jobId, model, onModel, onStatus, onIdle
       return status;
     },
     hasPending: busy,
+    isOwnRev: (r) => own.has(r),
   };
 }

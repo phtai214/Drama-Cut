@@ -170,6 +170,7 @@ export function createStudioEdit(host) {
     editor,
     // Mở job: phiên mới (job đang chạy lại / chưa có plan thì không sửa)
     start(model) {
+      queued.length = 0;
       session = model.edit && model.rev ? createEditSession({
         api, jobId: model.job.jobId, model,
         onModel: (m) => {
@@ -204,6 +205,7 @@ export function createStudioEdit(host) {
     sync: syncToolbar,
     flush: () => session?.flush(),
     hasPending: () => Boolean(session?.hasPending()),
+    isOwnRev: (rev) => Boolean(session?.isOwnRev(rev)),
     keys: () => (session ? { cut: actions.cut, remove: actions.remove, undo: actions.undo, redo: actions.redo } : null),
   };
 }
