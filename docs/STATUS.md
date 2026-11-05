@@ -13,7 +13,7 @@
 | F08 Studio xem | ✅ xong, đã merge vào main 03/11/2026 (kèm chỉnh màu, thanh cuộn, kéo tua) | Nghiệm thu thật Gold Digger + JEM. Xem chi tiết bên dưới. |
 | F09 Studio chỉnh + QA + Xuất | ✅ xong, đã merge vào main 04/11/2026, Premiere import OK | Gồm mục "Bổ sung" của Trace. Preview tức thì khi sửa (04/11/2026). Xem chi tiết bên dưới. |
 | F10 Hook Lab | ✅ xong, đã merge vào main 04/11/2026 | Xem chi tiết bên dưới. |
-| F11 Báo cáo + đặt tên + quét ngược | ⬜ | |
+| F11 Báo cáo + đặt tên + quét ngược | 🟡 xong trên nhánh `feat/F11`, chờ Trace duyệt | Kèm nợ kỹ thuật F11 (chỉ tiêu thật, cột Batch, dòng chỉ hook) + hoàn tác đổi tên, sửa tay quét ngược (Trace yêu cầu 05/11/2026). Xem chi tiết bên dưới. |
 | F12 Hoàn thiện + đóng gói | ⬜ | |
 
 ## F01 · đã làm
@@ -206,6 +206,25 @@
 - **Chạy thật (04/11/2026)** trên bản sao job JEM_b02 (video symlink, `.dramacut` chép, thư mục xuất tạm, settings tạm): danh sách 6 hook, loại cảnh đoán đúng cả 4 A/B; lưu trạng thái vào hooks.json của bản sao; xuất 6 ảnh ref của C1 mất 4,7s, PNG 1080×1920 đúng nhân vật; chọn lại E2 64 → 65.5 lưu `t0: 64`, chọn 70 bị chặn; ghi `JEM_V3_E1-3_Hook.md`, `JEM_V6_E1-7_Hook.md`, `_Docs/JEM_Hook_Ideas.md`. Folder phim thật và `~/Downloads/claude_output/JEM_Batch02` không đổi.
 - Tự kiểm: `npm run dev` → Hook Lab (⌘5) → kéo thẻ, bấm Sao chép ở Prompt, bấm ảnh ref → kéo thanh → Xuất PNG.
 
+## F11 · đã làm
+- **Quyết định (Trace chốt 05/11/2026)**: ID video export là **một bộ đếm chung** `settings.nextExportId` (không theo phim); "đã làm" trong chỉ tiêu = creative **đã giao** (đã Xuất / batch cũ), không tính chỉ xuất hook; quét ngược có ô "Có overlay Time" bật sẵn.
+- **Server**:
+  - `services/reports/`: `index.js` gom dòng creative (Report.csv dựng lại từ plan.json của job done/review bằng chính builder, `readFile` rỗng vì không cần sub; batch cũ `EDL_Cuts/*` + `<outputRoot>/<MÃ>_*` có `_Docs/*_Report.csv`, bỏ thư mục đã thuộc job, bỏ `_archive_old_names`; cache theo rev plan), `csv-read.js`, `stats.js` (tuần ISO, chỉ tiêu ghép seriesId **hoặc** tên như `findQuota`, theo phim / theo tuần).
+  - `export-rename.js` (xem trước: sort tự nhiên bỏ `_`, ffprobe làm tròn giây, `<w>x<h>` từ ffprobe, ID từ `startId`/`nextExportId`; đổi: tính lại + `token`, link rồi xóa tên cũ (ổ không có hard link: kiểm rồi rename), bộ đếm chỉ tăng; hoàn tác không ghi đè, bộ đếm lùi khi là lần mới nhất), `rename-history.js` (`export-renames.json` + story bible "File export đã đặt tên"). `export-bible.js` tách `insertUnder` dùng chung.
+  - `match-outputs.js` + `match/`: port `match_outputs.py` (`frames.js` ffmpeg 4fps crop 10–70% 18×32, cache `.dramacut/match/`; `correlate.js` ngưỡng 0.8, gộp nhiễu như Python, **tách đoạn khi giây nguồn lùi > 4s / tới > 15s**, so 2 tầng 6×8 → 64 ứng viên; `scenario.js` vai trò + chuỗi như builder; `worker.js` worker_threads). Lần quét chạy nền lần lượt, SSE `match-progress`/`match-done`, hủy được, sửa tay vai trò / chữ scenario (giữ `auto`).
+  - `routes/reports.js`: `/api/reports`, `/api/exports/*` (bảng API ở docs/01). `settings.nextExportId` (null | số).
+- **Web** `screens/reports/`: `index.js` (4 tab, tab nhớ trên URL `#/reports/<tab>` bằng `replaceState`), `creative-tab.js` + `creative-model.js` + `creative-inspector.js` (bảng + lọc Phim/Tuần/Loại/Trạng thái có số đếm, Copy cột Scenario, Xuất CSV đúng dòng đang xem, cột phụ ẩn khi vùng làm việc < 760px), `rename-tab.js` + `rename-model.js`, `match-tab.js` + `match-strip.js` + `match-inspector.js` + `match-model.js` (dải scenario theo màu tập, payoff viền magenta, hook AI sọc), `stats-tab.js` (thanh chồng A/B/C theo phim, cột 12 tuần, tiến độ chỉ tiêu; màu A/B/C kiểm bằng validator dataviz, C là sọc nên kèm chú giải + tooltip + số). `state/reports.js` dùng chung.
+- **Nợ F11 đã trả**: sidebar chỉ tiêu hiện số thật (✓ khi đủ, bấm mở Thống kê); Thư viện + Inspector + bước 1 Tạo output hiện `đã làm/chỉ tiêu`; cột **Batch** ở Thư viện (batch đã giao gần nhất + số batch); dòng "chỉ xuất hook" có nhãn riêng ở bảng Creative và không tính chỉ tiêu (builder giữ nguyên để golden khớp Python).
+- **Thêm theo Trace (05/11/2026)**: hoàn tác đổi tên (toast + lịch sử), sửa tay kết quả quét ngược.
+- **Sửa sau review độc lập (05/11/2026)**: đổi tên + hoàn tác chạy lần lượt (hai cửa sổ không cấp trùng ID); web chỉ gửi ID bắt đầu khi user tự gõ, ID nhỏ hơn bộ đếm → 400 `START_ID_USED`; lịch sử ghi trước bộ đếm, story bible lỗi chỉ là cảnh báo (file đã đổi luôn hoàn tác được); hoàn tác thiếu file thì giữ phần còn lại để bấm lại; "Không gắn phim" giữ null; so trùng tên không phân biệt hoa thường. Quét ngược: worker chết / hủy giữa lúc so không treo hàng đợi (terminate + reject), bản ghi còn running sau khi server tắt → `INTERRUPTED`, sửa tay xếp hàng theo bản ghi, chỉ giữ 50 lần quét, bộ khung gửi worker bằng transfer. Báo cáo: mục exports.json / series thiếu trường không làm hỏng cả bảng, store web tải thêm một lần nếu có yêu cầu trong lúc tải, trình nghe SSE tự hủy khi rời màn, Thư viện chỉ vẽ lại khi số đã làm / batch đổi (trước đây đóng menu đang mở).
+
+## F11 · cách kiểm tra
+- `npm test` (486): `server/test/reports.test.js` (Report.csv builder đọc lại đúng từng ô, batch cũ LF + EDL length, tuần ISO, chỉ tiêu, gom job + batch cũ không trùng, file hỏng), `export-rename.test.js` (**Output_6 vs Output1**, bảng 90035–90040 như story bible, không ghi đè kể cả tên đích có sẵn / xuất hiện giữa chừng, folder đổi → 409, hoàn tác + bộ đếm), `match.test.js` (6 kịch bản theo bảng story bible, so khung, ffmpeg thật trên video tổng hợp: hook AI + payoff + body + end card, SSE, sửa tay), `web/test/reports.test.js`.
+- **Nghiệm thu quét ngược thật**: `DRAMACUT_REAL=1 npx vitest run test/match-gd.real.test.js` (trong `server/`) quét 6 video `Output_v2/video90035…90040` với 35 tập GD: **ra đúng cả 6 scenario + tập body** như `fixtures/gd/match-expected.json` (chép từ story bible). Lần đầu ~8 phút (đọc khung 35 tập), có cache ~2,8 phút (giải mã 6 video export là phần chậm). So 2 tầng giống so hết từng khung (0 khung khác trên 90036, nhanh ~9×). Kết quả thật lưu ở `fixtures/gd/match-real.json` cho e2e.
+- **Nghiệm thu đổi tên thật**: bản clone APFS (`cp -c`) 6 video `product/Output1…Output_6`, ffprobe thật, settings tạm: ra đúng `video90035_…_212s…` → `video90040_…_412s…` như story bible, hoàn tác trả đủ 6 tên gốc. Folder phim thật không đổi.
+- `npm run e2e` (535): `reports.spec.js` (bảng 14 creative thật GD + JEM, lọc có số đếm, Inspector, chỉ tiêu sidebar 8/4 ✓ 6/6, copy cột Scenario đọc lại clipboard, CSV tải về đúng dòng + BOM, đặt tên → đổi → hoàn tác, quét ngược 6 video thật + sửa vai trò + quét mới, thống kê, màn trống). Ảnh `reports-{1280,1440,1920}-{light,dark}-{vi,ko,en}`, `reports-{rename,match,stats}-1440-*` ở `web/test-results/shots/`.
+- Tự kiểm: `npm run dev` → Báo cáo (⌘6) → Creative (lọc, Copy cột Scenario, Xuất CSV) · Đặt tên export (Chọn folder → xem bảng → Đổi tên → Hoàn tác) · Quét ngược (Chọn folder video export → Chọn phim → Quét) · Thống kê.
+
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
 - **F08**: preview chạy riêng hàng đợi phân tích (đề xuất trong kế hoạch F08, Trace duyệt 03/11/2026), có thể cùng lúc với một bước ffmpeg nặng của hàng đợi. Nếu máy nóng thì cho preview chờ bước nặng.
@@ -213,14 +232,20 @@
 - **F08/F09**: route render preview ffmpeg (libass) giờ không có nút nào gọi; F12 quyết: thêm nút "Render bản kiểm" hoặc bỏ cả route + ffmpeg-full.
 - **F09 · Preview tức thì**: sửa chính đoạn đang phát (kéo mép, xóa) thì player tua lại tại chỗ (~0.1s); file gốc HEVC/codec Chrome không đọc được thì không có hình (Studio chưa báo lỗi riêng); hai file nối nhau phụ thuộc tốc độ đọc ổ (ổ ngoài chậm có thể khựng ở điểm cắt).
 - e2e `settings-missing-1440-*` (screenshots.spec) thỉnh thoảng lỗi khi chạy cả bộ song song, chạy riêng thì qua; có cả trên main (trước F08).
-- **F11**: số creative đã làm trong chỉ tiêu (sidebar đang hiện `–/4`, Thư viện hiện `0/4`); cột Batch ở Thư viện bỏ tới khi có batch (F05+), Inspector đã có mục Batch.
 - Id phim lấy từ mã lúc quét đầu và không đổi khi sửa mã (URL ổn định): Gold Digger thật có id `mgd`.
 - `live()` trong `screens/settings/parts.js` tự hủy nếu store đổi trước khi màn gắn vào trang; màn mới dùng `lib/watch.js`. Các mục Cài đặt cũ chưa gặp ca này nên giữ nguyên.
 - **F12**: ô tìm ⌘K chỉ giữ chỗ (chưa có command palette); bảng phím tắt `?` chưa có (nên ghi phím N = Thêm series). Combobox của hộp thoại Thêm series dùng lại được cho palette.
 - Component trong `docs/03` chưa làm ở F01 (thuộc feature dùng chúng): RangeDual, Donut A:B:C, Table, Modal, Command palette, Progress, Timeline track, Player controls.
 - Ma trận ảnh chỉ chụp Kính và Đặc theo spec F01; chế độ Trong chưa có ảnh.
 - Kính/Trong/Đặc chỉ áp cho khung và lớp nổi; tấm nội dung luôn đặc (user chọn giữ, 01/11/2026).
-- **F11**: báo cáo CutPlan/Report cho plan chỉ có hook (outputs dùng `segments`) đang ghi như creative thường (giống bản Python). Chế độ chỉ xuất hook đi qua bước Claude như job thường nhưng chưa chạy thật với Claude.
+- **Chỉ xuất hook**: CutPlan/Report của plan chỉ có hook vẫn ghi như creative thường (giữ giống bản Python cho golden); bảng Creative đã gắn nhãn "Chỉ hook" và không tính chỉ tiêu. Chế độ này chưa chạy thật với Claude (tốn quota, chờ job thật).
+- **F11**: quét ngược chạy riêng hàng đợi phân tích (như preview F08): có thể cùng lúc với một bước ffmpeg nặng. Giải mã video export 1080p là phần chậm (~28s/video 4–7 phút).
+- **F11**: vai trò payoff/body suy từ thứ tự truyện; không tách được A với B (cần biết khoảng tập trả phí) nên loại hiện "A/B". Thẻ chữ / chuyển cảnh giữa video là "Không rõ" (user đổi tay được).
+- **F11**: Report.csv batch cũ lấy ngày theo giờ sửa file; batch làm tay không có Report.csv (chỉ CutPlan.md, vd. JEM_Batch01) thì không lên bảng.
+- **F11**: route nhận đường dẫn tuyệt đối từ web (đặt tên, liệt kê video, quét) chưa kiểm Host/Origin (trang lạ có thể gọi qua DNS rebinding); cả app cùng mẫu này, nên thêm allowlist Host `127.0.0.1`/`localhost` ở `index.js` (F12).
+- **F11**: batch cũ bỏ trùng theo đường dẫn thư mục; cùng một Report.csv chép ở cả `EDL_Cuts` và `claude_output` sẽ đếm hai lần.
+- **F11**: hoàn tác lần đổi tên mới nhất trả bộ đếm về như trước (cho dùng lại ID vừa hoàn tác); lần cũ hơn thì không.
+- **F11**: chỉ tiêu gắn `seriesId` cũ vẫn ghép theo tên (máy Trace: JEM có id `jem-2`, chỉ tiêu ghi `jem`); nên cho Thư viện tự gắn lại id khi tên khớp.
 - **F10**: loại cảnh A/B đoán bằng từ khóa trong `why` (user chọn lại được); nên để skill ghi thẳng `scene` vào hooks.json (sửa skill thuộc phạm vi khác).
 - **F10**: chọn lại frame thì ảnh cũ trong `<batch>/_Refs/` vẫn còn (không xóa file đã giao); tài liệu hook chỉ liệt kê ảnh đang chọn.
 - **F10**: thanh chọn lại frame bước theo 24 fps; tập 50/60 fps (JEM EP9) vẫn xuất đúng frame gần nhất nhưng không đi được từng frame gốc.
