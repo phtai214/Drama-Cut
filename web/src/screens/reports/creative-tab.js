@@ -2,7 +2,7 @@
 // Trạng thái (có số đếm), Copy cột Scenario, Xuất CSV (đúng các dòng đang xem). Chọn dòng → Inspector chi tiết.
 import { h } from '../../lib/dom.js';
 import { t } from '../../lib/i18n.js';
-import { alert } from '../../components/ui/alert.js';
+import { alert, loadError } from '../../components/ui/alert.js';
 import { badge } from '../../components/ui/badge.js';
 import { button } from '../../components/ui/button.js';
 import { dataTable } from '../../components/ui/data-table.js';
@@ -97,7 +97,7 @@ export function creativeTab({ reports, onInspect }) {
   let shown = [];
   function render() {
     const { rows, loading, error, issues: problems } = reports.get();
-    if (error && !rows) return body.replaceChildren(alert({ tone: 'err', titleKey: 'errors.offline' }));
+    if (error && !rows) return body.replaceChildren(loadError(() => reports.load()));
     if (!rows) return body.replaceChildren(loading ? skeleton({ rows: 6 }) : '');
     if (!rows.length) {
       onInspect(null);

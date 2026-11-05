@@ -6,7 +6,7 @@ import { t } from '../../lib/i18n.js';
 import { api } from '../../lib/api.js';
 import { formatDuration } from '../../lib/format.js';
 import { navigate, toHash } from '../../router.js';
-import { alert } from '../../components/ui/alert.js';
+import { alert, loadError } from '../../components/ui/alert.js';
 import { badge } from '../../components/ui/badge.js';
 import { button } from '../../components/ui/button.js';
 import { dataTable } from '../../components/ui/data-table.js';
@@ -253,7 +253,7 @@ export function renderStudio(ctx, { id } = {}) {
       renderHead();
       body.replaceChildren(err.code === 'JOB_NOT_FOUND'
         ? emptyState({ illustration: 'studio', titleKey: 'studio.notFoundTitle', bodyKey: 'studio.notFoundBody', actionKey: 'screens.studio.emptyAction', onAction: () => navigate('queue') })
-        : alert({ tone: 'err', titleKey: 'errors.offline' }));
+        : loadError(() => load(jobId)));
       return;
     }
     edit.start(model);

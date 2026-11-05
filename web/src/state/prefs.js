@@ -12,6 +12,7 @@ const OPTIONS = {
 };
 
 export const CLAUDE_TIMEOUT = { min: 5, max: 60 };
+export const CLAUDE_TURNS = { min: 30, max: 300 };
 
 export const DEFAULT_PREFS = {
   theme: 'system',
@@ -29,6 +30,8 @@ export const DEFAULT_PREFS = {
   recentSeries: [],
   whisperModel: '',
   claudeTimeoutMin: 15,
+  claudeMaxTurns: 120,
+  notifyDone: true,
   // Server điền đường dẫn thật (~/Downloads/claude_output)
   outputRoot: '',
   exportFormats: ['xml', 'srt'],
@@ -45,6 +48,7 @@ const FORMATS = ['xml', 'edl', 'srt'];
 const CHECKS = {
   transparency: (v) => isInt(v, 0, 100),
   claudeTimeoutMin: (v) => isInt(v, CLAUDE_TIMEOUT.min, CLAUDE_TIMEOUT.max),
+  claudeMaxTurns: (v) => isInt(v, CLAUDE_TURNS.min, CLAUDE_TURNS.max),
   editor: (v) => typeof v === 'string',
   whisperModel: (v) => typeof v === 'string',
   outputRoot: (v) => typeof v === 'string',
@@ -61,7 +65,7 @@ export function sanitizePrefs(raw) {
   for (const [key, allowed] of Object.entries(OPTIONS)) {
     if (allowed.includes(raw[key])) out[key] = raw[key];
   }
-  for (const key of ['sidebarCollapsed', 'inspectorOpen', 'reduceTransparency', 'reduceMotion']) {
+  for (const key of ['sidebarCollapsed', 'inspectorOpen', 'reduceTransparency', 'reduceMotion', 'notifyDone']) {
     if (typeof raw[key] === 'boolean') out[key] = raw[key];
   }
   for (const [key, ok] of Object.entries(CHECKS)) {

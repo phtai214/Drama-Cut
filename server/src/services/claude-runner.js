@@ -72,8 +72,8 @@ export function createClaudeRunner({ bin = 'claude', cwd = REPO_ROOT, help = def
   }
 
   // → { result } (sự kiện result cuối, có thể ok:false), ném ClaudeError khi không có result
-  async function run({ prompt, cacheDir, logFile, timeoutMs, signal, onEvent = () => {} }) {
-    const args = claudeArgs({ prompt, cacheDir, flags: await flags() });
+  async function run({ prompt, cacheDir, logFile, timeoutMs, maxTurns, signal, onEvent = () => {} }) {
+    const args = claudeArgs({ prompt, cacheDir, flags: await flags(), maxTurns });
     if (signal?.aborted) throw abortError();
     const log = logFile ? await fs.open(logFile, 'a') : null;
     // Ghi nối tiếp theo thứ tự dòng; đóng file sau khi dòng cuối đã ghi

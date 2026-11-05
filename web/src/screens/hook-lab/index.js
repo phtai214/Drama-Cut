@@ -6,7 +6,7 @@ import { t } from '../../lib/i18n.js';
 import { api } from '../../lib/api.js';
 import { watch } from '../../lib/watch.js';
 import { navigate } from '../../router.js';
-import { alert } from '../../components/ui/alert.js';
+import { loadError } from '../../components/ui/alert.js';
 import { emptyState } from '../../components/ui/empty-state.js';
 import { skeleton } from '../../components/ui/skeleton.js';
 import { toast } from '../../components/ui/toast.js';
@@ -143,7 +143,7 @@ export function renderHookLab(ctx) {
 
   function render() {
     const { jobs, hooks, loading, error } = data.get();
-    if (error && !hooks) return body.replaceChildren(alert({ tone: 'err', titleKey: 'errors.offline' }));
+    if (error && !hooks) return body.replaceChildren(loadError(() => data.load()));
     if (!hooks) return body.replaceChildren(loading ? skeleton({ rows: 4 }) : '');
     count.textContent = String(hooks.length);
     if (!hooks.length) {

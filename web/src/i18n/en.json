@@ -111,7 +111,8 @@
     "donutUnit": "videos",
     "donutAB": "A | B boundary",
     "donutBC": "B | C boundary",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "retry": "Try again"
   },
   "status": {
     "done": "Done",
@@ -168,7 +169,7 @@
     "toastWarn": "E6 switches to 24 fps, remember Interpret Footage"
   },
   "errors": {
-    "offline": "Cannot reach the server. Run npm run dev and try again.",
+    "offline": "Cannot reach the server. Open DramaCut.command (or run npm run dev) and try again.",
     "copyFailed": "Could not copy. Select the text and press ⌘C."
   },
   "settings": {
@@ -201,7 +202,9 @@
       "density_compact": "Compact",
       "densityHint": "Compact lowers table row height.",
       "reduceMotion": "Reduce motion",
-      "reduceMotionHint": "Short fades only, background stays still."
+      "reduceMotionHint": "Short fades only, background stays still.",
+      "notifyDone": "macOS notification when a job finishes",
+      "notifyDoneHint": "Show a system notification when analysis or the plan is done, even if the browser is hidden."
     },
     "tools": {
       "title": "Tools",
@@ -211,7 +214,10 @@
       "minutes": "min",
       "whisperModel": "Whisper model",
       "whisperModelHint": "Path to the .bin file, used for episodes without SRT.",
-      "modelAbsolute": "Needs a full path starting with /"
+      "modelAbsolute": "Needs a full path starting with /",
+      "claudeTurns": "Claude max turns",
+      "claudeTurnsHint": "A 4-video job uses about 50 turns. Raise this if a 10-video job runs out of turns.",
+      "turns": "turns"
     },
     "output": {
       "title": "Export",
@@ -354,7 +360,7 @@
       "fpsRealtimeRange": "{from}–{to}: {fps} fps, built in real time (no Interpret)"
     },
     "error": {
-      "OFFLINE": "Cannot reach the server. Run npm run dev and try again.",
+      "OFFLINE": "Cannot reach the server. Open DramaCut.command (or run npm run dev) and try again.",
       "BAD_PATH": "Invalid folder path.",
       "FOLDER_NOT_FOUND": "Video folder not found. Was a drive unplugged?",
       "NO_VIDEOS": "This folder has no mp4 or mov files.",
@@ -608,6 +614,14 @@
       "whisper": "{eps} have no SRT: Whisper will run (slower).",
       "overlap": "The paid hook range overlaps the body range.",
       "nonAscii": "The export path has non-ASCII characters (emoji/Korean): Premiere may fail to import the XML."
+    },
+    "insp": {
+      "videos": "Videos",
+      "ratio": "Ratio",
+      "aiHook": "AI hook",
+      "sub": "Subtitles",
+      "formats": "Formats",
+      "hint": "Hover the episode strip in step 2 to inspect an episode."
     }
   },
   "addSeries": {

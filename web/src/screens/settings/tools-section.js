@@ -5,7 +5,7 @@ import { badge } from '../../components/ui/badge.js';
 import { button, setLoading } from '../../components/ui/button.js';
 import { skeleton } from '../../components/ui/skeleton.js';
 import { i18nText } from '../../components/ui/text.js';
-import { CLAUDE_TIMEOUT } from '../../state/prefs.js';
+import { CLAUDE_TIMEOUT, CLAUDE_TURNS } from '../../state/prefs.js';
 import { live, liveLang, section, settingRow, textInput } from './parts.js';
 import { TOOL_ORDER, TOOL_NAME, toolStatus, needsAction } from './tool-status.js';
 import { toolInspector, commandBlock } from './tool-inspector.js';
@@ -84,23 +84,24 @@ function checkedAt(env) {
   return h('span.set-checked-wrap', {}, [i18nText('env.checkedAt', 'span'), out]);
 }
 
-function numberRow(prefs) {
+// Ô số có giới hạn (phút timeout, lượt tối đa): ngoài khoảng thì kẹp lại, lưu khi rời ô
+function numberRow(prefs, { key, range, labelKey, hintKey, unitKey }) {
   const input = textInput({
-    type: 'number', mono: true, min: CLAUDE_TIMEOUT.min, max: CLAUDE_TIMEOUT.max, step: 1, class: 'set-number',
-    value: prefs.get().claudeTimeoutMin,
+    type: 'number', mono: true, min: range.min, max: range.max, step: 1, class: 'set-number',
+    value: prefs.get()[key],
     onCommit: (v) => {
-      const n = Math.min(CLAUDE_TIMEOUT.max, Math.max(CLAUDE_TIMEOUT.min, Math.round(Number(v)) || CLAUDE_TIMEOUT.min));
+      const n = Math.min(range.max, Math.max(range.min, Math.round(Number(v)) || range.min));
       input.value = n;
-      prefs.set({ claudeTimeoutMin: n });
+      prefs.set({ [key]: n });
     },
   });
   const row = settingRow({
-    labelKey: 'settings.tools.claudeTimeout',
-    hintKey: 'settings.tools.claudeTimeoutHint',
-    control: () => h('div.set-inline', {}, [input, i18nText('settings.tools.minutes', 'span', { class: 'set-unit' })]),
+    labelKey,
+    hintKey,
+    control: () => h('div.set-inline', {}, [input, i18nText(unitKey, 'span', { class: 'set-unit' })]),
   });
   row.querySelector('label').htmlFor = input.id;
-  live(prefs, row, ({ claudeTimeoutMin }) => document.activeElement !== input && (input.value = claudeTimeoutMin));
+  live(prefs, row, (s) => document.activeElement !== input && (input.value = s[key]));
   return row;
 }
 
@@ -137,7 +138,8 @@ export function toolsSection({ prefs, env, inspector }) {
 
   return section('settings.tools.title', 'settings.tools.desc', [
     toolsTable(env, inspector),
-    numberRow(prefs),
+    numberRow(prefs, { key: 'claudeTimeoutMin', range: CLAUDE_TIMEOUT, labelKey: 'settings.tools.claudeTimeout', hintKey: 'settings.tools.claudeTimeoutHint', unitKey: 'settings.tools.minutes' }),
+    numberRow(prefs, { key: 'claudeMaxTurns', range: CLAUDE_TURNS, labelKey: 'settings.tools.claudeTurns', hintKey: 'settings.tools.claudeTurnsHint', unitKey: 'settings.tools.turns' }),
     modelRow(prefs, env),
   ], h('div.set-section__actions', {}, [checkedAt(env), recheck]));
 }

@@ -266,3 +266,21 @@
   object-fit: cover;
   color: var(--text-2);
 }
+
+// Inspector tóm tắt nháp (bước 2–4): tỉ lệ A/B/C là ô loại hook + số
+.wiz-insp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.wiz-insp__ratio {
+  display: inline-flex;
+  gap: var(--sp-3);
+}
+
+.wiz-insp__part {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+}

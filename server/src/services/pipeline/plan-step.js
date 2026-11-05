@@ -43,7 +43,7 @@ export function createPlanStep({ runner, envCheck, settings }) {
     const planFile = path.join(dir, 'plan.json');
     const errorsFile = path.join(dir, 'errors.json');
     const jobFile = path.join(dir, 'job.json');
-    const { claudeTimeoutMin } = await settings.get();
+    const { claudeTimeoutMin, claudeMaxTurns } = await settings.get();
     const request = job.request;
 
     // Plan của lần chạy trước để sang bên: không bao giờ kiểm nhầm plan cũ khi Claude không ghi plan mới.
@@ -65,7 +65,7 @@ export function createPlanStep({ runner, envCheck, settings }) {
     };
 
     async function attempt(prompt, kind) {
-      const { result } = await runner.run({ prompt, cacheDir: job.cacheDir, logFile: path.join(dir, 'claude.log.ndjson'), timeoutMs: claudeTimeoutMin * 60_000, signal, onEvent: relay });
+      const { result } = await runner.run({ prompt, cacheDir: job.cacheDir, logFile: path.join(dir, 'claude.log.ndjson'), timeoutMs: claudeTimeoutMin * 60_000, maxTurns: claudeMaxTurns, signal, onEvent: relay });
       attempts.push({ kind, subtype: result.subtype, ok: result.ok, turns: result.turns, costUsd: result.costUsd, ms: result.ms, marker: result.marker, denials: result.denials });
       if (result.auth) throw new ClaudeError('CLAUDE_LOGIN', 'Claude Code chưa đăng nhập (claude auth login)');
       return result;

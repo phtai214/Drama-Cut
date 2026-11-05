@@ -30,6 +30,14 @@ describe('/api/settings', () => {
     expect(again.body).toMatchObject({ editor: 'trace', theme: 'dark', stored: true });
   });
 
+  it('F12: số lượt Claude 30–300 (mặc định 120), bật/tắt thông báo', async () => {
+    const dir = await tempDir();
+    const app = appIn(dir);
+    expect((await request(app).get('/api/settings')).body).toMatchObject({ claudeMaxTurns: 120, notifyDone: true });
+    expect((await request(app).put('/api/settings').send({ claudeMaxTurns: 20 })).status).toBe(400);
+    expect((await request(app).put('/api/settings').send({ claudeMaxTurns: 200, notifyDone: false })).body).toMatchObject({ claudeMaxTurns: 200, notifyDone: false });
+  });
+
   it('PUT sai kiểu → 400 VALIDATION, liệt kê trường, không ghi gì', async () => {
     const dir = await tempDir();
     const res = await request(appIn(dir)).put('/api/settings').send({ theme: 'pink', transparency: 140, lang: 'ko', unknown: 1 });

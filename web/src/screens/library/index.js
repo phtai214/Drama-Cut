@@ -8,7 +8,7 @@ import { dataTable } from '../../components/ui/data-table.js';
 import { searchInput, facetedFilter, tableToolbar } from '../../components/ui/table-toolbar.js';
 import { emptyState } from '../../components/ui/empty-state.js';
 import { skeleton } from '../../components/ui/skeleton.js';
-import { alert } from '../../components/ui/alert.js';
+import { loadError } from '../../components/ui/alert.js';
 import { toast } from '../../components/ui/toast.js';
 import { i18nText } from '../../components/ui/text.js';
 import { libraryRows, filterRows, sortRows, facetCounts } from './library-model.js';
@@ -150,7 +150,7 @@ export function renderLibrary(ctx) {
     kindFilter.setCounts(counts.kinds);
     flagFilter.setCounts(counts.flags);
 
-    if (error && !list) return body.replaceChildren(alert({ tone: 'err', titleKey: 'errors.offline' }));
+    if (error && !list) return body.replaceChildren(loadError(() => series.load()));
     if (!list) return body.replaceChildren(loading ? skeleton({ rows: 4 }) : '');
     if (!all.length) {
       toolbar.hidden = true;

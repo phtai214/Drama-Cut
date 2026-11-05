@@ -111,7 +111,8 @@
     "donutUnit": "video",
     "donutAB": "Ranh giới A | B",
     "donutBC": "Ranh giới B | C",
-    "cancel": "Hủy"
+    "cancel": "Hủy",
+    "retry": "Thử lại"
   },
   "status": {
     "done": "Xong",
@@ -168,7 +169,7 @@
     "toastWarn": "E6 đổi sang 24 fps, nhớ Interpret Footage"
   },
   "errors": {
-    "offline": "Không kết nối được server. Chạy npm run dev rồi thử lại.",
+    "offline": "Không kết nối được server. Mở DramaCut.command (hoặc chạy npm run dev) rồi thử lại.",
     "copyFailed": "Không sao chép được. Hãy chọn chữ và nhấn ⌘C."
   },
   "settings": {
@@ -201,7 +202,9 @@
       "density_compact": "Gọn",
       "densityHint": "Gọn giảm chiều cao hàng trong bảng.",
       "reduceMotion": "Giảm chuyển động",
-      "reduceMotionHint": "Chỉ còn hiệu ứng mờ dần ngắn, nền đứng yên."
+      "reduceMotionHint": "Chỉ còn hiệu ứng mờ dần ngắn, nền đứng yên.",
+      "notifyDone": "Thông báo macOS khi job xong",
+      "notifyDoneHint": "Hiện thông báo của hệ thống khi phân tích hoặc plan xong, kể cả khi trình duyệt đang ẩn."
     },
     "tools": {
       "title": "Công cụ",
@@ -211,7 +214,10 @@
       "minutes": "phút",
       "whisperModel": "Model Whisper",
       "whisperModelHint": "Đường dẫn file .bin, dùng khi tập không có SRT.",
-      "modelAbsolute": "Cần đường dẫn đầy đủ, bắt đầu bằng /"
+      "modelAbsolute": "Cần đường dẫn đầy đủ, bắt đầu bằng /",
+      "claudeTurns": "Số lượt tối đa của Claude",
+      "claudeTurnsHint": "Job 4 video dùng khoảng 50 lượt. Tăng lên nếu job 10 video báo hết lượt.",
+      "turns": "lượt"
     },
     "output": {
       "title": "Xuất",
@@ -354,7 +360,7 @@
       "fpsRealtimeRange": "{from}–{to}: {fps} fps, dựng theo thời gian thật (không Interpret)"
     },
     "error": {
-      "OFFLINE": "Không kết nối được server. Chạy npm run dev rồi thử lại.",
+      "OFFLINE": "Không kết nối được server. Mở DramaCut.command (hoặc chạy npm run dev) rồi thử lại.",
       "BAD_PATH": "Đường dẫn folder không hợp lệ.",
       "FOLDER_NOT_FOUND": "Không tìm thấy folder video. Ổ rời đã rút?",
       "NO_VIDEOS": "Folder này không có file mp4 hoặc mov.",
@@ -608,6 +614,14 @@
       "whisper": "{eps} thiếu SRT: sẽ chạy Whisper (lâu hơn).",
       "overlap": "Khoảng hook trả phí chồng khoảng body.",
       "nonAscii": "Đường dẫn xuất có ký tự ngoài ASCII (emoji/chữ Hàn): Premiere có thể lỗi khi import XML."
+    },
+    "insp": {
+      "videos": "Số video",
+      "ratio": "Tỉ lệ",
+      "aiHook": "Hook AI",
+      "sub": "Sub",
+      "formats": "Định dạng",
+      "hint": "Rê chuột lên dải tập ở bước 2 để xem từng tập."
     }
   },
   "addSeries": {

@@ -21,9 +21,10 @@ function stat(series, range) {
 }
 
 // update(patch) ghi vào nháp; hook trả phí có nút Bỏ chọn (mặc định trống)
-export function stepEpisodes(series, draft, update) {
+// onInspect(ep | null): rê chuột lên một tập ở dải → Inspector hiện tập đó; rời dải → về tóm tắt
+export function stepEpisodes(series, draft, update, { onInspect = () => {} } = {}) {
   const eps = usableEpisodes(series);
-  const strip = h('ol.ep-strip', {}, eps.map((ep) => h('li.ep-strip__cell', { dataset: { label: ep.label } }, [
+  const strip = h('ol.ep-strip', { onmouseleave: () => onInspect(null) }, eps.map((ep) => h('li.ep-strip__cell', { dataset: { label: ep.label }, onmouseenter: () => onInspect(ep) }, [
     ep.thumb ? h('img.ep-strip__thumb', { src: cacheUrl(series.videoDir, ep.thumb), alt: '' }) : h('span.ep-strip__thumb.is-empty', {}, icon('ImageOff')),
     h('span.ep-strip__label.mono', {}, ep.label),
   ])));

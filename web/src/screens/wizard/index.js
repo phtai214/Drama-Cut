@@ -17,6 +17,7 @@ import { clearDraft, loadDraft, saveDraft } from '../../state/drafts.js';
 import { stepBar } from './steps.js';
 import { mappingTable } from './mapping-table.js';
 import { episodeInspector } from './episode-inspector.js';
+import { draftInspector } from './draft-inspector.js';
 import { renderSeriesPicker } from './series-picker.js';
 import { hasAttention, stepSource } from './step-source.js';
 import { stepEpisodes } from './step-episodes.js';
@@ -72,6 +73,7 @@ export function renderWizard(ctx, { id } = {}) {
     Object.assign(draft, patch);
     saveDraft(id, draft);
     renderNav();
+    if (draft.step !== 'source') showSummary();
   }
 
   function goto(step) {
@@ -118,12 +120,14 @@ export function renderWizard(ctx, { id } = {}) {
   function renderStep() {
     const step = draft.step;
     if (step === 'source') body.replaceChildren(stepSource(current, { on, prefs, table, reports }));
-    else if (step === 'episodes') body.replaceChildren(stepEpisodes(current, draft, update));
+    else if (step === 'episodes') body.replaceChildren(stepEpisodes(current, draft, update, { onInspect: (ep) => (ep ? inspector.setContent(episodeInspector(ep, current)) : showSummary()) }));
     else if (step === 'request') body.replaceChildren(stepRequest(current, draft, update));
     else body.replaceChildren(stepReview(current, draft, update, { pickFolder: (key) => state.pickFolder(key) }));
     body.dataset.step = step;
-    if (step !== 'source') inspector.setContent(null);
+    if (step !== 'source') showSummary();
   }
+
+  const showSummary = () => inspector.setContent(draftInspector(current, draft));
 
   function show(series) {
     const first = !current;
