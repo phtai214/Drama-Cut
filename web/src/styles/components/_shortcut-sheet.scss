@@ -1,0 +1,36 @@
+// Bảng phím tắt: nhóm chảy theo hai cột kiểu báo (nhóm ngắn không để lỗ), mỗi nhóm kẻ ngang (mô tả trái, phím phải)
+.keys {
+  max-height: 60vh;
+  overflow-y: auto;
+  column-count: 2;
+  column-gap: var(--sp-6);
+}
+
+.keys__group {
+  padding-bottom: var(--sp-5);
+  break-inside: avoid;
+}
+
+.keys__head {
+  padding-bottom: var(--sp-2);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-medium);
+  color: var(--text-2);
+}
+
+.keys__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-height: 36px;
+  border-top: 1px solid var(--line);
+}
+
+.keys__label {
+  font-size: var(--fs-13);
+}
+
+.keys__combo {
+  flex: none;
+}

@@ -89,7 +89,7 @@ export function createStudioEdit(host) {
     redo() {
       if (session?.redo()) syncToolbar();
     },
-    // Cắt đôi piece dưới playhead (B / ⌘K); vùng hook AI hoặc sát mép frame thì không làm gì
+    // Cắt đôi piece dưới playhead (B); vùng hook AI hoặc sát mép frame thì không làm gì
     cut() {
       const deck = host.deck();
       const tl = deck?.tl;

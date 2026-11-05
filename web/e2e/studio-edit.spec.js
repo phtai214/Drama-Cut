@@ -85,9 +85,9 @@ test('B cắt tại playhead, Delete xóa nửa sau (đoạn sau dồn lên), �
   expect(cut).toHaveLength(original.length);
   expect(cut[0]).toEqual(split[0]);
   expect(cut.slice(1)).toEqual(original.slice(1));
-  // ⌘K cũng cắt
+  // B cắt lần nữa (⌘K là Command palette từ F12, không cắt)
   await page.mouse.click((await xAt(page, 1.5, (await timeline(s)).len)).x, box.y + 10);
-  await act(page, s, () => page.keyboard.press('Meta+k'));
+  await act(page, s, () => page.keyboard.press('b'));
   const last = s.plan().bodies.B1;
   expect(last).toHaveLength(original.length + 1);
   for (let k = 0; k < 3; k++) await act(page, s, () => page.keyboard.press('Meta+z'));

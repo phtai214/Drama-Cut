@@ -1198,5 +1198,67 @@
       "none": "Chưa có creative đã giao."
     },
     "weekShort": "T{n}"
+  },
+  "palette": {
+    "label": "Bảng lệnh",
+    "placeholder": "Gõ lệnh, tên phim, batch hoặc creative…",
+    "results": "Kết quả",
+    "hintMove": "chọn",
+    "hintRun": "chạy",
+    "hintClose": "đóng",
+    "empty": "Không có kết quả cho “{query}”",
+    "emptyIdle": "Gõ để tìm lệnh, phim, batch hoặc creative",
+    "copied": "Đã copy scenario",
+    "group": {
+      "recent": "Gần đây",
+      "context": "Màn này",
+      "actions": "Thao tác",
+      "series": "Phim",
+      "batches": "Batch",
+      "creatives": "Creative",
+      "navigate": "Đi tới",
+      "appearance": "Giao diện"
+    },
+    "cmd": {
+      "addSeries": "Thêm series",
+      "shortcuts": "Xem phím tắt",
+      "goto": "Mở {name}",
+      "theme": "Chế độ màu: {value}",
+      "lang": "Ngôn ngữ: {value}",
+      "display": "Hiển thị: {value}",
+      "densityCompact": "Mật độ: gọn",
+      "densityComfy": "Mật độ: thoáng",
+      "create": "Tạo output · {name}",
+      "openBatch": "Mở {name}",
+      "copyScenario": "Copy scenario · {name}",
+      "openCreative": "Mở {name} trong Studio"
+    }
+  },
+  "shortcuts": {
+    "title": "Phím tắt",
+    "desc": "Bấm ? ở bất kỳ màn nào để mở lại bảng này.",
+    "group": {
+      "general": "Chung",
+      "navigate": "Chuyển màn",
+      "library": "Thư viện",
+      "studio": "Studio",
+      "hooks": "Hook Lab"
+    },
+    "palette": "Mở bảng lệnh",
+    "help": "Bảng phím tắt",
+    "sidebar": "Thu gọn / mở thanh bên",
+    "inspector": "Đóng / mở bảng chi tiết",
+    "addSeries": "Thêm series",
+    "studio": {
+      "play": "Phát / dừng",
+      "jkl": "Lùi · dừng · tới",
+      "cut": "Điểm cắt trước / sau",
+      "frame": "Lùi / tới một frame",
+      "zoom": "Phóng to / thu nhỏ timeline",
+      "split": "Cắt tại playhead",
+      "remove": "Xóa đoạn đang chọn",
+      "undo": "Hoàn tác",
+      "redo": "Làm lại"
+    }
   }
 }

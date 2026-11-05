@@ -1198,5 +1198,67 @@
       "none": "납품한 크리에이티브가 없습니다."
     },
     "weekShort": "{n}주"
+  },
+  "palette": {
+    "label": "명령 팔레트",
+    "placeholder": "명령, 작품, 배치 또는 크리에이티브 입력…",
+    "results": "결과",
+    "hintMove": "선택",
+    "hintRun": "실행",
+    "hintClose": "닫기",
+    "empty": "“{query}” 결과 없음",
+    "emptyIdle": "명령, 작품, 배치, 크리에이티브를 검색하세요",
+    "copied": "시나리오를 복사했습니다",
+    "group": {
+      "recent": "최근",
+      "context": "현재 화면",
+      "actions": "작업",
+      "series": "작품",
+      "batches": "배치",
+      "creatives": "크리에이티브",
+      "navigate": "이동",
+      "appearance": "화면 설정"
+    },
+    "cmd": {
+      "addSeries": "시리즈 추가",
+      "shortcuts": "단축키 보기",
+      "goto": "{name} 열기",
+      "theme": "테마: {value}",
+      "lang": "언어: {value}",
+      "display": "표시: {value}",
+      "densityCompact": "밀도: 촘촘하게",
+      "densityComfy": "밀도: 여유있게",
+      "create": "출력 만들기 · {name}",
+      "openBatch": "{name} 열기",
+      "copyScenario": "시나리오 복사 · {name}",
+      "openCreative": "스튜디오에서 {name} 열기"
+    }
+  },
+  "shortcuts": {
+    "title": "단축키",
+    "desc": "어느 화면에서든 ?를 누르면 다시 열립니다.",
+    "group": {
+      "general": "일반",
+      "navigate": "화면 이동",
+      "library": "라이브러리",
+      "studio": "스튜디오",
+      "hooks": "훅 랩"
+    },
+    "palette": "명령 팔레트 열기",
+    "help": "단축키 목록",
+    "sidebar": "사이드바 접기 / 펼치기",
+    "inspector": "인스펙터 닫기 / 열기",
+    "addSeries": "시리즈 추가",
+    "studio": {
+      "play": "재생 / 정지",
+      "jkl": "뒤로 · 정지 · 앞으로",
+      "cut": "이전 / 다음 컷",
+      "frame": "한 프레임 뒤로 / 앞으로",
+      "zoom": "타임라인 확대 / 축소",
+      "split": "플레이헤드에서 자르기",
+      "remove": "선택 구간 삭제",
+      "undo": "실행 취소",
+      "redo": "다시 실행"
+    }
   }
 }

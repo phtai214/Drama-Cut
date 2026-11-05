@@ -1198,5 +1198,67 @@
       "none": "No delivered creatives yet."
     },
     "weekShort": "W{n}"
+  },
+  "palette": {
+    "label": "Command palette",
+    "placeholder": "Type a command, series, batch or creative…",
+    "results": "Results",
+    "hintMove": "select",
+    "hintRun": "run",
+    "hintClose": "close",
+    "empty": "No results for “{query}”",
+    "emptyIdle": "Type to find commands, series, batches or creatives",
+    "copied": "Scenario copied",
+    "group": {
+      "recent": "Recent",
+      "context": "This screen",
+      "actions": "Actions",
+      "series": "Series",
+      "batches": "Batches",
+      "creatives": "Creatives",
+      "navigate": "Go to",
+      "appearance": "Appearance"
+    },
+    "cmd": {
+      "addSeries": "Add series",
+      "shortcuts": "Show keyboard shortcuts",
+      "goto": "Open {name}",
+      "theme": "Theme: {value}",
+      "lang": "Language: {value}",
+      "display": "Display: {value}",
+      "densityCompact": "Density: compact",
+      "densityComfy": "Density: comfortable",
+      "create": "Create output · {name}",
+      "openBatch": "Open {name}",
+      "copyScenario": "Copy scenario · {name}",
+      "openCreative": "Open {name} in Studio"
+    }
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "desc": "Press ? on any screen to open this again.",
+    "group": {
+      "general": "General",
+      "navigate": "Screens",
+      "library": "Library",
+      "studio": "Studio",
+      "hooks": "Hook Lab"
+    },
+    "palette": "Open command palette",
+    "help": "Keyboard shortcuts",
+    "sidebar": "Collapse / expand sidebar",
+    "inspector": "Close / open inspector",
+    "addSeries": "Add series",
+    "studio": {
+      "play": "Play / pause",
+      "jkl": "Back · stop · forward",
+      "cut": "Previous / next cut",
+      "frame": "Back / forward one frame",
+      "zoom": "Zoom timeline in / out",
+      "split": "Split at playhead",
+      "remove": "Delete selected segment",
+      "undo": "Undo",
+      "redo": "Redo"
+    }
   }
 }

@@ -10,9 +10,10 @@ import { api } from './lib/api.js';
 import { connectEvents } from './lib/sse.js';
 import { bindAppearance } from './lib/theme.js';
 import { setLang, onLangChange, translateTree } from './lib/i18n.js';
-import { onShortcut, startShortcuts } from './lib/shortcuts.js';
+import { startShortcuts } from './lib/shortcuts.js';
 import { enter } from './lib/motion.js';
-import { startRouter, navigate, SCREENS } from './router.js';
+import { startRouter, navigate } from './router.js';
+import { setupAppCommands } from './components/shell/app-commands.js';
 import { createShell } from './components/shell/app-shell.js';
 import { toast } from './components/ui/toast.js';
 import { renderScreen } from './screens/index.js';
@@ -62,8 +63,10 @@ jobs.onDone(({ status, job }) => {
 
 const ctx = { prefs, env, settings, series, jobs, reports, events, inspector: shell.inspector, backdrop: shell.backdrop };
 let renderToken = 0;
+let screen = null;
 startRouter(async (route) => {
   const token = ++renderToken;
+  screen = route.name;
   shell.setRoute(route);
   const node = await renderScreen(route, ctx);
   if (token !== renderToken) return; // người dùng đã chuyển màn khác trong lúc chờ
@@ -73,7 +76,5 @@ startRouter(async (route) => {
   enter(node);
 });
 
-onShortcut('[', () => prefs.set({ sidebarCollapsed: !prefs.get().sidebarCollapsed }));
-onShortcut(']', () => prefs.set({ inspectorOpen: !prefs.get().inspectorOpen }));
-SCREENS.forEach((name, i) => onShortcut(`mod+${i + 1}`, () => navigate(name)));
+setupAppCommands({ prefs, series, jobs, reports, currentScreen: () => screen });
 startShortcuts();

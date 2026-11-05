@@ -14,7 +14,8 @@ import { i18nText } from '../../components/ui/text.js';
 import { libraryRows, filterRows, sortRows, facetCounts } from './library-model.js';
 import { libraryColumns } from './library-columns.js';
 import { seriesInspector, quotaInspector, missingInspector } from './library-inspector.js';
-import { onShortcut } from '../../lib/shortcuts.js';
+import { defineShortcut } from '../../lib/shortcuts.js';
+import { takeIntent } from '../../components/shell/app-commands.js';
 import { withButton, failToast } from './series-actions.js';
 import { openAddSeries } from './add-series-dialog.js';
 import { upsertQuota, removeQuota, findQuota } from './quota-model.js';
@@ -70,7 +71,14 @@ export function renderLibrary(ctx) {
   };
   const addSeries = () => openAddSeries(ctx, {}, select);
   // Phím N mở hộp thoại khi đang ở Thư viện (⌘N là của trình duyệt)
-  onShortcut('n', () => el.isConnected && !document.querySelector('dialog[open]') && addSeries());
+  defineShortcut({ id: 'add-series', combo: 'n', group: 'library', labelKey: 'shortcuts.addSeries', when: () => el.isConnected && !document.querySelector('dialog[open]'), run: addSeries });
+  // Palette "Thêm series" từ màn khác: sang Thư viện rồi mở hộp thoại; đang ở Thư viện thì mở ngay
+  const onIntent = () => {
+    if (!el.isConnected) return removeEventListener('dramacut:intent', onIntent);
+    if (takeIntent('add-series')) addSeries();
+  };
+  addEventListener('dramacut:intent', onIntent);
+  setTimeout(onIntent);
 
   const posterOf = (row) => (row?.poster ? cacheUrl(row.videoDir, row.poster) : null);
 
