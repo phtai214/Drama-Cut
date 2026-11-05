@@ -22,3 +22,10 @@
     transform: translateY(-4px) scale(0.98);
   }
 }
+
+// Popover mở bên trong modal / palette (đã là kính nổi): nền đặc, không chồng lớp kính thứ ba
+dialog .popover-glass,
+dialog .combo__list {
+  background: var(--surface);
+  backdrop-filter: none;
+}

@@ -35,8 +35,18 @@
   width: 18px;
   height: 18px;
   border-radius: 5px;
-  background: var(--accent);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 70%, white), var(--accent) 55%);
   clip-path: polygon(0 0, 100% 0, 100% 60%, 40% 100%, 0 100%);
+  transition: filter var(--d-base) var(--ease-out);
+}
+
+// Logo như mảnh kính: rê chuột thì mép gợn khúc xạ (SVG feDisplacementMap, lib/liquid.js); Đặc / giảm chuyển động thì không
+.side__brand:hover .side__mark {
+  filter: url('#dc-refract');
+}
+
+:root:is([data-display='solid'], [data-motion='reduce']) .side__brand:hover .side__mark {
+  filter: none;
 }
 
 .side__nav {

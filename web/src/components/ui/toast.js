@@ -38,7 +38,7 @@ export function toast({ messageKey, message, messageVars, tone = 'info', duratio
     onclick: () => dismiss(),
   }, icon('X'));
 
-  const el = h(`div.toast.toast--${tone}`, { role: tone === 'err' ? 'alert' : 'status' }, [
+  const el = h(`div.toast.toast--${tone}`, { role: tone === 'err' ? 'alert' : 'status', 'data-liquid': '' }, [
     icon(ICON[tone]),
     messageVars ? i18nText(messageKey, 'p', { class: 'toast__msg' }, messageVars) : labelNode({ labelKey: messageKey, label: message }, 'p', { class: 'toast__msg' }),
     count,

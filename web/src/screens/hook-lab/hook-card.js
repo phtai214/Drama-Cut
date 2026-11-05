@@ -1,6 +1,7 @@
 // Thẻ hook trên Kanban: dải màu loại ở mép trái (A xanh, B magenta, C sọc như timeline), tên creative mono,
 // độ nóng 3 vạch (chỉ C), tiêu đề 2 dòng, ảnh thu nhỏ (ref của C / frame giữa đoạn nguồn A/B), chân thẻ.
 import { h } from '../../lib/dom.js';
+import { pressSpring } from '../../lib/motion.js';
 import { icon } from '../../lib/icons.js';
 import { t } from '../../lib/i18n.js';
 import { badge } from '../../components/ui/badge.js';
@@ -49,6 +50,8 @@ export function hookCard(hk, { selected = false } = {}) {
     role: 'option',
     'aria-selected': String(selected),
     dataset: { key: hookKey(hk), type: hk.type, used: hk.used ? 'true' : 'false' },
+    // Thẻ kính: bấm thì phồng lò xo nhẹ (docs/03)
+    onpointerdown: (e) => pressSpring(e.currentTarget),
   }, [
     h('div.hl-card__top', {}, [badge({ tone: hk.type }), h('span.hl-card__output.mono', { title: hk.output }, hk.output), heatMeter(hk.tag)]),
     h('p.hl-card__title', { title: hookTitle(hk) }, hookTitle(hk)),

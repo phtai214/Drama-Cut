@@ -40,7 +40,7 @@ export function openPalette({ query = '' } = {}) {
     h('span.cmd__hint', {}, [kbd(['↵']), t('palette.hintRun')]),
     h('span.cmd__hint', {}, [kbd(['Esc']), t('palette.hintClose')]),
   ]);
-  const dialog = h('dialog.cmd', { 'aria-label': t('palette.label') }, [
+  const dialog = h('dialog.cmd', { 'aria-label': t('palette.label'), 'data-liquid': '' }, [
     h('div.cmd__head', {}, [icon('Search'), input]),
     list,
     foot,

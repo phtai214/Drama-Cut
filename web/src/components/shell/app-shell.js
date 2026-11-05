@@ -19,20 +19,8 @@ export function createShell(prefs, { env, jobs, reports }) {
     inspector.el,
   ]);
 
-  // Dải sáng theo con trỏ trên kính (CSS đọc --mx/--my); gộp theo khung hình để không vẽ lại thừa
-  for (const panel of [sidebar.el, inspector.el]) {
-    let frame = 0;
-    panel.addEventListener('pointermove', (e) => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        const r = panel.getBoundingClientRect();
-        panel.style.setProperty('--mx', `${e.clientX - r.left}px`);
-        panel.style.setProperty('--my', `${e.clientY - r.top}px`);
-        frame = 0;
-      });
-    });
-    panel.addEventListener('pointerleave', () => panel.style.removeProperty('--mx'));
-  }
+  // Dải sáng theo con trỏ (lib/liquid.js đặt --mx/--my lên phần tử [data-liquid] dưới chuột)
+  for (const panel of [sidebar.el, topbar.el, inspector.el]) panel.dataset.liquid = '';
 
   const sync = ({ sidebarCollapsed, inspectorOpen }) => {
     el.dataset.sidebar = sidebarCollapsed ? 'collapsed' : 'open';

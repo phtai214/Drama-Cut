@@ -8,7 +8,7 @@ import { i18nText } from './text.js';
 // body, footer: node; onClose chạy một lần khi đóng (Hủy, Esc, nền, close())
 export function openModal({ titleKey, descKey, body, footer, onClose, width = 'md' } = {}) {
   const titleId = nextId('modal');
-  const dialog = h(`dialog.modal.modal--${width}`, { 'aria-labelledby': titleId }, [
+  const dialog = h(`dialog.modal.modal--${width}`, { 'aria-labelledby': titleId, 'data-liquid': '' }, [
     h('header.modal__head', {}, [
       h('div.modal__heading', {}, [
         i18nText(titleKey, 'h2', { class: 'modal__title', id: titleId }),

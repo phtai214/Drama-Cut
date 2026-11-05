@@ -7,8 +7,10 @@ import { createSeriesState } from './state/series.js';
 import { createJobsState } from './state/jobs.js';
 import { createReportsState } from './state/reports.js';
 import { api } from './lib/api.js';
+import { cacheUrl } from './lib/format.js';
 import { connectEvents } from './lib/sse.js';
 import { bindAppearance } from './lib/theme.js';
+import { startLiquid } from './lib/liquid.js';
 import { setLang, onLangChange, translateTree } from './lib/i18n.js';
 import { startShortcuts } from './lib/shortcuts.js';
 import { enter } from './lib/motion.js';
@@ -28,6 +30,7 @@ const settings = connectSettings(prefs, { api, events });
 const env = createEnv({ api });
 env.load();
 const series = createSeriesState({ api, events });
+series.load();
 const jobs = createJobsState({ api, events });
 jobs.load();
 const reports = createReportsState({ api, events });
@@ -35,6 +38,7 @@ reports.load();
 
 const shell = createShell(prefs, { env, jobs, reports });
 document.getElementById('app').replaceWith(shell.el);
+startLiquid();
 
 // Đổi ngôn ngữ: dịch lại tại chỗ, không dựng lại DOM (giữ focus, chữ đang gõ)
 prefs.subscribe((next, prev) => next.lang !== prev.lang && setLang(next.lang));
@@ -61,20 +65,37 @@ jobs.onDone(({ status, job }) => {
   });
 });
 
+// Nền poster mờ theo phim đang làm (docs/03): Wizard theo id phim, Hàng đợi / Studio theo phim của job.
+// Thư viện tự đặt theo hàng đang chọn.
+function posterFor(route) {
+  const id = route.params?.id;
+  if (!id || !['wizard', 'queue', 'studio'].includes(route.name)) return null;
+  const seriesId = route.name === 'wizard' ? id : jobs.get().list?.find((j) => j.jobId === id)?.seriesId;
+  const s = series.get().list?.find((x) => x.id === seriesId);
+  return s?.poster ? cacheUrl(s.videoDir, s.poster) : null;
+}
+
 const ctx = { prefs, env, settings, series, jobs, reports, events, inspector: shell.inspector, backdrop: shell.backdrop };
 let renderToken = 0;
 let screen = null;
+let currentRoute = null;
 startRouter(async (route) => {
   const token = ++renderToken;
   screen = route.name;
+  currentRoute = route;
   shell.setRoute(route);
   const node = await renderScreen(route, ctx);
   if (token !== renderToken) return; // người dùng đã chuyển màn khác trong lúc chờ
   shell.main.replaceChildren(node);
   shell.inspector.setContent(null);
-  if (route.name !== 'library') shell.backdrop.set(null);
+  if (route.name !== 'library') shell.backdrop.set(posterFor(route));
   enter(node);
 });
+
+// Danh sách phim / job tải xong sau màn: đặt lại nền poster
+const refreshPoster = () => currentRoute && currentRoute.name !== 'library' && shell.backdrop.set(posterFor(currentRoute));
+series.subscribe((n, p) => n.list !== p.list && refreshPoster());
+jobs.subscribe((n, p) => n.list !== p.list && refreshPoster());
 
 setupAppCommands({ prefs, series, jobs, reports, currentScreen: () => screen });
 startShortcuts();
