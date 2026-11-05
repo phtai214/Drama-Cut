@@ -1,5 +1,6 @@
 // Hàng đợi phân tích: bền (state.json trong từng job folder, khởi động lại server thì chạy tiếp), chạy đúng
-// 1 bước nặng một lúc trên toàn máy, job cũ trước. Tạm dừng / hủy dừng ngay tiến trình ffmpeg/whisper đang chạy;
+// 1 bước máy (ffmpeg / Whisper) một lúc trên toàn máy, job cũ trước. Bước Claude chạy ở làn riêng (một Claude một
+// lúc): job A đang chờ Claude thì bước máy của job B vẫn chạy (nợ F07; Claude không giải mã video). Tạm dừng / hủy dừng ngay tiến trình ffmpeg/whisper đang chạy;
 // bước đó quay về chờ (kết quả ghi nguyên tử nên không có file dở). SSE: job, job-progress, job-log, job-done.
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -15,7 +16,10 @@ const ACTIVE = ['queued', 'running'];
 export function createJobQueue({ settings, series, pipeline, hub, notify = async () => {}, now = () => Date.now(), progressMs = 250, heavy = null }) {
   const entries = new Map();
   const rates = createRates();
-  let active = null;
+  // jobId → AbortController của bước đang chạy (mỗi job một bước một lúc; bước máy và Claude của hai job khác nhau có thể cùng chạy)
+  const active = new Map();
+  // Làn Claude: promise của bước Claude đang chạy (null = rảnh)
+  let claudeRun = null;
   let loop = null;
   let again = false;
 
@@ -125,7 +129,7 @@ export function createJobQueue({ settings, series, pipeline, hub, notify = async
     if (e.state.status !== 'running') Object.assign(e.state, { status: 'running', startedAt: e.state.startedAt ?? iso() });
     Object.assign(s, { status: 'running', pct: 0, error: null });
     const controller = new AbortController();
-    active = { jobId: e.job.jobId, controller };
+    active.set(e.job.jobId, controller);
     // Đổi thành lúc vào khe nặng: thời gian chờ preview / quét ngược không tính vào tốc độ học ETA
     let started = now();
     eta(e);
@@ -168,20 +172,47 @@ export function createJobQueue({ settings, series, pipeline, hub, notify = async
         log(e, task, 'error', err.message);
       }
     } finally {
-      active = null;
+      active.delete(e.job.jobId);
     }
     eta(e);
     await persist(e);
     publish(e);
   }
 
+  // Bước Claude chạy nền ở làn riêng; xong thì kick để chốt job và cho Claude của job kế tiếp vào
+  function startClaude(e, task) {
+    claudeRun = runOne(e, task)
+      .catch((err) => console.error('[queue] claude', err))
+      .finally(() => {
+        claudeRun = null;
+        kick();
+      });
+  }
+
   async function drain() {
     for (;;) {
-      const e = [...entries.values()].filter((x) => ACTIVE.includes(x.state.status)).sort((p, q) => p.state.createdAt.localeCompare(q.state.createdAt))[0];
-      if (!e) return;
-      const task = nextTask(e.state);
-      if (task) await runOne(e, task);
-      else await finalize(e);
+      const jobs = [...entries.values()].filter((x) => ACTIVE.includes(x.state.status)).sort((p, q) => p.state.createdAt.localeCompare(q.state.createdAt));
+      let ran = false;
+      for (const e of jobs) {
+        // Job đang chạy bước Claude ở làn riêng: chưa chốt, xét job sau
+        if (active.has(e.job.jobId)) continue;
+        const task = nextTask(e.state);
+        if (!task) {
+          await finalize(e);
+          ran = true;
+          break;
+        }
+        if (task.step === 'claude') {
+          if (claudeRun) continue; // làn Claude đang bận: thử bước máy của job sau
+          startClaude(e, task);
+          ran = true;
+          break;
+        }
+        await runOne(e, task);
+        ran = true;
+        break;
+      }
+      if (!ran) return;
     }
   }
 
@@ -207,7 +238,7 @@ export function createJobQueue({ settings, series, pipeline, hub, notify = async
     const e = find(id);
     if (!allowed.includes(e.state.status)) throw new HttpError(409, 'JOB_STATE', `Job is ${e.state.status}`);
     e.state.status = status;
-    if (active?.jobId === id && !ACTIVE.includes(status)) active.controller.abort();
+    if (!ACTIVE.includes(status)) active.get(id)?.abort();
     eta(e);
     await persist(e);
     log(e, null, code);
@@ -248,6 +279,9 @@ export function createJobQueue({ settings, series, pipeline, hub, notify = async
     },
     // Phim đang có job chạy/xếp hàng (chặn xóa cache giữa chừng)
     busy: (seriesId) => [...entries.values()].some((e) => e.state.seriesId === seriesId && ACTIVE.includes(e.state.status)),
-    whenIdle: () => loop ?? Promise.resolve(),
+    // Chờ cả vòng bước máy lẫn làn Claude yên (test, tắt server)
+    async whenIdle() {
+      while (loop || claudeRun) await (loop ?? claudeRun);
+    },
   };
 }

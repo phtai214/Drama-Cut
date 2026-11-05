@@ -1,6 +1,6 @@
 // F06: hàng đợi bền (thứ tự, 1 việc một lúc, tạm dừng/hủy/chạy lại, chạy tiếp sau khi khởi động lại) + pipeline
 // thật trên clip mẫu (lần 2 lấy từ cache).
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createJobQueue } from '../src/queue.js';
@@ -328,4 +328,51 @@ describe.runIf(hasFfmpeg)('pipeline thật trên clip mẫu', () => {
     await q.whenIdle();
     expect(q.get(j3.jobId).state.episodes[0].steps.measure.status).toBe('done');
   }, 30_000);
+
+  it('F12: job A chờ Claude thì bước máy của job B vẫn chạy; một Claude một lúc', async () => {
+    const ran = [];
+    let releaseClaude;
+    const claudeGate = new Promise((r) => { releaseClaude = r; });
+    let claudeRunning = 0;
+    let maxClaude = 0;
+    let machineRunning = 0;
+    let maxMachine = 0;
+    const pipeline = {
+      async runTask(job, task) {
+        ran.push(`${job.batch}:${task.ep}:${task.step}`);
+        if (task.step === 'claude') {
+          claudeRunning++;
+          maxClaude = Math.max(maxClaude, claudeRunning);
+          await claudeGate;
+          claudeRunning--;
+          return { cached: false, outcome: 'done' };
+        }
+        machineRunning++;
+        maxMachine = Math.max(maxMachine, machineRunning);
+        await new Promise((r) => setTimeout(r, 1));
+        machineRunning--;
+        return { cached: false };
+      },
+    };
+    const { make, job } = await setup({ pipeline });
+    const q = make();
+    await q.add(job(1));
+    await q.add(job(2));
+    // Đợi tới khi job 1 vào Claude và job 2 chạy hết bước máy
+    const machine = (b) => ran.filter((r) => r.startsWith(b) && !r.endsWith('claude')).length;
+    await vi.waitFor(() => {
+      expect(ran).toContain('Batch01:null:claude');
+      expect(machine('Batch02')).toBeGreaterThan(0);
+      expect(machine('Batch02')).toBe(machine('Batch01'));
+    }, { timeout: 3000 });
+    expect(ran).not.toContain('Batch02:null:claude'); // Claude của job 2 chờ làn
+    expect(q.get(job(1).jobId).state.status).toBe('running');
+    releaseClaude();
+    await q.whenIdle();
+    expect(q.get(job(1).jobId).state.status).toBe('done');
+    expect(q.get(job(2).jobId).state.status).toBe('done');
+    expect(maxClaude).toBe(1);
+    expect(maxMachine).toBe(1);
+  });
 });
+
