@@ -1,5 +1,5 @@
-// Chấm điểm từng ô của contact sheet để chọn thumbnail/poster: nét, có tương phản, sáng vừa. ffmpeg không nhận
-// diện mặt được, nên đây là bản xấp xỉ (frame mờ chuyển cảnh, tối đen, cháy sáng bị loại).
+// Chấm điểm từng ô của contact sheet để chọn thumbnail/poster: nét, có tương phản, sáng vừa; có mặt người (Vision,
+// faces.js) thì cộng điểm. Frame mờ chuyển cảnh, tối đen, cháy sáng bị loại.
 import sharp from 'sharp';
 
 // Ảnh xám cả tấm → điểm 0..1 cho từng ô; chỉ xét vùng giữa ô (mặt nhân vật thường ở đây với video dọc)
@@ -46,4 +46,12 @@ export function pickFrame(scores, dur, scenes = []) {
     if (!best || s > best.s) best = { t, s };
   });
   return best && best.s > 0 ? best.t : Math.round(dur * 0.4 * 1000) / 1000;
+}
+
+// Cộng điểm ô có mặt (tỉ lệ mặt trên ô 0..1; mặt chiếm ~1/3 ô là đủ điểm). Ô điểm 0 (đen / cháy) vẫn 0.
+// faces null (không có Vision) → giữ nguyên
+export const FACE_BONUS = 0.6;
+export function withFaces(scores, faces) {
+  if (!faces) return scores;
+  return scores.map((s, i) => (s > 0 ? s + FACE_BONUS * Math.min(1, (faces[i] ?? 0) * 3) : 0));
 }

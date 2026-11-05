@@ -13,12 +13,14 @@ import { readCues, transcribe } from '../analyze/transcript.js';
 import { readEpisode, writeEpisode, fingerprint, isFresh } from '../analyze/episode-file.js';
 import { stem } from '../scan/labels.js';
 import { smoothPct } from './smooth-pct.js';
+import { createFaceDetector } from '../analyze/faces.js';
 
 // Phần tiến độ của từng đoạn trong một bước
 const span = (onPct, a, b) => (p) => onPct(a + p * (b - a));
 
 // planStep: bước Claude (plan-step.js); không truyền thì bước Claude báo lỗi
-export function createPipeline({ series, settings, planStep = null, run = runTool, grabRun = ffmpegOnce, frames = countFrames }) {
+// faces: nhận diện mặt cho thumbnail (Vision, analyze/faces.js); null = chỉ chấm nét/sáng
+export function createPipeline({ series, settings, planStep = null, run = runTool, grabRun = ffmpegOnce, frames = countFrames, faces = createFaceDetector() }) {
   async function context(job, label) {
     const s = await series.get(job.seriesId);
     const ep = s.episodes.find((e) => e.label === label);
@@ -55,7 +57,7 @@ export function createPipeline({ series, settings, planStep = null, run = runToo
 
     const notes = [];
     if (!sheetFresh) {
-      const { files, scores } = await makeSheets(input, ep.dur, { cacheDir, prefix: ep.label, spec: SHEET, score: true, run, signal, onPct: span(onPct, 0, hookSpec ? 0.6 : 0.95) });
+      const { files, scores } = await makeSheets(input, ep.dur, { cacheDir, prefix: ep.label, spec: SHEET, score: true, faces, run, signal, onPct: span(onPct, 0, hookSpec ? 0.6 : 0.95) });
       const at = pickFrame(scores, ep.dur, cur?.scenes);
       const thumb = `thumbs/${stem(ep.file)}.jpg`;
       await fs.mkdir(path.join(cacheDir, 'thumbs'), { recursive: true });
