@@ -928,7 +928,9 @@
         "short": "Đoạn < 1s",
         "freeze-tail": "Đứng hình ở đuôi",
         "frame-in": "Không đọc được IN",
-        "frame-out": "Không đọc được OUT"
+        "frame-out": "Không đọc được OUT",
+        "freeze-in": "Đứng hình ở IN",
+        "freeze-out": "Đứng hình ở OUT"
       }
     },
     "hint": {
@@ -1082,7 +1084,7 @@
     "issue": {
       "plan-corrupt": "{title} · {batch}: plan.json hỏng, batch này không có trong bảng",
       "plan-build": "{title} · {batch}: không dựng được báo cáo từ plan",
-      "csv-corrupt": "{title} · {batch}: Report.csv sai định dạng, batch này không có trong bảng"
+      "csv-corrupt": "{title} · {batch}: file báo cáo (Report.csv / CutPlan.md) sai định dạng, batch này không có trong bảng"
     },
     "insp": {
       "folder": "Thư mục batch",

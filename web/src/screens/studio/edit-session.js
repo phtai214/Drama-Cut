@@ -11,7 +11,8 @@ const enc = encodeURIComponent;
 const REJECTED = ['VALIDATION', 'CLIP_UNKNOWN', 'EPISODE_NOT_ANALYZED'];
 
 // status: saved | saving | offline | conflict | invalid
-export function createEditSession({ api, jobId, model, onModel, onStatus }) {
+// onIdle: chạy khi không còn gì chờ lưu (Studio chạy tiếp thao tác đã xếp hàng)
+export function createEditSession({ api, jobId, model, onModel, onStatus, onIdle }) {
   const history = createHistory();
   let edit = structuredClone(model.edit);
   // Bản server đã nhận gần nhất
@@ -33,6 +34,7 @@ export function createEditSession({ api, jobId, model, onModel, onStatus }) {
     if (busy()) return;
     markIdle();
     idle = Promise.resolve();
+    onIdle?.();
   }
 
   async function send() {

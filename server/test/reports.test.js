@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { parseCsv, readReport } from '../src/services/reports/csv-read.js';
 import { buildStats, isoWeek, quotaProgress, weekStart } from '../src/services/reports/stats.js';
 import { createReports } from '../src/services/reports/index.js';
+import { readCutPlan } from '../src/services/reports/cutplan-read.js';
 import { buildPlan } from '../src/services/builder/index.js';
 import { tempDir } from './helpers.js';
 
@@ -110,4 +111,35 @@ describe('createReports', () => {
     expect(quota).toEqual([expect.objectContaining({ seriesId: 'gd', done: 4, target: 6 })]);
     expect(issues.map((i) => i.code).sort()).toEqual(['csv-corrupt', 'plan-corrupt']);
   });
+
+  it('F12: cùng Report.csv chép ở hai nơi chỉ đếm một lần; batch chỉ có CutPlan.md vẫn lên bảng', async () => {
+    const { reports, outRoot, video } = await fixture();
+    // Bản sao của GD_Batch01 trong claude_output (tên khác, cùng nội dung)
+    await fs.mkdir(path.join(outRoot, 'GD_Batch01_copy', '_Docs'), { recursive: true });
+    await fs.writeFile(path.join(outRoot, 'GD_Batch01_copy', '_Docs', 'GD_Report.csv'), LEGACY.replace(/\n/g, '\r\n'));
+    // Batch làm tay chỉ có CutPlan.md (bản build_cuts.py)
+    const cut = await fs.readFile(new URL('../../fixtures/expected/abc_b1_b2_single/_Docs/GD_CutPlan.md', import.meta.url), 'utf8');
+    await fs.mkdir(path.join(video, 'EDL_Cuts', 'GD_Batch05', '_Docs'), { recursive: true });
+    await fs.writeFile(path.join(video, 'EDL_Cuts', 'GD_Batch05', '_Docs', 'GD_CutPlan.md'), cut);
+    const { rows } = await reports.load();
+    expect(rows.filter((r) => r.output === 'GD_V4_E3-7')).toHaveLength(1);
+    const b5 = rows.filter((r) => r.batch === 'Batch05');
+    expect(b5.length).toBe(4);
+    expect(b5.every((r) => r.source === 'legacy' && r.fromCutPlan)).toBe(true);
+  });
 });
+
+describe('đọc CutPlan.md (batch không có Report.csv)', () => {
+  it('ra đúng các cột như Report.csv build_cuts.py ghi cho cùng batch', async () => {
+    for (const name of ['abc_b1_b2_single', 'gd_batch03', 'legacy_batch01']) {
+      const dir = new URL(`../../fixtures/expected/${name}/_Docs/`, import.meta.url);
+      const files = await fs.readdir(dir);
+      const md = await fs.readFile(new URL(files.find((f) => f.endsWith('_CutPlan.md')), dir), 'utf8');
+      const csv = await fs.readFile(new URL(files.find((f) => f.endsWith('_Report.csv')), dir), 'utf8');
+      const cols = ['Output', 'Type', 'Scenario', 'Body', 'Hook', 'Hook ep', 'Body eps', 'Body length', 'Timeline length', 'Cliffhanger'];
+      const pick = (r) => Object.fromEntries(cols.map((c) => [c, r[c] ?? r['EDL length'] ?? '']).map(([c, v]) => [c, c === 'Timeline length' ? (r[c] ?? r['EDL length']) : v]));
+      expect(readCutPlan(md).map(pick), name).toEqual(readReport(csv).map(pick));
+    }
+  });
+});
+

@@ -143,4 +143,36 @@ describe('hook rules (Trace chốt 03/11/2026)', () => {
       expect(rules(plan, HOOKS_REQUEST)).toContain(rule);
     });
   }
+
+  describe('F12: series.json (tập nhánh, thứ tự map) và hook trùng', () => {
+    const SERIES = { episodes: ['5', '6', '7', '8', '9', '10'].map((n) => ({ file: `${n}.mp4`, label: `E${n}` })) };
+
+    it('tập nhánh phụ trong body / hook A → branch-episode', () => {
+      const series = { episodes: SERIES.episodes.map((e) => (e.file === '7.mp4' ? { ...e, branch: true } : e)) };
+      const errs = validatePlan(valid(), { request: REQUEST, series }).filter((e) => e.rule === 'branch-episode');
+      expect(errs.length).toBeGreaterThan(0);
+      expect(errs.some((e) => e.path.startsWith('outputs[0].hook'))).toBe(true);
+      expect(errs.every((e) => e.params.ep === 'E7')).toBe(true);
+    });
+
+    it('label lạ vẫn so thứ tự theo map của series', () => {
+      const plan = valid();
+      plan.clips['6.mp4'].label = 'E5';
+      plan.clips['5.mp4'].label = 'E6';
+      // Không có series: đọc số trong label → tưởng đi lùi
+      expect(rules(plan)).toContain('ep-backward');
+      // Có series: 5.mp4 đứng trước 6.mp4 trong map → không lùi
+      expect(validatePlan(plan, { request: REQUEST, series: SERIES }).map((e) => e.rule)).not.toContain('ep-backward');
+    });
+
+    it('hai creative cùng một đoạn hook → nhắc hook-duplicate (không chặn)', () => {
+      const plan = valid();
+      plan.outputs[1].hook.segments = structuredClone(plan.outputs[0].hook.segments);
+      const dup = validatePlan(plan, { request: REQUEST }).filter((e) => e.rule === 'hook-duplicate');
+      expect(dup).toHaveLength(1);
+      expect(dup[0].level).toBe('warning');
+      expect(dup[0].params).toMatchObject({ name: plan.outputs[1].name, other: plan.outputs[0].name });
+      expect(rules(valid())).not.toContain('hook-duplicate');
+    });
+  });
 });

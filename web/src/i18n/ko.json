@@ -928,7 +928,9 @@
         "short": "1초 미만 클립",
         "freeze-tail": "끝부분 정지 화면",
         "frame-in": "IN 프레임 읽기 실패",
-        "frame-out": "OUT 프레임 읽기 실패"
+        "frame-out": "OUT 프레임 읽기 실패",
+        "freeze-in": "IN 정지 화면",
+        "freeze-out": "OUT 정지 화면"
       }
     },
     "hint": {
@@ -1082,7 +1084,7 @@
     "issue": {
       "plan-corrupt": "{title} · {batch}: plan.json이 손상되어 표에서 빠졌습니다",
       "plan-build": "{title} · {batch}: 플랜으로 보고서를 만들 수 없습니다",
-      "csv-corrupt": "{title} · {batch}: Report.csv 형식이 잘못되어 표에서 빠졌습니다"
+      "csv-corrupt": "{title} · {batch}: 보고서 파일(Report.csv / CutPlan.md) 형식 오류로 이 배치는 표에 없습니다"
     },
     "insp": {
       "folder": "배치 폴더",

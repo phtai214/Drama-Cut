@@ -99,3 +99,19 @@ describe('format', () => {
     expect(runs.map((r) => [r.from, r.label])).toEqual([['E3', true], ['E5', false]]);
   });
 });
+
+describe('relinkQuotas (F12)', async () => {
+  const { relinkQuotas } = await import('../src/screens/library/quota-model.js');
+  const LIST = [{ id: 'jem-2', title: "Jared's Estranged Mate" }, { id: 'mgd', title: 'Mistaken for a Gold Digger' }];
+
+  it('id cũ không còn trong Thư viện → gắn id mới theo tên (không dấu, không hoa thường)', () => {
+    const out = relinkQuotas([{ title: "jared's estranged mate", target: 6, seriesId: 'jem' }, { title: 'Mistaken for a Gold Digger', target: 4, seriesId: 'mgd' }], LIST);
+    expect(out).toEqual([{ title: "jared's estranged mate", target: 6, seriesId: 'jem-2' }, { title: 'Mistaken for a Gold Digger', target: 4, seriesId: 'mgd' }]);
+  });
+
+  it('chưa gắn id thì gắn; không khớp tên hoặc đã đúng → null (không ghi settings)', () => {
+    expect(relinkQuotas([{ title: 'Mistaken for a Gold Digger', target: 4 }], LIST)).toEqual([{ title: 'Mistaken for a Gold Digger', target: 4, seriesId: 'mgd' }]);
+    expect(relinkQuotas([{ title: 'Bound to the Italian Don', target: 10 }], LIST)).toBeNull();
+    expect(relinkQuotas([{ title: 'Mistaken for a Gold Digger', target: 4, seriesId: 'mgd' }], LIST)).toBeNull();
+  });
+});

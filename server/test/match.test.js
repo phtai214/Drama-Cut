@@ -174,3 +174,16 @@ describe('review: vòng đời lần quét', () => {
   });
 });
 
+
+describe('payoff A / B theo khoảng tập trả phí (F12)', async () => {
+  const { describe: describeSegs } = await import('../src/services/match/scenario.js');
+  const segs = [
+    { role: 'payoff', label: 'E24', t0: 0, t1: 20, src0: 10, src1: 30 },
+    { role: 'body', label: 'E1', t0: 20, t1: 200, src0: 0, src1: 180 },
+  ];
+  it('payoff trong khoảng trả phí → B; ngoài → A; không biết khoảng → A/B', () => {
+    expect(describeSegs(segs, { paidRange: ['E20', 'E25'] }).type).toBe('B');
+    expect(describeSegs([{ ...segs[0], label: 'E9' }, segs[1]], { paidRange: ['E20', 'E25'] }).type).toBe('A');
+    expect(describeSegs(segs).type).toBe('A/B');
+  });
+});

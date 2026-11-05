@@ -68,9 +68,13 @@ export function createHookLab({ queue, series, refs }) {
     return job;
   }
 
-  // Ảnh ref đã xuất (PNG trong jobs/<id>/refs/) để thẻ đánh dấu; A/B kèm file + fps tập nguồn để player phát thẳng
+  // Ảnh ref đã xuất (PNG trong jobs/<id>/refs/) để thẻ đánh dấu; A/B kèm file + fps tập nguồn để player phát thẳng.
+  // Mỗi ref kèm fps + thời lượng tập: chọn lại frame đi đúng từng frame gốc (tập 50/60 fps, nợ F10)
   async function withRefFiles(job, hook) {
-    const refsOut = await Promise.all(hook.refs.map(async (r) => ({ ...r, file: (await exists(path.join(refsDir(job), refName(r)))) ? refName(r) : null })));
+    const refsOut = await Promise.all(hook.refs.map(async (r) => {
+      const src = await sourceOf(job, r.ep).catch(() => null);
+      return { ...r, file: (await exists(path.join(refsDir(job), refName(r)))) ? refName(r) : null, fps: src?.fps ?? null, dur: src?.dur ?? null };
+    }));
     let media = null;
     if (hook.source?.ep) {
       try {

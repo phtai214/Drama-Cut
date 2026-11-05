@@ -1,6 +1,7 @@
 // Kanban 3 cột Ý tưởng → Đang gen → Xong. Kéo thẻ bằng pointer (chuột/bút/trackpad): thẻ đang cầm nổi lên thành
 // lớp kính đi theo con trỏ, cột dưới con trỏ sáng lên; thả xong thẻ bật (spring) từ chỗ thả về chỗ mới.
-// Bàn phím: ↑↓ đi trong cột, ←→ sang cột bên, ⌥←/⌥→ chuyển thẻ sang cột bên, Enter mở chi tiết.
+// Bàn phím: ↑↓ đi trong cột, ←→ sang cột bên, ⌥←/⌥→ chuyển thẻ sang cột bên, ⌥↑/⌥↓ đổi thứ tự trong cột,
+// Enter mở chi tiết. Thả thẻ vào giữa các thẻ khác = đặt đúng chỗ đó (thứ tự lưu trong hooks.json, F12).
 import { animate } from 'motion';
 import { h } from '../../lib/dom.js';
 import { prefersReducedMotion } from '../../lib/motion.js';
@@ -63,11 +64,24 @@ export function createBoard({ onSelect, onMove }) {
     animate(card, { x: [rect.left - now.left, 0], y: [rect.top - now.top, 0], scale: [1.03, 1] }, SPRING);
   }
 
-  function move(key, status, rect) {
+  // index: vị trí trong cột đích (bỏ qua thẻ đang chuyển); không có thì cuối cột
+  function move(key, status, rect, index = null) {
     const from = where(key);
-    if (!from || !status || status === from.col) return;
+    if (!from || !status) return;
+    const to = index ?? cols[status].filter((hk) => hookKey(hk) !== key).length;
+    if (status === from.col && to === from.i) return;
     landing = rect ? { key, rect } : null;
-    onMove(key, status);
+    onMove(key, status, to, cols[status]);
+  }
+
+  // Vị trí thả trong cột: trước thẻ đầu tiên có tâm nằm dưới con trỏ
+  function dropIndex(col, y, key) {
+    const cards = [...lanes[col].list.querySelectorAll('.hl-card')].filter((c) => c.dataset.key !== key);
+    const i = cards.findIndex((c) => {
+      const r = c.getBoundingClientRect();
+      return y < r.top + r.height / 2;
+    });
+    return i < 0 ? cards.length : i;
   }
 
   // ——— Kéo thả ———
@@ -106,7 +120,7 @@ export function createBoard({ onSelect, onMove }) {
     drag.ghost.style.left = `${e.clientX - drag.dx}px`;
     drag.ghost.style.top = `${e.clientY - drag.dy}px`;
     const over = laneAt(e.clientX, e.clientY);
-    for (const c of COLUMNS) lanes[c].el.toggleAttribute('data-drop', c === over && c !== drag.from);
+    for (const c of COLUMNS) lanes[c].el.toggleAttribute('data-drop', c === over);
   }
 
   function endDrag(e) {
@@ -124,9 +138,11 @@ export function createBoard({ onSelect, onMove }) {
     el.classList.remove('is-dragging');
     COLUMNS.forEach((c) => lanes[c].el.removeAttribute('data-drop'));
     const to = e.type === 'pointerup' ? laneAt(e.clientX, e.clientY) : null;
-    if (to && to !== d.from) move(d.key, to, rect);
+    const at = to ? dropIndex(to, e.clientY, d.key) : null;
+    const from = where(d.key);
+    if (to && !(to === from?.col && at === from?.i)) move(d.key, to, rect, at);
     else {
-      // Thả ngoài cột / cùng cột: thẻ bật về chỗ cũ
+      // Thả ngoài cột / đúng chỗ cũ: thẻ bật về chỗ cũ
       landing = { key: d.key, rect };
       land();
     }
@@ -164,6 +180,15 @@ export function createBoard({ onSelect, onMove }) {
       const to = neighborColumn(at.col, e.key === 'ArrowLeft' ? -1 : 1);
       if (to) {
         move(key, to, card.getBoundingClientRect());
+        requestAnimationFrame(() => cardEl(key)?.focus());
+      }
+      return;
+    }
+    if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      e.preventDefault();
+      const to = at.i + (e.key === 'ArrowUp' ? -1 : 1);
+      if (to >= 0 && to < cols[at.col].length) {
+        move(key, at.col, card.getBoundingClientRect(), to);
         requestAnimationFrame(() => cardEl(key)?.focus());
       }
       return;

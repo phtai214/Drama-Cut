@@ -8,7 +8,8 @@ import { createExporter } from '../src/services/export.js';
 import { DELIVERED_HEADING, insertDelivered } from '../src/services/export-bible.js';
 import { hooksOnlyPlan, slugDesc } from '../src/services/export-hooks.js';
 import { buildPlan, writeBuild } from '../src/services/builder/index.js';
-import { createQa, frozenTail } from '../src/services/qa.js';
+import { createQa, frozenTail, frameDiff, FREEZE_DIFF } from '../src/services/qa.js';
+import sharp from 'sharp';
 import { tempDir } from './helpers.js';
 
 const BIBLE = '# Gold Digger\n\n## Nhân vật\nSophia, Alexander\n\n## Ứng viên hook\n- E8@9.09\n';
@@ -195,7 +196,38 @@ describe('qa', () => {
     };
     const frames = { get: async (_c, _l, _f, f) => `f${f}` };
     const luma = async (file) => ({ f12: 5, f95: 120, f120: 250, f139: 100 })[file];
-    const { points } = await createQa({ results, frames, luma }).check('j1', 'GD_B1');
-    expect(points.map((p) => [p.fIn, p.fOut, p.issues])).toEqual([[12, 95, ['black-in']], [120, 139, ['white-in', 'short']]]);
+    // OUT của đoạn 2 (f139) giống hệt f138: đứng hình ngắn ngay điểm cắt (F12)
+    const diff = async (x, y) => ([x, y].sort().join() === 'f138,f139' ? 0.3 : 20);
+    const { points } = await createQa({ results, frames, luma, diff }).check('j1', 'GD_B1');
+    expect(points.map((p) => [p.fIn, p.fOut, p.issues])).toEqual([[12, 95, ['black-in']], [120, 139, ['white-in', 'freeze-out', 'short']]]);
+  });
+
+  it('frameDiff: ảnh giống nhau ~0, khác hình thì vượt ngưỡng', async () => {
+    const dir = await tempDir();
+    const img = async (name, color) => {
+      const f = path.join(dir, name);
+      await sharp({ create: { width: 270, height: 480, channels: 3, background: color } }).jpeg().toFile(f);
+      return f;
+    };
+    const a = await img('a.jpg', '#405060');
+    const b = await img('b.jpg', '#405060');
+    const c = await img('c.jpg', '#a0b0c0');
+    expect(await frameDiff(a, b)).toBeLessThan(FREEZE_DIFF);
+    expect(await frameDiff(a, c)).toBeGreaterThan(FREEZE_DIFF * 10);
+  });
+
+  it('lần QA mới của cùng timeline hủy lần cũ đang chạy (F12)', async () => {
+    const segs = Array.from({ length: 6 }, (_, i) => ({ clip: '9.mp4', label: 'E9', fa: i * 100, fb: i * 100 + 50, cfps: 24, recIn: i, recOut: i + 2, srcIn: i, srcOut: i + 2 }));
+    const results = {
+      load: async () => ({ timelines: [{ name: 'GD_B1', segments: segs }] }),
+      source: async () => ({ job: { cacheDir: await tempDir() } }),
+      clipPath: async () => ({ file: '/v/9.mp4' }),
+    };
+    const frames = { get: async (_c, _l, _f, f) => { await new Promise((r) => setTimeout(r, 5)); return `f${f}`; } };
+    const qa = createQa({ results, frames, luma: async () => 100, diff: async () => 20 });
+    const first = qa.check('j1', 'GD_B1');
+    const second = qa.check('j1', 'GD_B1');
+    await expect(first).rejects.toMatchObject({ code: 'QA_SUPERSEDED' });
+    expect((await second).points).toHaveLength(6);
   });
 });

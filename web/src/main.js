@@ -17,6 +17,7 @@ import { startShortcuts } from './lib/shortcuts.js';
 import { enter } from './lib/motion.js';
 import { startRouter, navigate } from './router.js';
 import { setupAppCommands } from './components/shell/app-commands.js';
+import { relinkQuotas } from './screens/library/quota-model.js';
 import { createShell } from './components/shell/app-shell.js';
 import { toast } from './components/ui/toast.js';
 import { renderScreen } from './screens/index.js';
@@ -97,6 +98,12 @@ startRouter(async (route) => {
 // Danh sách phim / job tải xong sau màn: đặt lại nền poster
 const refreshPoster = () => currentRoute && currentRoute.name !== 'library' && shell.backdrop.set(posterFor(currentRoute));
 series.subscribe((n, p) => n.list !== p.list && refreshPoster());
+// Chỉ tiêu gắn id phim cũ → gắn lại theo tên khi danh sách phim tải xong (một lần ghi settings)
+series.subscribe((n, p) => {
+  if (!n.list || n.list === p.list) return;
+  const quotas = relinkQuotas(prefs.get().quotas, n.list);
+  if (quotas) prefs.set({ quotas });
+});
 jobs.subscribe((n, p) => n.list !== p.list && refreshPoster());
 
 setupAppCommands({ prefs, series, jobs, reports, currentScreen: () => screen });

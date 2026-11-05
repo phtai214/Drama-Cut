@@ -928,7 +928,9 @@
         "short": "Clip < 1s",
         "freeze-tail": "Freeze at tail",
         "frame-in": "IN frame unreadable",
-        "frame-out": "OUT frame unreadable"
+        "frame-out": "OUT frame unreadable",
+        "freeze-in": "Frozen at IN",
+        "freeze-out": "Frozen at OUT"
       }
     },
     "hint": {
@@ -1082,7 +1084,7 @@
     "issue": {
       "plan-corrupt": "{title} · {batch}: plan.json is corrupt, this batch is left out",
       "plan-build": "{title} · {batch}: could not build the report from the plan",
-      "csv-corrupt": "{title} · {batch}: Report.csv is malformed, this batch is left out"
+      "csv-corrupt": "{title} · {batch}: report file (Report.csv / CutPlan.md) is malformed, this batch is not in the table"
     },
     "insp": {
       "folder": "Batch folder",

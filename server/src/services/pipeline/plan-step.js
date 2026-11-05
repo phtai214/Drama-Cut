@@ -9,6 +9,7 @@ import { validatePlan, formatErrors } from '../plan-validate.js';
 import { buildPlan, writeBuild } from '../builder/index.js';
 import { ClaudeError } from '../claude-runner.js';
 import { jobDir } from './job-state.js';
+import { readJobSeries } from '../series-store.js';
 
 export const resultFile = (job) => path.join(jobDir(job), 'result.json');
 const isBlocking = (e) => e.level !== 'warning';
@@ -45,6 +46,7 @@ export function createPlanStep({ runner, envCheck, settings }) {
     const jobFile = path.join(dir, 'job.json');
     const { claudeTimeoutMin, claudeMaxTurns } = await settings.get();
     const request = job.request;
+    const series = await readJobSeries(job);
 
     // Plan của lần chạy trước để sang bên: không bao giờ kiểm nhầm plan cũ khi Claude không ghi plan mới.
     // result.json cũ bỏ đi để lần này lỗi giữa chừng thì không hiện kết quả của lần trước
@@ -86,7 +88,7 @@ export function createPlanStep({ runner, envCheck, settings }) {
     }
     let { plan, errors } = await readPlan(planFile);
     if (!plan && !errors) throw new ClaudeError('CLAUDE_NO_PLAN', `Claude không ghi plan.json (${result.subtype ?? 'không rõ'})`);
-    errors ??= validatePlan(plan, { request });
+    errors ??= validatePlan(plan, { request, series });
 
     // Lần 2: FIX đúng 1 lần, chỉ khi có lỗi chặn (mục level 'warning' chỉ là nhắc)
     if (errors.some(isBlocking)) {
@@ -96,7 +98,7 @@ export function createPlanStep({ runner, envCheck, settings }) {
       result = await attempt(`/drama-ua-cut JOB ${jobFile} FIX ${errorsFile}`, 'fix');
       ({ plan, errors } = await readPlan(planFile));
       if (!plan && !errors) throw new ClaudeError('CLAUDE_NO_PLAN', `Claude không ghi plan.json khi sửa (${result.subtype ?? 'không rõ'})`);
-      errors ??= validatePlan(plan, { request });
+      errors ??= validatePlan(plan, { request, series });
       if (errors.some(isBlocking)) {
         await finish('review', { errors });
         return { cached: false, outcome: 'review', note: `${errors.filter(isBlocking).length} lỗi sau khi sửa` };

@@ -20,7 +20,7 @@ const srtText = (cues) => cues.map((c, k) => `${k + 1}\n${fmtSrt(c.s)} --> ${fmt
 // Loại C: ô chữ ở giữa màn đen chỗ hook AI để editor biết khoảng trống là cố ý
 const leadCue = (leadIn) => ({ s: 0, e: leadIn, t: `AI HOOK ${Math.round(leadIn)}s` });
 
-export function createPreviews({ results, hub, ffmpeg = findSubtitleFfmpeg, run = runTool }) {
+export function createPreviews({ results, hub, ffmpeg = findSubtitleFfmpeg, run = runTool, heavy = null }) {
   const jobsRunning = new Map(); // key → { pct, promise }
   let tail = Promise.resolve();
 
@@ -61,7 +61,7 @@ export function createPreviews({ results, hub, ffmpeg = findSubtitleFfmpeg, run 
       await fs.writeFile(srtFile, srtText(p.cues), 'utf8');
       const args = previewArgs({ segments: p.segments, leadIn: p.leadIn, fps: p.fps, srtFile, out: tmpOut });
       let last = 0;
-      await run(bin, args, {
+      const exec = () => run(bin, args, {
         dur: p.len,
         onPct: (pct) => {
           const entry = jobsRunning.get(p.key);
@@ -71,6 +71,8 @@ export function createPreviews({ results, hub, ffmpeg = findSubtitleFfmpeg, run 
           hub.broadcast('preview-progress', { jobId: p.job.jobId, name: p.name, pct, key: p.key });
         },
       });
+      // Chờ bước ffmpeg nặng của hàng đợi xong rồi mới render (nợ F08)
+      await (heavy ? heavy.run(exec) : exec());
       await fs.rename(tmpOut, p.out);
       // Bản cũ của cùng timeline là cache của tool trong .dramacut/previews, bỏ đi cho khỏi đầy ổ
       for (const f of await fs.readdir(previewDir(p.job))) {

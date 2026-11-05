@@ -16,13 +16,19 @@ const segsOf = (bodies, outputs) => [
   ...(outputs ?? []).flatMap((o) => [...(o.hook?.segments ?? []), ...(o.segments ?? [])]),
 ];
 
-export function createPlanEdit({ results, series }) {
+// hub: báo tab khác đang mở cùng job (SSE plan-saved) để tự tải lại thay vì sửa trên bản cũ (nợ F09)
+export function createPlanEdit({ results, series, hub = null }) {
   // Mỗi job một hàng đợi ghi: hai lần lưu sát nhau không đè lẫn nhau
   const chains = new Map();
   const serial = (jobId, fn) => {
     const next = (chains.get(jobId) ?? Promise.resolve()).then(fn, fn);
     chains.set(jobId, next.catch(() => {}));
     return next;
+  };
+
+  const announce = (jobId, model) => {
+    hub?.broadcast('plan-saved', { jobId, rev: model.rev });
+    return model;
   };
 
   async function editable(jobId) {
@@ -69,7 +75,7 @@ export function createPlanEdit({ results, series }) {
       const broken = validatePlan(next).filter((e) => e.rule === 'schema');
       if (broken.length) throw new HttpError(400, 'VALIDATION', 'Plan structure is invalid', { errors: broken });
       await writePlan(job, next);
-      return results.load(jobId);
+      return announce(jobId, await results.load(jobId));
     });
   }
 
@@ -81,7 +87,7 @@ export function createPlanEdit({ results, series }) {
       const { data } = await readJson(originalPlanFile(job));
       if (!data) throw new HttpError(404, 'NO_ORIGINAL', 'No original plan saved');
       await writeJsonAtomic(planFile(job), data);
-      return results.load(jobId);
+      return announce(jobId, await results.load(jobId));
     });
   }
 

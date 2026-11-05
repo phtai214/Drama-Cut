@@ -1,6 +1,6 @@
 {
   "$id": "hooks",
-  "title": "hooks.json (Claude ghi ở JOB, Hook Lab sửa status/tag/used/scene và thời điểm ảnh ref)",
+  "title": "hooks.json (Claude ghi ở JOB, Hook Lab sửa status/tag/used/scene/order và thời điểm ảnh ref)",
   "definitions": {
     "status": { "enum": ["idea", "gen", "done"] },
     "tag": { "enum": ["romance", "hot", "very hot"] },
@@ -26,6 +26,7 @@
         "tag": { "$ref": "#/definitions/tag" },
         "scene": { "$ref": "#/definitions/scene" },
         "used": { "type": "boolean" },
+        "order": { "type": "number", "minimum": 0, "maximum": 1000000 },
         "beats": { "type": "array", "items": { "type": "string" } },
         "refs": { "type": "array", "items": { "$ref": "#/definitions/ref" } },
         "source": {
@@ -43,7 +44,8 @@
         "status": { "$ref": "#/definitions/status" },
         "tag": { "$ref": "#/definitions/tag" },
         "scene": { "$ref": "#/definitions/scene" },
-        "used": { "type": "boolean" }
+        "used": { "type": "boolean" },
+        "order": { "type": "number", "minimum": 0, "maximum": 1000000 }
       }
     }
   },

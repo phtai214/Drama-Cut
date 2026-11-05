@@ -107,3 +107,24 @@ describe('hook-data', () => {
     expect(data.find('gd/a1').status).toBe('idea');
   });
 });
+
+describe('đổi thứ tự thẻ trong cột (F12)', async () => {
+  const { reorder, columns } = await import('../src/screens/hook-lab/hook-model.js');
+  const hk = (id, extra = {}) => ({ jobId: 'j1', hookId: id, status: 'idea', ...extra });
+
+  it('kéo thẻ c lên đầu: đánh số lại, chỉ trả thẻ đổi số', () => {
+    const col = [hk('a', { order: 10 }), hk('b', { order: 20 }), hk('c', { order: 30 })];
+    expect(reorder(col, 'j1/c', 0)).toEqual([{ key: 'j1/c', order: 10 }, { key: 'j1/a', order: 20 }, { key: 'j1/b', order: 30 }]);
+    expect(reorder(col, 'j1/a', 0)).toEqual([]);
+  });
+
+  it('thẻ từ cột khác chèn vào giữa', () => {
+    const col = [hk('a', { order: 10 }), hk('b', { order: 20 })];
+    expect(reorder(col, 'j1/x', 1)).toEqual([{ key: 'j1/x', order: 20 }, { key: 'j1/b', order: 30 }]);
+  });
+
+  it('cột xếp theo order trước, thẻ chưa sắp giữ thứ tự mặc định phía sau', () => {
+    const hooks = [hk('a'), hk('b', { order: 20 }), hk('c', { order: 10 }), hk('d')];
+    expect(columns(hooks, [{ jobId: 'j1', createdAt: '2026-11-05' }]).idea.map((x) => x.hookId)).toEqual(['c', 'b', 'a', 'd']);
+  });
+});

@@ -23,7 +23,8 @@ export function episodeKey(label) {
 const cmpKey = (p, q) => p[0] - q[0] || p[1] - q[1];
 const inRange = (key, [from, to]) => cmpKey(key, episodeKey(from)) >= 0 && episodeKey(to)[0] >= key[0];
 
-export function validatePlan(plan, { request } = {}) {
+// series (series.json, tùy chọn): biết tập nhánh (bad ending) và thứ tự tập thật theo map, không chỉ số trong label
+export function validatePlan(plan, { request, series } = {}) {
   if (!validateSchema(plan)) {
     return validateSchema.errors.map((e) => ({
       rule: 'schema',
@@ -39,6 +40,18 @@ export function validatePlan(plan, { request } = {}) {
   const hooksOnly = request?.mode === 'hooks';
   const label = (c) => plan.clips[c]?.label || c;
   const bodies = plan.bodies ?? {};
+  const mapped = (series?.episodes ?? []).filter((e) => e.file && e.label);
+  const branchFiles = new Set(mapped.filter((e) => e.branch).map((e) => e.file));
+  // Thứ tự tập: theo số trong label; tập có trong map của series thì theo thứ tự map (label lạ vẫn so được)
+  const order = new Map(mapped.filter((e) => !e.branch).map((e, i) => [e.file, i]));
+  const orderKey = (c) => (order.has(c) ? [order.get(c), 0] : episodeKey(label(c)));
+
+  // Tập nhánh phụ (bad ending) không được vào body và hook A (nợ F09): nhánh không thuộc mạch truyện chính
+  function checkBranch(segs, path, what) {
+    segs.forEach(([c], i) => {
+      if (branchFiles.has(c)) add('branch-episode', `${path}[${i}]`, `${path}[${i}]: ${what} dùng ${label(c)} là tập nhánh phụ`, { ep: label(c) });
+    });
+  }
 
   // Từng đoạn: clip có thật, IN < OUT, OUT không quá thời lượng tập
   function checkSegments(segs, path) {
@@ -63,8 +76,9 @@ export function validatePlan(plan, { request } = {}) {
     segs.forEach(([c, a, b], i) => {
       const p = `${path}[${i}]`;
       const [pc] = segs[i - 1] ?? [];
-      const key = episodeKey(label(c));
-      const prevKey = pc && episodeKey(label(pc));
+      const both = pc && order.has(c) && order.has(pc);
+      const key = both ? orderKey(c) : episodeKey(label(c));
+      const prevKey = pc && (both ? orderKey(pc) : episodeKey(label(pc)));
       if (key && prevKey && cmpKey(key, prevKey) < 0) add('ep-backward', p, `${p}: ${label(c)} đứng sau ${label(pc)}, body chỉ được đi tới`, { ep: label(c), prev: label(pc) });
       if (c in lastOut && a < lastOut[c]) add('time-backward', p, `${p}: ${label(c)} IN ${a} lùi về trước OUT ${lastOut[c]} của đoạn trước`, { in: a, prevOut: lastOut[c] });
       lastOut[c] = b;
@@ -107,6 +121,18 @@ export function validatePlan(plan, { request } = {}) {
     if (bad) add('hook-name', path, `${path}: tên "${o.name}" phải là ${plan.show}_Hook${o.type ?? 'A'}<n>_${ep ?? 'E<tập>'}_<Mo_ta>`, { name: o.name, ep });
   }
 
+  // Hai creative dùng cùng một đoạn hook (chồng ≥ 50% hook ngắn hơn) thì nhắc (nợ F09): người xem thấy lặp
+  function checkHookDuplicates() {
+    const hooks = plan.outputs.map((o, i) => ({ i, name: o.name, segs: hooksOnly ? o.segments : o.hook?.segments })).filter((x) => x.segs?.length);
+    const len = (segs) => segs.reduce((s, [, a, b]) => s + Math.max(0, b - a), 0);
+    const shared = (p, q) => p.reduce((s, [c, a, b]) => s + q.filter(([d]) => d === c).reduce((t, [, x, y]) => t + Math.max(0, Math.min(b, y) - Math.max(a, x)), 0), 0);
+    hooks.forEach((p, k) => hooks.slice(k + 1).forEach((q) => {
+      if (shared(p.segs, q.segs) >= 0.5 * Math.min(len(p.segs), len(q.segs))) {
+        warn('hook-duplicate', `outputs[${q.i}]`, `outputs[${q.i}]: hook của ${q.name} trùng hook của ${p.name}`, { name: q.name, other: p.name });
+      }
+    }));
+  }
+
   // Mỗi body đúng số video đã chia; mỗi loại A/B/C lệch giữa các body tối đa 1 (đều đầu ra)
   function checkSpread(want, perBody) {
     for (const b of want) {
@@ -139,6 +165,7 @@ export function validatePlan(plan, { request } = {}) {
     const path = `bodies.${bn}`;
     if (!checkSegments(segs, path)) continue;
     checkForward(segs, path);
+    checkBranch(segs, path, `body ${bn}`);
     checkRange(segs, path, request?.bodyRange, 'body-range', `body ${bn}`);
     const len = segmentsLength(plan, segs);
     const [bodyMin, bodyMax] = limits(bn);
@@ -177,10 +204,15 @@ export function validatePlan(plan, { request } = {}) {
     if (o.type === 'C' && hookSegs) add('hook-c-segments', `${path}.hook`, `${path}: hook loại C là hook AI, không lấy đoạn từ phim`);
     if ((o.type === 'A' || o.type === 'B') && checkSegments(hookSegs, `${path}.hook.segments`)) {
       checkHook(hookSegs, `${path}.hook.segments`);
-      if (o.type === 'A') checkRange(hookSegs, `${path}.hook.segments`, request?.bodyRange, 'hook-a-range', 'hook A');
+      if (o.type === 'A') {
+        checkRange(hookSegs, `${path}.hook.segments`, request?.bodyRange, 'hook-a-range', 'hook A');
+        checkBranch(hookSegs, `${path}.hook.segments`, 'hook A');
+      }
       else checkRange(hookSegs, `${path}.hook.segments`, request?.hookRange, 'hook-b-range', 'hook B (tập trả phí)');
     }
   });
+
+  checkHookDuplicates();
 
   if (request?.ratio) {
     for (const t of ['A', 'B', 'C']) {

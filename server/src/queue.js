@@ -12,7 +12,7 @@ import { createRates, estimateRemaining } from './services/pipeline/eta.js';
 const LOG_KEEP = 500;
 const ACTIVE = ['queued', 'running'];
 
-export function createJobQueue({ settings, series, pipeline, hub, notify = async () => {}, now = () => Date.now(), progressMs = 250 }) {
+export function createJobQueue({ settings, series, pipeline, hub, notify = async () => {}, now = () => Date.now(), progressMs = 250, heavy = null }) {
   const entries = new Map();
   const rates = createRates();
   let active = null;
@@ -142,7 +142,9 @@ export function createJobQueue({ settings, series, pipeline, hub, notify = async
     };
     try {
       const onEvent = isClaude ? (ev) => claudeEvent(e, ev) : undefined;
-      const r = await pipeline.runTask(e.job, task, { signal: controller.signal, onPct, onEvent });
+      const exec = () => pipeline.runTask(e.job, task, { signal: controller.signal, onPct, onEvent });
+      // Bước máy (ffmpeg, Whisper) vào khe nặng chung với preview / quét ngược; bước Claude không giải mã video
+      const r = heavy && !isClaude ? await heavy.run(exec, { signal: controller.signal }) : await exec();
       const ms = now() - started;
       Object.assign(s, { status: r.cached ? 'cached' : 'done', pct: 1, ms });
       if (isClaude) {

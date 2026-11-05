@@ -1,7 +1,11 @@
 import express from 'express';
-import { pathToFileURL } from 'node:url';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { HOST, PORT, appSupportDir, seriesSearchRoot } from './config.js';
 import { errorHandler, HttpError } from './http-error.js';
+import { hostGuard } from './host-guard.js';
+import { createHeavyLock } from './heavy-lock.js';
 import { createSseHub } from './sse-hub.js';
 import { resultRoutes } from './routes/results.js';
 import { createResults } from './services/results/index.js';
@@ -63,18 +67,22 @@ export function createApp({
   previews,
   notifyDone = false,
   log = false,
+  webDist = null,
 } = {}) {
   const series = createSeriesService({ settings, hub, probe, runFfmpeg });
+  const heavy = createHeavyLock();
   const queue = createJobQueue({
     settings,
     series,
     hub,
     pipeline: pipeline ?? createPipeline({ series, settings, planStep: createPlanStep({ runner: createClaudeRunner(), envCheck, settings }) }),
     notify: notifyDone ? createNotifier({ settings }) : undefined,
+    heavy,
   });
   const app = express();
   app.disable('x-powered-by');
   if (log) app.use(requestLog);
+  app.use(hostGuard);
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/api/health', (_req, res) => res.json({ ok: true, name: 'dramacut-server' }));
@@ -86,11 +94,11 @@ export function createApp({
   const frames = createFrameGrab();
   app.use('/api/results', resultRoutes({
     results,
-    planEdit: createPlanEdit({ results, series }),
+    planEdit: createPlanEdit({ results, series, hub }),
     qa: createQa({ results, frames }),
     exporter: createExporter({ results, settings, series }),
     reveal,
-    previews: previews ?? createPreviews({ results, hub }),
+    previews: previews ?? createPreviews({ results, hub, heavy }),
     peaks: createPeaks(),
     frames,
   }));
@@ -98,12 +106,14 @@ export function createApp({
   app.use('/api/reports', reportRoutes({ reports: createReports({ queue, series, settings }) }));
   app.use('/api/exports', exportRoutes({
     rename: createExportRename({ settings, series, probe, history: createRenameHistory({ dir: settingsDir, series }) }),
-    matcher: createMatcher({ dir: settingsDir, series, hub }),
+    matcher: createMatcher({ dir: settingsDir, series, hub, heavy }),
     reveal,
   }));
   app.use('/api/media', mediaRoutes({ settings }));
   app.get('/api/events', hub.handler);
   app.use('/api', (_req, _res, next) => next(new HttpError(404, 'NOT_FOUND', 'Unknown API route')));
+  // Bản đã build (npm run build → dist/web): DramaCut.command chạy một cổng, không cần Vite
+  if (webDist && fs.existsSync(path.join(webDist, 'index.html'))) app.use(express.static(webDist, { index: 'index.html' }));
   app.use(errorHandler);
 
   app.locals.hub = hub;
@@ -115,7 +125,8 @@ export function createApp({
 // Chỉ listen khi chạy trực tiếp, để test import createApp() không chiếm cổng
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   // Bản e2e (DRAMACUT_HOME tạm) không bắn thông báo macOS
-  const app = createApp({ log: true, notifyDone: !process.env.DRAMACUT_HOME });
+  const webDist = fileURLToPath(new URL('../../dist/web', import.meta.url));
+  const app = createApp({ log: true, notifyDone: !process.env.DRAMACUT_HOME, webDist });
   app.listen(PORT, HOST, () => console.log(`DramaCut server: http://${HOST}:${PORT} · settings: ${appSupportDir()}`));
   app.locals.queue.load().catch((err) => console.error('[queue] không đọc được hàng đợi:', err));
 }
