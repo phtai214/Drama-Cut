@@ -1,6 +1,6 @@
-// Hash router: #/library #/wizard #/wizard/:id #/queue #/queue/:jobId #/studio/:id #/hooks #/reports #/settings (+ #/dev/components)
+// Hash router: #/library #/wizard #/wizard/:id #/queue #/queue/:jobId #/studio/:id #/hooks #/reports #/reports/:tab #/settings (+ #/dev/components)
 export const SCREENS = ['library', 'wizard', 'queue', 'studio', 'hooks', 'reports', 'settings'];
-const WITH_ID = ['studio', 'wizard', 'queue'];
+const WITH_ID = ['studio', 'wizard', 'queue', 'reports'];
 export const DEFAULT_ROUTE = { name: 'library', params: {} };
 
 export function parseHash(hash) {

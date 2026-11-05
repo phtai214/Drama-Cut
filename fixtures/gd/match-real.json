@@ -1,0 +1,620 @@
+{
+  "id": "m1793836800000a1b2c3",
+  "at": "2026-11-05T08:00:00.000Z",
+  "seriesId": "mgd",
+  "title": "Mistaken for a Gold Digger",
+  "show": "GD",
+  "timer": true,
+  "status": "done",
+  "pct": 1,
+  "error": null,
+  "videos": [
+    {
+      "file": "/Users/trace/Downloads/4. 🟢[실사]Mistaken for a Gold Digger/Output_v2/video90035_hypereels_en_212s_1080x1920_trace_301026.mp4",
+      "name": "video90035_hypereels_en_212s_1080x1920_trace_301026.mp4",
+      "exportId": "90035",
+      "status": "done",
+      "dur": 212.25,
+      "segments": [
+        {
+          "label": null,
+          "order": null,
+          "t0": 0,
+          "t1": 7.75,
+          "role": "ai-hook"
+        },
+        {
+          "label": "E3",
+          "order": 4,
+          "t0": 7.75,
+          "t1": 28,
+          "src0": 1.75,
+          "src1": 22,
+          "role": "body"
+        },
+        {
+          "label": null,
+          "order": null,
+          "t0": 28,
+          "t1": 31.5,
+          "role": "unknown"
+        },
+        {
+          "label": "E3",
+          "order": 4,
+          "t0": 31.5,
+          "t1": 136.5,
+          "src0": 25.75,
+          "src1": 130.5,
+          "role": "body"
+        },
+        {
+          "label": "E4",
+          "order": 5,
+          "t0": 136.5,
+          "t1": 207.25,
+          "src0": 0,
+          "src1": 75,
+          "role": "body"
+        },
+        {
+          "label": null,
+          "order": null,
+          "t0": 207.25,
+          "t1": 212.25,
+          "role": "end-card"
+        }
+      ],
+      "auto": [
+        "ai-hook",
+        "body",
+        "unknown",
+        "body",
+        "body",
+        "end-card"
+      ],
+      "scenario": "Hook AI + Time + E3",
+      "type": "C",
+      "aiLen": 7.75,
+      "payoff": [],
+      "bodyEps": [
+        "E3",
+        "E4"
+      ],
+      "bodyLen": 196,
+      "endCard": 5
+    },
+    {
+      "file": "/Users/trace/Downloads/4. 🟢[실사]Mistaken for a Gold Digger/Output_v2/video90036_hypereels_en_251s_1080x1920_trace_301026.mp4",
+      "name": "video90036_hypereels_en_251s_1080x1920_trace_301026.mp4",
+      "exportId": "90036",
+      "status": "done",
+      "dur": 251.5,
+      "segments": [
+        {
+          "label": "E2.1",
+          "order": 2,
+          "t0": 0,
+          "t1": 6,
+          "src0": 48,
+          "src1": 53.75,
+          "role": "payoff"
+        },
+        {
+          "label": null,
+          "order": null,
+          "t0": 6,
+          "t1": 9.5,
+          "role": "unknown"
+        },
+        {
+          "label": "E1",
+          "order": 0,
+          "t0": 9.5,
+          "t1": 66,
+          "src0": 13.25,
+          "src1": 80,
+          "role": "body"
+        },
+        {
+          "label": "E2",
+          "order": 1,
+          "t0": 66,
+          "t1": 78.75,
+          "src0": 1.5,
+          "src1": 14.25,
+          "role": "body"
+        },
+        {
+          "label": null,
+          "order": null,
+          "t0": 78.75,
+          "t1": 85.25,
+          "role": "unknown"
+        },
+        {
+          "label": "E2.1",
+          "order": 2,
+          "t0": 85.25,
+          "t1": 137.25,
+          "src0": 2,
+          "src1": 53.5,
+          "role": "body"
+        },
+        {
+          "label": null,
+          "order": null,
+          "t0": 137.25,
+          "t1": 139.5,
+          "role": "unknown"
+        },
+        {
+          "label": "E2.1",
+          "order": 2,
+          "t0": 139.5,
+          "t1": 171.25,
+          "src0": 56.25,
+          "src1": 87.5,
+          "role": "body"
+        },
+        {
+          "label": "E3",
+          "order": 4,
+          "t0": 171.25,
+          "t1": 246.25,
+          "src0": 2,
+          "src1": 82,
+          "role": "body"
+        },
+        {
+          "label": null,
+          "order": null,
+          "t0": 246.25,
+          "t1": 251.5,
+          "role": "end-card"
+        }
+      ],
+      "auto": [
+        "payoff",
+        "unknown",
+        "body",
+        "body",
+        "unknown",
+        "body",
+        "unknown",
+        "body",
+        "body",
+        "end-card"
+      ],
+      "scenario": "Pay Off E2.1 + Time + E1",
+      "type": "A/B",
+      "aiLen": null,
+      "payoff": [
+        {
+          "label": "E2.1",
+          "src0": 48,
+          "src1": 53.75,
+          "len": 6
+        }
+      ],
+      "bodyEps": [
+        "E1",
+        "E2",
+        "E2.1",
+        "E3"
+      ],
+      "bodyLen": 228,
+      "endCard": 5.25
+    },
+    {
+      "file": "/Users/trace/Downloads/4. 🟢[실사]Mistaken for a Gold Digger/Output_v2/video90037_hypereels_en_224s_1080x1920_trace_301026.mp4",
+      "name": "video90037_hypereels_en_224s_1080x1920_trace_301026.mp4",
+      "exportId": "90037",
+      "status": "done",
+      "dur": 223.75,
+      "segments": [
+        {
+          "label": null,
+          "order": null,
+          "t0": 0,
+          "t1": 8.5,
+          "role": "ai-hook"
+        },
+        {
+          "label": "E2.1",
+          "order": 2,
+          "t0": 8.5,
+          "t1": 60.5,
+          "src0": 2,
+          "src1": 53.75,
+          "role": "body"
+        },
+        {
+          "label": null,
+          "order": null,
+          "t0": 60.5,
+          "t1": 62.75,
+          "role": "unknown"
+        },
+        {
+          "label": "E2.1",
+          "order": 2,
+          "t0": 62.75,
+          "t1": 94.5,
+          "src0": 56.25,
+          "src1": 87.5,
+          "role": "body"
+        },
+        {
+          "label": "E3",
+          "order": 4,
+          "t0": 94.5,
+          "t1": 218.75,
+          "src0": 2,
+          "src1": 131,
+          "role": "body"
+        },
+        {
+          "label": null,
+          "order": null,
+          "t0": 218.75,
+          "t1": 223.75,
+          "role": "end-card"
+        }
+      ],
+      "auto": [
+        "ai-hook",
+        "body",
+        "unknown",
+        "body",
+        "body",
+        "end-card"
+      ],
+      "scenario": "Hook AI + Time + E2.1",
+      "type": "C",
+      "aiLen": 8.5,
+      "payoff": [],
+      "bodyEps": [
+        "E2.1",
+        "E3"
+      ],
+      "bodyLen": 208,
+      "endCard": 5
+    },
+    {
+      "file": "/Users/trace/Downloads/4. 🟢[실사]Mistaken for a Gold Digger/Output_v2/video90038_hypereels_en_414s_1080x1920_trace_301026.mp4",
+      "name": "video90038_hypereels_en_414s_1080x1920_trace_301026.mp4",
+      "exportId": "90038",
+      "status": "done",
+      "dur": 413.75,
+      "segments": [
+        {
+          "label": "E3",
+          "order": 4,
+          "t0": 0,
+          "t1": 10.5,
+          "src0": 112.75,
+          "src1": 126.5,
+          "role": "payoff"
+        },
+        {
+          "label": "E3",
+          "order": 4,
+          "t0": 10.5,
+          "t1": 110.75,
+          "src0": 25.75,
+          "src1": 130.5,
+          "role": "body"
+        },
+        {
+          "label": "E4",
+          "order": 5,
+          "t0": 110.75,
+          "t1": 181,
+          "src0": 0.75,
+          "src1": 73.75,
+          "role": "body"
+        },
+        {
+          "label": "E5",
+          "order": 6,
+          "t0": 181,
+          "t1": 240.75,
+          "src0": 0,
+          "src1": 70.25,
+          "role": "body"
+        },
+        {
+          "label": "E6",
+          "order": 7,
+          "t0": 240.75,
+          "t1": 342.25,
+          "src0": 0,
+          "src1": 105.5,
+          "role": "body"
+        },
+        {
+          "label": "E7",
+          "order": 8,
+          "t0": 342.25,
+          "t1": 369,
+          "src0": 10.75,
+          "src1": 32.5,
+          "role": "body"
+        },
+        {
+          "label": "E7",
+          "order": 8,
+          "t0": 369,
+          "t1": 408,
+          "src0": 47.75,
+          "src1": 89,
+          "role": "body"
+        },
+        {
+          "label": null,
+          "order": null,
+          "t0": 408,
+          "t1": 413.75,
+          "role": "end-card"
+        }
+      ],
+      "auto": [
+        "payoff",
+        "body",
+        "body",
+        "body",
+        "body",
+        "body",
+        "body",
+        "end-card"
+      ],
+      "scenario": "Pay Off E3 + Time + E3",
+      "type": "A/B",
+      "aiLen": null,
+      "payoff": [
+        {
+          "label": "E3",
+          "src0": 112.75,
+          "src1": 126.5,
+          "len": 10.5
+        }
+      ],
+      "bodyEps": [
+        "E3",
+        "E4",
+        "E5",
+        "E6",
+        "E7"
+      ],
+      "bodyLen": 397.5,
+      "endCard": 5.75
+    },
+    {
+      "file": "/Users/trace/Downloads/4. 🟢[실사]Mistaken for a Gold Digger/Output_v2/video90039_hypereels_en_398s_1080x1920_trace_301026.mp4",
+      "name": "video90039_hypereels_en_398s_1080x1920_trace_301026.mp4",
+      "exportId": "90039",
+      "status": "done",
+      "dur": 397.5,
+      "segments": [
+        {
+          "label": null,
+          "order": null,
+          "t0": 0,
+          "t1": 10,
+          "role": "ai-hook"
+        },
+        {
+          "label": "E6",
+          "order": 7,
+          "t0": 10,
+          "t1": 21.25,
+          "src0": 94.5,
+          "src1": 105.75,
+          "role": "body"
+        },
+        {
+          "label": "E7",
+          "order": 8,
+          "t0": 21.25,
+          "t1": 47.75,
+          "src0": 11,
+          "src1": 32.5,
+          "role": "body"
+        },
+        {
+          "label": "E7",
+          "order": 8,
+          "t0": 47.75,
+          "t1": 89,
+          "src0": 47.75,
+          "src1": 89,
+          "role": "body"
+        },
+        {
+          "label": null,
+          "order": null,
+          "t0": 89,
+          "t1": 92.5,
+          "role": "unknown"
+        },
+        {
+          "label": "E8",
+          "order": 9,
+          "t0": 92.5,
+          "t1": 214.75,
+          "src0": 0,
+          "src1": 121.5,
+          "role": "body"
+        },
+        {
+          "label": "E9",
+          "order": 10,
+          "t0": 214.75,
+          "t1": 294.75,
+          "src0": 0,
+          "src1": 79.5,
+          "role": "body"
+        },
+        {
+          "label": "E10",
+          "order": 11,
+          "t0": 294.75,
+          "t1": 392.5,
+          "src0": 0.5,
+          "src1": 98.25,
+          "role": "body"
+        },
+        {
+          "label": null,
+          "order": null,
+          "t0": 392.5,
+          "t1": 397.5,
+          "role": "end-card"
+        }
+      ],
+      "auto": [
+        "ai-hook",
+        "body",
+        "body",
+        "body",
+        "unknown",
+        "body",
+        "body",
+        "body",
+        "end-card"
+      ],
+      "scenario": "Hook AI + Time + E6",
+      "type": "C",
+      "aiLen": 10,
+      "payoff": [],
+      "bodyEps": [
+        "E6",
+        "E7",
+        "E8",
+        "E9",
+        "E10"
+      ],
+      "bodyLen": 379,
+      "endCard": 5
+    },
+    {
+      "file": "/Users/trace/Downloads/4. 🟢[실사]Mistaken for a Gold Digger/Output_v2/video90040_hypereels_en_412s_1080x1920_trace_301026.mp4",
+      "name": "video90040_hypereels_en_412s_1080x1920_trace_301026.mp4",
+      "exportId": "90040",
+      "status": "done",
+      "dur": 411.5,
+      "segments": [
+        {
+          "label": null,
+          "order": null,
+          "t0": 0,
+          "t1": 6.5,
+          "role": "ai-hook"
+        },
+        {
+          "label": "E5",
+          "order": 6,
+          "t0": 6.5,
+          "t1": 66,
+          "src0": 0.25,
+          "src1": 70.25,
+          "role": "body"
+        },
+        {
+          "label": "E6",
+          "order": 7,
+          "t0": 66,
+          "t1": 167.75,
+          "src0": 0,
+          "src1": 105.75,
+          "role": "body"
+        },
+        {
+          "label": "E7",
+          "order": 8,
+          "t0": 167.75,
+          "t1": 193.5,
+          "src0": 11.75,
+          "src1": 32.5,
+          "role": "body"
+        },
+        {
+          "label": "E7",
+          "order": 8,
+          "t0": 193.5,
+          "t1": 232.5,
+          "src0": 47.75,
+          "src1": 89,
+          "role": "body"
+        },
+        {
+          "label": null,
+          "order": null,
+          "t0": 232.5,
+          "t1": 235.75,
+          "role": "unknown"
+        },
+        {
+          "label": "E8",
+          "order": 9,
+          "t0": 235.75,
+          "t1": 316.25,
+          "src0": 0,
+          "src1": 80.5,
+          "role": "body"
+        },
+        {
+          "label": "E8",
+          "order": 9,
+          "t0": 316.25,
+          "t1": 330.5,
+          "src0": 108,
+          "src1": 121.5,
+          "role": "body"
+        },
+        {
+          "label": "E9",
+          "order": 10,
+          "t0": 330.5,
+          "t1": 406.5,
+          "src0": 0,
+          "src1": 82.5,
+          "role": "body"
+        },
+        {
+          "label": null,
+          "order": null,
+          "t0": 406.5,
+          "t1": 411.5,
+          "role": "end-card"
+        }
+      ],
+      "auto": [
+        "ai-hook",
+        "body",
+        "body",
+        "body",
+        "body",
+        "unknown",
+        "body",
+        "body",
+        "body",
+        "end-card"
+      ],
+      "scenario": "Hook AI + Time + E5",
+      "type": "C",
+      "aiLen": 6.5,
+      "payoff": [],
+      "bodyEps": [
+        "E5",
+        "E6",
+        "E7",
+        "E8",
+        "E9"
+      ],
+      "bodyLen": 396.75,
+      "endCard": 5
+    }
+  ]
+}

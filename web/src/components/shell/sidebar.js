@@ -4,6 +4,7 @@ import { t } from '../../lib/i18n.js';
 import { SCREENS, toHash } from '../../router.js';
 import { i18nText } from '../ui/text.js';
 import { button } from '../ui/button.js';
+import { quotaDone } from '../../state/reports.js';
 
 const ICONS = {
   library: 'Library',
@@ -24,7 +25,7 @@ function navItem(name, index) {
   }, [icon(ICONS[name]), i18nText(key, 'span', { class: 'side__label' }), h('kbd.side__kbd', {}, `⌘${index + 1}`)]);
 }
 
-export function createSidebar(prefs) {
+export function createSidebar(prefs, reports) {
   const items = SCREENS.map(navItem);
   // Nút thu gọn/mở nằm ngay trong sidebar (cạnh logo; khi thu gọn thì xếp dưới logo)
   const toggle = button({
@@ -41,21 +42,28 @@ export function createSidebar(prefs) {
   syncToggle(prefs.get());
   prefs.subscribe(syncToggle);
 
-  // Chỉ tiêu theo phim từ Cài đặt. Số đã làm cần dữ liệu batch (F11): tạm hiện "–".
+  // Chỉ tiêu theo phim từ Cài đặt; số đã làm = creative đã giao (Báo cáo, F11), bấm mở tab Thống kê
   const quota = h('section.side__quota', {}, [i18nText('shell.quotaTitle', 'h2', { class: 'side__quota-title' })]);
   const quotaBody = h('div');
   quota.append(quotaBody);
-  const syncQuota = ({ quotas }, prev) => {
-    if (prev && prev.quotas === quotas) return;
+  const quotaRow = (q, rows) => {
+    const done = quotaDone(rows, q);
+    const full = done != null && done >= q.target;
+    return h('li', {}, h('a.side__quota-row', { href: toHash('reports', { id: 'stats' }), dataset: full ? { full: 'true' } : {} }, [
+      h('span.side__quota-name', { title: q.title }, q.title),
+      h('span.side__quota-count.mono', {}, [full ? icon('Check', { size: 12 }) : null, `${done ?? '–'}/${q.target}`]),
+    ]));
+  };
+  const syncQuota = () => {
+    const { quotas } = prefs.get();
+    const rows = reports?.get().rows ?? null;
     quotaBody.replaceChildren(quotas.length
-      ? h('ul.side__quota-list', {}, quotas.map((q) => h('li.side__quota-row', {}, [
-        h('span.side__quota-name', { title: q.title }, q.title),
-        h('span.side__quota-count.mono', {}, `–/${q.target}`),
-      ])))
+      ? h('ul.side__quota-list', {}, quotas.map((q) => quotaRow(q, rows)))
       : i18nText('shell.quotaEmpty', 'a', { class: 'side__quota-empty', href: toHash('settings') }));
   };
-  syncQuota(prefs.get());
-  prefs.subscribe(syncQuota);
+  syncQuota();
+  prefs.subscribe((next, prev) => next.quotas !== prev.quotas && syncQuota());
+  reports?.subscribe((next, prev) => next.rows !== prev.rows && syncQuota());
 
   const el = h('aside.shell__side', {}, [
     h('div.side__head', {}, [

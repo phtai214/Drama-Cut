@@ -5,7 +5,7 @@ import { hms } from './builder/timecode.js';
 export const DELIVERED_HEADING = '## Output đã giao';
 
 const pad2 = (n) => String(n).padStart(2, '0');
-const localStamp = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+export const localStamp = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 const folderName = (dir) => dir.split('/').filter(Boolean).at(-1);
 
 export function deliveredSection({ dir, at, summary, hooksOnly }) {
@@ -17,10 +17,12 @@ export function deliveredSection({ dir, at, summary, hooksOnly }) {
   return lines.join('\n');
 }
 
-export function insertDelivered(text, section) {
+// Chèn `section` vào cuối mục có heading `heading` (so đầu dòng: "## File export đã đặt tên (folder…)" vẫn khớp),
+// chưa có mục thì thêm heading + section ở cuối file. Không sửa chữ nào đã có.
+export function insertUnder(text, heading, section) {
   const src = text ?? '';
-  const start = src.split('\n').findIndex((l) => l.trim() === DELIVERED_HEADING);
-  if (start < 0) return `${src.replace(/\s*$/, '')}${src.trim() ? '\n\n' : ''}${DELIVERED_HEADING}\n\n${section}\n`;
+  const start = src.split('\n').findIndex((l) => l.trim() === heading || l.trim().startsWith(`${heading} `));
+  if (start < 0) return `${src.replace(/\s*$/, '')}${src.trim() ? '\n\n' : ''}${heading}\n\n${section}\n`;
   const lines = src.split('\n');
   // Cuối mục: trước heading cấp 1–2 kế tiếp, bỏ qua dòng "# …" nằm trong khối code ```
   let fence = false;
@@ -35,3 +37,5 @@ export function insertDelivered(text, section) {
   const out = lines.join('\n');
   return out.endsWith('\n') ? out : `${out}\n`;
 }
+
+export const insertDelivered = (text, section) => insertUnder(text, DELIVERED_HEADING, section);

@@ -7,6 +7,7 @@ import { i18nText } from '../../components/ui/text.js';
 import { attentionItems, attentionCounts } from '../library/attention.js';
 import { quotaControl } from '../library/quota-control.js';
 import { findQuota, upsertQuota } from '../library/quota-model.js';
+import { quotaDone } from '../../state/reports.js';
 import { sourcePanel } from './source-panel.js';
 
 const SUMMARY_ORDER = ['fps', 'name-mismatch', 'srt-too-long', 'no-srt', 'dup-number', 'unlabeled', 'probe-failed', 'orphan'];
@@ -22,17 +23,18 @@ function attentionAlert(series) {
   return alert({ tone: 'warn', titleKey: 'wizard.needsAttention', titleVars: { n: total }, body: parts });
 }
 
-function quotaSection(series, prefs) {
+function quotaSection(series, prefs, reports) {
   const q = findQuota(prefs.get().quotas, { seriesId: series.id, title: series.title });
+  const made = q ? quotaDone(reports?.get().rows, q) : null;
   return h('div.wiz-quota', {}, quotaControl(q?.target ?? null, (n) => {
     prefs.set({ quotas: upsertQuota(prefs.get().quotas, { title: q?.title ?? series.title, target: n, seriesId: series.id }) });
-  }, { titleKey: 'wizard.quota' }));
+  }, { titleKey: 'wizard.quota', made }));
 }
 
-export function stepSource(series, { on, prefs, table }) {
+export function stepSource(series, { on, prefs, table, reports }) {
   return h('div.step-source', {}, [
     sourcePanel(series, on),
-    quotaSection(series, prefs),
+    quotaSection(series, prefs, reports),
     h('section.wiz-section', {}, [
       h('div.wiz-section__head', {}, [i18nText('library.insp.durations', 'h2'), h('span.mono', {}, formatDuration(series.episodes.reduce((s, e) => s + (e.dur ?? 0), 0)))]),
       episodeRuler({ episodes: series.episodes, thumbUrl: (ep) => cacheUrl(series.videoDir, ep.thumb) }),

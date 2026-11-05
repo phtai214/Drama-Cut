@@ -30,6 +30,8 @@ export const defaultSettings = (whisperModel = '', outputRoot = '') => ({
   claudeTimeoutMin: 15,
   outputRoot,
   exportFormats: ['xml', 'srt'],
+  // ID video export tiếp theo, một bộ đếm chung mọi phim (Trace chốt 05/11/2026); null = chưa đặt, hỏi ở bảng xem trước
+  nextExportId: null,
 });
 
 const isInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
@@ -67,6 +69,7 @@ const FIELDS = {
   claudeTimeoutMin: (v) => (isInt(v, CLAUDE_TIMEOUT.min, CLAUDE_TIMEOUT.max) ? v : undefined),
   outputRoot: (v) => (isStr(v) && v.trim().startsWith('/') ? v.trim().replace(/(.)\/+$/, '$1') : undefined),
   exportFormats,
+  nextExportId: (v) => (v === null || isInt(v, 1, 999_999_999) ? v : undefined),
 };
 
 export function validatePatch(patch) {

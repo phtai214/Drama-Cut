@@ -1,5 +1,14 @@
 # Changelog
 
+## F11 · Báo cáo, đặt tên export, quét ngược, thống kê (05/11/2026)
+- **Màn Báo cáo** (⌘6) có 4 tab. **Creative**: mọi creative của mọi phim trong một bảng như sheet lead (batch làm trong tool lẫn batch cũ trong `EDL_Cuts`), lọc theo phim / tuần / loại / trạng thái, **Copy cột Scenario** để dán thẳng vào sheet, **Xuất CSV** đúng các dòng đang xem.
+- **Đặt tên export**: chọn folder Output → bảng xem trước tên `video<ID>_hypereels_en_<giây>s_1080x1920_<editor>_<ngày>.mp4` theo đúng thứ tự Output1, Output2… Output_6 → bấm Đổi tên. Không bao giờ đè file đã có, có **Hoàn tác**, lịch sử đổi tên, ghi vào story bible. ID là một bộ đếm chung, tự tăng.
+- **Quét ngược**: chọn video đã export, tool so khung hình với các tập gốc để biết video dùng hook AI hay payoff tập nào, body từ tập mấy, end card dài bao nhiêu; hiện thành dải màu theo tập. Sửa tay được vai trò từng đoạn và chữ scenario.
+- **Thống kê**: creative đã giao theo phim (A/B/C), theo tuần, tiến độ chỉ tiêu.
+- Sidebar, Thư viện và Tạo output hiện **số creative đã giao thật** trên chỉ tiêu (✓ khi đủ); Thư viện có cột **Batch**.
+- Nghiệm thu thật: quét ngược 6 video Gold Digger đã giao ra đúng bảng scenario trong story bible; đổi tên 6 video ra đúng tên 90035–90040.
+- Test: 486 unit test, 535 test Playwright.
+
 ## F10 · Hook Lab (04/11/2026)
 - **Màn Hook Lab** (⌘5): mọi hook Claude đề xuất ở các job trên bảng 3 cột Ý tưởng → Đang gen → Xong. Kéo thẻ sang cột khác (hoặc ⌥← / ⌥→), trạng thái lưu vào `hooks.json` của job, mở lại vẫn còn.
 - Thẻ: loại A/B/C (dải màu ở mép như nhãn clip), creative gắn, tiêu đề, độ nóng (romance / hot / very hot), ảnh ref thu nhỏ; A/B có loại cảnh (hôn, đánh nhau, cứu, vả mặt, bắt quả tang) và độ dài đoạn.

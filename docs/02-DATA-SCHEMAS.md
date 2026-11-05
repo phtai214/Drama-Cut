@@ -10,7 +10,7 @@ Mọi thời gian trong JSON là **giây nguồn** (float, 2–3 số lẻ) tr�
   "videoDir": "/Users/…/Video(영상)", "srtDir": "/Users/…/SRT",
   "seqFps": [24, 1],
   "editor": "trace",
-  "nextV": 7, "nextBatch": 3, "nextHooks": 1, "nextExportId": 90041,   // POST /api/jobs giữ chỗ
+  "nextV": 7, "nextBatch": 3, "nextHooks": 1,   // POST /api/jobs giữ chỗ (nextExportId chuyển sang settings, F11)
   "episodes": [
     { "label": "E1", "n": 1, "file": "1.mp4", "srt": "1.srt", "dur": 87.40,
       "fps": [24000, 1001], "w": 1080, "h": 1920,
@@ -189,6 +189,12 @@ Trùng schema của `engine-reference/build_cuts.py`, thêm vài trường mô t
 
 ## Tên video export
 `video<ID>_hypereels_en_<giây làm tròn>s_1080x1920_<editor>_<ddmmyy>.mp4`, ID tăng từ `nextExportId`. Xếp thứ tự theo số Output trong tên file gốc (sort tự nhiên, bỏ dấu `_`). Đổi bằng "không ghi đè", hiện bảng xem trước, user xác nhận mới đổi. Ghi lịch sử vào story bible.
+- **F11 (Trace chốt 05/11/2026)**: `nextExportId` là **một bộ đếm chung mọi phim** trong `settings.json` (ID HypeReels chạy chung), không để trong series.json; lần đầu `null` → bảng xem trước hỏi ID bắt đầu (sửa tay được mỗi lần). `<w>x<h>` lấy từ ffprobe (video chuẩn là 1080x1920). File đã có dạng `video<ID>_hypereels_…` bỏ qua; tên đích đã có → xung đột, không đổi file đó.
+- Lịch sử: `<appSupport>/export-renames.json` `[{id, at, dir, seriesId, editor, items: [{id, from, to, secs}], failed, prevNextId, nextId, undoneAt}]`. Story bible: mục `## File export đã đặt tên`, mỗi lần một tiểu mục bảng `| ID | File cũ | Thời lượng |` + "ID tiếp theo"; hoàn tác thêm tiểu mục "Hoàn tác …" (chỉ chèn, không sửa chữ cũ).
+
+## Quét ngược (F11)
+Port `engine-reference/match_outputs.py`: khung 4 fps, cắt 10–70% chiều cao, 18×32 xám, tương quan chuẩn hóa ≥ 0.8, nhiễu `??` < 2s / tập lóe < 1.5s gộp vào đoạn trước. Khác Python: cùng tập mà giây nguồn lùi > 4s hoặc tới > 15s thì tách đoạn (payoff lấy từ chính tập mở body). So hai tầng (ảnh 6×8 lấy 64 ứng viên rồi so đủ) cho kết quả giống so hết. Khung tập gốc cache `.dramacut/match/<label>.u8` + `.json` (`{key: size-mtime, frames, file}`).
+Vai trò: đoạn không khớp ở đầu = `ai-hook`, ở cuối = `end-card`, ở giữa = `unknown`; body = chuỗi đoạn khớp ở cuối đi tới liên tục (tập tăng, giây nguồn tăng, cho chồng 4s); đoạn khớp trước body = `payoff`. Scenario như builder: `Hook AI + Time + E5` / `Pay Off E3 + Time + E3` (`+ Time` theo ô "Có overlay Time"). Bản ghi `<appSupport>/matches/<id>.json` `{id, at, seriesId, title, show, timer, status, pct, videos: [{file, name, exportId, status, dur, segments, auto, scenario, scenarioManual?, edited, type, aiLen, payoff, bodyEps, bodyLen, endCard}]}`.
 
 ## Settings (`~/Library/Application Support/DramaCut/settings.json`)
-`{ editor, quotas: [{ title, target, seriesId? }] (thêm/sửa ở Thư viện; seriesId gắn khi có folder, chưa gắn thì ghép theo tên), recentTitles: [tên phim đã nhập, mới nhất trước, ≤50], recentSeries: [{ id, at }] (phim mở ở Tạo output, mới nhất trước, ≤50), lang: "vi|ko|en", theme: "light|dark|system", display: "glass|clean|solid", density: "comfy|compact", transparency: 0–100, reduceTransparency, knownSeries: [videoDir…], whisperModel, claudeTimeoutMin, outputRoot: "/Users/…/Downloads/claude_output", exportFormats: ["xml","edl","srt"] (tập con, cần xml hoặc edl, mặc định ["xml","srt"]) }`
+`{ editor, quotas: [{ title, target, seriesId? }] (thêm/sửa ở Thư viện; seriesId gắn khi có folder, chưa gắn thì ghép theo tên), recentTitles: [tên phim đã nhập, mới nhất trước, ≤50], recentSeries: [{ id, at }] (phim mở ở Tạo output, mới nhất trước, ≤50), lang: "vi|ko|en", theme: "light|dark|system", display: "glass|clean|solid", density: "comfy|compact", transparency: 0–100, reduceTransparency, knownSeries: [videoDir…], whisperModel, claudeTimeoutMin, outputRoot: "/Users/…/Downloads/claude_output", exportFormats: ["xml","edl","srt"] (tập con, cần xml hoặc edl, mặc định ["xml","srt"]), nextExportId: số | null (F11) }`

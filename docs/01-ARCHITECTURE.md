@@ -119,7 +119,7 @@ dramacut-studio/
 |---|---|---|
 | GET | /api/system/env | trạng thái ffmpeg/whisper/claude, phiên bản |
 | POST | /api/system/pick-folder | mở hộp thoại macOS, trả đường dẫn |
-| GET/PUT | /api/settings | editor name, ngôn ngữ, theme, display mode, density, nextExportId mặc định |
+| GET/PUT | /api/settings | editor name, ngôn ngữ, theme, display mode, density, `nextExportId` (bộ đếm ID video export chung mọi phim, F11) |
 | GET | /api/series | danh sách phim đã biết (đọc settings.knownSeries) |
 | GET | /api/series/folders | gợi ý folder phim trong ~/Downloads (sâu 2 cấp, ≥3 file tên theo số tập, chỉ đọc tên file; giữ 30s, `?refresh=1`) cho hộp thoại Thêm series |
 | POST | /api/series/scan | {videoDir, srtDir?} → series.json (map tập, mismatch); chọn nhầm folder cha thì quét folder con có tập; thiếu srtDir thì tự tìm folder SRT cạnh bên; thêm vào knownSeries; thumbnail chạy nền (SSE series-thumbs) |
@@ -150,9 +150,17 @@ dramacut-studio/
 | GET | /api/hooks/:jobId/frame?ep&t | ảnh xem trước 270px của tập @ giây (thẻ, chọn lại frame) |
 | POST | /api/hooks/:jobId/refs | `{hookId, index?, t?}` xuất PNG full-res (bỏ index = mọi ref của hook); `t` chọn lại trong ±3s quanh frame Claude chọn (lưu `t`, giữ `t0`), ngoài khoảng → 400 `BAD_TIME` |
 | POST | /api/hooks/:jobId/docs | ghi `<V>/<V>_Hook.md` + `_Docs/<SHOW>_Hook_Ideas.md` vào batch đã xuất; chưa xuất → 409 `NOT_EXPORTED` (Xuất ở Studio tự kèm tài liệu + ảnh ref) |
-| GET | /api/reports | tổng hợp tất cả batch |
-| POST | /api/exports/rename | đổi tên video export (preview trước, xác nhận mới đổi) |
-| POST | /api/exports/match | quét ngược video export |
+| GET | /api/reports | Báo cáo (F11): `{rows, batches, quota, stats: {byFilm, byWeek}, issues}`. Dòng = Report.csv dựng lại từ plan.json của job done/review (ngày = lần xuất batch đầy đủ gần nhất) + batch cũ `<videoDir>/EDL_Cuts/*` và `<outputRoot>/<MÃ>_*` có `_Docs/*_Report.csv` (bỏ thư mục đã thuộc job). `delivered`, `hooksOnly`, `week` (ISO). Chỉ tiêu đếm creative đã giao, không tính chỉ xuất hook; ghép theo seriesId hoặc tên. File hỏng → mục `issues`, không mất cả bảng |
+| GET | /api/exports/videos?dir= | video .mp4/.mov trong folder (tên, kích thước) để chọn quét ngược |
+| POST | /api/exports/rename/preview | `{dir, startId?, seriesId?}` → bảng tên mới (sort tự nhiên bỏ `_`, ffprobe làm tròn giây, ID từ `startId` hoặc `settings.nextExportId`, editor, ddmmyy), trạng thái `ok/conflict/error/named`, `token`; không ghi gì. Thiếu editor → 400 `NO_EDITOR`, thiếu ID → 400 `NO_START_ID` |
+| POST | /api/exports/rename | `{dir, startId?, token, seriesId?}` → tính lại xem trước (folder đổi → 409 `PREVIEW_STALE`), đổi không ghi đè (link rồi xóa tên cũ), `nextExportId` chỉ tăng, lịch sử `export-renames.json`, story bible mục "File export đã đặt tên" |
+| GET | /api/exports/renames | lịch sử đổi tên (mới trước, ≤200) |
+| POST | /api/exports/renames/:id/undo | trả tên cũ (không ghi đè); bộ đếm lùi lại khi đây là lần mới nhất và chưa ai dùng ID mới; lần hai → 409 `ALREADY_UNDONE` |
+| POST | /api/exports/renames/:id/reveal | mở folder của lần đổi tên trong Finder (chỉ folder có trong lịch sử) |
+| POST | /api/exports/match | `{seriesId, files[], timer}` → bản ghi quét `matches/<id>.json`, chạy nền lần lượt; SSE `match-progress` {id, pct, stage, file?, label?}, `match-done` {id, status} |
+| GET | /api/exports/matches · /api/exports/match/:id | các lần quét (≤50) / một lần quét: `videos[*].segments [{label, t0, t1, src0, src1, role}]`, `scenario`, `type`, `aiLen`, `payoff`, `bodyEps`, `endCard`, `auto` (vai trò máy tính) |
+| POST | /api/exports/match/:id/cancel | hủy lần quét đang chạy |
+| PUT | /api/exports/match/:id/videos/:i | sửa tay `{roles?, scenario?, timer?, reset?}` → scenario tính lại; `scenarioManual` thắng chữ máy; đang chạy → 409 |
 | GET | /api/media?path=… | stream file (Range) cho video/ảnh, chỉ trong folder đã đăng ký |
 
 ## Gọi Claude Code (claude-runner.js, F07)

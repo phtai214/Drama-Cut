@@ -18,6 +18,14 @@ import { onShortcut } from '../../lib/shortcuts.js';
 import { withButton, failToast } from './series-actions.js';
 import { openAddSeries } from './add-series-dialog.js';
 import { upsertQuota, removeQuota, findQuota } from './quota-model.js';
+import { quotaDone, seriesBatches } from '../../state/reports.js';
+
+// Số creative đã giao theo chỉ tiêu + batch đã giao gần nhất (Báo cáo, F11)
+const withReports = (rows, rep) => rows.map((r) => ({
+  ...r,
+  made: r.quota != null ? quotaDone(rep?.rows, { seriesId: r.id, title: r.quotaTitle ?? r.title }) : null,
+  batches: r.id ? seriesBatches(rep?.batches, r.id) : null,
+}));
 import { scanStrip } from './scan-strip.js';
 import { confirmClearCache } from './clear-cache-dialog.js';
 
@@ -25,7 +33,7 @@ import { confirmClearCache } from './clear-cache-dialog.js';
 const memory = { selected: null, sort: {}, query: '' };
 
 export function renderLibrary(ctx) {
-  const { series, prefs, inspector, backdrop } = ctx;
+  const { series, prefs, inspector, backdrop, reports } = ctx;
   const filters = { query: memory.query, kinds: new Set(), flags: new Set() };
   const details = new Map();
   let rows = [];
@@ -128,7 +136,7 @@ export function renderLibrary(ctx) {
 
   function render() {
     const { list, loading, error } = series.get();
-    const all = libraryRows(list ?? [], prefs.get().quotas);
+    const all = withReports(libraryRows(list ?? [], prefs.get().quotas), reports?.get());
     count.textContent = list ? String(all.length) : '';
     const counts = facetCounts(all);
     kindFilter.setCounts(counts.kinds);
@@ -164,7 +172,22 @@ export function renderLibrary(ctx) {
   // Chỉ vẽ lại khi danh sách đổi (không theo tiến độ quét)
   watch(series, el, (next, prev) => (next.list !== prev.list || next.error !== prev.error || next.loading !== prev.loading) && render());
   watch(prefs, el, (next, prev) => next.quotas !== prev.quotas && render());
+  // Số liệu báo cáo về muộn: chỉ vẽ lại khi số đã làm / batch của các phim thật sự đổi (không đóng menu, hộp thoại đang mở)
+  let reportSig = '';
+  const sigOf = () => JSON.stringify(withReports(libraryRows(series.get().list ?? [], prefs.get().quotas), reports.get()).map((r) => [r.key, r.made, r.batches?.count, r.batches?.latest?.batch]));
+  if (reports) {
+    reportSig = sigOf();
+    watch(reports, el, (next, prev) => {
+      if (next.rows === prev.rows) return;
+      const sig = sigOf();
+      if (sig !== reportSig) {
+        reportSig = sig;
+        render();
+      }
+    });
+  }
   render();
   series.load();
+  reports?.reloadSoon();
   return el;
 }

@@ -4,8 +4,8 @@ import { createTopbar } from './topbar.js';
 import { createInspector } from './inspector.js';
 
 // Lưới 3 cột: sidebar kính | (top bar kính + tấm nền đặc) | inspector kính. Phía sau là mesh chuyển động.
-export function createShell(prefs, { env, jobs }) {
-  const sidebar = createSidebar(prefs);
+export function createShell(prefs, { env, jobs, reports }) {
+  const sidebar = createSidebar(prefs, reports);
   const topbar = createTopbar(prefs, env, jobs);
   const inspector = createInspector(prefs);
   const main = h('main.shell__main', { id: 'main', tabindex: '-1' });

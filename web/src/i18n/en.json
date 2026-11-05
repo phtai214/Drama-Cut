@@ -91,7 +91,7 @@
     "reports": {
       "title": "Reports",
       "emptyTitle": "No creatives yet",
-      "emptyBody": "The scenario table, export renaming and reverse matching unlock after your first exported batch.",
+      "emptyBody": "The creative table, export naming, reverse scan and stats appear once you export your first batch from Studio.",
       "emptyAction": "Open Library"
     },
     "settings": {
@@ -401,7 +401,8 @@
       "duration": "Duration",
       "warnings": "Warnings",
       "creative": "Creatives",
-      "updated": "Updated"
+      "updated": "Updated",
+      "batch": "Batch"
     },
     "insp": {
       "durations": "Episode durations",
@@ -1004,5 +1005,198 @@
       "HOOK_NOT_FOUND": "Hook is no longer in hooks.json (Claude re-ran?). Reload the screen.",
       "HOOKS_CORRUPT": "This job’s hooks.json is corrupt."
     }
+  },
+  "reports": {
+    "tabs": {
+      "creative": "Creative",
+      "rename": "Export naming",
+      "match": "Reverse scan",
+      "stats": "Stats"
+    },
+    "search": "Search output, scenario, hook, cliffhanger",
+    "filter": {
+      "film": "Series",
+      "week": "Week",
+      "type": "Type",
+      "state": "Status"
+    },
+    "state": {
+      "delivered": "Delivered",
+      "pending": "Not exported",
+      "hooks": "Hooks only"
+    },
+    "weekLabel": "W{n} · {d}",
+    "copyScenario": "Copy Scenario column",
+    "exportCsv": "Export CSV",
+    "copied": "Copied {n} scenario rows, paste straight into the sheet",
+    "copiedOne": "Copied",
+    "csvSaved": "Saved a {n}-row CSV to Downloads",
+    "noMatch": "No creative matches these filters.",
+    "emptyAction": "Open Queue",
+    "col": {
+      "output": "Output",
+      "type": "Type",
+      "scenario": "Scenario",
+      "body": "Body",
+      "bodyEps": "Body episodes",
+      "hookEp": "Hook ep",
+      "bodyLen": "Body length",
+      "timelineLen": "Timeline",
+      "batch": "Batch",
+      "hook": "Hook",
+      "cliff": "Cliffhanger",
+      "length": "Length",
+      "bodyOf": "body {len}"
+    },
+    "csv": {
+      "film": "Series",
+      "output": "Output",
+      "type": "Type",
+      "scenario": "Scenario",
+      "body": "Body",
+      "bodyEps": "Body eps",
+      "hook": "Hook",
+      "hookEp": "Hook ep",
+      "bodyLen": "Body length",
+      "timelineLen": "Timeline length",
+      "cliff": "Cliffhanger",
+      "batch": "Batch",
+      "date": "Date"
+    },
+    "issue": {
+      "plan-corrupt": "{title} · {batch}: plan.json is corrupt, this batch is left out",
+      "plan-build": "{title} · {batch}: could not build the report from the plan",
+      "csv-corrupt": "{title} · {batch}: Report.csv is malformed, this batch is left out"
+    },
+    "insp": {
+      "folder": "Batch folder",
+      "openStudio": "Open in Studio",
+      "legacyHint": "Batch made before the tool: read from _Docs/Report.csv.",
+      "pendingHint": "Plan is ready but not exported from Studio yet: not counted toward the quota.",
+      "jobHint": "Rebuilt from the job plan.json, same text as the delivered Report.csv."
+    },
+    "rename": {
+      "pick": "Choose folder",
+      "pickPrompt": "Choose the folder with exported videos (Output)",
+      "folder": "Output folder",
+      "series": "Series",
+      "noSeries": "No series",
+      "startId": "Start ID",
+      "editor": "Editor",
+      "editorEdit": "Edit",
+      "noFolder": "No folder chosen",
+      "emptyTitle": "Name exported videos",
+      "emptyBody": "Choose the folder of rendered videos. The tool orders them by Output number, measures durations and proposes video<ID>_hypereels_en_… names for you to preview before anything changes.",
+      "noVideos": "This folder has no .mp4 / .mov videos.",
+      "applyN": "Rename {n} files",
+      "done": "Renamed {n} files",
+      "donePartial": "Renamed {n} files, {failed} could not be renamed (name taken or unreadable)",
+      "undo": "Undo",
+      "undone": "Restored the old names of {n} files",
+      "undonePartial": "Restored {n} files, {failed} not restored yet (fix them, then Undo again)",
+      "history": "Rename history",
+      "historyEmpty": "No renames yet.",
+      "files": "{n} files",
+      "undoneTag": "undone",
+      "reveal": "Show in Finder",
+      "col": {
+        "from": "Old name",
+        "to": "New name",
+        "secs": "Duration",
+        "id": "ID",
+        "status": "Status"
+      },
+      "status": {
+        "ok": "Will rename",
+        "conflict": "Name taken",
+        "error": "Unreadable",
+        "named": "Already named"
+      },
+      "count": {
+        "ok": "{n} files to rename (ID {range})",
+        "conflict": "{n} names taken",
+        "error": "{n} unreadable",
+        "named": "{n} already named"
+      },
+      "error": {
+        "NO_EDITOR": "No editor name (ASCII). Set it in Settings › Profile.",
+        "NO_START_ID": "Enter the starting ID (first time using the tool).",
+        "DIR_NOT_FOUND": "Folder not found.",
+        "PREVIEW_STALE": "The folder changed since the preview. The table was reloaded, check it and try again.",
+        "RENAME_NOT_FOUND": "This rename was not found.",
+        "ALREADY_UNDONE": "This rename was already undone.",
+        "START_ID_USED": "This ID was already used. The next ID is {next}."
+      },
+      "bibleFailed": "Renamed, but the series story bible could not be updated."
+    },
+    "match": {
+      "pick": "Choose folder",
+      "pickPrompt": "Choose the folder with exported videos to scan",
+      "folder": "Video folder",
+      "pickSeries": "Choose series",
+      "timer": "Has Time overlay",
+      "timerHint": "Adds \"+ Time\" to the scenario (\"Free for a limited time\" timer).",
+      "start": "Scan {n} videos",
+      "hint": "The first scan reads the source episodes and takes a few minutes; later scans are much faster.",
+      "stripLabel": "Scenario of {name}",
+      "role": {
+        "ai-hook": "AI hook",
+        "payoff": "Payoff",
+        "body": "Body",
+        "end-card": "End card",
+        "unknown": "Unknown"
+      },
+      "roleLabel": "Segment role",
+      "noMatch": "No episode match",
+      "edited": "Edited",
+      "scenarioHint": "Edit if needed; leave it empty or identical to go back to the computed text.",
+      "aiLen": "AI hook",
+      "payoff": "Payoff",
+      "endCard": "End card",
+      "segments": "Segments",
+      "reset": "Back to computed result",
+      "rolesHint": "If a segment role is wrong (e.g. the payoff is really body), change it in the menu on the right; the scenario is recomputed.",
+      "copied": "Scenario copied",
+      "history": "Scan",
+      "results": "Scan results",
+      "progress": "Scan progress",
+      "queued": "Waiting…",
+      "running": "Comparing frames with source episodes…",
+      "cancel": "Cancel",
+      "status": {
+        "error": "The scan failed. Check that the source videos are still in the series folder.",
+        "canceled": "This scan was canceled.",
+        "interrupted": "The scan stopped because the server shut down. Run it again."
+      },
+      "video": {
+        "pending": "Waiting…",
+        "error": "Could not read video"
+      },
+      "done": {
+        "done": "Scanned {n} videos",
+        "error": "Scan failed",
+        "canceled": "Scan canceled"
+      },
+      "emptyTitle": "Reverse-scan exported videos",
+      "emptyBody": "Choose the folder of rendered videos. The tool compares frames with the source episodes to find the AI hook or payoff, the body episodes and the end card length."
+    },
+    "stats": {
+      "type": {
+        "A": "A · free-episode hook",
+        "B": "B · paid-episode hook",
+        "C": "C · AI hook"
+      },
+      "quota": "Quota",
+      "byFilm": "Delivered creatives by series",
+      "byWeek": "By week (last 12 weeks)",
+      "noQuota": "No quota set yet.",
+      "setQuota": "Set it in Library",
+      "quotaFull": "Quota met",
+      "quotaLeft": "{n} to go",
+      "emptyTitle": "No data yet",
+      "emptyBody": "Stats count exported creatives. Export your first batch from Studio to see numbers.",
+      "none": "No delivered creatives yet."
+    },
+    "weekShort": "W{n}"
   }
 }

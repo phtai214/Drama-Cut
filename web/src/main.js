@@ -5,6 +5,7 @@ import { connectSettings } from './state/settings-sync.js';
 import { createEnv } from './state/env.js';
 import { createSeriesState } from './state/series.js';
 import { createJobsState } from './state/jobs.js';
+import { createReportsState } from './state/reports.js';
 import { api } from './lib/api.js';
 import { connectEvents } from './lib/sse.js';
 import { bindAppearance } from './lib/theme.js';
@@ -28,8 +29,10 @@ env.load();
 const series = createSeriesState({ api, events });
 const jobs = createJobsState({ api, events });
 jobs.load();
+const reports = createReportsState({ api, events });
+reports.load();
 
-const shell = createShell(prefs, { env, jobs });
+const shell = createShell(prefs, { env, jobs, reports });
 document.getElementById('app').replaceWith(shell.el);
 
 // Đổi ngôn ngữ: dịch lại tại chỗ, không dựng lại DOM (giữ focus, chữ đang gõ)
@@ -57,7 +60,7 @@ jobs.onDone(({ status, job }) => {
   });
 });
 
-const ctx = { prefs, env, settings, series, jobs, events, inspector: shell.inspector, backdrop: shell.backdrop };
+const ctx = { prefs, env, settings, series, jobs, reports, events, inspector: shell.inspector, backdrop: shell.backdrop };
 let renderToken = 0;
 startRouter(async (route) => {
   const token = ++renderToken;
