@@ -13,6 +13,7 @@ $light: (
   accent-soft: rgb(37 99 235 / 10%),
   on-accent: #FFF,
   ok: #16A34A,
+  ok-text: #15803D, // #16A34A làm chữ trên --surface-2 chỉ 3:1
   warn: #D97706,
   warn-text: #B45309, // #D97706 trên nền trắng chỉ 3.2:1, chữ cảnh báo cần 4.5:1
   warn-soft: rgb(217 119 6 / 10%), // nền ô có cảnh báo (bảng ghép tập)
@@ -39,6 +40,7 @@ $dark: (
   accent-soft: rgb(59 130 246 / 16%),
   on-accent: #FFF,
   ok: #22C55E,
+  ok-text: #4ADE80,
   warn: #F59E0B,
   warn-text: #FBBF24,
   warn-soft: rgb(245 158 11 / 12%),
@@ -56,7 +58,8 @@ $dark: (
 // Màu tập = nhãn clip kiểu Premiere (editor đã quen): đủ sắc, dịu hơn màu hook để hook luôn nổi.
 // Tập liền nhau xen kẽ đậm / nhạt và khác sắc; không dùng đỏ / xanh lá / cam rực (màu trạng thái)
 // và không dùng xanh dương / magenta (để riêng cho hook A / B). Mỗi màu kèm màu chữ (ink). Tập ≥11 lặp vòng.
-$episodes: #56657D, #E2C98A, #8A4C8E, #A9C79B, #2A8A86, #E6A6B6, #7A7F3A, #B9AEE0, #44774F, #D8B08C;
+// teal/olive tối đi 3–5% so với bản chốt 03/11 (F12): chữ trắng 11px trên nhãn tập mới đạt 4.5:1, mắt không thấy khác
+$episodes: #56657D, #E2C98A, #8A4C8E, #A9C79B, #28837F, #E6A6B6, #767B38, #B9AEE0, #44774F, #D8B08C;
 $episode-ink: #FFF, #2B2210, #FFF, #1B2A17, #FFF, #3A1520, #FFF, #221A40, #FFF, #2E2012;
 
 @mixin color-vars($map) {

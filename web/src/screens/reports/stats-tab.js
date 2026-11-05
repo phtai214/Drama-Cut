@@ -3,7 +3,7 @@
 // mọi cột có tooltip số liệu, có chú giải và số tổng, nên không đọc bằng màu một mình.
 import { h } from '../../lib/dom.js';
 import { t } from '../../lib/i18n.js';
-import { alert } from '../../components/ui/alert.js';
+import { loadError } from '../../components/ui/alert.js';
 import { emptyState } from '../../components/ui/empty-state.js';
 import { progress } from '../../components/ui/progress.js';
 import { skeleton } from '../../components/ui/skeleton.js';
@@ -74,7 +74,7 @@ export function statsTab({ reports, prefs }) {
   const el = h('div.rp-tab.rp-stats', {}, skeleton({ rows: 4 }));
   function render() {
     const { rows, stats, loading, error } = reports.get();
-    if (error && !rows) return el.replaceChildren(alert({ tone: 'err', titleKey: 'errors.offline' }));
+    if (error && !rows) return el.replaceChildren(loadError(() => reports.load()));
     if (!rows || !stats) return el.replaceChildren(loading ? skeleton({ rows: 4 }) : '');
     const quotas = prefs.get().quotas ?? [];
     if (!stats.byFilm.length && !quotas.length) {

@@ -11,12 +11,15 @@ const enc = encodeURIComponent;
 const REJECTED = ['VALIDATION', 'CLIP_UNKNOWN', 'EPISODE_NOT_ANALYZED'];
 
 // status: saved | saving | offline | conflict | invalid
-export function createEditSession({ api, jobId, model, onModel, onStatus }) {
+// onIdle: chạy khi không còn gì chờ lưu (Studio chạy tiếp thao tác đã xếp hàng)
+export function createEditSession({ api, jobId, model, onModel, onStatus, onIdle }) {
   const history = createHistory();
   let edit = structuredClone(model.edit);
   // Bản server đã nhận gần nhất
   let lastSaved = edit;
   let rev = model.rev;
+  // Các rev do chính phiên này lưu: SSE plan-saved của chúng không phải "tab khác vừa sửa"
+  const own = new Set();
   let pending = false;
   let inflight = null;
   let timer = 0;
@@ -33,6 +36,7 @@ export function createEditSession({ api, jobId, model, onModel, onStatus }) {
     if (busy()) return;
     markIdle();
     idle = Promise.resolve();
+    onIdle?.();
   }
 
   async function send() {
@@ -45,6 +49,7 @@ export function createEditSession({ api, jobId, model, onModel, onStatus }) {
       try {
         const m = await api(`/results/${enc(jobId)}/plan`, { method: 'PUT', body: { rev, bodies: sent.bodies, outputs: sent.outputs, sub: sent.sub } });
         rev = m.rev;
+        own.add(rev);
         lastSaved = sent;
         // Đã sửa tiếp trong lúc chờ: bản này cũ rồi, đợi lần lưu sau
         if (!pending) {
@@ -123,6 +128,7 @@ export function createEditSession({ api, jobId, model, onModel, onStatus }) {
       edit = structuredClone(m.edit);
       lastSaved = edit;
       rev = m.rev;
+      own.add(rev);
       setStatus('saved');
       onModel(m);
       return true;
@@ -136,5 +142,6 @@ export function createEditSession({ api, jobId, model, onModel, onStatus }) {
       return status;
     },
     hasPending: busy,
+    isOwnRev: (r) => own.has(r),
   };
 }

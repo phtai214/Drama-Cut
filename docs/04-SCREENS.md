@@ -19,7 +19,7 @@
 ```
 - Sidebar dưới cùng: thanh **quota** theo phim (Gold Digger 4/4 ✓, Jared 2/6…), lấy từ Settings › Chỉ tiêu.
 - Top bar: breadcrumb `Gold Digger › Batch 03 › GD_V9`, chấm trạng thái job đang chạy (click mở Hàng đợi), nút theme (sáng/tối/hệ thống), chọn ngôn ngữ VI/KO/EN, badge Claude (đã đăng nhập / cần đăng nhập).
-- Phím: `⌘K` palette, `⌘1..7` chuyển màn, `?` bảng phím tắt, `⌘Z/⇧⌘Z` undo/redo, `[`/`]` đóng mở sidebar/inspector.
+- Phím: `⌘K` palette (mọi màn, kể cả khi đang gõ; Studio cắt bằng `B`), `⌘1..7` chuyển màn, `?` bảng phím tắt (đọc từ sổ phím, nhóm của màn đang mở đứng đầu), `⌘Z/⇧⌘Z` undo/redo, `[`/`]` đóng mở sidebar/inspector. Tab đầu tiên: "Bỏ qua tới nội dung".
 
 ## S1 · Thư viện series (#/library)
 - **Bảng phim** (hướng Sổ dựng, chốt ở F04 thay cho lưới thẻ): poster nhỏ + tên + "GD · Original · 35 tập", thanh "đã phân tích x/y", thời lượng, số tập cảnh báo, creative / chỉ tiêu, ngày cập nhật (ẩn khi vùng làm việc hẹp). Chỉ tiêu chưa có folder là một hàng "Chưa chọn folder video" + nút "Quét folder". Folder mất (ổ rời) vẫn hiện, có cảnh báo.
@@ -51,7 +51,7 @@
 - Giữa dưới: **Timeline** nền đặc: track Hook (A/B màu, C sọc chéo "AI hook 10s"), track Body tô màu theo tập (E3 / E4…), track Sub (khối câu, câu bị cắt ngang gạch đỏ), track Sóng âm. Thước timecode mono. Rê chuột → thumbnail + câu thoại. Kéo mép đoạn để chỉnh, **bám điểm đổi shot gần nhất** (hiện vạch hút). Zoom bằng pinch / ⌘+.
 - **So sánh B1 | B2** cạnh nhau (toggle).
 - Inspector: đoạn đang chọn (src IN/OUT, tập, lý do chọn, frame IN và OUT), cảnh báo QA, ghi chú Claude (assumptions, edgeTrims).
-- Thanh trên: undo/redo, "Build lại", "Render preview", "Xuất ra EDL_Cuts", chọn sub 1/2 dòng (xem lại ngay).
+- Thanh trên: undo/redo, trạng thái lưu, chọn sub 1/2 dòng (xem lại ngay), **Bản kiểm** (render 540p có sub, F12), "…" (Về bản Claude), Xuất.
 - Timeline vẽ dần khi load; đổi creative có chuyển cảnh mượt.
 
 ## S5 · Hook Lab (#/hooks)
@@ -74,4 +74,4 @@
 - Dữ liệu: bảng phim trong Thư viện (mã, folder, số tập, chỉ tiêu, lần quét, trạng thái; Mở trong Finder, Quét lại, Bỏ khỏi Thư viện có xác nhận), tên phim đã lưu (chip ×, Xóa hết), nơi tìm gợi ý `~/Downloads` + Tìm lại. Xóa cache phân tích (F06) đặt ở đây và ở menu "…" của Thư viện.
 
 ## Thành phần toàn cục
-Command palette (⌘K: "tạo output Jared", "mở batch 03", "đổi tối", "copy scenario"), toast góc phải dưới, thông báo macOS khi job xong, bảng phím tắt (`?`), skeleton khi tải, empty state có hướng dẫn, autosave nháp wizard.
+Command palette (⌘K: "tạo output Jared", "mở batch 03", "đổi tối", "copy scenario"; nhóm Gần đây · Màn này · Thao tác · Phim · Batch · Creative · Đi tới · Giao diện), toast góc phải dưới (tối đa 3, gộp câu trùng), thông báo macOS khi job xong, bảng phím tắt (`?`), skeleton khi tải, empty state có hướng dẫn, autosave nháp wizard.

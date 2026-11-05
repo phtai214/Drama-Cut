@@ -1,5 +1,5 @@
 // Chọn lại frame cho một ảnh tham chiếu: ảnh xem trước 9:16 + thanh trượt ±3s quanh thời điểm Claude chọn
-// (bước 1 frame, ←→ trên thanh cũng đi từng frame), rồi xuất PNG full-res đúng frame đó.
+// (bước 1 frame theo fps gốc của tập, ←→ trên thanh cũng đi từng frame), rồi xuất PNG full-res đúng frame đó.
 import { h } from '../../lib/dom.js';
 import { button } from '../../components/ui/button.js';
 import { openModal } from '../../components/ui/modal.js';
@@ -10,8 +10,9 @@ const PREVIEW_DEBOUNCE_MS = 120;
 
 export function openRefPicker({ hk, index, onExport }) {
   const ref = hk.refs[index];
-  const fps = 24;
-  const win = refWindow(ref, fps);
+  // fps gốc của tập (server gửi kèm ref); thiếu thì 24 như timeline
+  const fps = ref.fps || 24;
+  const win = refWindow(ref, fps, ref.dur);
   let value = snapFrame(ref.t, fps);
   let timer = null;
 

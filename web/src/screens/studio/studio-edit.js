@@ -65,6 +65,19 @@ export function createStudioEdit(host) {
     return true;
   }
 
+  // Thao tác theo vị trí đoạn (cắt, xóa) trong lúc chờ lưu: xếp hàng, chạy lần lượt khi timeline mới về,
+  // thay vì bỏ qua (nợ F09). Bấm B rồi Delete liền tay vẫn ra đúng "cắt rồi xóa nửa sau".
+  const queued = [];
+  const MAX_QUEUED = 8;
+  function positional(fn) {
+    if (!session) return;
+    if (!session.busy()) return fn();
+    if (queued.length < MAX_QUEUED) queued.push(fn);
+  }
+  function drain() {
+    while (queued.length && session && !session.busy()) queued.shift()();
+  }
+
   // Lớp kéo mép của bàn xem chính; tắt khi đang chờ lưu (vị trí đoạn trên timeline chưa theo bản đang sửa)
   let liveEditor = null;
   const editor = () => {
@@ -89,22 +102,26 @@ export function createStudioEdit(host) {
     redo() {
       if (session?.redo()) syncToolbar();
     },
-    // Cắt đôi piece dưới playhead (B / ⌘K); vùng hook AI hoặc sát mép frame thì không làm gì
+    // Cắt đôi piece dưới playhead (B); vùng hook AI hoặc sát mép frame thì không làm gì
     cut() {
-      const deck = host.deck();
-      const tl = deck?.tl;
-      if (!tl?.pieces || !session) return;
-      const at = deck.position;
-      const i = tl.pieces.findIndex((p) => at >= p.recIn && at < p.recOut);
-      if (i < 0) return;
-      const p = tl.pieces[i];
-      const ci = { fps: fps(), ...clipInfo(p.clip) };
-      if (apply(splitAt(session.edit, p.path, pieceSourceTime(p, at, ci), ci.cfps))) nextSelect = i + 1;
+      // Playhead lúc bấm (không phải lúc chạy lại từ hàng chờ)
+      const at = host.deck()?.position;
+      positional(() => {
+        const tl = host.deck()?.tl;
+        if (!tl?.pieces || at == null) return;
+        const i = tl.pieces.findIndex((p) => at >= p.recIn && at < p.recOut);
+        if (i < 0) return;
+        const p = tl.pieces[i];
+        const ci = { fps: fps(), ...clipInfo(p.clip) };
+        if (apply(splitAt(session.edit, p.path, pieceSourceTime(p, at, ci), ci.cfps))) nextSelect = i + 1;
+      });
     },
     remove() {
-      const p = piece();
-      if (!p || !session) return;
-      if (apply(removeAt(session.edit, p.path))) nextSelect = Math.min(host.selected(), host.timeline().pieces.length - 2);
+      positional(() => {
+        const p = piece();
+        if (!p) return;
+        if (apply(removeAt(session.edit, p.path))) nextSelect = Math.min(host.selected(), host.timeline().pieces.length - 2);
+      });
     },
     // Chèn sau piece đang chọn nếu là đoạn body; không thì cuối body của timeline
     insert(seg) {
@@ -153,6 +170,7 @@ export function createStudioEdit(host) {
     editor,
     // Mở job: phiên mới (job đang chạy lại / chưa có plan thì không sửa)
     start(model) {
+      queued.length = 0;
       session = model.edit && model.rev ? createEditSession({
         api, jobId: model.job.jobId, model,
         onModel: (m) => {
@@ -162,12 +180,14 @@ export function createStudioEdit(host) {
           nextSelect = null;
           syncToolbar();
         },
+        onIdle: drain,
         onStatus: (s, code) => {
           toolbar.setStatus(s);
           liveEditor?.setEnabled(s === 'saved' || s === 'invalid');
           if (s === 'invalid' || s === 'conflict') {
             pendingRenames = null;
             nextSelect = null;
+            queued.length = 0;
           }
           if (s === 'conflict') toast({ tone: 'warn', messageKey: code === 'JOB_STATE' ? 'studio.save.jobBusy' : 'studio.save.conflictToast', duration: 0 });
           if (s === 'invalid') toast({ tone: 'err', messageKey: 'studio.save.invalidToast' });
@@ -184,6 +204,8 @@ export function createStudioEdit(host) {
     marksFor: (tl) => qaMarks(qa.get(qaKey(tl)), tl, pieceMarks(host.model().errors, tl)),
     sync: syncToolbar,
     flush: () => session?.flush(),
+    hasPending: () => Boolean(session?.hasPending()),
+    isOwnRev: (rev) => Boolean(session?.isOwnRev(rev)),
     keys: () => (session ? { cut: actions.cut, remove: actions.remove, undo: actions.undo, redo: actions.redo } : null),
   };
 }

@@ -3,6 +3,7 @@ import { icon } from '../../lib/icons.js';
 import { t, getLang, onLangChange } from '../../lib/i18n.js';
 import { button } from '../ui/button.js';
 import { menuSelect } from '../ui/menu-select.js';
+import { openPalette } from '../ui/command-palette.js';
 import { kbd } from '../ui/kbd.js';
 import { i18nText } from '../ui/text.js';
 import { createAppearanceMenu } from './appearance-menu.js';
@@ -29,8 +30,8 @@ export function createTopbar(prefs, env, jobs) {
     onChange: (v) => prefs.set({ lang: v }),
   });
 
-  // Ô tìm là chỗ cho command palette (F12); hiện để giữ bố cục, chưa mở được
-  const search = h('div.top__search', { 'aria-disabled': 'true' }, [icon('Search'), i18nText('shell.search', 'span', { class: 'top__search-text' }), kbd(['⌘', 'K'])]);
+  // Ô tìm mở Command palette (⌘K)
+  const search = h('button.top__search', { type: 'button', 'aria-haspopup': 'dialog', 'aria-keyshortcuts': 'Meta+K', onclick: () => openPalette() }, [icon('Search'), i18nText('shell.search', 'span', { class: 'top__search-text' }), kbd(['⌘', 'K'])]);
 
   // Chấm job theo hàng đợi (SSE); bấm mở Hàng đợi
   const job = h('a.top__dot', { href: '#/queue', role: 'status' });

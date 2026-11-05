@@ -1,7 +1,16 @@
 // Phím tắt của Studio (chỉ khi màn đang mở): Space phát/dừng, J/K/L, ↑/↓ điểm cắt, ←/→ từng frame, ⌘+/⌘− zoom.
 // So sánh B1 | B2: lệnh áp cho cả hai bàn xem để hai body chạy song song.
-// Sửa (F09, edit có khi không so sánh): B hoặc ⌘K cắt tại playhead, Delete/⌫ xóa đoạn, ⌘Z / ⇧⌘Z undo/redo.
+// Sửa (F09, edit có khi không so sánh): B cắt tại playhead, Delete/⌫ xóa đoạn, ⌘Z / ⇧⌘Z undo/redo.
+// ⌘K là Command palette ở mọi màn (F12, Trace chốt 05/11/2026), nên cắt chỉ còn B.
+import { defineShortcut } from '../../lib/shortcuts.js';
 const isTyping = (el) => el instanceof HTMLElement && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
+
+// Chỉ để hiện trong bảng `?`: phím do onKey bên dưới xử lý tại chỗ
+const LISTED = [
+  ['play', ['Space']], ['jkl', ['J', 'K', 'L']], ['cut', ['↑', '↓']], ['frame', ['←', '→']], ['zoom', ['⌘', '+', '−']],
+  ['split', ['B']], ['remove', ['⌫']], ['undo', ['⌘', 'Z']], ['redo', ['⇧', '⌘', 'Z']],
+];
+LISTED.forEach(([id, keys]) => defineShortcut({ id: `studio-${id}`, combo: `studio:${id}`, keys, group: 'studio', labelKey: `shortcuts.studio.${id}` }));
 
 export function bindStudioKeys(el, { decks, toggle, edit }) {
   // Phím sửa; true = đã xử lý
@@ -9,7 +18,7 @@ export function bindStudioKeys(el, { decks, toggle, edit }) {
     let run = null;
     if (mod && e.code === 'KeyZ') run = e.shiftKey ? ed.redo : ed.undo;
     else if (e.shiftKey) return false;
-    else if ((e.code === 'KeyB' && !mod) || (e.code === 'KeyK' && mod)) run = ed.cut;
+    else if (e.code === 'KeyB' && !mod) run = ed.cut;
     else if ((e.code === 'Delete' || e.code === 'Backspace') && !mod) run = ed.remove;
     run?.();
     return Boolean(run);

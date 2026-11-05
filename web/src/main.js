@@ -7,12 +7,17 @@ import { createSeriesState } from './state/series.js';
 import { createJobsState } from './state/jobs.js';
 import { createReportsState } from './state/reports.js';
 import { api } from './lib/api.js';
+import { cacheUrl } from './lib/format.js';
 import { connectEvents } from './lib/sse.js';
 import { bindAppearance } from './lib/theme.js';
+import { startLiquid } from './lib/liquid.js';
+import { startTooltipEdges } from './lib/tooltip-edge.js';
 import { setLang, onLangChange, translateTree } from './lib/i18n.js';
-import { onShortcut, startShortcuts } from './lib/shortcuts.js';
+import { startShortcuts } from './lib/shortcuts.js';
 import { enter } from './lib/motion.js';
-import { startRouter, navigate, SCREENS } from './router.js';
+import { startRouter, navigate } from './router.js';
+import { setupAppCommands } from './components/shell/app-commands.js';
+import { relinkQuotas } from './screens/library/quota-model.js';
 import { createShell } from './components/shell/app-shell.js';
 import { toast } from './components/ui/toast.js';
 import { renderScreen } from './screens/index.js';
@@ -27,6 +32,7 @@ const settings = connectSettings(prefs, { api, events });
 const env = createEnv({ api });
 env.load();
 const series = createSeriesState({ api, events });
+series.load();
 const jobs = createJobsState({ api, events });
 jobs.load();
 const reports = createReportsState({ api, events });
@@ -34,6 +40,8 @@ reports.load();
 
 const shell = createShell(prefs, { env, jobs, reports });
 document.getElementById('app').replaceWith(shell.el);
+startLiquid();
+startTooltipEdges();
 
 // Đổi ngôn ngữ: dịch lại tại chỗ, không dựng lại DOM (giữ focus, chữ đang gõ)
 prefs.subscribe((next, prev) => next.lang !== prev.lang && setLang(next.lang));
@@ -60,20 +68,47 @@ jobs.onDone(({ status, job }) => {
   });
 });
 
+// Nền poster mờ theo phim đang làm (docs/03): Wizard theo id phim, Hàng đợi / Studio theo phim của job.
+// Thư viện tự đặt theo hàng đang chọn.
+function posterFor(route) {
+  const id = route.params?.id;
+  if (!id || !['wizard', 'queue', 'studio'].includes(route.name)) return null;
+  const seriesId = route.name === 'wizard' ? id : jobs.get().list?.find((j) => j.jobId === id)?.seriesId;
+  const s = series.get().list?.find((x) => x.id === seriesId);
+  return s?.poster ? cacheUrl(s.videoDir, s.poster) : null;
+}
+
 const ctx = { prefs, env, settings, series, jobs, reports, events, inspector: shell.inspector, backdrop: shell.backdrop };
 let renderToken = 0;
+let screen = null;
+let currentRoute = null;
 startRouter(async (route) => {
   const token = ++renderToken;
+  screen = route.name;
+  currentRoute = route;
   shell.setRoute(route);
   const node = await renderScreen(route, ctx);
   if (token !== renderToken) return; // người dùng đã chuyển màn khác trong lúc chờ
   shell.main.replaceChildren(node);
   shell.inspector.setContent(null);
-  if (route.name !== 'library') shell.backdrop.set(null);
+  if (route.name !== 'library') shell.backdrop.set(posterFor(route));
   enter(node);
 });
 
-onShortcut('[', () => prefs.set({ sidebarCollapsed: !prefs.get().sidebarCollapsed }));
-onShortcut(']', () => prefs.set({ inspectorOpen: !prefs.get().inspectorOpen }));
-SCREENS.forEach((name, i) => onShortcut(`mod+${i + 1}`, () => navigate(name)));
+// Danh sách phim / job tải xong sau màn: đặt lại nền poster
+const refreshPoster = () => currentRoute && currentRoute.name !== 'library' && shell.backdrop.set(posterFor(currentRoute));
+series.subscribe((n, p) => n.list !== p.list && refreshPoster());
+// Chỉ tiêu gắn id phim cũ → gắn lại theo tên. Chỉ chạy khi đã có cả settings từ server (không thì ghi đè
+// chỉ tiêu mới của server bằng bản cache trình duyệt) lẫn danh sách phim; chạy lại khi một trong hai đổi
+const relink = () => {
+  const { list } = series.get();
+  if (!list || settings.status.get().state === 'loading') return;
+  const quotas = relinkQuotas(prefs.get().quotas, list);
+  if (quotas) prefs.set({ quotas });
+};
+series.subscribe((n, p) => n.list !== p.list && relink());
+settings.status.subscribe((n, p) => p.state === 'loading' && n.state !== 'loading' && relink());
+jobs.subscribe((n, p) => n.list !== p.list && refreshPoster());
+
+setupAppCommands({ prefs, series, jobs, reports, currentScreen: () => screen });
 startShortcuts();

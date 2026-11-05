@@ -2,6 +2,7 @@
 // - Đoạn không khớp ở đầu = hook AI, ở cuối = end card, ở giữa = không rõ (thẻ chữ, chuyển cảnh).
 // - Body = chuỗi đoạn khớp dài nhất ở cuối video đi tới liên tục theo thứ tự truyện (tập tăng, giây nguồn tăng).
 // - Đoạn khớp nằm trước body = payoff (hook loại A/B lấy từ tập).
+import { episodeKey } from '../plan-validate.js';
 import { FPS } from './frames.js';
 import { BACK } from './correlate.js';
 
@@ -36,7 +37,17 @@ export function assignRoles(segments) {
 }
 
 // Chuỗi scenario + tóm tắt từ các đoạn đã có vai trò (dùng cả khi user sửa tay vai trò)
-export function describe(segs, { timer = true } = {}) {
+// paidRange: khoảng tập trả phí ([từ, đến]) của job gần nhất có hookRange; có thì tách được loại A (payoff ở tập
+// miễn phí) với B (payoff ở tập trả phí), không có thì vẫn "A/B" (nợ F11)
+function payoffType(label, range) {
+  const key = episodeKey(label);
+  if (!range || !key) return 'A/B';
+  const [from, to] = range.map(episodeKey);
+  const inPaid = from && to && (key[0] > from[0] || (key[0] === from[0] && key[1] >= from[1])) && key[0] <= to[0];
+  return inPaid ? 'B' : 'A';
+}
+
+export function describe(segs, { timer = true, paidRange = null } = {}) {
   const body = segs.filter((s) => s.role === 'body');
   const payoff = segs.filter((s) => s.role === 'payoff');
   const ai = segs.find((s) => s.role === 'ai-hook');
@@ -48,7 +59,7 @@ export function describe(segs, { timer = true } = {}) {
   if (hook) scenario = first ? `${hook}${time} + ${first}` : hook;
   return {
     scenario,
-    type: ai ? 'C' : payoff.length ? 'A/B' : '',
+    type: ai ? 'C' : payoff.length ? payoffType(payoff[0].label, paidRange) : '',
     aiLen: ai ? r2(ai.t1 - ai.t0) : null,
     payoff: payoff.map((s) => ({ label: s.label, src0: s.src0, src1: s.src1, len: r2(s.t1 - s.t0) })),
     bodyEps: [...new Set(body.map((s) => s.label))],

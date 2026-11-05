@@ -37,7 +37,8 @@
     },
     "jobRunning": "Analyzing {name}",
     "jobError": "{name}: some steps failed",
-    "jobPaused": "{name} is paused"
+    "jobPaused": "{name} is paused",
+    "skip": "Skip to content"
   },
   "theme": {
     "title": "Color mode",
@@ -111,7 +112,8 @@
     "donutUnit": "videos",
     "donutAB": "A | B boundary",
     "donutBC": "B | C boundary",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "retry": "Try again"
   },
   "status": {
     "done": "Done",
@@ -168,7 +170,7 @@
     "toastWarn": "E6 switches to 24 fps, remember Interpret Footage"
   },
   "errors": {
-    "offline": "Cannot reach the server. Run npm run dev and try again.",
+    "offline": "Cannot reach the server. Open DramaCut.command (or run npm run dev) and try again.",
     "copyFailed": "Could not copy. Select the text and press ⌘C."
   },
   "settings": {
@@ -201,7 +203,9 @@
       "density_compact": "Compact",
       "densityHint": "Compact lowers table row height.",
       "reduceMotion": "Reduce motion",
-      "reduceMotionHint": "Short fades only, background stays still."
+      "reduceMotionHint": "Short fades only, background stays still.",
+      "notifyDone": "macOS notification when a job finishes",
+      "notifyDoneHint": "Show a system notification when analysis or the plan is done, even if the browser is hidden."
     },
     "tools": {
       "title": "Tools",
@@ -211,7 +215,13 @@
       "minutes": "min",
       "whisperModel": "Whisper model",
       "whisperModelHint": "Path to the .bin file, used for episodes without SRT.",
-      "modelAbsolute": "Needs a full path starting with /"
+      "modelAbsolute": "Needs a full path starting with /",
+      "claudeTurns": "Claude max turns",
+      "claudeTurnsHint": "A 4-video job uses about 50 turns. Raise this if a 10-video job runs out of turns.",
+      "turns": "turns",
+      "whisperThreads": "Whisper threads",
+      "whisperThreadsHint": "Whisper only runs when an episode has no SRT. 4 threads is fast but hot; use 2 if the machine gets hot.",
+      "threads": "threads"
     },
     "output": {
       "title": "Export",
@@ -354,7 +364,7 @@
       "fpsRealtimeRange": "{from}–{to}: {fps} fps, built in real time (no Interpret)"
     },
     "error": {
-      "OFFLINE": "Cannot reach the server. Run npm run dev and try again.",
+      "OFFLINE": "Cannot reach the server. Open DramaCut.command (or run npm run dev) and try again.",
       "BAD_PATH": "Invalid folder path.",
       "FOLDER_NOT_FOUND": "Video folder not found. Was a drive unplugged?",
       "NO_VIDEOS": "This folder has no mp4 or mov files.",
@@ -608,6 +618,14 @@
       "whisper": "{eps} have no SRT: Whisper will run (slower).",
       "overlap": "The paid hook range overlaps the body range.",
       "nonAscii": "The export path has non-ASCII characters (emoji/Korean): Premiere may fail to import the XML."
+    },
+    "insp": {
+      "videos": "Videos",
+      "ratio": "Ratio",
+      "aiHook": "AI hook",
+      "sub": "Subtitles",
+      "formats": "Formats",
+      "hint": "Hover the episode strip in step 2 to inspect an episode."
     }
   },
   "addSeries": {
@@ -685,7 +703,8 @@
       "retryErrors": "Retry failed steps",
       "plan": "Plan with Claude",
       "replan": "Run Claude again",
-      "studio": "Open Studio"
+      "studio": "Open Studio",
+      "hide": "Hide from list"
     },
     "cancelTitle": "Cancel this job?",
     "cancelBody": "Stops analyzing {name}. Finished work stays in the cache, so running it again won’t repeat it.",
@@ -719,7 +738,8 @@
       "claude-fix": "blocking plan errors, sent to Claude for one fix:",
       "built": "draft build done",
       "finished_done": "Plan passed, draft built",
-      "finished_review": "Plan needs review"
+      "finished_review": "Plan needs review",
+      "hidden": "Hidden from list"
     },
     "insp": {
       "request": "Request",
@@ -755,7 +775,8 @@
       "openSettings": "Open Settings"
     },
     "donePlan": "Plan ready: {name}",
-    "doneReview": "Plan needs review: {name}"
+    "doneReview": "Plan needs review: {name}",
+    "progress": "Job progress"
   },
   "studio": {
     "listLabel": "Timelines",
@@ -912,7 +933,9 @@
         "short": "Clip < 1s",
         "freeze-tail": "Freeze at tail",
         "frame-in": "IN frame unreadable",
-        "frame-out": "OUT frame unreadable"
+        "frame-out": "OUT frame unreadable",
+        "freeze-in": "Frozen at IN",
+        "freeze-out": "Frozen at OUT"
       }
     },
     "hint": {
@@ -920,7 +943,17 @@
       "delete": "delete clip",
       "undo": "undo",
       "alt": "drag edge without snapping"
-    }
+    },
+    "render": {
+      "title": "Check render",
+      "desc": "540p with burned-in subtitles like the export, to review before editing in Premiere.",
+      "wait": "Rendering the check copy. You can close this dialog; it keeps rendering.",
+      "noLibass": "Burning subtitles needs ffmpeg with libass. Run this in Terminal, then try again:",
+      "failed": "Could not render the check copy. See the server log for details.",
+      "button": "Check render",
+      "tip": "Render a 540p check copy with subtitles"
+    },
+    "codecError": "The browser cannot play the source video (usually HEVC/H.265). Use Check render to make a playable H.264 copy."
   },
   "hooklab": {
     "search": "Search creative, title, idea",
@@ -1004,7 +1037,8 @@
       "JOB_STATE": "Job is running. Edit once it finishes.",
       "HOOK_NOT_FOUND": "Hook is no longer in hooks.json (Claude re-ran?). Reload the screen.",
       "HOOKS_CORRUPT": "This job’s hooks.json is corrupt."
-    }
+    },
+    "codecError": "The browser cannot play this episode (usually HEVC/H.265). Open it in Studio and use Check render for an H.264 copy."
   },
   "reports": {
     "tabs": {
@@ -1066,7 +1100,7 @@
     "issue": {
       "plan-corrupt": "{title} · {batch}: plan.json is corrupt, this batch is left out",
       "plan-build": "{title} · {batch}: could not build the report from the plan",
-      "csv-corrupt": "{title} · {batch}: Report.csv is malformed, this batch is left out"
+      "csv-corrupt": "{title} · {batch}: report file (Report.csv / CutPlan.md) is malformed, this batch is not in the table"
     },
     "insp": {
       "folder": "Batch folder",
@@ -1198,5 +1232,68 @@
       "none": "No delivered creatives yet."
     },
     "weekShort": "W{n}"
+  },
+  "palette": {
+    "label": "Command palette",
+    "placeholder": "Type a command, series, batch or creative…",
+    "results": "Results",
+    "hintMove": "select",
+    "hintRun": "run",
+    "hintClose": "close",
+    "empty": "No results for “{query}”",
+    "emptyIdle": "Type to find commands, series, batches or creatives",
+    "copied": "Scenario copied",
+    "group": {
+      "recent": "Recent",
+      "context": "This screen",
+      "actions": "Actions",
+      "series": "Series",
+      "batches": "Batches",
+      "creatives": "Creatives",
+      "navigate": "Go to",
+      "appearance": "Appearance"
+    },
+    "cmd": {
+      "addSeries": "Add series",
+      "shortcuts": "Show keyboard shortcuts",
+      "goto": "Open {name}",
+      "theme": "Theme: {value}",
+      "lang": "Language: {value}",
+      "display": "Display: {value}",
+      "densityCompact": "Density: compact",
+      "densityComfy": "Density: comfortable",
+      "create": "Create output · {name}",
+      "openBatch": "Open {name}",
+      "copyScenario": "Copy scenario · {name}",
+      "openCreative": "Open {name} in Studio",
+      "renderCheck": "Render check copy · {name}"
+    }
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "desc": "Press ? on any screen to open this again.",
+    "group": {
+      "general": "General",
+      "navigate": "Screens",
+      "library": "Library",
+      "studio": "Studio",
+      "hooks": "Hook Lab"
+    },
+    "palette": "Open command palette",
+    "help": "Keyboard shortcuts",
+    "sidebar": "Collapse / expand sidebar",
+    "inspector": "Close / open inspector",
+    "addSeries": "Add series",
+    "studio": {
+      "play": "Play / pause",
+      "jkl": "Back · stop · forward",
+      "cut": "Previous / next cut",
+      "frame": "Back / forward one frame",
+      "zoom": "Zoom timeline in / out",
+      "split": "Split at playhead",
+      "remove": "Delete selected segment",
+      "undo": "Undo",
+      "redo": "Redo"
+    }
   }
 }

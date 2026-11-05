@@ -6,3 +6,4 @@ dist/
 web/test-results/
 web/playwright-report/
 .env
+server/tools/.bin/

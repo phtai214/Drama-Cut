@@ -10,6 +10,10 @@ export const SETTINGS_OPTIONS = {
 };
 
 export const CLAUDE_TIMEOUT = { min: 5, max: 60 };
+// Trần lượt của một lần chạy Claude (Trace chốt 120 ngày 03/11/2026; F12 đưa vào Cài đặt)
+export const CLAUDE_TURNS = { min: 30, max: 300 };
+// Số luồng whisper-cli (nợ F06: -t 4 cố định làm máy nóng)
+export const WHISPER_THREADS = { min: 1, max: 8 };
 const MAX_QUOTAS = 50;
 const MAX_RECENT = 50;
 
@@ -28,6 +32,10 @@ export const defaultSettings = (whisperModel = '', outputRoot = '') => ({
   recentSeries: [],
   whisperModel,
   claudeTimeoutMin: 15,
+  claudeMaxTurns: 120,
+  whisperThreads: 4,
+  // Thông báo macOS khi job xong (F06); tắt được trong Cài đặt › Giao diện (F12)
+  notifyDone: true,
   outputRoot,
   exportFormats: ['xml', 'srt'],
   // ID video export tiếp theo, một bộ đếm chung mọi phim (Trace chốt 05/11/2026); null = chưa đặt, hỏi ở bảng xem trước
@@ -67,6 +75,9 @@ const FIELDS = {
   knownSeries: (v) => (Array.isArray(v) && v.every((p) => isStr(p) && p.startsWith('/')) ? [...new Set(v)] : undefined),
   whisperModel: (v) => (isStr(v) && (v === '' || v.startsWith('/')) ? v.trim() : undefined),
   claudeTimeoutMin: (v) => (isInt(v, CLAUDE_TIMEOUT.min, CLAUDE_TIMEOUT.max) ? v : undefined),
+  claudeMaxTurns: (v) => (isInt(v, CLAUDE_TURNS.min, CLAUDE_TURNS.max) ? v : undefined),
+  whisperThreads: (v) => (isInt(v, WHISPER_THREADS.min, WHISPER_THREADS.max) ? v : undefined),
+  notifyDone: (v) => (typeof v === 'boolean' ? v : undefined),
   outputRoot: (v) => (isStr(v) && v.trim().startsWith('/') ? v.trim().replace(/(.)\/+$/, '$1') : undefined),
   exportFormats,
   nextExportId: (v) => (v === null || isInt(v, 1, 999_999_999) ? v : undefined),

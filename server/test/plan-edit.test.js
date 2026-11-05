@@ -28,7 +28,9 @@ async function fixture({ status = 'done' } = {}) {
   const queue = { get: () => ({ job, state: { status, title: 'GD', batch: 'Batch01' } }) };
   const series = { get: async () => ({ episodes: [{ label: 'E1', file: '1.mp4' }, { label: 'E2', file: '2.mp4', realtime: true }, { label: 'E3', file: '3.mp4', branch: true }] }) };
   const results = createResults({ queue });
-  return { job, plan, results, edit: createPlanEdit({ results, series }) };
+  const events = [];
+  const hub = { broadcast: (type, data) => events.push([type, data]) };
+  return { job, plan, results, events, edit: createPlanEdit({ results, series, hub }) };
 }
 
 describe('plan edit', () => {
@@ -135,4 +137,14 @@ describe('preview khi sửa liên tục', () => {
     const doneT = hub.events.filter(([t, d]) => t === 'preview-done' && d.name === 'T');
     expect(doneT.map(([, d]) => d.key)).toEqual([last.key]);
   });
+
+  it('F12: lưu / về bản Claude báo SSE plan-saved kèm rev mới (tab khác tự tải lại)', async () => {
+    const { results, edit, events, plan } = await fixture();
+    const m0 = await results.load('j1');
+    const m1 = await edit.save('j1', { rev: m0.rev, bodies: { B1: [plan.bodies.B1[0]] } });
+    expect(events).toEqual([['plan-saved', { jobId: 'j1', rev: m1.rev }]]);
+    const m2 = await edit.restore('j1', { rev: m1.rev });
+    expect(events.at(-1)).toEqual(['plan-saved', { jobId: 'j1', rev: m2.rev }]);
+  });
 });
+

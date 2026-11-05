@@ -6,7 +6,7 @@ import { t } from '../../lib/i18n.js';
 import { api } from '../../lib/api.js';
 import { watch } from '../../lib/watch.js';
 import { navigate } from '../../router.js';
-import { alert } from '../../components/ui/alert.js';
+import { loadError } from '../../components/ui/alert.js';
 import { emptyState } from '../../components/ui/empty-state.js';
 import { skeleton } from '../../components/ui/skeleton.js';
 import { toast } from '../../components/ui/toast.js';
@@ -19,7 +19,7 @@ import { createHookData } from './hook-data.js';
 import { createBoard } from './board.js';
 import { hookInspector } from './hook-inspector.js';
 import { openRefPicker } from './ref-picker.js';
-import { TAGS, TYPES, columns, facetCounts, filterHooks, seriesOptions, tagKey } from './hook-model.js';
+import { TAGS, TYPES, columns, facetCounts, filterHooks, fullIndex, reorder, seriesOptions, tagKey } from './hook-model.js';
 
 // Lỗi riêng của Hook Lab có câu riêng; còn lại dùng câu chung của Thư viện
 const HOOK_ERRORS = ['NOT_EXPORTED', 'BAD_TIME', 'EPISODE_NOT_FOUND', 'NOT_FOUND', 'JOB_STATE', 'HOOK_NOT_FOUND', 'HOOKS_CORRUPT'];
@@ -35,7 +35,16 @@ export function renderHookLab(ctx) {
 
   const board = createBoard({
     onSelect: (key) => select(key),
-    onMove: (key, status) => patch(key, { status }),
+    // Đổi cột và/hoặc vị trí: đánh số lại cột đích đang hiện (chỉ PUT thẻ đổi số), thẻ chuyển cột kèm status mới
+    // col là cột đang hiện (có thể đã lọc): đặt thẻ ngay sau thẻ hiện đứng trước nó trong cột đầy đủ,
+    // đánh số lại cả cột đầy đủ để thẻ đang ẩn vì bộ lọc không bị trùng số
+    onMove: (key, status, index, col) => {
+      const moved = data.find(key);
+      const full = columns(data.get().hooks ?? [], data.get().jobs ?? [])[status];
+      for (const { key: k, order } of reorder(full, key, fullIndex(full, col, key, index))) {
+        patch(k, k === key && moved?.status !== status ? { status, order } : { order });
+      }
+    },
   });
 
   const search = searchInput({ placeholderKey: 'hooklab.search', onInput: (v) => { filters.q = v; render(); } });
@@ -143,7 +152,7 @@ export function renderHookLab(ctx) {
 
   function render() {
     const { jobs, hooks, loading, error } = data.get();
-    if (error && !hooks) return body.replaceChildren(alert({ tone: 'err', titleKey: 'errors.offline' }));
+    if (error && !hooks) return body.replaceChildren(loadError(() => data.load()));
     if (!hooks) return body.replaceChildren(loading ? skeleton({ rows: 4 }) : '');
     count.textContent = String(hooks.length);
     if (!hooks.length) {

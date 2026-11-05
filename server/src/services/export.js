@@ -7,6 +7,7 @@ import { readJson, writeFileAtomic, writeJsonAtomic } from '../store.js';
 import { HttpError } from '../http-error.js';
 import { buildPlan, writeBuild } from './builder/index.js';
 import { validatePlan } from './plan-validate.js';
+import { readJobSeries } from './series-store.js';
 import { hasNonAscii } from './path-ascii.js';
 import { jobDir } from './pipeline/job-state.js';
 import { hooksOnlyPlan } from './export-hooks.js';
@@ -53,7 +54,7 @@ export function createExporter({ results, settings, series, now = () => new Date
     if (!EDITABLE_STATUS.includes(state.status)) throw new HttpError(409, 'JOB_STATE', `Job is ${state.status}`);
     if (!plan) throw new HttpError(404, 'PLAN_NOT_FOUND', 'Plan missing or corrupt');
     const hooksOnly = Boolean(body.hooksOnly) && job.request?.mode !== 'hooks';
-    let errors = validatePlan(plan, { request: job.request }).filter((e) => e.level !== 'warning');
+    let errors = validatePlan(plan, { request: job.request, series: await readJobSeries(job) }).filter((e) => e.level !== 'warning');
     // Chỉ xuất hook: lỗi body không liên quan
     if (hooksOnly) errors = errors.filter((e) => e.rule === 'schema' || /^outputs\[\d+\]\.hook/.test(e.path ?? ''));
     const out = hooksOnly ? hooksOnlyPlan(plan) : plan;

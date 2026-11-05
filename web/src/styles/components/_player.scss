@@ -114,3 +114,17 @@
     max-height: var(--pl-h);
   }
 }
+
+// Không giải mã được file gốc (HEVC…): chữ báo giữa khung đen, nằm trên video (video không phát nên không chồng kính)
+.lv__codec,
+.hl-player__codec {
+  position: absolute;
+  inset: auto var(--sp-3);
+  top: 50%;
+  margin: 0;
+  font-size: var(--fs-13);
+  line-height: var(--lh-body);
+  color: #fff;
+  text-align: center;
+  transform: translateY(-50%);
+}

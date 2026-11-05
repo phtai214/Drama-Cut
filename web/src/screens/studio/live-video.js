@@ -20,7 +20,15 @@ export function liveVideo({ fps, mediaUrl }) {
   const layers = [0, 1].map(() => h('video.lv__layer', { playsInline: true, preload: 'auto', disablePictureInPicture: true }));
   const sub = h('p.lv__sub', { 'aria-live': 'off' });
   const lead = h('p.lv__lead', { hidden: true });
-  const el = h('div.pl__video.lv', {}, [...layers, lead, sub]);
+  // File gốc trình duyệt không giải mã được (HEVC…): báo rõ thay vì khung đen im lặng (nợ F09)
+  const codec = h('p.lv__codec', { hidden: true, role: 'alert', dataset: { i18n: 'studio.codecError' } }, tr('studio.codecError'));
+  const el = h('div.pl__video.lv', {}, [...layers, lead, sub, codec]);
+  for (const v of layers) {
+    const unplayable = () => { codec.hidden = false; };
+    v.addEventListener('error', () => [3, 4].includes(v.error?.code) && unplayable());
+    // Chỉ giải mã được tiếng: có metadata nhưng không có hình
+    v.addEventListener('loadedmetadata', () => v.videoWidth === 0 && v.duration > 0 && unplayable());
+  }
 
   let tl = null;
   let sources = {};

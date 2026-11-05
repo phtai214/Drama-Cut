@@ -53,7 +53,18 @@ function createCorrelator(S) {
 
 const exportId = (name) => /^video(\d+)_/i.exec(name)?.[1] ?? null;
 
-export function createMatcher({ dir, series, hub, extract = extractGray, epGray = episodeGray, correlator = createCorrelator, now = () => new Date() }) {
+// Khoảng tập trả phí của job mới nhất có hook B (job.json trong .dramacut/jobs): tách payoff A / B
+export async function latestPaidRange(videoDir) {
+  const jobsDir = path.join(videoDir, '.dramacut', 'jobs');
+  const ids = (await fs.readdir(jobsDir).catch(() => [])).sort().reverse();
+  for (const id of ids) {
+    const job = await fs.readFile(path.join(jobsDir, id, 'job.json'), 'utf8').then(JSON.parse, () => null);
+    if (Array.isArray(job?.request?.hookRange)) return job.request.hookRange;
+  }
+  return null;
+}
+
+export function createMatcher({ dir, series, hub, extract = extractGray, epGray = episodeGray, correlator = createCorrelator, now = () => new Date(), heavy = null }) {
   const root = path.join(dir, 'matches');
   const file = (id) => path.join(root, `${id}.json`);
   const running = new Map();
@@ -111,6 +122,7 @@ export function createMatcher({ dir, series, hub, extract = extractGray, epGray 
     const at = now();
     const rec = {
       id: `m${at.getTime()}${crypto.randomBytes(3).toString('hex')}`, at: at.toISOString(), seriesId: s.id, title: s.title, show: s.code, timer: body.timer !== false,
+      paidRange: await latestPaidRange(s.videoDir),
       status: 'queued', pct: 0, error: null,
       videos: files.map((f) => ({ file: f, name: path.basename(f), exportId: exportId(path.basename(f)), status: 'pending' })),
     };
@@ -120,7 +132,10 @@ export function createMatcher({ dir, series, hub, extract = extractGray, epGray 
     running.set(rec.id, ctrl);
     // Trả bản chụp lúc tạo: bản trong hàng đợi đổi dần khi chạy
     const snapshot = structuredClone(rec);
-    chain = chain.then(() => run(rec, s, eps, ctrl.signal)).catch(() => {});
+    // Quét ngược giải mã video export: vào khe nặng chung với hàng đợi phân tích (nợ F11).
+    // Hủy lúc đang chờ khe: vẫn gọi run() để nó ghi trạng thái "đã hủy" (run thấy signal.aborted ngay đầu)
+    const exec = () => run(rec, s, eps, ctrl.signal);
+    chain = chain.then(() => (heavy ? heavy.run(exec, { signal: ctrl.signal }).catch(() => exec()) : exec())).catch(() => {});
     return snapshot;
   }
 
@@ -161,7 +176,7 @@ export function createMatcher({ dir, series, hub, extract = extractGray, epGray 
           const dur = O.length / D / 4;
           const m = await corr.run(O, (p) => progress(rec, base + share * p, { stage: 'video', file: v.name }), signal);
           const segments = assignRoles(toSegments(buildRuns(frameHits(m, offsets)), episodes));
-          Object.assign(v, { status: 'done', dur: Math.round(dur * 100) / 100, segments, auto: segments.map((x) => x.role), ...describe(segments, { timer: rec.timer }) });
+          Object.assign(v, { status: 'done', dur: Math.round(dur * 100) / 100, segments, auto: segments.map((x) => x.role), ...describe(segments, { timer: rec.timer, paidRange: rec.paidRange }) });
         } catch (err) {
           // Hủy hoặc worker chết: dừng cả lần quét; lỗi đọc một video thì chỉ video đó lỗi
           if (signal.aborted || err.code === 'WORKER_EXIT' || !err.code) throw err;
@@ -214,7 +229,7 @@ export function createMatcher({ dir, series, hub, extract = extractGray, epGray 
       if (body.scenario.length > 300) throw new HttpError(400, 'VALIDATION', 'Scenario too long');
       v.scenarioManual = body.scenario.trim() || undefined;
     }
-    for (const x of rec.videos.filter((y) => y.status === 'done')) Object.assign(x, describe(x.segments, { timer: rec.timer }));
+    for (const x of rec.videos.filter((y) => y.status === 'done')) Object.assign(x, describe(x.segments, { timer: rec.timer, paidRange: rec.paidRange }));
     v.edited = v.segments.some((s, i) => s.role !== v.auto[i]) || Boolean(v.scenarioManual);
     await save(rec);
     return rec;

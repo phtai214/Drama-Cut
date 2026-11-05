@@ -21,6 +21,15 @@ describe('claudeArgs', () => {
     expect(bare).not.toContain('--disallowedTools');
     expect(escapeGlob('a*b?{c}!')).toBe('a\\*b\\?\\{c\\}\\!');
   });
+
+  it('F12: CLI có --settings thì luật ghi đi qua JSON (đường dẫn có ") " không bị tách)', () => {
+    const cacheDir = '/Users/t/GD/Video(영상) Batch/.dramacut';
+    const args = claudeArgs({ prompt: 'p', cacheDir, flags: new Set(['--settings']) });
+    expect(args.some((a) => a.startsWith('Write('))).toBe(false);
+    const settings = JSON.parse(args[args.indexOf('--settings') + 1]);
+    expect(settings.permissions.allow).toEqual(['Write(//Users/t/GD/Video(영상) Batch/.dramacut/**)', 'Edit(//Users/t/GD/Video(영상) Batch/.dramacut/**)']);
+    expect(args.slice(args.indexOf('--allowedTools') + 1, args.indexOf('--allowedTools') + 4)).toEqual(['Read', 'Glob', 'Grep']);
+  });
 });
 
 describe('createClaudeRunner', () => {

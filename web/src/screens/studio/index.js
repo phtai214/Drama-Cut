@@ -6,7 +6,7 @@ import { t } from '../../lib/i18n.js';
 import { api } from '../../lib/api.js';
 import { formatDuration } from '../../lib/format.js';
 import { navigate, toHash } from '../../router.js';
-import { alert } from '../../components/ui/alert.js';
+import { alert, loadError } from '../../components/ui/alert.js';
 import { badge } from '../../components/ui/badge.js';
 import { button } from '../../components/ui/button.js';
 import { dataTable } from '../../components/ui/data-table.js';
@@ -15,7 +15,7 @@ import { kbd } from '../../components/ui/kbd.js';
 import { skeleton } from '../../components/ui/skeleton.js';
 import { i18nText } from '../../components/ui/text.js';
 import { compareBodies, cueAt, fpsOf, listRow, pieceView } from './studio-model.js';
-import { createStudioData } from './studio-data.js';
+import { createStudioData, watchPlanSaved } from './studio-data.js';
 import { createDeck } from './deck.js';
 import { segmentInspector, timelineInspector } from './studio-inspector.js';
 import { bindStudioKeys } from './studio-keys.js';
@@ -23,6 +23,8 @@ import { createStudioEdit } from './studio-edit.js';
 import { openAddSegment } from './add-segment-dialog.js';
 import { openHookPicker } from './hook-picker.js';
 import { openExport } from './export-dialog.js';
+import { renderCheckButton } from './render-check.js';
+import { registerStudioCommands } from './studio-commands.js';
 
 const memory = { byJob: {} };
 
@@ -66,6 +68,8 @@ export function renderStudio(ctx, { id } = {}) {
   const list = dataTable({ columns: listColumns(), getKey: (r) => r.name, labelKey: 'studio.listLabel', class: 'st-list', onSelect: (r) => open(r.name) });
   const compareBtn = button({ variant: 'secondary', size: 'sm', icon: 'Columns2', labelKey: 'studio.compare', class: 'st-compare', 'aria-label': t('studio.compare'), dataset: { i18nAttr: 'aria-label:studio.compare' }, onClick: () => setCompare(!compare) });
   const playBoth = button({ variant: 'secondary', size: 'sm', icon: 'Play', labelKey: 'studio.playBoth', onClick: () => togglePlay() });
+  const renderTarget = () => (model && current && !compare ? { jobId: model.job.jobId, name: current } : null);
+  const renderBtn = renderCheckButton({ target: renderTarget, events: ctx.events });
   const top = h('div.st-top');
   const tracks = h('div.st-tracks');
   const now = h('div.st-now');
@@ -227,6 +231,7 @@ export function renderStudio(ctx, { id } = {}) {
       editing() ? tb.sub : null,
       canCompare ? playBoth : null,
       canCompare ? compareBtn : null,
+      model && !compare ? renderBtn : null,
       edit.active ? tb.more : null,
       edit.active ? tb.exportBtn : null,
     ].filter(Boolean));
@@ -253,7 +258,7 @@ export function renderStudio(ctx, { id } = {}) {
       renderHead();
       body.replaceChildren(err.code === 'JOB_NOT_FOUND'
         ? emptyState({ illustration: 'studio', titleKey: 'studio.notFoundTitle', bodyKey: 'studio.notFoundBody', actionKey: 'screens.studio.emptyAction', onAction: () => navigate('queue') })
-        : alert({ tone: 'err', titleKey: 'errors.offline' }));
+        : loadError(() => load(jobId)));
       return;
     }
     edit.start(model);
@@ -296,6 +301,15 @@ export function renderStudio(ctx, { id } = {}) {
     removeEventListener('hashchange', onLeave);
   });
   addEventListener('hashchange', onLeave);
+
+  watchPlanSaved({ el, events: ctx.events, model: () => model, busy: (rev) => edit.hasPending() || edit.isOwnRev(rev), reload: load });
+
+  registerStudioCommands({
+    el, target: renderTarget, events: ctx.events,
+    scenario: () => find(current)?.summary?.scenario ?? null,
+    canExport: () => edit.active,
+    openExport: () => openExport({ model, flush: () => edit.flush() }),
+  });
 
   if (id) load(id);
   else pickJob();

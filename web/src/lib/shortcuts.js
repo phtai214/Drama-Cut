@@ -1,5 +1,8 @@
-// Phím tắt toàn cục. Bỏ qua khi đang gõ trong ô nhập để `[` `]` không chặn chữ.
+// Sổ phím tắt toàn app. Một nguồn cho cả phím thật lẫn bảng `?` (shortcut-sheet.js), nên bảng không ghi sai.
+// Bỏ qua khi đang gõ trong ô nhập để `[` `]` không chặn chữ.
 const bindings = new Map();
+// Mục chỉ để hiện trong bảng (phím do màn tự xử lý tại chỗ, vd. Studio)
+const listed = new Map();
 
 const isTyping = (el) => el instanceof HTMLElement && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
 
@@ -14,23 +17,40 @@ const keyName = (code) => {
   return code.toLowerCase();
 };
 
-// combo dạng "[", "mod+1" (mod = ⌘ trên macOS, Ctrl nơi khác)
+// combo dạng "[", "mod+1", "shift+/" (= "?"). mod = ⌘ trên macOS, Ctrl nơi khác
 export function comboOf(event) {
   const mod = event.metaKey || event.ctrlKey ? 'mod+' : '';
-  return `${mod}${keyName(event.code)}`;
+  const shift = event.shiftKey ? 'shift+' : '';
+  return `${mod}${shift}${keyName(event.code)}`;
 }
 
-export function onShortcut(combo, handler) {
-  bindings.set(combo, handler);
-  return () => bindings.delete(combo);
+// Ký hiệu hiển thị cho kbd(): "mod+shift+z" → ['⌘', '⇧', 'Z']
+const GLYPH = { mod: '⌘', shift: '⇧', alt: '⌥', '/': '/', space: 'Space', delete: '⌫', arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→', enter: '↵', escape: 'Esc' };
+export function comboKeys(combo) {
+  if (combo === 'shift+/') return ['?'];
+  return combo.split('+').map((k) => GLYPH[k] ?? k.toUpperCase());
 }
+
+// def: { id, combo, group, labelKey, keys?, anywhere?, when?, run? }. Không có run → chỉ liệt kê (màn tự bắt phím).
+// when(): false thì bỏ qua (vd. đang mở hộp thoại). Trả hàm gỡ.
+export function defineShortcut(def) {
+  listed.set(def.id ?? def.combo, def);
+  if (def.run) bindings.set(def.combo, def);
+  return () => {
+    listed.delete(def.id ?? def.combo);
+    if (bindings.get(def.combo) === def) bindings.delete(def.combo);
+  };
+}
+
+export const listShortcuts = () => [...listed.values()].filter((d) => d.labelKey);
 
 export function startShortcuts(target = window) {
   target.addEventListener('keydown', (event) => {
-    if (isTyping(event.target) || event.altKey || event.shiftKey) return;
-    const handler = bindings.get(comboOf(event));
-    if (!handler) return;
+    if (event.altKey || event.isComposing) return;
+    const def = bindings.get(comboOf(event));
+    // anywhere: phím có ⌘ không gõ ra chữ (⌘K) chạy cả khi đang ở trong ô nhập
+    if (!def || (isTyping(event.target) && !def.anywhere) || def.when?.() === false) return;
     event.preventDefault();
-    handler(event);
+    def.run(event);
   });
 }

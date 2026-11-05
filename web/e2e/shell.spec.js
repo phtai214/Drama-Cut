@@ -96,8 +96,10 @@ test('tiếng Hàn dùng Pretendard, tiếng Việt dùng Geist', async ({ page 
   await expect.poll(() => renderedFonts('.sheet__title')).toEqual(['Geist']);
 });
 
-test('Tab đi đúng thứ tự: logo → nút thu gọn → menu', async ({ page }) => {
+test('Tab đi đúng thứ tự: bỏ qua tới nội dung → logo → nút thu gọn → menu', async ({ page }) => {
   await gotoReady(page, '#/library');
+  await page.keyboard.press('Tab');
+  await expect(page.locator(':focus')).toHaveText('Bỏ qua tới nội dung');
   await page.keyboard.press('Tab');
   await expect(page.locator(':focus')).toHaveClass(/side__brand/);
   await page.keyboard.press('Tab');
@@ -172,4 +174,11 @@ test('segmented đổi bằng mũi tên', async ({ page }) => {
   await page.keyboard.press('ArrowLeft');
   await expect(page.getByRole('radio', { name: '1 dòng' })).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByRole('radio', { name: '1 dòng' })).toBeFocused();
+});
+
+test('Bỏ qua tới nội dung: Enter đưa focus vào vùng làm việc', async ({ page }) => {
+  await gotoReady(page, '#/library');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#main')).toBeFocused();
 });

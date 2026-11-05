@@ -108,7 +108,7 @@ describe('Hook Lab service', () => {
     expect(hooks.find((h) => h.hookId === 'a1')).toMatchObject({ status: 'idea', used: false, scene: 'kiss', sceneGuess: true, jobId: 'j1', refs: [], media: { fps: 24 } });
     expect(hooks.find((h) => h.hookId === 'a1').media.path).toMatch(/video\/9\.mp4$/);
     expect(hooks.find((h) => h.hookId === 'c1')).toMatchObject({ tag: 'hot', status: 'idea' });
-    expect(hooks.find((h) => h.hookId === 'c1').refs[0]).toMatchObject({ who: 'Jared (mặt nạ bạc, áo trắng-vàng)', file: null });
+    expect(hooks.find((h) => h.hookId === 'c1').refs[0]).toMatchObject({ who: 'Jared (mặt nạ bạc, áo trắng-vàng)', file: null, fps: 24 });
   });
 
   it('job đang chạy không hiện, hooks.json hỏng không làm mất bảng', async () => {
@@ -144,6 +144,9 @@ describe('Hook Lab service', () => {
     await expect(hookLab.patch('j1', 'zz', { used: true })).rejects.toMatchObject({ status: 404, code: 'HOOK_NOT_FOUND' });
     const { hook } = await hookLab.patch('j1', 'a1', { tag: 'hot' });
     expect(hook.tag).toBeUndefined();
+    // F12: thứ tự trong cột lưu vào hooks.json
+    expect((await hookLab.patch('j1', 'c1', { order: 20 })).hook.order).toBe(20);
+    await expect(hookLab.patch('j1', 'c1', { order: -1 })).rejects.toMatchObject({ status: 400 });
     const busy = await lab({ status: 'running' });
     await expect(busy.hookLab.patch('j1', 'c1', { used: true })).rejects.toMatchObject({ status: 409, code: 'JOB_STATE' });
   });

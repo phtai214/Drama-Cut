@@ -1,20 +1,24 @@
 // Mảnh dùng chung của màn Cài đặt: hàng nhãn | điều khiển, ô nhập trần, theo dõi store tự hủy khi rời màn.
 import { h, nextId } from '../../lib/dom.js';
 import { onLangChange } from '../../lib/i18n.js';
+import { watch } from '../../lib/watch.js';
 import { i18nText } from '../../components/ui/text.js';
 import { toast } from '../../components/ui/toast.js';
 
-// fn(state, prev) chạy ngay và mỗi lần store đổi; tự bỏ đăng ký khi el đã rời DOM
+// fn(state, prev) chạy ngay và mỗi lần store đổi. Hủy theo lib/watch.js: chỉ khi node đã gắn rồi bị gỡ,
+// nên store đổi trong lúc màn đang dựng (chưa gắn vào trang) không làm mất đăng ký.
 export function live(store, el, fn) {
   fn(store.get());
-  const off = store.subscribe((state, prev) => {
-    if (!el.isConnected) return off();
-    fn(state, prev);
-  });
+  watch(store, el, fn);
 }
 
 export function liveLang(el, fn) {
-  const off = onLangChange(() => (el.isConnected ? fn() : off()));
+  let mounted = false;
+  const off = onLangChange(() => {
+    if (el.isConnected) mounted = true;
+    else if (mounted) return off();
+    fn();
+  });
 }
 
 // Hàng Cài đặt: nhãn + gợi ý bên trái, điều khiển bên phải. control(labelId) nhận id nhãn để gắn aria.

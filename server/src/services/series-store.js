@@ -13,6 +13,9 @@ const validate = new Ajv({ allErrors: true }).compile(schema);
 export const cacheDir = (videoDir) => path.join(videoDir, '.dramacut');
 export const seriesFile = (videoDir) => path.join(cacheDir(videoDir), 'series.json');
 
+// series.json của một job (job.cacheDir = .dramacut): validator cần biết tập nhánh + thứ tự tập. Thiếu/hỏng → null
+export const readJobSeries = (job) => readJson(path.join(job.cacheDir, 'series.json')).then((r) => r.data ?? null, () => null);
+
 // Mã phim → id ổn định dùng trong URL ("GD" → "gd", trùng thì "gd-2")
 export function uniqueId(code, taken) {
   const base = String(code).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'series';

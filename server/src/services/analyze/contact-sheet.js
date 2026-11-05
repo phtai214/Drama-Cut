@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 import { runTool, FFMPEG_HEAD, THREADS } from '../tool-run.js';
-import { scoreCells } from './frame-score.js';
+import { scoreCells, withFaces } from './frame-score.js';
 
 // libvips mặc định dùng mọi nhân: giữ 2 như ffmpeg
 sharp.concurrency(2);
@@ -42,7 +42,8 @@ const fmtSec = (t) => String(Math.round(t * 100) / 100);
 
 // → { files: ['sheets/E3_1.jpg', …], scores: [điểm theo từng frame] | null }
 // prefix: 'E3' (sheet thường) hoặc 'E3_h' (hook); tag: nhãn tập trước "@" cho sheet hook
-export async function makeSheets(input, dur, { cacheDir, prefix, spec = SHEET, tag = null, score = false, run = runTool, signal, onPct }) {
+// faces(files, {cols, rows}): nhận diện mặt từng ô (faces.js) khi score; không có thì chỉ chấm nét/sáng
+export async function makeSheets(input, dur, { cacheDir, prefix, spec = SHEET, tag = null, score = false, faces = null, run = runTool, signal, onPct }) {
   const dir = path.join(cacheDir, 'sheets');
   const tmp = path.join(dir, `.tmp-${prefix}-${process.pid}`);
   await fs.rm(tmp, { recursive: true, force: true });
@@ -69,7 +70,9 @@ export async function makeSheets(input, dur, { cacheDir, prefix, spec = SHEET, t
       files.push(rel);
     }
     await removeStale(dir, prefix, pages);
-    return { files, scores: score ? scores : null };
+    if (!score) return { files, scores: null };
+    const found = faces ? await faces(Array.from({ length: pages }, (_, k) => path.join(tmp, `${k + 1}.jpg`)), { cols: spec.tile[0], rows: spec.tile[1] }) : null;
+    return { files, scores: withFaces(scores, found && found.flatMap((cells, k) => cells.slice(0, Math.min(per, total - k * per)))) };
   } finally {
     await fs.rm(tmp, { recursive: true, force: true });
   }

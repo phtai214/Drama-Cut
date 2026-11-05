@@ -27,14 +27,21 @@ export class ClaudeError extends Error {
   }
 }
 
-// Ký tự glob trong đường dẫn (vd. "4. 🟢[실사]…") phải escape thì luật quyền mới khớp đúng chữ
+// Ký tự glob trong đường dẫn (vd. "4. 🟢[실사]…") phải escape thì luật quyền mới khớp đúng chữ.
+// ( ) + @ không cần escape: đã thử Claude thật 05/11/2026 với "a+(b)", "a@(b)", "c!(d)", "x (y)" đều ghi được.
 export const escapeGlob = (p) => p.replace(/[[\]*?{}!]/g, '\\$&');
 
 export function claudeArgs({ prompt, cacheDir, flags, maxTurns = MAX_TURNS }) {
   // "//<tuyệt đối>" trong luật quyền Claude Code = đường dẫn tính từ gốc ổ đĩa
   const scope = `/${escapeGlob(cacheDir)}/**`;
+  const writeRules = [`Write(${scope})`, `Edit(${scope})`];
+  // Luật ghi đi qua --settings (JSON) khi CLI có cờ này: --allowedTools tách chuỗi sai khi đường dẫn có ") " (vd.
+  // "Video(영상) Batch"), luật không khớp và Claude bị từ chối ghi plan (nợ F07, đã thử thật 05/11/2026).
+  // Thiếu cờ (CLI cũ) thì vẫn truyền qua --allowedTools như trước.
+  const viaSettings = flags.has('--settings');
   const args = ['-p', prompt, '--output-format', 'stream-json', '--verbose', '--add-dir', cacheDir, '--permission-mode', 'default',
-    '--allowedTools', 'Read', 'Glob', 'Grep', `Write(${scope})`, `Edit(${scope})`];
+    '--allowedTools', 'Read', 'Glob', 'Grep', ...(viaSettings ? [] : writeRules)];
+  if (viaSettings) args.push('--settings', JSON.stringify({ permissions: { allow: writeRules } }));
   if (flags.has('--disallowedTools')) args.push('--disallowedTools', 'Bash', 'WebFetch', 'WebSearch');
   // Không nạp MCP server của user: nhanh hơn, ít token hơn, skill không cần
   if (flags.has('--strict-mcp-config')) args.push('--strict-mcp-config');
@@ -72,8 +79,8 @@ export function createClaudeRunner({ bin = 'claude', cwd = REPO_ROOT, help = def
   }
 
   // → { result } (sự kiện result cuối, có thể ok:false), ném ClaudeError khi không có result
-  async function run({ prompt, cacheDir, logFile, timeoutMs, signal, onEvent = () => {} }) {
-    const args = claudeArgs({ prompt, cacheDir, flags: await flags() });
+  async function run({ prompt, cacheDir, logFile, timeoutMs, maxTurns, signal, onEvent = () => {} }) {
+    const args = claudeArgs({ prompt, cacheDir, flags: await flags(), maxTurns });
     if (signal?.aborted) throw abortError();
     const log = logFile ? await fs.open(logFile, 'a') : null;
     // Ghi nối tiếp theo thứ tự dòng; đóng file sau khi dòng cuối đã ghi

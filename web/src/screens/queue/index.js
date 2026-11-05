@@ -10,7 +10,7 @@ import { dataTable } from '../../components/ui/data-table.js';
 import { progress } from '../../components/ui/progress.js';
 import { emptyState } from '../../components/ui/empty-state.js';
 import { skeleton } from '../../components/ui/skeleton.js';
-import { alert } from '../../components/ui/alert.js';
+import { loadError } from '../../components/ui/alert.js';
 import { i18nText } from '../../components/ui/text.js';
 import { failToast } from '../library/series-actions.js';
 import { STATUS_TONE, jobProgress, etaLabel } from './queue-model.js';
@@ -82,9 +82,11 @@ export function renderQueue(ctx, { id } = {}) {
   }
 
   function render() {
-    const { list: all, loading, error } = jobs.get();
+    const { list: everything, loading, error } = jobs.get();
+    // Job đã ẩn (nút Ẩn khỏi danh sách) không hiện ở Hàng đợi; dữ liệu vẫn dùng cho Báo cáo / Studio
+    const all = everything?.filter((s) => !s.hidden) ?? null;
     count.textContent = all ? String(all.length) : '';
-    if (error && !all) return body.replaceChildren(alert({ tone: 'err', titleKey: 'errors.offline' }));
+    if (error && !all) return body.replaceChildren(loadError(() => jobs.load()));
     if (!all) return body.replaceChildren(loading ? skeleton({ rows: 4 }) : '');
     if (!all.length) {
       inspector.setContent(null);

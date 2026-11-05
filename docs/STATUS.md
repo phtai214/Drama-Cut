@@ -14,7 +14,7 @@
 | F09 Studio chỉnh + QA + Xuất | ✅ xong, đã merge vào main 04/11/2026, Premiere import OK | Gồm mục "Bổ sung" của Trace. Preview tức thì khi sửa (04/11/2026). Xem chi tiết bên dưới. |
 | F10 Hook Lab | ✅ xong, đã merge vào main 04/11/2026 | Xem chi tiết bên dưới. |
 | F11 Báo cáo + đặt tên + quét ngược | ✅ xong, đã merge vào main 05/11/2026 | Kèm nợ kỹ thuật F11 (chỉ tiêu thật, cột Batch, dòng chỉ hook) + hoàn tác đổi tên, sửa tay quét ngược (Trace yêu cầu 05/11/2026). Xem chi tiết bên dưới. |
-| F12 Hoàn thiện + đóng gói | ⬜ | |
+| F12 Hoàn thiện + đóng gói | ✅ xong trên nhánh `feat/F12` 05/11/2026, chờ Trace duyệt merge | Kèm trả nợ kỹ thuật F01–F11 (Trace yêu cầu 05/11/2026). Xem chi tiết bên dưới. |
 
 ## F01 · đã làm
 - Hướng thể hiện đã chốt ghi ở cuối `docs/03-DESIGN-SYSTEM.md`, ảnh ở `docs/design-refs/`.
@@ -225,56 +225,61 @@
 - `npm run e2e` (535): `reports.spec.js` (bảng 14 creative thật GD + JEM, lọc có số đếm, Inspector, chỉ tiêu sidebar 8/4 ✓ 6/6, copy cột Scenario đọc lại clipboard, CSV tải về đúng dòng + BOM, đặt tên → đổi → hoàn tác, quét ngược 6 video thật + sửa vai trò + quét mới, thống kê, màn trống). Ảnh `reports-{1280,1440,1920}-{light,dark}-{vi,ko,en}`, `reports-{rename,match,stats}-1440-*` ở `web/test-results/shots/`.
 - Tự kiểm: `npm run dev` → Báo cáo (⌘6) → Creative (lọc, Copy cột Scenario, Xuất CSV) · Đặt tên export (Chọn folder → xem bảng → Đổi tên → Hoàn tác) · Quét ngược (Chọn folder video export → Chọn phim → Quét) · Thống kê.
 
+## F12 · đã làm
+- **Quyết định (Trace chốt 05/11/2026)**: ⌘K là bảng lệnh ở mọi màn (Studio cắt chỉ bằng `B`); được sửa skill `drama-ua-cut` để ghi `scene`; bỏ xuất MOV (ngoài phạm vi docs/00, thay bằng **Bản kiểm** 540p).
+- **Bảng lệnh ⌘K** `components/ui/command-palette.js` (mẫu shadcn CommandDialog, kính nổi, nhóm có tiêu đề, phần khớp tô xanh, phím tắt bên phải, Gần đây, combobox ARIA) + `lib/commands.js` (sổ lệnh, xếp hạng dùng `lib/fuzzy.js`, gõ đúng mã phim xếp đầu) + `components/shell/app-commands.js` (Thêm series, chuyển màn, theme/ngôn ngữ/hiển thị/mật độ, **Tạo output · phim**, **Mở batch**, **Copy scenario / Mở creative trong Studio**) + `screens/studio/studio-commands.js` (Render bản kiểm, Copy scenario, Xuất của timeline đang mở). Ô tìm trên thanh trên mở palette.
+- **Phím tắt** `lib/shortcuts.js` thành sổ đăng ký (`defineShortcut`, `shift+`, `anywhere`, `when`); bảng `?` (`components/ui/shortcut-sheet.js`) đọc cùng sổ, nhóm của màn đang mở đứng đầu.
+- **Toast** một kiểu: tối đa 3, cùng câu gộp ×2, lỗi có nút thì không tự đóng, lỗi có đường gỡ kèm nút (JOB_RUNNING → Hàng đợi…). Lỗi tải dữ liệu ở 6 màn có nút **Thử lại** (`loadError`). Thông báo macOS bật/tắt trong Cài đặt › Giao diện (`settings.notifyDone`).
+- **Liquid Glass** `lib/liquid.js`: dải sáng theo con trỏ trên mọi lớp kính (khung, palette, modal, toast), viền sáng mép trên, khúc xạ SVG `#dc-refract` cho logo + ánh trên nút chính (không có `filter:url()` thì kính thường), thẻ hook phồng lò xo, nền poster mờ theo phim ở Wizard/Hàng đợi/Studio, **cửa sổ không được chọn thì dừng mesh + dải sáng** (`data-idle`). Popover trong hộp thoại dùng nền đặc (≤2 lớp kính).
+- **A11y**: `@axe-core/playwright` trên 7 màn × sáng/tối × Kính/Trong/Đặc + palette + bảng phím tắt: 0 lỗi serious/critical. Sửa: số phím tắt sidebar, chữ trạng thái xanh (`--ok-text`), nhãn tập teal/olive tối 3–5% (`#28837F`, `#767B38`) cho chữ trắng 4.5:1, thanh tiến độ Hàng đợi có nhãn, cột biểu đồ có viền focus, link **Bỏ qua tới nội dung**, tooltip tự lật khi sát mép (`lib/tooltip-edge.js`), Hook Lab ⌥↑/⌥↓ đổi thứ tự.
+- **Server**: `host-guard.js` (Host/Origin chỉ máy này → 403 `BAD_HOST`/`BAD_ORIGIN`), phục vụ `dist/web` khi đã build (một cổng 4317), `heavy-lock.js` (khe việc nặng chung: bước máy của hàng đợi, Bản kiểm, quét ngược lần lượt), validator đọc `series.json` (tập nhánh vào body/hook A → `branch-episode`, thứ tự theo map), nhắc `hook-duplicate`, QA so hai frame liền kề ở IN/OUT (`freeze-in`/`freeze-out`) + hủy lần QA cũ (`QA_SUPERSEDED`) + cache có trần, SSE `plan-saved`, `settings.claudeMaxTurns` (30–300, mặc định 120), Hàng đợi `POST /api/jobs/:id/hide`.
+- **Báo cáo**: batch làm tay chỉ có `CutPlan.md` vẫn lên bảng (`reports/cutplan-read.js`, ra đúng cột như Report.csv của build_cuts.py), bỏ trùng batch theo nội dung Report, chỉ tiêu gắn id cũ tự gắn lại theo tên (`relinkQuotas`), quét ngược tách A/B theo khoảng trả phí của job gần nhất.
+- **Hook Lab**: skill ghi `scene` cho A/B (job cũ vẫn đoán từ `why`), chọn lại frame theo fps gốc của tập (ref kèm `fps`, `dur`), kéo / ⌥↑↓ đổi thứ tự trong cột (`order` trong hooks.json).
+- **Studio**: nút **Bản kiểm** (540p có sub, tiến độ SSE, thiếu libass có lệnh cài), báo rõ khi trình duyệt không phát được file gốc (HEVC) ở Studio + Hook Lab, thẻ rê chuột đổi sang frame thật sau 250ms, `B` rồi `Delete` liền tay được xếp hàng thay vì bỏ qua, tab khác lưu plan thì tab này tự tải lại khi không có sửa dở.
+- **Wizard** bước 2–4 có Inspector (tóm tắt nháp; rê dải thumbnail bước 2 → xem tập).
+- **Đóng gói**: `DramaCut.command` (kiểm tra máy → lần đầu `npm install` + build → bật server → mở trình duyệt; đã chạy thì chỉ mở trình duyệt), `scripts/doctor.js` (`npm run doctor`, chỉ đọc, ✓/✗ kèm lệnh sửa, dùng lại env-check), `npm start`, README viết lại cho người mới (cài, đăng nhập, mở app, luồng đầu tiên, phím tắt, bảng sự cố). `CaiDat.command` cuối bài chỉ sang `DramaCut.command`.
+- **Sửa sau review độc lập (05/11/2026)**: gắn lại chỉ tiêu chỉ chạy khi settings server đã về (trước đó có thể ghi đè chỉ tiêu mới bằng bản cache); kéo thẻ khi đang lọc đánh số lại cả cột đầy đủ (`fullIndex`, thẻ ẩn không trùng số); **QA đứng hình hiệu chỉnh trên video Gold Digger thật**: ngưỡng cũ 1.2 báo nhầm 17/48 điểm thoại tĩnh, nay cần 3 frame liền giống hệt (hai cặp < 0.1), 0/48 báo nhầm; Bản kiểm chỉ đánh dấu "đang dựng" khi đã vào khe nặng (bản sửa mới vẫn bỏ được bản đang chờ); thời gian chờ khe không tính vào ETA; tab tự lưu không tự tải lại vì SSE của chính nó (`isOwnRev`); hàng chờ thao tác Studio xóa khi mở lại job; `DramaCut.command` chặn Node < 22 và cài lại thư viện khi `package-lock.json` mới hơn; doctor không tạo thư mục; CutPlan chỉ-hook (không có dòng creative) không bị báo hỏng.
+
+## F12 · cách kiểm tra
+- **Nghiệm thu thật trọn luồng (05/11/2026, sandbox: bản clone APFS của 35 tập Gold Digger + SRT, settings riêng; không đụng dữ liệu thật)**: quét phim → job 4 video (body E1–E8, hook trả phí E20–E22) → phân tích 13 tập → Claude lên plan **đạt lần đầu** (53 lượt, validator 0 lỗi chặn; body E1→E3 4:03, A·E8, A·E7, B·E22, C·AI) → Studio + **Bản kiểm** render thật → **Xuất** `GD_Batch01` (All.xml, 4 creative + B1, CutPlan, Report, Hook_Ideas) → Báo cáo 4 dòng, chỉ tiêu **4/4 ✓** → **Đặt tên export** 6 video clone ra đúng `video90035…90040` cùng số giây như bản đã giao → job **chỉ xuất hook** đạt (xem trên). Ảnh: thư mục demo/shots trong scratchpad phiên làm việc (1-library … 8-rename). 0 lỗi console.
+- `npm test` (537 unit; đợt 2 thêm `faces`, `smooth-pct`, làn Claude trong `queue`, `--settings` trong `claude-runner`): `commands`, `shortcuts`, `toast`, `tooltip-edge`, `library` (relinkQuotas), `hook-lab` (reorder), `host-guard`, `heavy-lock`, `preview` (chờ khe nặng), `plan-validate` (nhánh / map / hook trùng), `export` (QA freeze, hủy QA cũ, frameDiff thật bằng sharp), `reports` (CutPlan ↔ Report.csv trên 3 batch fixture, bỏ trùng), `match` (A/B), `hooks` (order, fps), `plan-edit` (plan-saved), `queue` (hide), `notify`, `settings`, `doctor`.
+- `npm run e2e` (678 test, 1.6 phút): `palette.spec.js`, `a11y.spec.js` (43, gồm bảng phím tắt ở màn thấp), `perf.spec.js` (timeline Studio **60 fps** khi chạy riêng, ~49 fps khi cả bộ chạy song song 7 worker; khung chậm nhất 33ms; ghi `web/test-results/perf.json`), `screenshots.spec.js` (330: 9 màn × sáng/tối × vi/ko/en, 1440 đủ Kính/Trong/Đặc), F12 trong `studio.spec.js`, `studio-edit.spec.js`, `hook-lab.spec.js`, `shell.spec.js`. `settings-missing-*` hết chập chờn (bảng công cụ không dựng lại khi kết quả kiểm tra không đổi; chạy lặp 48/48).
+- `npm run golden:update` → `git status fixtures/` sạch (builder không đổi).
+- Đóng gói: `npm run doctor` trên máy Trace: đủ 9/9. `npm run build` rồi `node server/src/index.js` → http://127.0.0.1:4317 mở app một cổng, `curl -H 'Host: evil.com' …/api/health` → 403.
+- Tự kiểm: double-click `DramaCut.command` → app mở; ⌘K gõ "tao output gold", "toi", "copy scenario"; `?`; Studio → Bản kiểm; Hook Lab kéo thẻ lên/xuống trong cột; Hàng đợi → Ẩn khỏi danh sách.
+
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
-- **F08**: preview chạy riêng hàng đợi phân tích (đề xuất trong kế hoạch F08, Trace duyệt 03/11/2026), có thể cùng lúc với một bước ffmpeg nặng của hàng đợi. Nếu máy nóng thì cho preview chờ bước nặng.
-- **F08**: thẻ rê chuột dùng ô contact sheet 1 fps (lệch tối đa 1s so với frame thật); ảnh frame IN/OUT trong Inspector là frame thật.
-- **F08/F09**: route render preview ffmpeg (libass) giờ không có nút nào gọi; F12 quyết: thêm nút "Render bản kiểm" hoặc bỏ cả route + ffmpeg-full.
-- **F09 · Preview tức thì**: sửa chính đoạn đang phát (kéo mép, xóa) thì player tua lại tại chỗ (~0.1s); file gốc HEVC/codec Chrome không đọc được thì không có hình (Studio chưa báo lỗi riêng); hai file nối nhau phụ thuộc tốc độ đọc ổ (ổ ngoài chậm có thể khựng ở điểm cắt).
-- e2e `settings-missing-1440-*` (screenshots.spec) thỉnh thoảng lỗi khi chạy cả bộ song song, chạy riêng thì qua; có cả trên main (trước F08).
-- Id phim lấy từ mã lúc quét đầu và không đổi khi sửa mã (URL ổn định): Gold Digger thật có id `mgd`.
-- `live()` trong `screens/settings/parts.js` tự hủy nếu store đổi trước khi màn gắn vào trang; màn mới dùng `lib/watch.js`. Các mục Cài đặt cũ chưa gặp ca này nên giữ nguyên.
-- **F12**: ô tìm ⌘K chỉ giữ chỗ (chưa có command palette); bảng phím tắt `?` chưa có (nên ghi phím N = Thêm series). Combobox của hộp thoại Thêm series dùng lại được cho palette.
-- Component trong `docs/03` chưa làm ở F01 (thuộc feature dùng chúng): RangeDual, Donut A:B:C, Table, Modal, Command palette, Progress, Timeline track, Player controls.
-- Ma trận ảnh chỉ chụp Kính và Đặc theo spec F01; chế độ Trong chưa có ảnh.
-- Kính/Trong/Đặc chỉ áp cho khung và lớp nổi; tấm nội dung luôn đặc (user chọn giữ, 01/11/2026).
-- **Chỉ xuất hook**: CutPlan/Report của plan chỉ có hook vẫn ghi như creative thường (giữ giống bản Python cho golden); bảng Creative đã gắn nhãn "Chỉ hook" và không tính chỉ tiêu. Chế độ này chưa chạy thật với Claude (tốn quota, chờ job thật).
-- **F11**: quét ngược chạy riêng hàng đợi phân tích (như preview F08): có thể cùng lúc với một bước ffmpeg nặng. Giải mã video export 1080p là phần chậm (~28s/video 4–7 phút).
-- **F11**: vai trò payoff/body suy từ thứ tự truyện; không tách được A với B (cần biết khoảng tập trả phí) nên loại hiện "A/B". Thẻ chữ / chuyển cảnh giữa video là "Không rõ" (user đổi tay được).
-- **F11**: Report.csv batch cũ lấy ngày theo giờ sửa file; batch làm tay không có Report.csv (chỉ CutPlan.md, vd. JEM_Batch01) thì không lên bảng.
-- **F11**: route nhận đường dẫn tuyệt đối từ web (đặt tên, liệt kê video, quét) chưa kiểm Host/Origin (trang lạ có thể gọi qua DNS rebinding); cả app cùng mẫu này, nên thêm allowlist Host `127.0.0.1`/`localhost` ở `index.js` (F12).
-- **F11**: batch cũ bỏ trùng theo đường dẫn thư mục; cùng một Report.csv chép ở cả `EDL_Cuts` và `claude_output` sẽ đếm hai lần.
-- **F11**: hoàn tác lần đổi tên mới nhất trả bộ đếm về như trước (cho dùng lại ID vừa hoàn tác); lần cũ hơn thì không.
-- **F11**: chỉ tiêu gắn `seriesId` cũ vẫn ghép theo tên (máy Trace: JEM có id `jem-2`, chỉ tiêu ghi `jem`); nên cho Thư viện tự gắn lại id khi tên khớp.
-- **F10**: loại cảnh A/B đoán bằng từ khóa trong `why` (user chọn lại được); nên để skill ghi thẳng `scene` vào hooks.json (sửa skill thuộc phạm vi khác).
-- **F10**: chọn lại frame thì ảnh cũ trong `<batch>/_Refs/` vẫn còn (không xóa file đã giao); tài liệu hook chỉ liệt kê ảnh đang chọn.
-- **F10**: thanh chọn lại frame bước theo 24 fps; tập 50/60 fps (JEM EP9) vẫn xuất đúng frame gần nhất nhưng không đi được từng frame gốc.
-- **F10**: thứ tự thẻ trong cột cố định (job mới trước, theo hooks.json); kéo chỉ đổi cột, chưa đổi thứ tự trong cột.
-- **F10**: player A/B trong Inspector phát qua `/api/media` nên cũng không phát được file HEVC Chrome không đọc (như Studio).
-- Wizard bước 2–4 để Inspector trống (lời nhắc mặc định); có thể dùng cho xem trước tập khi rê dải thumbnail.
-- **F09**: xuất MOV (user hỏi 02/11/2026, chốt để sau): làm cùng phần render, F03b chưa làm.
-- **F09**: Validator vẫn chưa dùng `branch` của series.json (tập nhánh vào body không bị chặn); hộp Thêm đoạn chỉ cho tập job đã phân tích nên tập nhánh không xuất hiện.
-- **F09**: `B`/⌘K cắt đúng tại playhead, không tránh câu thoại (như Premiere); câu bị cắt hiện đỏ + mục nhắc, xóa một nửa thì có thể còn câu lẹm. Kéo mép thì có chặn câu.
-- **F09**: đổi hook không cảnh báo khi trùng hook của creative khác.
-- **F09**: QA đo độ sáng frame IN/OUT−1 (ngưỡng 16/240) và đứng hình đuôi theo `edges.freeze` đã đo; chưa so hai frame liền kề để bắt đứng hình ngắn hơn.
-- **F09**: không có nút "Render preview" riêng: preview tự dựng theo hash như F08 (Trace duyệt kế hoạch 03/11/2026).
-- **F09**: hai tab cùng sửa một job: tab sau nhận "Plan đã đổi ở nơi khác" và phải tải lại (không gộp).
-- **F09**: trong lúc chờ lưu (~300ms + dựng lại) thao tác theo vị trí đoạn bị bỏ qua; muốn sửa liên tục không chờ thì cần dựng `pieces` ngay ở web từ bản đang sửa.
-- **F09**: clip realtime (50/60 fps): rec IN/OUT của từng piece làm tròn riêng nên sau khi cắt có thể lệch ~1 frame so với đoạn đã gộp (chỉ ảnh hưởng hiển thị/chọn, file xuất không đổi).
-- **F09**: QA chạy lại mỗi rev khi mở Inspector của timeline, không hủy lần cũ; cache độ sáng frame nằm trong bộ nhớ server tới khi tắt.
-- **Validator**: chưa biết tập nào là nhánh (`branch` trong series.json) nên chưa chặn tập nhánh vào body (Wizard và job.json đã bỏ tập nhánh khỏi khoảng tập); thứ tự tập đang đọc từ số trong label.
-- Wrap sub giữ đúng bản Python: với max_chars < 32 có thể còn dòng dài hơn giới hạn khi không chia được 2 dòng ≥2 chữ (vd 24 ký tự: 4 dòng trên toàn bộ SRT Gold Digger). Sửa thì phải sửa cả `build_cuts.py` và sinh lại golden.
-- Tooltip làm bằng CSS (`data-tip`), hướng hiển thị chọn tay (`data-tip-side`), chưa tự lật khi sát mép màn.
-- **F07 · `--max-turns`**: Trace chốt nâng 60 → 120 (03/11/2026) sau lần chạy thật 4 video dùng ~49 lượt (stream ghi 98). Chưa chạy thật job 10 video; nếu vẫn chạm trần (`CLAUDE_NO_PLAN`, `error_max_turns`) thì đưa vào Cài đặt.
-- **F07**: `escapeGlob` chưa escape `(`, `)`, `+`, `@`. Đường dẫn `Video(영상)` đã chạy thật được; folder kiểu `a+(b)` chưa thử.
-- **F07**: Claude ghi đè cả file `episodes/*.json` khi điền summary/beats (lần chạy thật vẫn đúng schema, giữ cache). Nếu sau này sai schema thì pipeline đọc lại sẽ đo lại.
-- **F07**: bước Claude chiếm hàng đợi như bước nặng (job khác chờ cả ffmpeg); có thể cho chạy song song với ffmpeg.
-- **F07/F09**: `headIn/tailOut` gộp cả đoạn lặng chạm mép (CLAUDE.md: cắt đen/đứng hình/lặng), chỉ kẹp theo cue; cảnh lặng có hình ở đầu tập có thể bị đề xuất cắt. Claude/editor xem sheet để quyết.
-- Thumbnail/poster chọn bằng điểm nét/tương phản/độ sáng, chưa nhận diện mặt (ffmpeg không làm được). Muốn chắc có mặt: dùng Vision của macOS qua một CLI Swift nhỏ.
-- % của bước Frame nhảy theo trang sheet (mỗi 72s video) vì ffmpeg chỉ báo thời gian của ảnh ghép; % Whisper với file ngắn nhảy 10% → 100%.
-- Hàng đợi chưa có xóa job khỏi danh sách (job đã hủy/xong vẫn hiện, mới nhất trên). Danh sách job vẽ lại cả bảng mỗi lần có % mới (ít hàng nên nhẹ).
-- Whisper chạy `-t 4` (nhanh hơn, nóng hơn ffmpeg 2 luồng); chỉnh nếu máy nóng.
 
+**Còn mở**: không còn mục nào (05/11/2026). Các mục còn mở trước đó đã trả ở đợt 2 dưới đây; mục "đóng vì đúng thiết kế" giữ nguyên lý do.
+
+**Đã trả ở F12 · đợt 2 (Trace yêu cầu "giải quyết hết", 05/11/2026)**
+- **F07 · quyền ghi của Claude**: thử Claude thật (haiku, ~0.06 USD tổng) trên thư mục `a+(b)`, `a@(b)`, `c!(d)`, `x (y)`, `Video(영상)` đều ghi được với cách cũ; lỗi thật là đường dẫn có `) ` (vd. `Video(영상) Batch`): `--allowedTools` tách chuỗi sai, Claude bị từ chối ghi plan. Sửa: luật Write/Edit đi qua `--settings` JSON (escape không cứu được). Đã thử thật bằng chính `claudeArgs`: ghi được trong `.dramacut`, vẫn bị chặn khi ghi ra ngoài.
+- **F07 · Claude chiếm hàng đợi**: làn Claude riêng trong `queue.js` (một Claude một lúc), bước máy của job khác chạy song song. Chạy thật: trong 7 phút Claude của job 1, job 2 chạy 122 sự kiện bước máy.
+- **Chỉ xuất hook + `scene`**: chạy thật Gold Digger (sandbox): đạt lần đầu, 39 lượt, 6 hook A/B mỗi hook đúng 1 tập, có `scene` (slap, fight, rescue, caught), xuất `GD_Hooks01`. Job đầy đủ cũng ghi `scene` (rescue, caught).
+- **Thumbnail nhận diện mặt**: `server/tools/faces.swift` (Vision, quét từng ô sheet), `analyze/faces.js` tự biên dịch một lần (thử các SDK vì Swift và SDK mặc định có thể lệch phiên bản), không có thì chấm như cũ. Trên GD thật: E3 đổi từ ô toàn cảnh (mặt 1%) sang ô cận mặt (46%).
+- **% Frame / Whisper nhảy nấc**: `pipeline/smooth-pct.js` nội suy giữa các nấc thật, không vượt nấc kế, không lùi.
+- **Whisper `-t 4`**: thành `settings.whisperThreads` (1–8, mặc định 4) trong Cài đặt › Công cụ.
+- **Báo cáo bỏ trùng khác định dạng**: chữ ký theo dòng (tên output + độ dài timeline) thay cho hash nội dung file; CutPlan chỉ-hook đọc ra đúng như Report.csv (test).
+- **e2e chập chờn**: "preview tức thì" (video mẫu 6s hết giữa chừng khi máy bận → chờ trạng thái); "Xóa cache phân tích" (danh sách phim tải hai lần lúc mở app → `series.load` dùng chung lần tải đang chạy, cũng bớt một lần dựng lại Thư viện thật).
+- Rà bằng codegraph: bỏ code chết `onShortcut`, `isPaletteOpen`, `heavy.busy`; docs/01–02 cập nhật lệnh Claude, làn Claude, Whisper threads, cây file.
+
+**Đã trả ở F12 · đợt 1**: preview / quét ngược chạy chồng bước nặng (khe nặng chung) · route render preview không có nút (Bản kiểm) · HEVC không báo lỗi (Studio + Hook Lab) · e2e `settings-missing` chập chờn · `live()` Cài đặt (theo `lib/watch.js`) · ⌘K + `?` · component docs/03 (Command palette; RangeDual, Donut, Table, Modal, Progress, Timeline, Player đã có từ F04–F09) · ảnh chế độ Trong · Host/Origin · batch tay chỉ có CutPlan.md · bỏ trùng batch · chỉ tiêu id cũ · A/B quét ngược · `scene` do skill ghi · chọn frame theo fps gốc · thứ tự thẻ trong cột · Inspector Wizard bước 2–4 · validator tập nhánh + thứ tự theo map · hook trùng · QA đứng hình ngắn + hủy lần cũ + cache có trần · hai tab cùng sửa · thao tác lúc đang lưu · tooltip lật mép · `--max-turns` vào Cài đặt · thẻ rê chuột frame thật · Hàng đợi ẩn job.
+
+**Đóng vì đúng thiết kế (giữ nguyên, có lý do)**
+- Id phim lấy từ mã lúc quét đầu, không đổi khi sửa mã (URL ổn định; Gold Digger thật là `mgd`).
+- Kính/Trong/Đặc chỉ áp cho khung và lớp nổi, tấm nội dung luôn đặc (Trace chọn 01/11/2026).
+- CutPlan/Report của plan chỉ có hook ghi như creative thường; wrap sub với max_chars < 32 có thể còn dòng dài: phải giống hệt `build_cuts.py` (golden).
+- Hoàn tác đổi tên chỉ lùi bộ đếm ở lần mới nhất (ID sau đó có thể đã dùng).
+- Ảnh `_Refs` cũ không xóa khi chọn lại frame (luật không xóa file đã giao).
+- `B` cắt đúng playhead như Premiere, không tránh câu (câu bị cắt tô đỏ + mục nhắc; kéo mép thì có chặn câu).
+- Clip realtime: rec IN/OUT từng piece làm tròn riêng, lệch ~1 frame chỉ ở hiển thị (file xuất không đổi).
+- Xuất MOV: ngoài phạm vi (docs/00: không dựng thành phẩm), dùng Bản kiểm để xem.
+- Quét ngược giải mã video export 1080p là phần chậm (~28s/video), đã chạy nền + vào khe nặng.
+- Report.csv batch cũ lấy ngày theo giờ sửa file (không có nguồn ngày nào khác).
+- Claude ghi đè `episodes/*.json` khi điền summary/beats: đúng schema thì giữ cache, sai thì pipeline đo lại.
+- `headIn/tailOut` gộp đoạn lặng chạm mép (CLAUDE.md: cắt đen/đứng hình/lặng); cảnh lặng có hình do Claude/editor quyết bằng sheet.
+- Danh sách job vẽ lại cả bảng mỗi lần có % (ít hàng, nhẹ).
 
 ## Quyết định 03/11/2026 (Cowork; tool đã làm ở F05 trừ Hook Lab F10, sheet F06, Studio F09)
 - **Luật hook A/B cho mọi thể loại** đã ghi vào skill `drama-ua-cut` (mục LUẬT HOOK A/B, Chế độ CHỈ XUẤT HOOK) và CLAUDE.md. Tool cần áp dụng:

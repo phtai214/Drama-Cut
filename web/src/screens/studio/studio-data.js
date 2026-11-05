@@ -26,3 +26,14 @@ export function createStudioData({ api }) {
     },
   };
 }
+
+// Tab khác (hoặc Claude chạy lại) vừa lưu plan của job đang mở (SSE plan-saved, F12): chưa sửa dở thì tải lại
+// im lặng; đang sửa dở thì để phiên sửa báo xung đột như cũ (không ghi đè phần đang sửa)
+export function watchPlanSaved({ el, events, model, busy, reload }) {
+  const off = events?.on('plan-saved', ({ jobId, rev }) => {
+    if (!el.isConnected) return off?.();
+    const m = model();
+    if (!m || m.job.jobId !== jobId || m.rev === rev || busy(rev)) return;
+    reload(jobId);
+  });
+}

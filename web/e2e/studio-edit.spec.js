@@ -68,7 +68,25 @@ test('kéo mép OUT: bám điểm đổi shot thật (scene − 0.1s), không c�
   expect(s.plan().bodies.B1[0]).toEqual(before);
 });
 
-test('B cắt tại playhead, Delete xóa nửa sau (đoạn sau dồn lên), ⌘K, undo/redo nhiều bước', async ({ page }) => {
+test('F12: B rồi Delete liền tay (chưa kịp lưu) vẫn ra cắt + xóa nửa sau, không mất thao tác', async ({ page }) => {
+  const s = await open(page);
+  const original = s.plan().bodies.B1;
+  const tl = await timeline(s);
+  const { x, box } = await xAt(page, 3, tl.len);
+  await page.mouse.click(x, box.y + 10);
+  const n = s.saves.length;
+  await page.keyboard.press('b');
+  await page.keyboard.press('Delete');
+  await expect.poll(() => s.saves.length).toBeGreaterThan(n + 1);
+  await expect(page.locator('.st-save')).toHaveAttribute('data-state', 'saved');
+  const after = s.plan().bodies.B1;
+  expect(after).toHaveLength(original.length);
+  expect(after[0][1]).toBe(original[0][1]);
+  expect(after[0][2]).toBeLessThan(original[0][2]);
+  expect(after.slice(1)).toEqual(original.slice(1));
+});
+
+test('B cắt tại playhead, Delete xóa nửa sau (đoạn sau dồn lên), B lần hai, undo/redo nhiều bước', async ({ page }) => {
   const s = await open(page);
   const original = s.plan().bodies.B1;
   const tl = await timeline(s);
@@ -85,9 +103,9 @@ test('B cắt tại playhead, Delete xóa nửa sau (đoạn sau dồn lên), �
   expect(cut).toHaveLength(original.length);
   expect(cut[0]).toEqual(split[0]);
   expect(cut.slice(1)).toEqual(original.slice(1));
-  // ⌘K cũng cắt
+  // B cắt lần nữa (⌘K là Command palette từ F12, không cắt)
   await page.mouse.click((await xAt(page, 1.5, (await timeline(s)).len)).x, box.y + 10);
-  await act(page, s, () => page.keyboard.press('Meta+k'));
+  await act(page, s, () => page.keyboard.press('b'));
   const last = s.plan().bodies.B1;
   expect(last).toHaveLength(original.length + 1);
   for (let k = 0; k < 3; k++) await act(page, s, () => page.keyboard.press('Meta+z'));
@@ -102,15 +120,16 @@ test('preview tức thì: đang phát mà cắt B thì vẫn phát tiếp, khôn
   const s = await open(page);
   const video = page.locator('.pl__video').first();
   const tl = await timeline(s);
-  const { x, box } = await xAt(page, 1, tl.len);
+  const { x, box } = await xAt(page, 0.3, tl.len);
   await page.mouse.click(x, box.y + 10);
   await page.locator('.st-now').click();
   await page.keyboard.press('Space');
   await expect.poll(() => video.evaluate((v) => v.paused)).toBe(false);
   await act(page, s, () => page.keyboard.press('b'));
   expect(s.plan().bodies.B1).toHaveLength(tl.pieces.length + 1);
-  // Vẫn đang phát, thời gian vẫn chạy, không có lớp "đang dựng"
-  expect(await video.evaluate((v) => v.paused)).toBe(false);
+  // Vẫn đang phát, thời gian vẫn chạy, không có lớp "đang dựng". Video mẫu chỉ 6s: khi máy chạy test bận, lưu
+  // chậm có thể phát tới hết clip trước lúc kiểm, nên chờ trạng thái (poll) thay vì đọc một lần
+  await expect.poll(() => video.evaluate((v) => v.paused || v.ended)).toBe(false);
   const t0 = await video.evaluate((v) => v.currentTime);
   await expect.poll(() => video.evaluate((v) => v.currentTime)).toBeGreaterThan(t0 + 0.2);
   await expect(page.locator('.pl-state')).toHaveCount(0);

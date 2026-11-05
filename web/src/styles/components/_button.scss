@@ -51,12 +51,29 @@
 }
 
 .btn--primary {
+  position: relative;
   background: var(--accent);
   color: var(--on-accent);
 
   &:hover:not(:disabled) {
     background: var(--accent-press);
   }
+
+  // Ánh kính trên nút chính: dải sáng mép trên, gợn khúc xạ SVG (#dc-refract trong lib/liquid.js).
+  // Chỉ lớp ánh bị khúc xạ, chữ giữ nét. Trình duyệt không có filter url() thì còn dải sáng phẳng.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 1px 1px 50%;
+    border-radius: inherit;
+    background: linear-gradient(to bottom, rgb(255 255 255 / 22%), transparent);
+    filter: url('#dc-refract');
+    pointer-events: none;
+  }
+}
+
+:root:is([data-display='solid'], [data-motion='reduce']) .btn--primary::after {
+  filter: none;
 }
 
 .btn--secondary {

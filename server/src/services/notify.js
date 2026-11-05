@@ -12,7 +12,8 @@ const quote = (s) => `"${String(s).replace(/[\\"]/g, '\\$&')}"`;
 
 export function createNotifier({ settings, run = execFile }) {
   return async (state) => {
-    const { lang } = await settings.get();
+    const { lang, notifyDone = true } = await settings.get();
+    if (!notifyDone) return;
     const texts = TEXT[lang] ?? TEXT.en;
     const text = texts[state.status] ?? texts.analyzed;
     const script = `display notification ${quote(`${state.title} · ${state.batch}`)} with title "DramaCut" subtitle ${quote(text)}`;

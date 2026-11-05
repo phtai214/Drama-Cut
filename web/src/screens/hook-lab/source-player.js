@@ -15,6 +15,8 @@ export function sourcePlayer(hk) {
   const time = h('span.hl-player__time.mono');
   const bar = h('span.hl-player__bar', {}, h('span.hl-player__fill'));
   const where = h('span.hl-player__src.mono', {}, `${s.ep} @ ${sec(s.t)}–${sec(s.end)}`);
+  const codecMsg = h('p.hl-player__codec', { hidden: true, role: 'alert', dataset: { i18n: 'hooklab.codecError' } }, t('hooklab.codecError'));
+  const codecError = () => { codecMsg.hidden = false; };
 
   const local = () => Math.min(len, Math.max(0, video.currentTime - s.t));
   function paint() {
@@ -33,7 +35,12 @@ export function sourcePlayer(hk) {
       video.play().catch(() => paint());
     } else video.pause();
   });
-  video.addEventListener('loadedmetadata', () => { video.currentTime = s.t; });
+  video.addEventListener('loadedmetadata', () => {
+    video.currentTime = s.t;
+    if (video.videoWidth === 0) codecError();
+  });
+  // Tập gốc HEVC/codec trình duyệt không đọc: báo thay vì khung đen (nợ F10)
+  video.addEventListener('error', () => [3, 4].includes(video.error?.code) && codecError());
   video.addEventListener('timeupdate', () => {
     if (video.currentTime >= s.end) {
       video.pause();
@@ -51,7 +58,7 @@ export function sourcePlayer(hk) {
   paint();
 
   const el = h('div.hl-player', {}, [
-    h('div.hl-player__frame', {}, video),
+    h('div.hl-player__frame', {}, [video, codecMsg]),
     h('div.hl-player__controls', {}, [btn, bar, time]),
     where,
   ]);

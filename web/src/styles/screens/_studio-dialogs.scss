@@ -172,3 +172,24 @@
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
 }
+
+// Bản kiểm: video 9:16 nền đen, cao tối đa 60vh
+.rc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.rc__video {
+  display: block;
+  max-height: 60vh;
+  aspect-ratio: 9 / 16;
+  margin: 0 auto;
+  border-radius: var(--r-sm);
+  background: #000;
+}
+
+.rc__name {
+  color: var(--text-2);
+  font-weight: var(--fw-regular);
+}

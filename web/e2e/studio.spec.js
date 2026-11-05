@@ -168,3 +168,18 @@ for (const theme of ['light', 'dark']) {
     }
   }
 }
+
+test('F12: Bản kiểm mở hộp thoại phát bản 540p; palette có lệnh của Studio', async ({ page }) => {
+  await withPrefs(page, {}, { series: [GD_SERIES] });
+  await mockStudio(page);
+  await gotoReady(page, `#/studio/${JOB_ID}`);
+  await page.getByRole('button', { name: 'Bản kiểm' }).click();
+  const dlg = page.locator('dialog.modal[open]');
+  await expect(dlg).toContainText('Bản kiểm');
+  await expect(dlg.locator('video.rc__video')).toHaveAttribute('src', /GD_V7_E9-11\.mp4/);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('ControlOrMeta+k');
+  await page.keyboard.type('ban kiem');
+  await expect(page.getByRole('option').first()).toContainText('Render bản kiểm · GD_V7_E9-11');
+});
+

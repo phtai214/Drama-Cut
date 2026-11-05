@@ -127,4 +127,22 @@ describe.runIf(hasFfmpeg)('results + media', () => {
     // Đã có: trả ready ngay, không render lại
     expect((await previews.request('j1', 'GD_V1_E1')).status).toBe('ready');
   }, 60_000);
+
+  it('chờ khe việc nặng của hàng đợi rồi mới chạy ffmpeg (nợ F08)', async () => {
+    const { results } = await fakeSeries();
+    const { createHeavyLock } = await import('../src/heavy-lock.js');
+    const heavy = createHeavyLock();
+    let release;
+    const held = heavy.run(() => new Promise((r) => { release = r; }));
+    const calls = [];
+    const run = async (_bin, args) => { calls.push(args); await fs.writeFile(args.at(-1), ''); };
+    const previews = createPreviews({ results, hub: { broadcast: () => {} }, ffmpeg: async () => 'ffmpeg', run, heavy });
+    expect((await previews.request('j1', 'GD_V1_E1')).status).toBe('rendering');
+    await new Promise((r) => setTimeout(r, 30));
+    expect(calls).toHaveLength(0);
+    release();
+    await held;
+    await previews.whenIdle();
+    expect(calls).toHaveLength(1);
+  });
 });

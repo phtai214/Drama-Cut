@@ -60,6 +60,12 @@ import {
   ImageDown,
   Film,
   X,
+  Keyboard,
+  Languages,
+  Layers,
+  Rows3,
+  CornerDownLeft,
+  Hammer,
 } from 'lucide';
 
 const ICONS = {
@@ -68,6 +74,7 @@ const ICONS = {
   ListOrdered, LoaderCircle, Minus, Monitor, Moon, PanelLeft, PanelRight, Pause, Pencil, Play, Plus, RefreshCw, RotateCcw, Search,
   Settings, SlidersHorizontal, Sparkles, Square, SquarePlus, Sun, Trash2, TriangleAlert, X,
   SkipBack, SkipForward, ZoomIn, ZoomOut, Columns2, MoveHorizontal, Undo2, Redo2, Scissors, Replace, FolderOutput, Image, ImageDown, Film,
+  Keyboard, Languages, Layers, Rows3, CornerDownLeft, Hammer,
 };
 
 export function icon(name, { size = 16 } = {}) {

@@ -1,4 +1,5 @@
 import { h } from '../../lib/dom.js';
+import { i18nText } from '../ui/text.js';
 import { createSidebar } from './sidebar.js';
 import { createTopbar } from './topbar.js';
 import { createInspector } from './inspector.js';
@@ -11,7 +12,11 @@ export function createShell(prefs, { env, jobs, reports }) {
   const main = h('main.shell__main', { id: 'main', tabindex: '-1' });
   const backdrop = createBackdrop();
 
+  // Bàn phím: Tab đầu tiên cho phép nhảy thẳng vào vùng làm việc, bỏ qua sidebar + thanh trên
+  const skip = h('a.skip-link', { href: '#main', onclick: (e) => { e.preventDefault(); main.focus(); } }, i18nText('shell.skip'));
+
   const el = h('div.shell', {}, [
+    skip,
     h('div.mesh', { 'aria-hidden': 'true' }, [h('i'), h('i'), h('i')]),
     backdrop.el,
     sidebar.el,
@@ -19,20 +24,8 @@ export function createShell(prefs, { env, jobs, reports }) {
     inspector.el,
   ]);
 
-  // Dải sáng theo con trỏ trên kính (CSS đọc --mx/--my); gộp theo khung hình để không vẽ lại thừa
-  for (const panel of [sidebar.el, inspector.el]) {
-    let frame = 0;
-    panel.addEventListener('pointermove', (e) => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        const r = panel.getBoundingClientRect();
-        panel.style.setProperty('--mx', `${e.clientX - r.left}px`);
-        panel.style.setProperty('--my', `${e.clientY - r.top}px`);
-        frame = 0;
-      });
-    });
-    panel.addEventListener('pointerleave', () => panel.style.removeProperty('--mx'));
-  }
+  // Dải sáng theo con trỏ (lib/liquid.js đặt --mx/--my lên phần tử [data-liquid] dưới chuột)
+  for (const panel of [sidebar.el, topbar.el, inspector.el]) panel.dataset.liquid = '';
 
   const sync = ({ sidebarCollapsed, inspectorOpen }) => {
     el.dataset.sidebar = sidebarCollapsed ? 'collapsed' : 'open';

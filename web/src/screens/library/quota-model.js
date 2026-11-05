@@ -32,3 +32,18 @@ export const removeQuota = (quotas, q) => quotas.filter((x) => x !== q);
 
 // Tên vừa dùng lên đầu, bỏ bản trùng (không phân biệt hoa thường, dấu)
 export const rememberTitle = (list, title) => [title, ...list.filter((x) => !sameTitle(x, title))].slice(0, MAX_RECENT);
+
+// Chỉ tiêu gắn id phim cũ (phim quét lại ra id mới, vd. JEM: chỉ tiêu ghi "jem", Thư viện là "jem-2") hoặc chưa
+// gắn id: gắn lại theo tên phim trong Thư viện (nợ F11). Trả null khi không có gì đổi để khỏi ghi settings thừa.
+export function relinkQuotas(quotas, seriesList) {
+  const ids = new Set(seriesList.map((s) => s.id).filter(Boolean));
+  let changed = false;
+  const next = quotas.map((q) => {
+    if (q.seriesId && ids.has(q.seriesId)) return q;
+    const hit = seriesList.find((s) => s.id && s.title && sameTitle(s.title, q.title));
+    if (!hit || hit.id === q.seriesId) return q;
+    changed = true;
+    return { ...q, seriesId: hit.id };
+  });
+  return changed ? next : null;
+}

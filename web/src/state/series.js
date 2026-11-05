@@ -10,14 +10,16 @@ export function createSeriesState({ api, events }) {
   const changed = new Set();
   let timer = 0;
 
-  async function load() {
+  // Đang tải thì dùng chung lần tải đó (app tải lúc mở, Thư viện / Tạo output cũng gọi khi mở màn): một lần dựng lại
+  let inflight = null;
+  function load() {
+    if (inflight) return inflight;
     store.set({ loading: true });
-    try {
-      const { series } = await api('/series');
-      store.set({ list: series, loading: false, error: null });
-    } catch (err) {
-      store.set({ loading: false, error: err.code || 'OFFLINE' });
-    }
+    inflight = api('/series')
+      .then(({ series }) => store.set({ list: series, loading: false, error: null }))
+      .catch((err) => store.set({ loading: false, error: err.code || 'OFFLINE' }))
+      .finally(() => { inflight = null; });
+    return inflight;
   }
 
   // Nhiều sự kiện liền nhau (quét xong + thumbnail xong) gộp thành một lần tải

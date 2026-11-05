@@ -1,8 +1,10 @@
 // Tab Creative (F11): gom mọi creative của mọi phim thành một bảng như sheet lead.
 // - Job trong tool (done/review): dựng lại Report.csv từ plan.json bằng chính builder (cùng chữ với file đã giao),
 //   ngày = lần xuất batch đầy đủ gần nhất (exports.json), chưa xuất thì ngày tạo job và "chưa giao".
-// - Batch cũ làm tay: <videoDir>/EDL_Cuts/*/_Docs/*_Report.csv và <outputRoot>/<MÃ>_*/_Docs/*_Report.csv,
-//   bỏ thư mục đã thuộc một job. File hỏng chỉ mất batch đó (mục `issues`), không mất cả bảng.
+// - Batch cũ làm tay: <videoDir>/EDL_Cuts/*/_Docs/*_Report.csv và <outputRoot>/<MÃ>_*/_Docs/*_Report.csv
+//   (không có Report.csv thì đọc *_CutPlan.md), bỏ thư mục đã thuộc một job, bỏ batch trùng nội dung.
+//   File hỏng chỉ mất batch đó (mục `issues`), không mất cả bảng.
+import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { readJson } from '../../store.js';
@@ -10,6 +12,7 @@ import { buildPlan } from '../builder/index.js';
 import { planFile, planRev } from '../results/index.js';
 import { exportsFile } from '../export.js';
 import { readReport } from './csv-read.js';
+import { readCutPlan } from './cutplan-read.js';
 import { buildStats, isoWeek, quotaProgress } from './stats.js';
 
 const DONE = ['done', 'review'];
@@ -18,10 +21,14 @@ const ARCHIVE = '_archive_old_names';
 const listDirs = async (dir) => (await fs.readdir(dir, { withFileTypes: true }).catch(() => []))
   .filter((d) => d.isDirectory() && !d.name.startsWith('.') && d.name !== ARCHIVE).map((d) => path.join(dir, d.name));
 
-async function reportCsvIn(batchDir) {
+// Report.csv của batch; batch làm tay không có thì dùng CutPlan.md (nợ F11)
+async function reportFileIn(batchDir) {
   const docs = path.join(batchDir, '_Docs');
-  const name = (await fs.readdir(docs).catch(() => [])).find((f) => /_Report\.csv$/i.test(f));
-  return name ? path.join(docs, name) : null;
+  const names = await fs.readdir(docs).catch(() => []);
+  const csv = names.find((f) => /_Report\.csv$/i.test(f));
+  if (csv) return { file: path.join(docs, csv), kind: 'csv' };
+  const md = names.find((f) => /_CutPlan\.md$/i.test(f));
+  return md ? { file: path.join(docs, md), kind: 'cutplan' } : null;
 }
 
 const batchOf = (dir) => /_(Batch\d+|Hooks\d+)$/i.exec(path.basename(dir))?.[1] ?? path.basename(dir);
@@ -87,17 +94,25 @@ export function createReports({ queue, series, settings, now = () => new Date() 
     return rows.map((r, i) => toRow(r, { key: job.jobId, meta }, i));
   }
 
-  async function legacyRows(batchDir, s, issues) {
-    const csv = await reportCsvIn(batchDir);
-    if (!csv) return [];
+  // seen: chữ ký batch đã đọc (tên output + độ dài timeline của mọi dòng) — cùng một batch chép ở cả EDL_Cuts và
+  // claude_output chỉ đếm một lần, kể cả khi một nơi có Report.csv, nơi kia chỉ còn CutPlan.md
+  async function legacyRows(batchDir, s, issues, seen) {
+    const found = await reportFileIn(batchDir);
+    if (!found) return [];
+    const csv = found.file;
     try {
       const [text, st] = await Promise.all([fs.readFile(csv, 'utf8'), fs.stat(csv)]);
+      const records = found.kind === 'csv' ? readReport(text) : readCutPlan(text);
+      const timeline = (r) => r['Timeline length'] ?? r['EDL length'] ?? '';
+      const hash = crypto.createHash('sha1').update([s.id, ...records.map((r) => `${r.Output}|${timeline(r)}`)].join('\0')).digest('hex');
+      if (records.length && seen.has(hash)) return [];
+      seen.add(hash);
       const date = st.mtime.toISOString();
       const meta = {
         seriesId: s.id, title: s.title, show: s.code, batch: batchOf(batchDir), source: 'legacy', jobId: null,
         status: 'done', delivered: true, hooksOnly: /_Hooks\d+$/i.test(batchDir), batchDir, date, week: isoWeek(date),
       };
-      return readReport(text).map((r, i) => toRow(r, { key: batchDir, meta }, i));
+      return records.map((r, i) => toRow(r, { key: batchDir, meta: { ...meta, fromCutPlan: found.kind === 'cutplan' } }, i));
     } catch {
       issues.push({ code: 'csv-corrupt', batch: batchOf(batchDir), title: s.title, file: csv });
       return [];
@@ -108,6 +123,7 @@ export function createReports({ queue, series, settings, now = () => new Date() 
     const { quotas, outputRoot } = await settings.get();
     const issues = [];
     const covered = new Set();
+    const seen = new Set();
     const rows = [];
     // Mỗi job / phim lỗi riêng thành một mục `issues`: một file lạ không làm mất cả bảng
     for (const state of queue.list().filter((s) => DONE.includes(s.status))) {
@@ -128,7 +144,7 @@ export function createReports({ queue, series, settings, now = () => new Date() 
       for (const dir of [...new Set(candidates.map((d) => path.resolve(d)))]) {
         if (covered.has(dir)) continue;
         covered.add(dir);
-        rows.push(...(await legacyRows(dir, s, issues)));
+        rows.push(...(await legacyRows(dir, s, issues, seen)));
       }
     }
     rows.sort((a, b) => b.date.localeCompare(a.date) || a.output.localeCompare(b.output, undefined, { numeric: true }));

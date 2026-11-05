@@ -1,5 +1,19 @@
 # Changelog
 
+## F12 · Hoàn thiện, bảng lệnh, trợ năng, đóng gói (05/11/2026)
+- **Mở app bằng double-click** `DramaCut.command`: tự kiểm tra máy, lần đầu tự cài thư viện + build, bật app và mở trình duyệt. `npm run doctor` kiểm tra máy bất cứ lúc nào (✓/✗ kèm lệnh sửa). README viết lại cho người mới (~15 phút từ cài tới chạy).
+- **Bảng lệnh ⌘K** ở mọi màn: gõ "tạo output jared", "mở batch 03", "tối", "copy scenario GD_V9"… Không dấu, gõ mã phim cũng ra. **`?`** mở bảng phím tắt. Trong Studio, cắt bằng `B` (⌘K giờ là bảng lệnh).
+- **Studio**: nút **Bản kiểm** (540p có sub như bản xuất); báo rõ khi trình duyệt không phát được video gốc (HEVC); rê chuột trên timeline hiện frame thật; bấm `B` rồi `Delete` liền tay không mất thao tác; mở cùng job ở hai tab thì tab kia tự cập nhật; QA bắt cả hình đứng ngắn ngay điểm cắt; nhắc khi hai creative dùng trùng hook; chặn tập nhánh (bad ending) vào body.
+- **Hook Lab**: kéo hoặc ⌥↑/⌥↓ để sắp thứ tự thẻ trong cột; chọn lại frame đi đúng từng frame của tập 50/60 fps; Claude ghi luôn loại cảnh (hôn, đánh nhau, cứu…).
+- **Báo cáo**: batch làm tay chỉ có CutPlan.md vẫn lên bảng; cùng Report.csv chép hai nơi chỉ đếm một lần; chỉ tiêu tự gắn lại khi phim quét lại ra id mới; quét ngược phân biệt được hook A với B.
+- **Hàng đợi**: ẩn job đã xong/hủy khỏi danh sách (dữ liệu vẫn giữ). **Cài đặt**: bật/tắt thông báo macOS, số lượt tối đa của Claude.
+- **Giao diện**: kính "liquid" (ánh sáng theo chuột, viền sáng, logo khúc xạ, nút chính có ánh kính), nền poster mờ theo phim đang làm, tự dừng hiệu ứng khi chuyển sang app khác; toast gọn (tối đa 3, gộp câu trùng, lỗi có nút gỡ); lỗi tải có nút Thử lại; Tạo output bước 2–4 có bảng chi tiết bên phải.
+- **Trợ năng**: kiểm tra tự động (axe) mọi màn × sáng/tối × Kính/Trong/Đặc không còn lỗi; chữ đủ tương phản 4.5:1; Tab đầu tiên "Bỏ qua tới nội dung"; tooltip không bị cắt ở mép màn.
+- **An toàn**: server từ chối request từ trang web lạ (Host/Origin), chống DNS rebinding.
+- **Hiệu năng**: timeline Studio 60 fps khi zoom/cuộn; render bản kiểm, quét ngược và phân tích dùng chung một khe việc nặng (không chạy hai ffmpeg nặng cùng lúc).
+- **Đợt 2 (trả hết nợ)**: Claude không còn bị từ chối ghi plan khi thư mục phim có `) ` trong tên (luật quyền qua `--settings`); Claude lên plan song song với bước máy của job khác; thumbnail ưu tiên khung có mặt nhân vật (Vision của macOS); thanh tiến độ Frame/Whisper chạy đều; chỉnh số luồng Whisper trong Cài đặt. Đã nghiệm thu thật trọn luồng Gold Digger + chế độ chỉ xuất hook.
+- Test: 537 unit test; e2e thêm palette, a11y (43), đo FPS, ma trận ảnh 330 (thêm chế độ Trong + Hàng đợi / Studio / Hook Lab / Báo cáo).
+
 ## F11 · Báo cáo, đặt tên export, quét ngược, thống kê (05/11/2026)
 - **Màn Báo cáo** (⌘6) có 4 tab. **Creative**: mọi creative của mọi phim trong một bảng như sheet lead (batch làm trong tool lẫn batch cũ trong `EDL_Cuts`), lọc theo phim / tuần / loại / trạng thái, **Copy cột Scenario** để dán thẳng vào sheet, **Xuất CSV** đúng các dòng đang xem.
 - **Đặt tên export**: chọn folder Output → bảng xem trước tên `video<ID>_hypereels_en_<giây>s_1080x1920_<editor>_<ngày>.mp4` theo đúng thứ tự Output1, Output2… Output_6 → bấm Đổi tên. Không bao giờ đè file đã có, có **Hoàn tác**, lịch sử đổi tên, ghi vào story bible. ID là một bộ đếm chung, tự tăng.

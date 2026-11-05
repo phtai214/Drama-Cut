@@ -26,6 +26,7 @@
   --float-bg: var(--surface);
   --float-blur: 0px;
   --mesh-opacity: 0;
+  --liquid-hi: transparent;
 }
 
 :root[data-display='solid'] {
@@ -36,5 +37,16 @@
 @media (prefers-reduced-transparency: reduce) {
   :root:not([data-display]) {
     @include solid-frame;
+  }
+}
+
+// Giảm chuyển động hoặc cửa sổ không được chọn: tắt dải sáng theo con trỏ trên kính nổi
+:root:is([data-motion='reduce'], [data-idle]) {
+  --liquid-hi: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --liquid-hi: transparent;
   }
 }

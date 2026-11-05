@@ -37,7 +37,8 @@
     },
     "jobRunning": "Đang phân tích {name}",
     "jobError": "{name}: có bước lỗi",
-    "jobPaused": "{name} đang tạm dừng"
+    "jobPaused": "{name} đang tạm dừng",
+    "skip": "Bỏ qua tới nội dung"
   },
   "theme": {
     "title": "Chế độ màu",
@@ -111,7 +112,8 @@
     "donutUnit": "video",
     "donutAB": "Ranh giới A | B",
     "donutBC": "Ranh giới B | C",
-    "cancel": "Hủy"
+    "cancel": "Hủy",
+    "retry": "Thử lại"
   },
   "status": {
     "done": "Xong",
@@ -168,7 +170,7 @@
     "toastWarn": "E6 đổi sang 24 fps, nhớ Interpret Footage"
   },
   "errors": {
-    "offline": "Không kết nối được server. Chạy npm run dev rồi thử lại.",
+    "offline": "Không kết nối được server. Mở DramaCut.command (hoặc chạy npm run dev) rồi thử lại.",
     "copyFailed": "Không sao chép được. Hãy chọn chữ và nhấn ⌘C."
   },
   "settings": {
@@ -201,7 +203,9 @@
       "density_compact": "Gọn",
       "densityHint": "Gọn giảm chiều cao hàng trong bảng.",
       "reduceMotion": "Giảm chuyển động",
-      "reduceMotionHint": "Chỉ còn hiệu ứng mờ dần ngắn, nền đứng yên."
+      "reduceMotionHint": "Chỉ còn hiệu ứng mờ dần ngắn, nền đứng yên.",
+      "notifyDone": "Thông báo macOS khi job xong",
+      "notifyDoneHint": "Hiện thông báo của hệ thống khi phân tích hoặc plan xong, kể cả khi trình duyệt đang ẩn."
     },
     "tools": {
       "title": "Công cụ",
@@ -211,7 +215,13 @@
       "minutes": "phút",
       "whisperModel": "Model Whisper",
       "whisperModelHint": "Đường dẫn file .bin, dùng khi tập không có SRT.",
-      "modelAbsolute": "Cần đường dẫn đầy đủ, bắt đầu bằng /"
+      "modelAbsolute": "Cần đường dẫn đầy đủ, bắt đầu bằng /",
+      "claudeTurns": "Số lượt tối đa của Claude",
+      "claudeTurnsHint": "Job 4 video dùng khoảng 50 lượt. Tăng lên nếu job 10 video báo hết lượt.",
+      "turns": "lượt",
+      "whisperThreads": "Số luồng Whisper",
+      "whisperThreadsHint": "Whisper chỉ chạy khi tập thiếu SRT. 4 luồng nhanh nhưng nóng máy; giảm còn 2 nếu máy nóng.",
+      "threads": "luồng"
     },
     "output": {
       "title": "Xuất",
@@ -354,7 +364,7 @@
       "fpsRealtimeRange": "{from}–{to}: {fps} fps, dựng theo thời gian thật (không Interpret)"
     },
     "error": {
-      "OFFLINE": "Không kết nối được server. Chạy npm run dev rồi thử lại.",
+      "OFFLINE": "Không kết nối được server. Mở DramaCut.command (hoặc chạy npm run dev) rồi thử lại.",
       "BAD_PATH": "Đường dẫn folder không hợp lệ.",
       "FOLDER_NOT_FOUND": "Không tìm thấy folder video. Ổ rời đã rút?",
       "NO_VIDEOS": "Folder này không có file mp4 hoặc mov.",
@@ -608,6 +618,14 @@
       "whisper": "{eps} thiếu SRT: sẽ chạy Whisper (lâu hơn).",
       "overlap": "Khoảng hook trả phí chồng khoảng body.",
       "nonAscii": "Đường dẫn xuất có ký tự ngoài ASCII (emoji/chữ Hàn): Premiere có thể lỗi khi import XML."
+    },
+    "insp": {
+      "videos": "Số video",
+      "ratio": "Tỉ lệ",
+      "aiHook": "Hook AI",
+      "sub": "Sub",
+      "formats": "Định dạng",
+      "hint": "Rê chuột lên dải tập ở bước 2 để xem từng tập."
     }
   },
   "addSeries": {
@@ -685,7 +703,8 @@
       "retryErrors": "Chạy lại bước lỗi",
       "plan": "Lên plan với Claude",
       "replan": "Chạy lại Claude",
-      "studio": "Mở Studio"
+      "studio": "Mở Studio",
+      "hide": "Ẩn khỏi danh sách"
     },
     "cancelTitle": "Hủy job này?",
     "cancelBody": "Dừng phân tích {name}. Phần đã xong được giữ trong cache, chạy lại sau sẽ không làm lại.",
@@ -719,7 +738,8 @@
       "claude-fix": "lỗi chặn trong plan, gửi Claude sửa 1 lần:",
       "built": "build nháp xong",
       "finished_done": "Plan đạt, đã build nháp",
-      "finished_review": "Plan cần xem lại"
+      "finished_review": "Plan cần xem lại",
+      "hidden": "Đã ẩn khỏi danh sách"
     },
     "insp": {
       "request": "Yêu cầu",
@@ -755,7 +775,8 @@
       "openSettings": "Mở Cài đặt"
     },
     "donePlan": "Plan xong: {name}",
-    "doneReview": "Plan cần xem lại: {name}"
+    "doneReview": "Plan cần xem lại: {name}",
+    "progress": "Tiến độ job"
   },
   "studio": {
     "listLabel": "Danh sách timeline",
@@ -912,7 +933,9 @@
         "short": "Đoạn < 1s",
         "freeze-tail": "Đứng hình ở đuôi",
         "frame-in": "Không đọc được IN",
-        "frame-out": "Không đọc được OUT"
+        "frame-out": "Không đọc được OUT",
+        "freeze-in": "Đứng hình ở IN",
+        "freeze-out": "Đứng hình ở OUT"
       }
     },
     "hint": {
@@ -920,7 +943,17 @@
       "delete": "xóa đoạn",
       "undo": "hoàn tác",
       "alt": "kéo mép không bám shot"
-    }
+    },
+    "render": {
+      "title": "Bản kiểm",
+      "desc": "540p có sub burn như bản xuất, để xem lại trước khi dựng trong Premiere.",
+      "wait": "Đang dựng bản kiểm. Có thể đóng hộp thoại, tool vẫn dựng tiếp.",
+      "noLibass": "Cần ffmpeg có libass để burn sub. Chạy lệnh dưới trong Terminal rồi thử lại:",
+      "failed": "Không dựng được bản kiểm. Xem log server để biết lỗi.",
+      "button": "Bản kiểm",
+      "tip": "Render bản kiểm 540p có sub"
+    },
+    "codecError": "Trình duyệt không phát được video gốc (thường là HEVC/H.265). Bấm Bản kiểm để dựng bản H.264 xem được."
   },
   "hooklab": {
     "search": "Tìm creative, tiêu đề, ý tưởng",
@@ -1004,7 +1037,8 @@
       "JOB_STATE": "Job đang chạy, chờ xong rồi sửa.",
       "HOOK_NOT_FOUND": "Hook không còn trong hooks.json (Claude vừa chạy lại?). Tải lại màn.",
       "HOOKS_CORRUPT": "hooks.json của job này bị hỏng."
-    }
+    },
+    "codecError": "Trình duyệt không phát được tập gốc (thường là HEVC/H.265). Mở trong Studio và bấm Bản kiểm để xem bản H.264."
   },
   "reports": {
     "tabs": {
@@ -1066,7 +1100,7 @@
     "issue": {
       "plan-corrupt": "{title} · {batch}: plan.json hỏng, batch này không có trong bảng",
       "plan-build": "{title} · {batch}: không dựng được báo cáo từ plan",
-      "csv-corrupt": "{title} · {batch}: Report.csv sai định dạng, batch này không có trong bảng"
+      "csv-corrupt": "{title} · {batch}: file báo cáo (Report.csv / CutPlan.md) sai định dạng, batch này không có trong bảng"
     },
     "insp": {
       "folder": "Thư mục batch",
@@ -1198,5 +1232,68 @@
       "none": "Chưa có creative đã giao."
     },
     "weekShort": "T{n}"
+  },
+  "palette": {
+    "label": "Bảng lệnh",
+    "placeholder": "Gõ lệnh, tên phim, batch hoặc creative…",
+    "results": "Kết quả",
+    "hintMove": "chọn",
+    "hintRun": "chạy",
+    "hintClose": "đóng",
+    "empty": "Không có kết quả cho “{query}”",
+    "emptyIdle": "Gõ để tìm lệnh, phim, batch hoặc creative",
+    "copied": "Đã copy scenario",
+    "group": {
+      "recent": "Gần đây",
+      "context": "Màn này",
+      "actions": "Thao tác",
+      "series": "Phim",
+      "batches": "Batch",
+      "creatives": "Creative",
+      "navigate": "Đi tới",
+      "appearance": "Giao diện"
+    },
+    "cmd": {
+      "addSeries": "Thêm series",
+      "shortcuts": "Xem phím tắt",
+      "goto": "Mở {name}",
+      "theme": "Chế độ màu: {value}",
+      "lang": "Ngôn ngữ: {value}",
+      "display": "Hiển thị: {value}",
+      "densityCompact": "Mật độ: gọn",
+      "densityComfy": "Mật độ: thoáng",
+      "create": "Tạo output · {name}",
+      "openBatch": "Mở {name}",
+      "copyScenario": "Copy scenario · {name}",
+      "openCreative": "Mở {name} trong Studio",
+      "renderCheck": "Render bản kiểm · {name}"
+    }
+  },
+  "shortcuts": {
+    "title": "Phím tắt",
+    "desc": "Bấm ? ở bất kỳ màn nào để mở lại bảng này.",
+    "group": {
+      "general": "Chung",
+      "navigate": "Chuyển màn",
+      "library": "Thư viện",
+      "studio": "Studio",
+      "hooks": "Hook Lab"
+    },
+    "palette": "Mở bảng lệnh",
+    "help": "Bảng phím tắt",
+    "sidebar": "Thu gọn / mở thanh bên",
+    "inspector": "Đóng / mở bảng chi tiết",
+    "addSeries": "Thêm series",
+    "studio": {
+      "play": "Phát / dừng",
+      "jkl": "Lùi · dừng · tới",
+      "cut": "Điểm cắt trước / sau",
+      "frame": "Lùi / tới một frame",
+      "zoom": "Phóng to / thu nhỏ timeline",
+      "split": "Cắt tại playhead",
+      "remove": "Xóa đoạn đang chọn",
+      "undo": "Hoàn tác",
+      "redo": "Làm lại"
+    }
   }
 }

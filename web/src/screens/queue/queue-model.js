@@ -33,16 +33,15 @@ export function jobActions(state) {
     case 'paused':
       return ['resume', 'cancel'];
     case 'error':
-      return ['retry'];
     case 'canceled':
-      return ['retry'];
+      return ['retry', 'hide'];
     // Job trước F07: máy xong, chưa lên plan
     case 'analyzed':
-      return ['plan'];
+      return ['plan', 'hide'];
     case 'review':
-      return ['studio', 'replan'];
+      return ['studio', 'replan', 'hide'];
     case 'done':
-      return ['studio'];
+      return ['studio', 'hide'];
     default:
       return [];
   }

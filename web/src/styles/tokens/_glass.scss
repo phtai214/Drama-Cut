@@ -9,6 +9,7 @@
   --float-bg: rgb(255 255 255 / 70%);
   --float-blur: 24px;
   --mesh-opacity: 1;
+  --liquid-hi: rgb(255 255 255 / 40%);
 }
 
 :root[data-theme='dark'] {
@@ -16,6 +17,7 @@
   --glass-border: rgb(255 255 255 / 10%);
   --glass-hi: rgb(255 255 255 / 6%);
   --float-bg: rgb(22 30 46 / 72%);
+  --liquid-hi: rgb(255 255 255 / 5%);
 }
 
 // Lớp kính dùng chung. Theo hướng "Sổ dựng": kính gắn mép, không bo, không bóng.
@@ -24,9 +26,10 @@
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
 }
 
-// Kính nổi (menu, toast, modal): có bo, viền sáng mép trên và bóng nhẹ
+// Kính nổi (menu, toast, modal, palette): có bo, viền sáng mép trên và bóng nhẹ.
+// Lớp trên cùng là dải sáng theo con trỏ (--mx/--my từ lib/liquid.js); chưa rê chuột thì nằm ngoài khung.
 @mixin glass-float {
-  background: var(--float-bg);
+  background: radial-gradient(200px circle at var(--mx, -999px) var(--my, -999px), var(--liquid-hi), transparent 70%), var(--float-bg);
   backdrop-filter: blur(var(--float-blur)) saturate(var(--glass-sat));
   border: 1px solid var(--glass-border);
   border-radius: var(--r-md);
