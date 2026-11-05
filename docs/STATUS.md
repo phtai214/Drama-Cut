@@ -14,7 +14,7 @@
 | F09 Studio chỉnh + QA + Xuất | ✅ xong, đã merge vào main 04/11/2026, Premiere import OK | Gồm mục "Bổ sung" của Trace. Preview tức thì khi sửa (04/11/2026). Xem chi tiết bên dưới. |
 | F10 Hook Lab | ✅ xong, đã merge vào main 04/11/2026 | Xem chi tiết bên dưới. |
 | F11 Báo cáo + đặt tên + quét ngược | ✅ xong, đã merge vào main 05/11/2026 | Kèm nợ kỹ thuật F11 (chỉ tiêu thật, cột Batch, dòng chỉ hook) + hoàn tác đổi tên, sửa tay quét ngược (Trace yêu cầu 05/11/2026). Xem chi tiết bên dưới. |
-| F12 Hoàn thiện + đóng gói | ✅ xong trên nhánh `feat/F12` 05/11/2026, chờ Trace duyệt merge | Kèm trả nợ kỹ thuật F01–F11 (Trace yêu cầu 05/11/2026). Xem chi tiết bên dưới. |
+| F12 Hoàn thiện + đóng gói | ✅ xong, đã merge vào main 05/11/2026 | Kèm trả nợ kỹ thuật F01–F11 (Trace yêu cầu 05/11/2026). Xem chi tiết bên dưới. |
 
 ## F01 · đã làm
 - Hướng thể hiện đã chốt ghi ở cuối `docs/03-DESIGN-SYSTEM.md`, ảnh ở `docs/design-refs/`.
