@@ -1,0 +1,12 @@
+{
+  "source": "fixtures/gd/story-bible.md, mục 'Scenario thực tế của các video đã export' (Trace so frame tay 30/10/2026)",
+  "folder": "Output_v2",
+  "videos": [
+    { "id": "90035", "scenario": "Hook AI + Time + E3", "bodyEps": ["E3", "E4"] },
+    { "id": "90036", "scenario": "Pay Off E2.1 + Time + E1", "bodyEps": ["E1", "E2", "E2.1", "E3"], "payoff": { "label": "E2.1", "src0": 48, "src1": 58 } },
+    { "id": "90037", "scenario": "Hook AI + Time + E2.1", "bodyEps": ["E2.1", "E3"] },
+    { "id": "90038", "scenario": "Pay Off E3 + Time + E3", "bodyEps": ["E3", "E4", "E5", "E6", "E7"], "payoff": { "label": "E3", "src0": 112.8, "src1": 126.3 } },
+    { "id": "90039", "scenario": "Hook AI + Time + E6", "bodyEps": ["E6", "E7", "E8", "E9", "E10"] },
+    { "id": "90040", "scenario": "Hook AI + Time + E5", "bodyEps": ["E5", "E6", "E7", "E8", "E9"] }
+  ]
+}

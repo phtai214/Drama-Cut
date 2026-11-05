@@ -32,6 +32,11 @@ import { createNotifier } from './services/notify.js';
 import { createJobQueue } from './queue.js';
 import { createPlanStep } from './services/pipeline/plan-step.js';
 import { createClaudeRunner } from './services/claude-runner.js';
+import { reportRoutes, exportRoutes } from './routes/reports.js';
+import { createReports } from './services/reports/index.js';
+import { createExportRename } from './services/export-rename.js';
+import { createRenameHistory } from './services/rename-history.js';
+import { createMatcher } from './services/match-outputs.js';
 
 export { PORT };
 
@@ -90,6 +95,12 @@ export function createApp({
     frames,
   }));
   app.use('/api/hooks', hookRoutes({ hookLab: createHookLab({ queue, series, refs: createRefs({ frames }) }) }));
+  app.use('/api/reports', reportRoutes({ reports: createReports({ queue, series, settings }) }));
+  app.use('/api/exports', exportRoutes({
+    rename: createExportRename({ settings, series, probe, history: createRenameHistory({ dir: settingsDir, series }) }),
+    matcher: createMatcher({ dir: settingsDir, series, hub }),
+    reveal,
+  }));
   app.use('/api/media', mediaRoutes({ settings }));
   app.get('/api/events', hub.handler);
   app.use('/api', (_req, _res, next) => next(new HttpError(404, 'NOT_FOUND', 'Unknown API route')));
