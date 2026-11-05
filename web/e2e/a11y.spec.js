@@ -44,7 +44,8 @@ for (const theme of ['light', 'dark']) {
   }
 }
 
-test('a11y: palette và bảng phím tắt', async ({ page }) => {
+test('a11y: palette và bảng phím tắt (màn thấp: bảng phải cuộn)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 640 });
   await withPrefs(page, { theme: 'dark' }, { series: [GD_SERIES] });
   await gotoReady(page, '#/library');
   await page.keyboard.press('ControlOrMeta+k');

@@ -1,5 +1,6 @@
 // Bảng phím tắt (`?`): đọc từ sổ phím (lib/shortcuts.js), chia nhóm; nhóm của màn đang mở đứng đầu.
 import { h } from '../../lib/dom.js';
+import { t } from '../../lib/i18n.js';
 import { comboKeys, listShortcuts } from '../../lib/shortcuts.js';
 import { openModal } from './modal.js';
 import { kbd } from './kbd.js';
@@ -27,7 +28,8 @@ export function openShortcutSheet({ screen } = {}) {
     titleKey: 'shortcuts.title',
     descKey: 'shortcuts.desc',
     width: 'lg',
-    body: h('div.keys', {}, sections),
+    // Màn thấp thì bảng cuộn: vùng cuộn nhận focus để cuộn được bằng bàn phím (axe scrollable-region-focusable)
+    body: h('div.keys', { tabindex: '0', role: 'region', 'aria-label': t('shortcuts.title') }, sections),
     onClose: () => { open = null; },
   });
   return open;

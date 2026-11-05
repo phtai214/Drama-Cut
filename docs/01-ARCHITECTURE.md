@@ -18,13 +18,16 @@ Trình duyệt (localhost:5173)  ── HTTP /api + SSE /api/events ──►  S
 ```
 dramacut-studio/
 ├─ CLAUDE.md                     quy tắc cho Claude Code
-├─ README.md                     cài đặt + chạy
+├─ README.md                     cài đặt + chạy (người mới)
+├─ DramaCut.command              double-click: kiểm tra máy → cài/build lần đầu → server :4317 → mở trình duyệt (F12)
+├─ CaiDat.command                cài công cụ một lần (Homebrew, Node, ffmpeg, Whisper, Claude Code, model)
 ├─ CHANGELOG.md
 ├─ package.json                  scripts: dev, test, lint, e2e
 ├─ .claude/skills/drama-ua-cut/SKILL.md   skill nghiệp vụ, server gọi `claude -p` (JOB mode)
 ├─ .claude/skills/frontend-design/        skill thiết kế UI (Apache-2.0, docs/03 ưu tiên hơn)
 ├─ skills-src/                   bản gốc các skill (setup.sh chép vào .claude/skills/)
 ├─ scripts/setup.sh              kiểm tra công cụ, tải model, git init, codegraph init
+├─ scripts/doctor.js             `npm run doctor`: kiểm tra máy chỉ đọc (dùng env-check), ✓/✗ + lệnh sửa (F12)
 ├─ .codegraph/                   index codegraph (không commit)
 ├─ docs/                         spec (file này), STATUS.md, SETUP-GUIDE.md, PROMPTS.md, design-refs/
 ├─ engine-reference/             build_cuts.py (chuẩn đối chiếu), match_outputs.py
@@ -52,7 +55,7 @@ dramacut-studio/
 │  │  │  │  └─ episode-file.js   đọc/ghi episodes/Ex.json, dấu vân tay cache
 │  │  │  ├─ pipeline/            index.js (chạy 1 bước, bỏ qua khi cache còn), job-state.js (state.json), eta.js,
 │  │  │  │                       plan-step.js (bước Claude: chạy skill → kiểm plan → sửa 1 lần → build nháp → result.json)
-│  │  │  ├─ notify.js            thông báo macOS khi job xong
+│  │  │  ├─ notify.js            thông báo macOS khi job xong (tắt được: settings.notifyDone)
 │  │  │  ├─ claude-runner.js     gọi `claude -p` (stream-json), kiểm cờ, quyền ghi chỉ trong .dramacut, timeout, hủy, lưu log
 │  │  │  ├─ claude-stream.js     stream-json → sự kiện (đọc/xem tập nào, ghi file, PLAN_OK/PLAN_FAIL, chưa đăng nhập)
 │  │  │  ├─ plan-validate.js     kiểm plan.json theo schema + luật nghiệp vụ
@@ -80,7 +83,7 @@ dramacut-studio/
       ├─ main.js                 khởi động, theme, i18n, router
       ├─ router.js               hash router: #/library #/wizard #/wizard/:seriesId #/queue #/queue/:jobId #/studio/:batch #/hooks #/reports #/settings
       ├─ state/                  store nhỏ (pub/sub), undo-redo.js, drafts.js (autosave localStorage)
-      ├─ lib/                    api.js · sse.js · motion.js · shortcuts.js · format.js · i18n.js · theme.js
+      ├─ lib/                    api.js · sse.js · motion.js · shortcuts.js (sổ phím tắt) · commands.js (sổ lệnh ⌘K) · liquid.js · tooltip-edge.js · format.js · i18n.js · theme.js
       ├─ i18n/                   vi.json · ko.json · en.json
       ├─ components/             shell/ (sidebar, topbar, inspector) · ui/ (button, field, slider, range-dual, donut, table, toast, modal, palette, skeleton, empty-state, tabs, badge, tooltip)
       ├─ screens/                library/ · wizard/ · queue/ · studio/ · hook-lab/ · reports/ · settings/
@@ -132,9 +135,9 @@ dramacut-studio/
 | POST | /api/jobs | tạo job từ wizard: kiểm yêu cầu (400 `VALIDATION` kèm `fields: [{step, field, code}]`), giữ số Batch/V trong series.json, ghi job.json, đưa vào hàng đợi → `{job, estimate, state}` |
 | GET | /api/jobs | state của mọi job (mới nhất trên) |
 | GET | /api/jobs/:id | `{state, job, logs, result}` (≤500 dòng log cuối; `result` = result.json của bước Claude hoặc null) |
-| POST | /api/jobs/:id/pause · /resume · /cancel · /retry | đổi trạng thái → `{state}`; sai trạng thái → 409 `JOB_STATE`. Tạm dừng/hủy dừng ngay ffmpeg/claude đang chạy, bước đó quay về chờ. Retry: bước lỗi về chờ; job `analyzed` (trước F07) / `review` thì chạy lại cả bước Claude; job `done` không retry |
+| POST | /api/jobs/:id/pause · /resume · /cancel · /retry · /hide | đổi trạng thái → `{state}`; sai trạng thái → 409 `JOB_STATE`. Tạm dừng/hủy dừng ngay ffmpeg/claude đang chạy, bước đó quay về chờ. Retry: bước lỗi về chờ; job `analyzed` (trước F07) / `review` thì chạy lại cả bước Claude; job `done` không retry. Hide (F12): job xong/hủy/lỗi gắn `hidden` (Hàng đợi không hiện, dữ liệu giữ nguyên); job đang chạy → 409 |
 | POST | /api/series/:id/clear-cache | xóa `episodes/` + `sheets/` (giữ transcripts, thumbs, jobs, story-bible); đang có job chạy → 409 `JOB_RUNNING` |
-| GET | /api/events | SSE: `job` (cả state), `job-progress` {jobId, ep, step, pct, eta}, `job-log` {jobId, entry}, `job-done` {jobId, status}; F04 thêm series, series-scan, series-thumbs |
+| GET | /api/events | SSE: `job` (cả state), `job-progress` {jobId, ep, step, pct, eta}, `job-log` {jobId, entry}, `job-done` {jobId, status}; F04 thêm series, series-scan, series-thumbs; F12 thêm `plan-saved` {jobId, rev} (tab khác đang mở Studio cùng job tự tải lại) |
 | GET | /api/results/:jobId | Studio (F08): `{job, result, plan (gọn, `clips[*].path` = file gốc để player phát thẳng), timelines: [{name, kind, type, body, leadIn, len, segments, pieces, cues, summary}], episodes, rev, errors, edit}`; plan thiếu/hỏng → `timelines: []` + `buildError` |
 | GET | /api/results/:jobId/peaks/:clip | sóng âm clip trong plan `{rate: 100, data: base64 0–255}`, cache `.dramacut/peaks/` |
 | GET | /api/results/:jobId/frame?clip&f | JPEG 270px đúng frame `f` (fps gốc của clip), cache `.dramacut/frames/` |
@@ -146,7 +149,7 @@ dramacut-studio/
 | POST | /api/results/:jobId/export | `{outRoot?, hooksOnly?, newFolder?}` → ghi `<gốc>/<SHOW>_BatchNN/` (hoặc `_HooksNN`) từ một lần buildPlan; lỗi chặn → 422 `EXPORT_BLOCKED`; folder có rồi → 409 `EXPORT_EXISTS` + `suggestion`; cập nhật nextV/nextBatch/nextHooks (chỉ tăng), story bible "Output đã giao", `jobs/<id>/exports.json` |
 | POST | /api/results/:jobId/export/reveal | `{dir}` mở Finder, chỉ thư mục job này đã xuất |
 | GET | /api/hooks | hook của mọi job done/review: `{jobs: [{jobId, title, show, batch, seriesId, createdAt, batchDir}], hooks: [...hooks.json + status/used mặc định, scene đoán cho A/B, refs[*].file, media {path, fps} cho A/B]}` (F10) |
-| PUT | /api/hooks/:jobId/:hookId | `{status?, tag?, scene?, used?}` ghi vào hooks.json (giữ mọi trường khác); sai → 400; job đang chạy → 409 `JOB_STATE` |
+| PUT | /api/hooks/:jobId/:hookId | `{status?, tag?, scene?, used?, order?}` (order: thứ tự trong cột, F12) ghi vào hooks.json (giữ mọi trường khác); sai → 400; job đang chạy → 409 `JOB_STATE` |
 | GET | /api/hooks/:jobId/frame?ep&t | ảnh xem trước 270px của tập @ giây (thẻ, chọn lại frame) |
 | POST | /api/hooks/:jobId/refs | `{hookId, index?, t?}` xuất PNG full-res (bỏ index = mọi ref của hook); `t` chọn lại trong ±3s quanh frame Claude chọn (lưu `t`, giữ `t0`), ngoài khoảng → 400 `BAD_TIME` |
 | POST | /api/hooks/:jobId/docs | ghi `<V>/<V>_Hook.md` + `_Docs/<SHOW>_Hook_Ideas.md` vào batch đã xuất; chưa xuất → 409 `NOT_EXPORTED` (Xuất ở Studio tự kèm tài liệu + ảnh ref) |
@@ -180,3 +183,9 @@ dramacut-studio/
 - Hàng đợi chạy **1 bước nặng một lúc**, ffmpeg `-threads 2` đặt **trước `-i`** (giới hạn cả phần giải mã) + `-filter_threads 2`, giải mã bằng VideoToolbox trên macOS, sharp 2 luồng. Đo trên Gold Digger E1–E4 (5,2 phút video): 82s, CPU trung bình ~40%; chạy lần 2 lấy từ cache gần như tức thì. Whisper (`-t 4`) chỉ chạy khi thiếu SRT, ~30s mỗi phút video.
 - Contact sheet nhỏ (144x256). Preview 540p, CRF 30, x264 veryfast 2 luồng: 4 phút ~14s (JEM thật). Burn sub cần ffmpeg có libass (`brew install ffmpeg-full`, keg-only, pipeline vẫn dùng `ffmpeg`).
 - Web: kính (`backdrop-filter`) tối đa 2 lớp chồng; không đặt kính lên video đang phát.
+
+## Bảo mật + chạy một cổng (F12)
+- `server/src/host-guard.js` chạy trước mọi route: `Host` phải là `127.0.0.1` / `localhost` / `[::1]` (cổng nào cũng được) → chống DNS rebinding; có `Origin` thì cũng phải là máy này → chống trang web lạ gọi API (CSRF). Sai → 403 `BAD_HOST` / `BAD_ORIGIN`.
+- Có `dist/web` (`npm run build`) thì server phục vụ luôn giao diện ở `http://127.0.0.1:4317` (DramaCut.command, `npm start`); dev vẫn dùng Vite :5173 proxy `/api`.
+- `server/src/heavy-lock.js`: một khe "việc nặng" FIFO dùng chung: bước máy của hàng đợi (ffmpeg, Whisper), render Bản kiểm, quét ngược. Bước Claude không vào khe.
+- Validator nhận `series` (`readJobSeries(job)`): tập nhánh vào body / hook A → `branch-episode`; thứ tự tập theo map của series. QA (F09) thêm `freeze-in` / `freeze-out` (hai frame liền kề sai khác < 1.2/255), lần QA mới của cùng timeline hủy lần cũ (`QA_SUPERSEDED`).

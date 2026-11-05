@@ -15,8 +15,8 @@ Mục tiêu: chuyên nghiệp, sạch, nhiều chuyển động mượt, giống
 | `--line` | #E5E9F0 | rgba(255,255,255,.08) | viền |
 | `--accent` | #2563EB | #3B82F6 | màu nhấn duy nhất |
 | `--accent-press` | #1D4ED8 | #2563EB | |
-| `--ok` / `--warn` / `--err` | #16A34A / #D97706 / #DC2626 | tương tự sáng hơn | chỉ trạng thái |
-| Màu tập (timeline) | 10 màu nhãn kiểu Premiere, đủ sắc, dịu: slate #56657D, sand #E2C98A, plum #8A4C8E, sage #A9C79B, teal #2A8A86, rose #E6A6B6, olive #7A7F3A, lavender #B9AEE0, forest #44774F, caramel #D8B08C; tập liền nhau xen kẽ đậm/nhạt; mỗi màu có `--ep-inkN` (chữ trắng/tối). Không dùng xanh dương/magenta (của hook) và đỏ/xanh lá/cam rực (trạng thái). Tập ≥11 lặp vòng. Trace chốt 03/11/2026 (thay 10 sắc độ lạnh khó phân biệt) | | |
+| `--ok` / `--warn` / `--err` | #16A34A / #D97706 / #DC2626 | tương tự sáng hơn | chỉ trạng thái; chữ dùng `--ok-text` #15803D / `--warn-text` #B45309 (đủ 4.5:1, F12) |
+| Màu tập (timeline) | 10 màu nhãn kiểu Premiere, đủ sắc, dịu: slate #56657D, sand #E2C98A, plum #8A4C8E, sage #A9C79B, teal #28837F, rose #E6A6B6, olive #767B38, lavender #B9AEE0, forest #44774F, caramel #D8B08C; tập liền nhau xen kẽ đậm/nhạt; mỗi màu có `--ep-inkN` (chữ trắng/tối). Không dùng xanh dương/magenta (của hook) và đỏ/xanh lá/cam rực (trạng thái). Tập ≥11 lặp vòng. Trace chốt 03/11/2026 (thay 10 sắc độ lạnh khó phân biệt) | | |
 | Loại hook | Màu tín hiệu rực nhất màn: A = `--hook-a` #2563EB (= accent), B = `--hook-b` #D61F8A magenta (dark #F0449E), C = sọc chéo đậm `--hatch-ink` | | |
 | Thanh cuộn | `--scroll-thumb` / `--scroll-thumb-hover`, `scrollbar-width: thin` cho mọi vùng cuộn (`base/_scrollbar.scss`) | | |
 
@@ -93,3 +93,9 @@ Quyết định áp cho mọi màn:
 - Cảnh báo trong danh sách: icon `TriangleAlert` 14px + chữ màu `--warn` căn phải; trạng thái loại bỏ dùng `--text-2`.
 - Loại hook: ô vuông 22px bo 6px, A nền `--hook-a`, B nền `--hook-b` (magenta), C sọc chéo đậm.
 - Không dùng thẻ poster lớn, không panel nổi tách mép, không chữ tiêu đề > 24px trong màn làm việc (32px chỉ dành cho màn trống/màn chào).
+
+## Hoàn thiện F12 (05/11/2026)
+- Teal / olive của màu tập tối đi 3–5% (#2A8A86 → #28837F, #7A7F3A → #767B38) để chữ trắng 11px trên nhãn tập đạt 4.5:1; mắt không thấy khác.
+- Liquid: `lib/liquid.js` đặt `--mx/--my` cho mọi phần tử `[data-liquid]` (khung + kính nổi); kính nổi có lớp `--liquid-hi` theo con trỏ trong mixin `glass-float`; logo và ánh trên nút chính dùng filter SVG `#dc-refract`. Tắt ở Đặc, giảm chuyển động, và khi cửa sổ không được chọn (`:root[data-idle]` dừng mesh).
+- Popover mở trong modal / palette dùng nền đặc (không chồng 3 lớp kính). Thanh điều khiển player nằm dưới khung video (không kính trên video đang phát).
+- Command palette: mẫu shadcn CommandDialog, đặt ở 16vh, rộng 640px, `--r-xl`, nhóm có tiêu đề 12px `--text-2`, dòng chọn `--accent-soft` + vạch 2px `--accent` (như hàng bảng), chân có gợi ý phím mono.
