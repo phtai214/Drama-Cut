@@ -12,6 +12,7 @@ import { grab, defaultRun as ffmpegOnce, posterEpisode, THUMB, POSTER } from '..
 import { readCues, transcribe } from '../analyze/transcript.js';
 import { readEpisode, writeEpisode, fingerprint, isFresh } from '../analyze/episode-file.js';
 import { stem } from '../scan/labels.js';
+import { smoothPct } from './smooth-pct.js';
 
 // Phần tiến độ của từng đoạn trong một bước
 const span = (onPct, a, b) => (p) => onPct(a + p * (b - a));
@@ -98,6 +99,7 @@ export function createPipeline({ series, settings, planStep = null, run = runToo
   }
 
   const STEP_FN = { measure, frame, speech };
+  const SMOOTH = ['frame', 'speech'];
 
   return {
     // → { cached, note? }
@@ -108,7 +110,13 @@ export function createPipeline({ series, settings, planStep = null, run = runToo
       }
       const fn = STEP_FN[task.step];
       if (!fn) throw new Error(`Bước không chạy được: ${task.step}`);
-      return fn(job, await context(job, task.ep), { signal, onPct });
+      // Frame / Whisper báo % theo từng nấc lớn: nội suy giữa các nấc cho thanh tiến độ chạy đều
+      const smooth = SMOOTH.includes(task.step) ? smoothPct(onPct) : null;
+      try {
+        return await fn(job, await context(job, task.ep), { signal, onPct: smooth ? smooth.onPct : onPct });
+      } finally {
+        smooth?.stop();
+      }
     },
   };
 }
