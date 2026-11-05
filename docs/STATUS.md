@@ -13,7 +13,7 @@
 | F08 Studio xem | ✅ xong, đã merge vào main 03/11/2026 (kèm chỉnh màu, thanh cuộn, kéo tua) | Nghiệm thu thật Gold Digger + JEM. Xem chi tiết bên dưới. |
 | F09 Studio chỉnh + QA + Xuất | ✅ xong, đã merge vào main 04/11/2026, Premiere import OK | Gồm mục "Bổ sung" của Trace. Preview tức thì khi sửa (04/11/2026). Xem chi tiết bên dưới. |
 | F10 Hook Lab | ✅ xong, đã merge vào main 04/11/2026 | Xem chi tiết bên dưới. |
-| F11 Báo cáo + đặt tên + quét ngược | 🟡 xong trên nhánh `feat/F11`, chờ Trace duyệt | Kèm nợ kỹ thuật F11 (chỉ tiêu thật, cột Batch, dòng chỉ hook) + hoàn tác đổi tên, sửa tay quét ngược (Trace yêu cầu 05/11/2026). Xem chi tiết bên dưới. |
+| F11 Báo cáo + đặt tên + quét ngược | ✅ xong, đã merge vào main 05/11/2026 | Kèm nợ kỹ thuật F11 (chỉ tiêu thật, cột Batch, dòng chỉ hook) + hoàn tác đổi tên, sửa tay quét ngược (Trace yêu cầu 05/11/2026). Xem chi tiết bên dưới. |
 | F12 Hoàn thiện + đóng gói | ⬜ | |
 
 ## F01 · đã làm
