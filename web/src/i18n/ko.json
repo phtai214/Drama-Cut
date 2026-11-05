@@ -700,7 +700,8 @@
       "retryErrors": "오류 단계 다시 실행",
       "plan": "Claude로 플랜 작성",
       "replan": "Claude 다시 실행",
-      "studio": "스튜디오 열기"
+      "studio": "스튜디오 열기",
+      "hide": "목록에서 숨기기"
     },
     "cancelTitle": "이 작업을 취소할까요?",
     "cancelBody": "{name} 분석을 멈춥니다. 끝난 부분은 캐시에 남아 다시 실행해도 반복하지 않습니다.",
@@ -734,7 +735,8 @@
       "claude-fix": "플랜 차단 오류, Claude에 1회 수정 요청:",
       "built": "임시 빌드 완료",
       "finished_done": "플랜 통과, 임시 빌드 완료",
-      "finished_review": "플랜 검토 필요"
+      "finished_review": "플랜 검토 필요",
+      "hidden": "목록에서 숨김"
     },
     "insp": {
       "request": "요청",

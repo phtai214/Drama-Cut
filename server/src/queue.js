@@ -231,6 +231,17 @@ export function createJobQueue({ settings, series, pipeline, hub, notify = async
       Object.assign(e.state, { finishedAt: null });
       return transition(id, [e.state.status], 'queued', 'retry');
     },
+    // Ẩn job đã xong / hủy / lỗi khỏi danh sách Hàng đợi (nợ F06). Không xóa gì: job vẫn ở .dramacut/jobs,
+    // Báo cáo / Studio / Hook Lab vẫn đọc được; web chỉ lọc theo cờ hidden
+    async hide(id) {
+      const e = find(id);
+      if ([...ACTIVE, 'paused'].includes(e.state.status)) throw new HttpError(409, 'JOB_STATE', `Job is ${e.state.status}`);
+      e.state.hidden = true;
+      await persist(e);
+      log(e, null, 'hidden');
+      publish(e);
+      return e.state;
+    },
     // Phim đang có job chạy/xếp hàng (chặn xóa cache giữa chừng)
     busy: (seriesId) => [...entries.values()].some((e) => e.state.seriesId === seriesId && ACTIVE.includes(e.state.status)),
     whenIdle: () => loop ?? Promise.resolve(),

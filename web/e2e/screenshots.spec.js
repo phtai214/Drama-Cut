@@ -1,9 +1,19 @@
-// Ma trận chụp: 5 trang × 3 độ rộng × sáng/tối × vi/ko/en × glass/solid = 180 ảnh (+ ảnh phần dưới) trong web/test-results/shots/
-// Thư viện (shell) và Wizard dùng dữ liệu quét thật của Gold Digger (fixtures/gd).
+// Ma trận chụp (F12): 9 màn × sáng/tối × vi/ko/en; ở 1440 đủ 3 chế độ Kính/Trong/Đặc, ở 1280/1920 chế độ Kính
+// = 270 ảnh (+ ảnh phần dưới) trong web/test-results/shots/. Dữ liệu thật Gold Digger / JEM (fixtures/).
 import { test, expect } from '@playwright/test';
 import { withPrefs, gotoReady, overflowReport, QUOTAS, ENV_MISSING, GD_SERIES, JEM_SERIES } from './helpers.js';
+import { queueScene } from './queue-fixtures.js';
+import { JOB_ID, mockStudio } from './studio-fixtures.js';
+import { mockHooks } from './hook-lab-fixtures.js';
+import { mockReports } from './reports-fixtures.js';
 
-const PAGES = { shell: '#/library', pick: '#/wizard', wizard: '#/wizard/gd', components: '#/dev/components', settings: '#/settings' };
+const PAGES = {
+  shell: '#/library', pick: '#/wizard', wizard: '#/wizard/gd', components: '#/dev/components', settings: '#/settings',
+  queue: '#/queue', studio: `#/studio/${JOB_ID}`, hooks: '#/hooks', reports: '#/reports',
+};
+// Màn cần server giả riêng (ngoài Thư viện / Cài đặt)
+const MOCKS = { studio: mockStudio, hooks: mockHooks, reports: mockReports };
+const displaysAt = (width) => (width === 1440 ? ['glass', 'clean', 'solid'] : ['glass']);
 const LONG_PAGES = ['wizard', 'components', 'settings'];
 const WIDTHS = [1280, 1440, 1920];
 const HEIGHT = { 1280: 800, 1440: 900, 1920: 1080 };
@@ -13,6 +23,10 @@ async function settle(page, pageName) {
   if (pageName === 'shell') await page.locator('.lib-insp .ruler').waitFor();
   if (pageName === 'wizard') await page.locator('.map-table tbody tr').first().waitFor();
   if (pageName === 'pick') await page.locator('.dt tbody tr[data-key]').first().waitFor();
+  if (pageName === 'queue') await page.locator('.ql-table tbody tr').first().waitFor();
+  if (pageName === 'studio') await page.locator('.tl__canvas').first().waitFor();
+  if (pageName === 'hooks') await page.locator('.hl-card').first().waitFor();
+  if (pageName === 'reports') await page.locator('.dt tbody tr').first().waitFor();
   // Ảnh lazy ngoài màn hình hoặc trong cột đang ẩn không bao giờ tải: chỉ chờ ảnh đang thấy
   await page.evaluate(() => Promise.all([...document.images]
     .filter((img) => img.getClientRects().length && img.getBoundingClientRect().top < innerHeight)
@@ -23,12 +37,13 @@ for (const [pageName, hash] of Object.entries(PAGES)) {
   for (const width of WIDTHS) {
     for (const theme of ['light', 'dark']) {
       for (const lang of ['vi', 'ko', 'en']) {
-        for (const display of ['glass', 'solid']) {
+        for (const display of displaysAt(width)) {
           const name = `${pageName}-${width}-${theme}-${lang}-${display}`;
           test(name, async ({ page }) => {
             await page.setViewportSize({ width, height: HEIGHT[width] });
             await page.emulateMedia({ reducedMotion: 'reduce' }); // ảnh ổn định: mesh đứng yên
-            await withPrefs(page, { theme, lang, display, quotas: QUOTAS, recentSeries: [{ id: 'gd', at: '2026-11-01T08:00:00.000Z' }], recentTitles: ['Gold Digger', 'Bound to the Italian Don'] }, { series: [GD_SERIES, JEM_SERIES] });
+            await withPrefs(page, { theme, lang, display, quotas: QUOTAS, recentSeries: [{ id: 'gd', at: '2026-11-01T08:00:00.000Z' }], recentTitles: ['Gold Digger', 'Bound to the Italian Don'] }, { series: [GD_SERIES, JEM_SERIES], jobs: pageName === 'queue' ? queueScene() : undefined });
+            await MOCKS[pageName]?.(page);
             await gotoReady(page, hash);
             await settle(page, pageName);
             expect(await overflowReport(page)).toEqual([]);
@@ -54,8 +69,12 @@ for (const theme of ['light', 'dark']) {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await withPrefs(page, { theme, lang, quotas: QUOTAS }, { env: ENV_MISSING });
       await gotoReady(page, '#/settings');
-      await page.locator('tr[data-tool="claude"]').click();
-      await page.locator('tr[data-tool="claude"]').scrollIntoViewIfNeeded();
+      // Chờ env-check (giả) về xong: hàng Claude có lệnh cài, rồi mới chọn (bảng không dựng lại giữa chừng)
+      const claudeRow = page.locator('tr[data-tool="claude"]');
+      await expect(claudeRow.locator('.set-cmd')).toBeVisible();
+      await claudeRow.click();
+      await expect(claudeRow).toHaveAttribute('aria-selected', 'true');
+      await claudeRow.scrollIntoViewIfNeeded();
       expect(await overflowReport(page)).toEqual([]);
       await page.screenshot({ path: `web/test-results/shots/${name}.png` });
     });

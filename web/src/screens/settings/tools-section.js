@@ -54,7 +54,11 @@ function toolsTable(env, inspector) {
 
   const skeletonRows = () => [h('tr.set-table__empty', {}, h('td', { colspan: 3 }, skeleton({ rows: TOOL_ORDER.length })))];
 
-  const render = ({ data, error, loading }) => {
+  const render = ({ data, error, loading }, prev) => {
+    // Chỉ dựng lại bảng khi kết quả đổi thật: cờ loading hay lần kiểm tra lại cho cùng kết quả không làm mất
+    // hàng đang chọn / focus (đã gặp ở e2e: kiểm tra lần hai về sau khi user bấm hàng)
+    const same = (a, b) => a === b || JSON.stringify(a?.tools) === JSON.stringify(b?.tools);
+    if (prev && error === prev.error && (data ? same(data, prev.data) : loading === prev.loading)) return;
     if (error) {
       body.replaceChildren(h('tr.set-table__empty', {}, h('td', { colspan: 3 }, [
         i18nText('errors.offline', 'p', { class: 'set-error' }),

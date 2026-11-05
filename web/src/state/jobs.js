@@ -79,6 +79,7 @@ export function createJobsState({ api, events }) {
     find,
     open,
     pause: (id) => act(id, 'pause'),
+    hide: (id) => act(id, 'hide'),
     resume: (id) => act(id, 'resume'),
     cancel: (id) => act(id, 'cancel'),
     retry: (id) => act(id, 'retry'),

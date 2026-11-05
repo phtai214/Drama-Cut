@@ -54,6 +54,7 @@ fi
 
 echo; bash scripts/setup.sh | tail -15
 echo "=============================================="
-echo "  XONG. Bước tiếp theo: double-click file MoClaude.command"
+echo "  XONG. Mở app: double-click DramaCut.command"
+echo "  (Người phát triển: MoClaude.command để mở Claude Code)"
 echo "=============================================="
 read -p "Nhấn Enter để đóng cửa sổ"

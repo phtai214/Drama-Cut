@@ -700,7 +700,8 @@
       "retryErrors": "Retry failed steps",
       "plan": "Plan with Claude",
       "replan": "Run Claude again",
-      "studio": "Open Studio"
+      "studio": "Open Studio",
+      "hide": "Hide from list"
     },
     "cancelTitle": "Cancel this job?",
     "cancelBody": "Stops analyzing {name}. Finished work stays in the cache, so running it again won’t repeat it.",
@@ -734,7 +735,8 @@
       "claude-fix": "blocking plan errors, sent to Claude for one fix:",
       "built": "draft build done",
       "finished_done": "Plan passed, draft built",
-      "finished_review": "Plan needs review"
+      "finished_review": "Plan needs review",
+      "hidden": "Hidden from list"
     },
     "insp": {
       "request": "Request",

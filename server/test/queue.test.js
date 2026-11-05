@@ -192,6 +192,16 @@ describe('hàng đợi', () => {
     await q.whenIdle();
     expect(q.get(job(2).jobId).state.status).toBe('canceled');
     expect(q.busy('gd')).toBe(false);
+
+    // F12: ẩn job đã xong / hủy khỏi danh sách (giữ dữ liệu, chỉ gắn cờ); job đang chạy thì không
+    expect((await q.hide(job(2).jobId)).hidden).toBe(true);
+    expect(q.list().find((x) => x.jobId === job(2).jobId).hidden).toBe(true);
+    const release3 = p.hold();
+    await q.add(job(3));
+    await expect(q.hide(job(3).jobId)).rejects.toMatchObject({ code: 'JOB_STATE' });
+    release3();
+    await q.cancel(job(3).jobId);
+    await q.whenIdle();
   });
 
   it('khởi động lại server: đọc state.json, bước dở chạy tiếp; job cũ chưa có state thì chờ user', async () => {

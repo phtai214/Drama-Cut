@@ -16,7 +16,7 @@ export function jobRoutes({ jobs, queue }) {
     const detail = queue.get(req.params.id);
     res.json({ ...detail, result: await readResult(detail.job) });
   });
-  for (const action of ['pause', 'resume', 'cancel', 'retry']) {
+  for (const action of ['pause', 'resume', 'cancel', 'retry', 'hide']) {
     r.post(`/:id/${action}`, async (req, res) => res.json({ state: await queue[action](req.params.id) }));
   }
   return r;

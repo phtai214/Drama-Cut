@@ -700,7 +700,8 @@
       "retryErrors": "Chạy lại bước lỗi",
       "plan": "Lên plan với Claude",
       "replan": "Chạy lại Claude",
-      "studio": "Mở Studio"
+      "studio": "Mở Studio",
+      "hide": "Ẩn khỏi danh sách"
     },
     "cancelTitle": "Hủy job này?",
     "cancelBody": "Dừng phân tích {name}. Phần đã xong được giữ trong cache, chạy lại sau sẽ không làm lại.",
@@ -734,7 +735,8 @@
       "claude-fix": "lỗi chặn trong plan, gửi Claude sửa 1 lần:",
       "built": "build nháp xong",
       "finished_done": "Plan đạt, đã build nháp",
-      "finished_review": "Plan cần xem lại"
+      "finished_review": "Plan cần xem lại",
+      "hidden": "Đã ẩn khỏi danh sách"
     },
     "insp": {
       "request": "Yêu cầu",

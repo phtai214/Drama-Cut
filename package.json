@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Tool local cắt creative UA cho phim ngắn nhiều tập: EDL + SRT cho Premiere",
+  "description": "Tool local cắt creative UA cho phim ngắn nhiều tập: Premiere XML + SRT, báo cáo scenario, brief hook AI",
   "scripts": {
     "dev": "concurrently -k -n server,web -c blue,cyan \"npm:dev:server\" \"npm:dev:web\"",
     "dev:server": "node --watch server/src/index.js",
@@ -12,7 +12,9 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "lint": "eslint . && stylelint \"web/src/**/*.scss\"",
-    "golden:update": "node scripts/golden-update.js"
+    "golden:update": "node scripts/golden-update.js",
+    "doctor": "node scripts/doctor.js",
+    "start": "npm run build && node server/src/index.js"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",

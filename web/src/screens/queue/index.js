@@ -82,7 +82,9 @@ export function renderQueue(ctx, { id } = {}) {
   }
 
   function render() {
-    const { list: all, loading, error } = jobs.get();
+    const { list: everything, loading, error } = jobs.get();
+    // Job đã ẩn (nút Ẩn khỏi danh sách) không hiện ở Hàng đợi; dữ liệu vẫn dùng cho Báo cáo / Studio
+    const all = everything?.filter((s) => !s.hidden) ?? null;
     count.textContent = all ? String(all.length) : '';
     if (error && !all) return body.replaceChildren(loadError(() => jobs.load()));
     if (!all) return body.replaceChildren(loading ? skeleton({ rows: 4 }) : '');

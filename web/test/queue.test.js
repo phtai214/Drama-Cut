@@ -31,7 +31,7 @@ describe('tiến độ', () => {
 describe('nút + ETA', () => {
   it.each([
     ['running', ['pause', 'cancel']], ['queued', ['pause', 'cancel']], ['paused', ['resume', 'cancel']],
-    ['error', ['retry']], ['canceled', ['retry']], ['analyzed', ['plan']], ['review', ['studio', 'replan']], ['done', ['studio']],
+    ['error', ['retry', 'hide']], ['canceled', ['retry', 'hide']], ['analyzed', ['plan', 'hide']], ['review', ['studio', 'replan', 'hide']], ['done', ['studio', 'hide']],
   ])('%s → %j', (status, actions) => {
     expect(jobActions({ status })).toEqual(actions);
   });

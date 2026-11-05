@@ -24,6 +24,7 @@ const ACTION = {
   plan: { icon: 'Sparkles', labelKey: 'queue.action.plan', api: 'retry' },
   replan: { icon: 'RotateCcw', labelKey: 'queue.action.replan', api: 'retry' },
   studio: { icon: 'Clapperboard', labelKey: 'queue.action.studio' },
+  hide: { icon: 'X', labelKey: 'queue.action.hide' },
 };
 const PRIMARY = ['resume', 'retry', 'plan', 'studio'];
 
