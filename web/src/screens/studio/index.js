@@ -15,7 +15,7 @@ import { kbd } from '../../components/ui/kbd.js';
 import { skeleton } from '../../components/ui/skeleton.js';
 import { i18nText } from '../../components/ui/text.js';
 import { compareBodies, cueAt, fpsOf, listRow, pieceView } from './studio-model.js';
-import { createStudioData } from './studio-data.js';
+import { createStudioData, watchPlanSaved } from './studio-data.js';
 import { createDeck } from './deck.js';
 import { segmentInspector, timelineInspector } from './studio-inspector.js';
 import { bindStudioKeys } from './studio-keys.js';
@@ -302,13 +302,7 @@ export function renderStudio(ctx, { id } = {}) {
   });
   addEventListener('hashchange', onLeave);
 
-  // Tab khác (hoặc Claude chạy lại) vừa lưu plan của job đang mở: chưa sửa dở thì tải lại im lặng;
-  // đang sửa dở thì để phiên sửa báo xung đột như cũ (không ghi đè phần đang sửa)
-  const offPlan = ctx.events?.on('plan-saved', ({ jobId, rev }) => {
-    if (!el.isConnected) return offPlan?.();
-    if (!model || model.job.jobId !== jobId || model.rev === rev || edit.hasPending()) return;
-    load(jobId);
-  });
+  watchPlanSaved({ el, events: ctx.events, model: () => model, busy: () => edit.hasPending(), reload: load });
 
   registerStudioCommands({
     el, target: renderTarget, events: ctx.events,
