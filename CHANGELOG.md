@@ -11,7 +11,8 @@
 - **Trợ năng**: kiểm tra tự động (axe) mọi màn × sáng/tối × Kính/Trong/Đặc không còn lỗi; chữ đủ tương phản 4.5:1; Tab đầu tiên "Bỏ qua tới nội dung"; tooltip không bị cắt ở mép màn.
 - **An toàn**: server từ chối request từ trang web lạ (Host/Origin), chống DNS rebinding.
 - **Hiệu năng**: timeline Studio 60 fps khi zoom/cuộn; render bản kiểm, quét ngược và phân tích dùng chung một khe việc nặng (không chạy hai ffmpeg nặng cùng lúc).
-- Test: 527 unit test; e2e thêm palette, a11y (43), đo FPS, ma trận ảnh 330 (thêm chế độ Trong + Hàng đợi / Studio / Hook Lab / Báo cáo).
+- **Đợt 2 (trả hết nợ)**: Claude không còn bị từ chối ghi plan khi thư mục phim có `) ` trong tên (luật quyền qua `--settings`); Claude lên plan song song với bước máy của job khác; thumbnail ưu tiên khung có mặt nhân vật (Vision của macOS); thanh tiến độ Frame/Whisper chạy đều; chỉnh số luồng Whisper trong Cài đặt. Đã nghiệm thu thật trọn luồng Gold Digger + chế độ chỉ xuất hook.
+- Test: 537 unit test; e2e thêm palette, a11y (43), đo FPS, ma trận ảnh 330 (thêm chế độ Trong + Hàng đợi / Studio / Hook Lab / Báo cáo).
 
 ## F11 · Báo cáo, đặt tên export, quét ngược, thống kê (05/11/2026)
 - **Màn Báo cáo** (⌘6) có 4 tab. **Creative**: mọi creative của mọi phim trong một bảng như sheet lead (batch làm trong tool lẫn batch cũ trong `EDL_Cuts`), lọc theo phim / tuần / loại / trạng thái, **Copy cột Scenario** để dán thẳng vào sheet, **Xuất CSV** đúng các dòng đang xem.

@@ -38,8 +38,5 @@ export function createHeavyLock() {
         release();
       }
     },
-    get busy() {
-      return held;
-    },
   };
 }

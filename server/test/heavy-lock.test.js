@@ -16,11 +16,9 @@ describe('khe việc nặng', () => {
     const b = lock.run(async () => { order.push('b'); });
     await Promise.resolve();
     expect(order).toEqual(['a+']);
-    expect(lock.busy).toBe(true);
     gate.resolve();
     await Promise.all([a, b]);
     expect(order).toEqual(['a+', 'a-', 'b']);
-    expect(lock.busy).toBe(false);
   });
 
   it('hủy lúc đang chờ thì rời hàng, việc sau vẫn chạy', async () => {

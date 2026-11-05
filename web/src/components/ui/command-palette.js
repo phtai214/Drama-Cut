@@ -19,8 +19,6 @@ function labelNode(label, query) {
   return h('span.cmd__label', {}, [label.slice(0, r[0]), h('mark', {}, label.slice(r[0], r[1])), label.slice(r[1])]);
 }
 
-export const isPaletteOpen = () => Boolean(current);
-
 export function openPalette({ query = '' } = {}) {
   if (current) return current.focus();
   const id = nextId('cmd');

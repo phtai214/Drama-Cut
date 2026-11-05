@@ -42,13 +42,6 @@ export function defineShortcut(def) {
   };
 }
 
-// Lớp mỏng cho chỗ đăng ký phím không cần hiện trong bảng
-export function onShortcut(combo, handler) {
-  const def = { combo, run: handler };
-  bindings.set(combo, def);
-  return () => bindings.get(combo) === def && bindings.delete(combo);
-}
-
 export const listShortcuts = () => [...listed.values()].filter((d) => d.labelKey);
 
 export function startShortcuts(target = window) {

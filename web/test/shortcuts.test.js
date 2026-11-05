@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest';
-import { comboOf, onShortcut, startShortcuts } from '../src/lib/shortcuts.js';
+import { comboOf, defineShortcut, startShortcuts } from '../src/lib/shortcuts.js';
 
 const press = (target, init) => target.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }));
 
@@ -21,7 +21,7 @@ describe('shortcuts', () => {
     target.append(input);
     document.body.append(target);
     const handler = vi.fn();
-    onShortcut('[', handler);
+    defineShortcut({ combo: '[', run: handler });
     startShortcuts(target);
 
     press(target, { code: 'BracketLeft', key: 'ư' });
@@ -32,7 +32,7 @@ describe('shortcuts', () => {
 });
 
 describe('sổ phím tắt', async () => {
-  const { defineShortcut, listShortcuts, comboKeys } = await import('../src/lib/shortcuts.js');
+  const { listShortcuts, comboKeys } = await import('../src/lib/shortcuts.js');
 
   it('`?` là shift+/ và hiện đúng ký hiệu', () => {
     expect(comboOf({ code: 'Slash', shiftKey: true })).toBe('shift+/');

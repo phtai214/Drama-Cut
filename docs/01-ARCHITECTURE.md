@@ -49,11 +49,12 @@ dramacut-studio/
 │  │  │  │  ├─ scenes.js         scene detect (0.3, trên ảnh 144×256)
 │  │  │  │  ├─ edges.js          freeze/black/silence 4s đầu + 8s cuối → headIn/tailOut (không cắt vào thoại)
 │  │  │  │  ├─ contact-sheet.js  contact sheet 1 fps 12×6 + sheet quét hook, số giây vẽ bằng sharp
-│  │  │  │  ├─ frame-score.js    chấm ô sheet (nét, tương phản, sáng vừa) → thumbnail/poster
+│  │  │  │  ├─ frame-score.js    chấm ô sheet (nét, tương phản, sáng vừa, + có mặt người) → thumbnail/poster
+│  │  │  │  ├─ faces.js          nhận diện mặt từng ô sheet bằng Vision (server/tools/faces.swift, tự biên dịch; không có thì bỏ qua)
 │  │  │  │  ├─ sheets.js         thumbnail + poster lúc quét (F04)
 │  │  │  │  ├─ transcript.js     đọc SRT / chạy whisper-cli khi thiếu
 │  │  │  │  └─ episode-file.js   đọc/ghi episodes/Ex.json, dấu vân tay cache
-│  │  │  ├─ pipeline/            index.js (chạy 1 bước, bỏ qua khi cache còn), job-state.js (state.json), eta.js,
+│  │  │  ├─ pipeline/            index.js (chạy 1 bước, bỏ qua khi cache còn), job-state.js (state.json), eta.js, smooth-pct.js (% Frame/Whisper mượt),
 │  │  │  │                       plan-step.js (bước Claude: chạy skill → kiểm plan → sửa 1 lần → build nháp → result.json)
 │  │  │  ├─ notify.js            thông báo macOS khi job xong (tắt được: settings.notifyDone)
 │  │  │  ├─ claude-runner.js     gọi `claude -p` (stream-json), kiểm cờ, quyền ghi chỉ trong .dramacut, timeout, hủy, lưu log
@@ -72,7 +73,8 @@ dramacut-studio/
 │  │  │  ├─ hooks/               Hook Lab (F10): index.js (đọc/sửa hooks.json mọi job) · refs.js (ảnh ref PNG full-res, xem trước 270px) · docs.js (<V>_Hook.md, Hook_Ideas.md) · scene.js (đoán loại cảnh A/B)
 │  │  │  ├─ export-rename.js     đặt tên video export, ID tăng dần
 │  │  │  └─ match-outputs.js     quét ngược video export → scenario
-│  │  ├─ queue.js                hàng đợi job bền (state.json), 1 bước nặng một lúc, tạm dừng/hủy/chạy lại
+│  │  ├─ queue.js                hàng đợi job bền (state.json), 1 bước máy một lúc + làn Claude riêng (1 Claude một lúc), tạm dừng/hủy/chạy lại/ẩn
+│  │  ├─ host-guard.js · heavy-lock.js   chặn Host/Origin lạ · khe việc nặng dùng chung (F12)
 │  │  ├─ store.js                đọc/ghi `.dramacut/*.json` an toàn (ghi file tạm rồi rename)
 │  │  └─ schemas/                JSON Schema: series, episode, job, plan, hooks
 │  └─ test/                      vitest + golden tests builder
@@ -169,7 +171,8 @@ dramacut-studio/
 ## Gọi Claude Code (claude-runner.js, F07)
 - Bước Claude là task cuối hàng của job (`{ep: null, step: 'claude'}`), chỉ chạy khi mọi bước máy xong không lỗi. Trước khi gọi: `env-check` (refresh) phải thấy `claude` đã cài + đã đăng nhập, không thì bước lỗi `CLAUDE_MISSING` / `CLAUDE_LOGIN` (màn Hàng đợi chỉ sang Cài đặt), không tốn token.
 - Cờ đọc từ `claude --help` (cache theo lần chạy server); thiếu cờ bắt buộc → `CLAUDE_FLAGS`. Lệnh (Claude Code 2.1.316):
-  `claude -p "<prompt>" --output-format stream-json --verbose --add-dir "<.dramacut>" --permission-mode default --allowedTools Read Glob Grep "Write(//<.dramacut>/**)" "Edit(//<.dramacut>/**)" --disallowedTools Bash WebFetch WebSearch --strict-mcp-config --max-turns 120`
+  `claude -p "<prompt>" --output-format stream-json --verbose --add-dir "<.dramacut>" --permission-mode default --allowedTools Read Glob Grep --settings '{"permissions":{"allow":["Write(//<.dramacut>/**)","Edit(//<.dramacut>/**)"]}}' --disallowedTools Bash WebFetch WebSearch --strict-mcp-config --max-turns <settings.claudeMaxTurns, mặc định 120>`
+  Luật ghi đi qua `--settings` từ F12: `--allowedTools` tách chuỗi sai khi đường dẫn có `) ` (vd. `Video(영상) Batch`) và Claude bị từ chối ghi (đã thử thật 05/11/2026; `--settings` cho ghi trong `.dramacut`, vẫn chặn ghi ra ngoài). CLI không có cờ `--settings` thì quay về `--allowedTools`.
   với `cwd` = thư mục repo (để nạp `.claude/skills/drama-ua-cut`). Spawn không qua shell.
 - **Chỉ ghi trong `.dramacut/`**: `--add-dir` là `.dramacut` (Claude không cần đọc video), luật Write/Edit giới hạn đường dẫn (ký tự glob như `[실사]` được escape), `permission-mode default` ở `-p` nên mọi ghi ngoài luật bị từ chối (đã thử: ghi vào cwd → `permission_denials`). `--max-turns` không có trong help nhưng vẫn nhận (đã thử: `error_max_turns`). Trần 120 (Trace chốt 03/11/2026, spec ghi 60): job thật 4 video đã dùng ~49 lượt.
 - Prompt: `"/drama-ua-cut JOB <job.json>"`. Skill ghi `plan.json`, `hooks.json`, cập nhật `story-bible.md`, in dòng cuối `PLAN_OK <path>` (hoặc `PLAN_FAIL <lý do>` → job "cần xem"). Plan của lần trước đổi tên `plan.prev.json` trước khi chạy để không kiểm nhầm.
@@ -180,7 +183,7 @@ dramacut-studio/
 `brew install ffmpeg whisper-cpp`, model `ggml-large-v3-turbo.bin` (tải một lần), Node 22, Claude Code (`npm i -g @anthropic-ai/claude-code`, đăng nhập tài khoản Team). Feature F02 kiểm tra và hướng dẫn trong màn Cài đặt.
 
 ## Hiệu năng
-- Hàng đợi chạy **1 bước nặng một lúc**, ffmpeg `-threads 2` đặt **trước `-i`** (giới hạn cả phần giải mã) + `-filter_threads 2`, giải mã bằng VideoToolbox trên macOS, sharp 2 luồng. Đo trên Gold Digger E1–E4 (5,2 phút video): 82s, CPU trung bình ~40%; chạy lần 2 lấy từ cache gần như tức thì. Whisper (`-t 4`) chỉ chạy khi thiếu SRT, ~30s mỗi phút video.
+- Hàng đợi chạy **1 bước máy một lúc** (bước Claude ở làn riêng, chạy song song bước máy của job khác; F12), ffmpeg `-threads 2` đặt **trước `-i`** (giới hạn cả phần giải mã) + `-filter_threads 2`, giải mã bằng VideoToolbox trên macOS, sharp 2 luồng. Đo trên Gold Digger E1–E4 (5,2 phút video): 82s, CPU trung bình ~40%; chạy lần 2 lấy từ cache gần như tức thì. Whisper (`-t` = `settings.whisperThreads`, mặc định 4) chỉ chạy khi thiếu SRT, ~30s mỗi phút video.
 - Contact sheet nhỏ (144x256). Preview 540p, CRF 30, x264 veryfast 2 luồng: 4 phút ~14s (JEM thật). Burn sub cần ffmpeg có libass (`brew install ffmpeg-full`, keg-only, pipeline vẫn dùng `ffmpeg`).
 - Web: kính (`backdrop-filter`) tối đa 2 lớp chồng; không đặt kính lên video đang phát.
 
