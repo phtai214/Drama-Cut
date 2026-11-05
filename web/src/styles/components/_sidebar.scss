@@ -93,8 +93,7 @@
 .side__kbd {
   margin-left: auto;
   font-size: 11px;
-  color: var(--text-2);
-  opacity: 0.6;
+  color: var(--text-2); // không làm mờ thêm: số phím tắt vẫn phải đọc được (4.5:1)
 }
 
 .side__quota {
@@ -167,7 +166,7 @@
 
   // Đủ chỉ tiêu: dấu ✓ + số màu ok (màu trạng thái, kèm icon nên không chỉ dựa vào màu)
   [data-full] > & {
-    color: var(--ok);
+    color: var(--ok-text);
   }
 }
 

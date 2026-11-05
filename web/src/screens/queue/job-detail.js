@@ -10,6 +10,7 @@ import { stepDot } from '../../components/ui/step-dot.js';
 import { openModal } from '../../components/ui/modal.js';
 import { alert } from '../../components/ui/alert.js';
 import { navigate } from '../../router.js';
+import { t } from '../../lib/i18n.js';
 import { i18nText } from '../../components/ui/text.js';
 import { failToast } from '../library/series-actions.js';
 import { STEPS, STATUS_TONE, jobProgress, jobActions, etaLabel, episodeSeconds, formatSeconds, errorCount, claudeEpisode, claudeNotice } from './queue-model.js';
@@ -58,7 +59,7 @@ export function jobDetail({ jobs, onFilter }) {
   const status = h('span.qd__status');
   const actions = h('div.qd__actions');
   const fill = h('span.qbar__fill');
-  const bar = h('div.qbar', { role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100' }, fill);
+  const bar = h('div.qbar', { role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': t('queue.progress'), dataset: { i18nAttr: 'aria-label:queue.progress' } }, fill);
   const count = h('span.qd__count.mono');
   const eta = h('span.qd__eta');
   const claudeNow = h('span.qd__claude');

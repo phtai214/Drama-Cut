@@ -37,7 +37,8 @@
     },
     "jobRunning": "Analyzing {name}",
     "jobError": "{name}: some steps failed",
-    "jobPaused": "{name} is paused"
+    "jobPaused": "{name} is paused",
+    "skip": "Skip to content"
   },
   "theme": {
     "title": "Color mode",
@@ -769,7 +770,8 @@
       "openSettings": "Open Settings"
     },
     "donePlan": "Plan ready: {name}",
-    "doneReview": "Plan needs review: {name}"
+    "doneReview": "Plan needs review: {name}",
+    "progress": "Job progress"
   },
   "studio": {
     "listLabel": "Timelines",

@@ -1,4 +1,5 @@
 import { h } from '../../lib/dom.js';
+import { i18nText } from '../ui/text.js';
 import { createSidebar } from './sidebar.js';
 import { createTopbar } from './topbar.js';
 import { createInspector } from './inspector.js';
@@ -11,7 +12,11 @@ export function createShell(prefs, { env, jobs, reports }) {
   const main = h('main.shell__main', { id: 'main', tabindex: '-1' });
   const backdrop = createBackdrop();
 
+  // Bàn phím: Tab đầu tiên cho phép nhảy thẳng vào vùng làm việc, bỏ qua sidebar + thanh trên
+  const skip = h('a.skip-link', { href: '#main', onclick: (e) => { e.preventDefault(); main.focus(); } }, i18nText('shell.skip'));
+
   const el = h('div.shell', {}, [
+    skip,
     h('div.mesh', { 'aria-hidden': 'true' }, [h('i'), h('i'), h('i')]),
     backdrop.el,
     sidebar.el,

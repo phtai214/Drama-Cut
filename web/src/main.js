@@ -11,6 +11,7 @@ import { cacheUrl } from './lib/format.js';
 import { connectEvents } from './lib/sse.js';
 import { bindAppearance } from './lib/theme.js';
 import { startLiquid } from './lib/liquid.js';
+import { startTooltipEdges } from './lib/tooltip-edge.js';
 import { setLang, onLangChange, translateTree } from './lib/i18n.js';
 import { startShortcuts } from './lib/shortcuts.js';
 import { enter } from './lib/motion.js';
@@ -39,6 +40,7 @@ reports.load();
 const shell = createShell(prefs, { env, jobs, reports });
 document.getElementById('app').replaceWith(shell.el);
 startLiquid();
+startTooltipEdges();
 
 // Đổi ngôn ngữ: dịch lại tại chỗ, không dựng lại DOM (giữ focus, chữ đang gõ)
 prefs.subscribe((next, prev) => next.lang !== prev.lang && setLang(next.lang));

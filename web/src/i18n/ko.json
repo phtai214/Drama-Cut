@@ -37,7 +37,8 @@
     },
     "jobRunning": "{name} 분석 중",
     "jobError": "{name}: 오류 단계 있음",
-    "jobPaused": "{name} 일시정지됨"
+    "jobPaused": "{name} 일시정지됨",
+    "skip": "본문으로 건너뛰기"
   },
   "theme": {
     "title": "색상 모드",
@@ -769,7 +770,8 @@
       "openSettings": "설정 열기"
     },
     "donePlan": "플랜 완료: {name}",
-    "doneReview": "플랜 검토 필요: {name}"
+    "doneReview": "플랜 검토 필요: {name}",
+    "progress": "작업 진행률"
   },
   "studio": {
     "listLabel": "타임라인 목록",

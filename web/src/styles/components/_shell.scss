@@ -201,3 +201,21 @@
     display: none;
   }
 }
+
+// Link "Bỏ qua tới nội dung": ẩn tới khi focus bằng bàn phím
+.skip-link {
+  position: fixed;
+  top: var(--sp-2);
+  left: var(--sp-2);
+  z-index: 100;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--fs-13);
+  transform: translateY(-200%);
+
+  &:focus-visible {
+    transform: none;
+  }
+}

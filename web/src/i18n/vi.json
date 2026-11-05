@@ -37,7 +37,8 @@
     },
     "jobRunning": "Đang phân tích {name}",
     "jobError": "{name}: có bước lỗi",
-    "jobPaused": "{name} đang tạm dừng"
+    "jobPaused": "{name} đang tạm dừng",
+    "skip": "Bỏ qua tới nội dung"
   },
   "theme": {
     "title": "Chế độ màu",
@@ -769,7 +770,8 @@
       "openSettings": "Mở Cài đặt"
     },
     "donePlan": "Plan xong: {name}",
-    "doneReview": "Plan cần xem lại: {name}"
+    "doneReview": "Plan cần xem lại: {name}",
+    "progress": "Tiến độ job"
   },
   "studio": {
     "listLabel": "Danh sách timeline",

@@ -57,3 +57,25 @@
 [data-tip-side='left']:focus-visible::after {
   transform: translate(0, 0);
 }
+
+// Tự lật khi sát mép (lib/tooltip-edge.js): top = hiện phía trên, start/end = canh theo mép trái/phải phần tử
+[data-tip-auto~='top']::after {
+  top: auto;
+  bottom: calc(100% + var(--sp-2));
+}
+
+[data-tip-auto~='end']::after {
+  left: auto;
+  right: 0;
+  transform: translate(0, -2px);
+}
+
+[data-tip-auto~='start']::after {
+  left: 0;
+  transform: translate(0, -2px);
+}
+
+[data-tip-auto~='end']:is(:hover, :focus-visible)::after,
+[data-tip-auto~='start']:is(:hover, :focus-visible)::after {
+  transform: translate(0, 0);
+}
