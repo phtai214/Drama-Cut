@@ -10,7 +10,10 @@ import { loadError } from '../../components/ui/alert.js';
 import { emptyState } from '../../components/ui/empty-state.js';
 import { skeleton } from '../../components/ui/skeleton.js';
 import { toast } from '../../components/ui/toast.js';
-import { setLoading } from '../../components/ui/button.js';
+import { button, setLoading } from '../../components/ui/button.js';
+import { kbd } from '../../components/ui/kbd.js';
+import { openShortcutSheet } from '../../components/ui/shortcut-sheet.js';
+import { celebrate } from './celebrate.js';
 import { i18nText } from '../../components/ui/text.js';
 import { facetedFilter, searchInput, tableToolbar } from '../../components/ui/table-toolbar.js';
 import { focusStudio } from '../studio/index.js';
@@ -53,8 +56,15 @@ export function renderHookLab(ctx) {
   const seriesSlot = h('span.hl-series-slot');
   const typeFilter = facetedFilter({ labelKey: 'hooklab.filter.type', options: TYPES.map((v) => ({ value: v, labelKey: `hooklab.type.${v}` })), onChange: (v) => { filters.types = v; render(); } });
   const tagFilter = facetedFilter({ labelKey: 'hooklab.filter.tag', options: TAGS.map((v) => ({ value: v, labelKey: `hooklab.tag.${tagKey(v)}` })), onChange: (v) => { filters.tags = v; render(); } });
+  // Gợi ý phím ngay sau bộ lọc Mức độ, cách một khoảng (F13 đợt 2, thay dòng chữ ở đáy bảng)
+  const keyHint = h('div.hl-keyhint', { role: 'note' }, [
+    h('span.hl-keyhint__item', {}, [kbd(['⌥', '←', '→']), i18nText('hooklab.keyhint.move')]),
+    h('span.hl-keyhint__item', {}, [kbd(['↑', '↓', '←', '→']), i18nText('hooklab.keyhint.select')]),
+    h('span.hl-keyhint__item', {}, [kbd(['Enter']), i18nText('hooklab.keyhint.open')]),
+    button({ variant: 'ghost', size: 'sm', iconOnly: true, icon: 'Keyboard', tooltipKey: 'studio.shortcuts', onClick: () => openShortcutSheet({ screen: 'hooks' }) }),
+  ]);
   const toolbar = tableToolbar({
-    start: [search, seriesSlot, typeFilter, tagFilter],
+    start: [search, seriesSlot, typeFilter, tagFilter, keyHint],
     end: [],
     onReset: () => {
       Object.assign(filters, { q: '', series: new Set(), types: new Set(), tags: new Set() });
@@ -118,8 +128,12 @@ export function renderHookLab(ctx) {
   }
 
   async function patch(key, body) {
+    const hk = data.find(key);
+    const was = hk?.status ?? 'idea';
     try {
       await data.patch(key, body);
+      // Vừa vào cột Xong (kéo thả, ⌥→ hoặc Inspector) và đã lưu: ăn mừng
+      if (body.status === 'done' && was !== 'done') celebrate(hk?.output ?? key, { area: el.closest('.shell__main') ?? el, petsOn: ctx.prefs.get().sidebarPet });
     } catch (err) {
       hookFail(err);
     }
@@ -167,7 +181,7 @@ export function renderHookLab(ctx) {
     tagFilter.setCounts(counts.tags);
     const filtering = Boolean(filters.q || filters.series.size || filters.types.size || filters.tags.size);
     toolbar.setState({ filtering, shown: shown.length, total: hooks.length });
-    if (!body.contains(board.el)) body.replaceChildren(toolbar, board.el, i18nText('hooklab.keys', 'p', { class: 'hl-keys' }));
+    if (!body.contains(board.el)) body.replaceChildren(toolbar, board.el);
     board.render(columns(shown, jobs), memory.selected);
     if (filtering && !shown.length) board.el.dataset.empty = 'true';
     else delete board.el.dataset.empty;

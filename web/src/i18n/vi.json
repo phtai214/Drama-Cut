@@ -1077,7 +1077,6 @@
     "used": "Đã dùng",
     "play": "Phát đoạn nguồn",
     "pause": "Dừng",
-    "keys": "Kéo thẻ sang cột khác, hoặc ⌥← / ⌥→ trên thẻ đang chọn. ↑↓←→ di chuyển giữa các thẻ.",
     "copiedPrompt": "Đã sao chép prompt",
     "copiedNegative": "Đã sao chép negative",
     "copyFailed": "Không sao chép được. Chọn chữ trong khung rồi ⌘C.",
@@ -1127,7 +1126,23 @@
       "HOOKS_CORRUPT": "hooks.json của job này bị hỏng."
     },
     "codecError": "Trình duyệt không phát được tập gốc (thường là HEVC/H.265). Mở trong Studio và bấm Bản kiểm để xem bản H.264.",
-    "fold": "Thu gọn / mở cột"
+    "fold": "Thu gọn / mở cột",
+    "doneToast": "Xong hook {name}",
+    "keyhint": {
+      "move": "chuyển cột",
+      "select": "chọn thẻ",
+      "open": "mở"
+    },
+    "cheer": {
+      "1": "Xong một hook! Đỉnh quá!",
+      "2": "Hook này chắc chắn viral!",
+      "3": "Thêm một cú chốt đẹp!",
+      "4": "Nhanh như chớp, chuẩn như đinh!",
+      "5": "Cả team tự hào nè!",
+      "6": "Hook xịn, CPI giảm!",
+      "7": "Đi tiếp thẻ sau nào!",
+      "8": "Quá dữ, xong rồi!"
+    }
   },
   "reports": {
     "tabs": {

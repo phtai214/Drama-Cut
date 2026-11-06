@@ -2,6 +2,7 @@
 // thẻ phẳng --surface viền mảnh, mép trái là dải màu loại hook (A xanh, B hồng, C sọc như timeline).
 // Kéo: thẻ nhấc lên nghiêng 2°, chỗ thả là khe gạch xanh, các thẻ khác dạt ra (FLIP + spring trong board-drag.js).
 .hl-body {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
@@ -352,5 +353,81 @@
 
   .hl-card:hover {
     translate: none;
+  }
+}
+
+// Gợi ý phím trên thanh lọc: ngay sau "Mức độ", tách bằng khoảng + vạch dọc (F13 đợt 2)
+.hl-keyhint {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-inline-start: var(--sp-5);
+  padding-inline-start: var(--sp-5);
+  border-inline-start: 1px solid var(--line);
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.hl-keyhint__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+// Khung hẹp: chỉ còn nút mở bảng phím tắt
+@container (width < 1000px) {
+  .hl-keyhint {
+    margin-inline-start: var(--sp-2);
+    padding-inline-start: var(--sp-2);
+  }
+
+  .hl-keyhint__item {
+    display: none;
+  }
+}
+
+// Ăn mừng hook xong: lớp nổi đáy vùng làm việc, không chặn chuột
+.cheer {
+  position: fixed;
+  z-index: 900;
+  height: 120px;
+  overflow: hidden;
+  pointer-events: none;
+
+  .cheer__pet {
+    top: auto;
+    bottom: 8px;
+    width: 56px;
+    height: 52px;
+  }
+}
+
+.cheer__bubble {
+  position: absolute;
+  bottom: 70px;
+  max-width: 220px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm) var(--r-sm) var(--r-sm) 2px;
+  background: var(--surface);
+  box-shadow: var(--shadow-2), inset 0 -2px 0 var(--accent-2-soft);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+  color: var(--text);
+  opacity: 0;
+}
+
+.cheer__bit {
+  position: absolute;
+  bottom: 40px;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--accent);
+
+  &[data-tone='b'] {
+    background: var(--accent-2);
   }
 }

@@ -1077,7 +1077,6 @@
     "used": "Used",
     "play": "Play source clip",
     "pause": "Pause",
-    "keys": "Drag a card to another column, or press ⌥← / ⌥→ on the selected card. ↑↓←→ move between cards.",
     "copiedPrompt": "Prompt copied",
     "copiedNegative": "Negative copied",
     "copyFailed": "Couldn’t copy. Select the text in the box and press ⌘C.",
@@ -1127,7 +1126,23 @@
       "HOOKS_CORRUPT": "This job’s hooks.json is corrupt."
     },
     "codecError": "The browser cannot play this episode (usually HEVC/H.265). Open it in Studio and use Check render for an H.264 copy.",
-    "fold": "Collapse / expand column"
+    "fold": "Collapse / expand column",
+    "doneToast": "Hook {name} done",
+    "keyhint": {
+      "move": "move column",
+      "select": "select card",
+      "open": "open"
+    },
+    "cheer": {
+      "1": "Hook done! Amazing!",
+      "2": "This one's going viral!",
+      "3": "Another clean finish!",
+      "4": "Fast and flawless!",
+      "5": "The team is proud!",
+      "6": "Great hook, lower CPI!",
+      "7": "On to the next card!",
+      "8": "Crushed it!"
+    }
   },
   "reports": {
     "tabs": {

@@ -243,3 +243,37 @@ test('F13 Kanban: kéo hiện khe thả đúng cỡ thẻ trong cột đích, th
   await fold.click();
   await expect(lanes.nth(2)).not.toHaveAttribute('data-collapsed', '');
 });
+
+test('F13 đợt 2: gợi ý phím nằm cùng hàng sau "Mức độ"; thẻ vào Xong → pet ăn mừng + toast, giảm chuyển động chỉ toast', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page);
+  await page.keyboard.press(']');
+  const hint = page.locator('.hl-keyhint');
+  await expect(hint).toBeVisible();
+  const [h, tag] = await Promise.all([hint.boundingBox(), page.locator('.facet', { hasText: 'Mức độ' }).boundingBox()]);
+  expect(Math.abs((h.y + h.height / 2) - (tag.y + tag.height / 2))).toBeLessThanOrEqual(4);
+  expect(h.x).toBeGreaterThanOrEqual(tag.x + tag.width + 16);
+  await expect(page.locator('.hl-keys')).toHaveCount(0);
+
+  const key = `${JEM_JOB.jobId}/a1`;
+  await card(page, key).focus();
+  await page.keyboard.press('Alt+ArrowRight');
+  await page.keyboard.press('Alt+ArrowRight');
+  await expect(lane(page, 'done').locator(`.hl-card[data-key="${key}"]`)).toHaveCount(1);
+  await expect(page.locator('.cheer')).toHaveCount(1);
+  await expect(page.locator('.cheer .cheer__pet')).toHaveCount(4);
+  await expect(page.locator('.toast')).toContainText('Xong hook');
+  // Chụp lúc con đầu dừng giữa màn nói câu chúc mừng
+  await page.waitForTimeout(1300);
+  await page.screenshot({ path: 'web/test-results/shots/hooks-cheer-1440-light-vi.png' });
+  await expect(page.locator('.cheer')).toHaveCount(0, { timeout: 6000 });
+
+  // Giảm chuyển động: chỉ toast
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const other = page.locator('.hl-lane[data-status="idea"] .hl-card').first();
+  await other.focus();
+  await page.keyboard.press('Alt+ArrowRight');
+  await page.keyboard.press('Alt+ArrowRight');
+  await expect(page.locator('.toast').last()).toContainText('Xong hook');
+  await expect(page.locator('.cheer')).toHaveCount(0);
+});

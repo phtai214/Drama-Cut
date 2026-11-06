@@ -64,3 +64,13 @@ describe('khe thả Kanban', async () => {
     expect(slotIndex([], 10)).toBe(0);
   });
 });
+
+describe('ăn mừng hook xong', async () => {
+  const { pickPets } = await import('../src/screens/hook-lab/celebrate.js');
+  it('chọn 4 pet khác nhau trong 12 cung', () => {
+    let i = 0;
+    const pets = pickPets(() => ((i++ * 0.37) % 1));
+    expect(pets).toHaveLength(4);
+    expect(new Set(pets).size).toBe(4);
+  });
+});
