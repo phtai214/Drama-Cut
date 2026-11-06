@@ -1,5 +1,11 @@
 # Changelog
 
+## F14 · Tiết kiệm usage Claude (06/11/2026)
+- Một job tốn khoảng **1/8 usage so với trước**: chạy thử JEM Batch02 từ 4,95 USD xuống 0,57 USD (giá niêm yết), từ ~5,7 triệu xuống ~0,36 triệu token, plan đạt ngay lần đầu trong ~2 phút.
+- Mặc định dùng **Sonnet**; đổi sang Opus ở Cài đặt › Công cụ khi cần chọn hook kỹ nhất.
+- Claude chỉ đọc đúng các tập của batch (khoảng body + hook), dữ liệu được tool gom sẵn vào một file; tóm tắt tập lưu lại để batch sau dùng tiếp.
+- Hàng đợi hiện model, số token và giá của mỗi job.
+
 ## F13 · Làm mới giao diện (06/11/2026)
 - **Màu mới** trắng / xanh #0297DE / hồng #D83995 cho cả app, có icon riêng trên tab trình duyệt.
 - **Thanh bên** gọn hơn: bỏ số phím tắt; thu gọn thành viên kính nổi, rê chuột thì tên mục "chảy" ra; chỉ tiêu có thanh tiến độ và tổng %; 12 bé pet cung hoàng đạo chạy qua lại kèm câu động viên (tắt được ở Cài đặt).

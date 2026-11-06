@@ -20,6 +20,15 @@
 - `--max-turns` giữ 120 (chỉ là trần an toàn; turn thừa đã bị chặn bởi tool + digest).
 - Ước tính usage trước khi tạo job ở bước Xem lại.
 
-## Nghiệm thu
-- [ ] Chạy thật trên bản sao JEM Batch02: plan đạt (lần đầu hoặc sau 1 FIX), token/giá ≤ 1/3 lần trước.
-- [ ] Golden không đổi; unit test digest, phạm vi đọc, cờ CLI, usage.
+## Nghiệm thu (chạy thật 06/11/2026 trên bản sao `.dramacut` của JEM Batch02, cùng request 6 video, Sonnet)
+| | Trước F14 (Opus) | F14 lần 1 | F14 lần 2 (sau khi sửa JOB.md) |
+|---|---|---|---|
+| Giá niêm yết | 4,95 USD | 0,77 USD (JOB 0,66 + FIX 0,12) | **0,57 USD** |
+| Token (vào + ra + cache) | ~5,7M | ~0,47M | **~0,36M** |
+| Lượt | 159 lần gọi tool | 9 + 4 | 17 |
+| Thời gian | — | 176s | 124s |
+| Kết quả | đạt | đạt sau 1 FIX (`edgeTrims` sai dạng) | **đạt ngay**, 0 CLIPPED |
+| Xem contact sheet hook | có | **không** (chọn từ beats có sẵn) | có: E8 E9 E15 E16 E22 E24 E26 |
+- Lần 1 lộ hai lỗi của JOB.md, đã sửa: ví dụ `edgeTrims` phải là object theo tập; bắt buộc Read sheet `_h_` của tập ứng viên (4–10 tập) và tập được chọn trước khi chốt hook A/B.
+- Hook lần 2: A E9 (bắt quả tang), B E15 (đánh nhau VFX), A E8 (sói bạc đánh bầy), B E22 (hôn), 2 C. Lưu ý: bản sao đã có summary + beats + story bible của lần chạy Opus, nên đây là kịch bản "batch kế tiếp"; batch đầu của phim mới sẽ tốn thêm phần tóm tắt tập (ghi một lần vào summaries.json, lần sau dùng lại).
+- Golden không đổi; unit test digest, phạm vi đọc, cờ CLI, usage.

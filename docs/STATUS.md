@@ -16,6 +16,7 @@
 | F11 Báo cáo + đặt tên + quét ngược | ✅ xong, đã merge vào main 05/11/2026 | Kèm nợ kỹ thuật F11 (chỉ tiêu thật, cột Batch, dòng chỉ hook) + hoàn tác đổi tên, sửa tay quét ngược (Trace yêu cầu 05/11/2026). Xem chi tiết bên dưới. |
 | F12 Hoàn thiện + đóng gói | ✅ xong, đã merge vào main 05/11/2026 | Kèm trả nợ kỹ thuật F01–F11 (Trace yêu cầu 05/11/2026). Xem chi tiết bên dưới. |
 | F13 Làm mới giao diện | 🔍 xong (2 đợt) trên nhánh `feat/F13-ui-refresh`, chờ Trace duyệt (06/11/2026) | Brand #0297DE/#D83995, sidebar rail kính + pet, Studio dựng, So sánh, Thư viện dashboard, Hook Lab ăn mừng, trang chọn phim. Xem chi tiết bên dưới. |
+| F14 Giảm usage Claude | 🔍 xong trên nhánh `feat/F14-claude-usage` (tách từ F13), chờ Trace duyệt (06/11/2026) | Chạy thật bản sao JEM Batch02: 4,95 → 0,57 USD giá niêm yết, ~5,7M → ~0,36M token. Xem `docs/features/F14-claude-usage.md`. |
 
 ## F01 · đã làm
 - Hướng thể hiện đã chốt ghi ở cuối `docs/03-DESIGN-SYSTEM.md`, ảnh ở `docs/design-refs/`.
@@ -274,6 +275,10 @@
 ## F13 đợt 2 · cách kiểm tra
 - `npm test` (569: thêm `icons.test.js`, `picker.test.js`, dashboard trong `library-overview.test.js`, `pickPets`), `npm run lint`.
 - `npm run e2e` (687): `shell.spec` (rail cách đều trên/dưới), `library.spec` (dashboard: KPI, tổng chỉ tiêu, feed, nút thẻ không tràn chữ, bấm hàng chỉ tiêu chọn phim; trang chọn phim: xem trước, ↓ Enter, lọc nhanh), `hook-lab.spec` (gợi ý phím cùng hàng sau Mức độ, vào Xong có pet + toast, giảm chuyển động chỉ toast; ảnh `hooks-cheer-1440-light-vi`), ma trận ảnh + axe.
+
+## F14 · đã làm / cách kiểm tra
+- Chi tiết + bảng số đo trước/sau ở `docs/features/F14-claude-usage.md`. File chính: `server/src/services/jobs/digest.js`, `jobs/episodes.js` (`padded`), `claude-runner.js` (`DISALLOWED`, `--model`, `--effort`, `--append-system-prompt`), `claude-stream.js` (`usageOf`), `pipeline/plan-step.js`, `.claude/skills/drama-ua-cut/JOB.md` (+ `skills-src/`), Cài đặt › Công cụ "Model cho job", Hàng đợi › Inspector Model/Token/Giá.
+- `npm test` (580: `digest.test.js`, `jobs.test.js` phạm vi đọc, `claude-runner.test.js` cờ mới, `queue-usage.test.js`), e2e settings/queue/a11y, `npm run golden:update` sạch. Chạy thật: script trong scratchpad dựng bản sao `.dramacut` (không đụng dữ liệu thật) rồi gọi `createPlanStep` với runner thật.
 
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
