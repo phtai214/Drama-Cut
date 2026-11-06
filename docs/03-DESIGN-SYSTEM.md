@@ -1,4 +1,4 @@
-# 03 · Design system (Liquid Glass, trắng / xanh / đen)
+# 03 · Design system (Liquid Glass, trắng #FFFFFF / xanh #0297DE / hồng #D83995)
 
 > Tài liệu này **ưu tiên hơn** skill `frontend-design` khi hai bên mâu thuẫn. Skill dùng để nâng chất lượng thể hiện, nhưng font, màu, lưới, tính nhất quán giữa các màn do file này quyết định. Hướng thể hiện được chốt một lần ở F01 (mục "Hướng thể hiện đã chốt" cuối file) và dùng lại cho mọi feature.
 
@@ -7,17 +7,19 @@ Mục tiêu: chuyên nghiệp, sạch, nhiều chuyển động mượt, giống
 ## Màu (token, `styles/tokens/_color.scss`)
 | Token | Light | Dark | Dùng cho |
 |---|---|---|---|
-| `--bg` | #F6F8FB | #0B0F19 | nền ứng dụng (phía sau mesh) |
+| `--bg` | #FFFFFF (F13) | #0B0F19 | nền ứng dụng (phía sau mesh) |
 | `--surface` | #FFFFFF | #111827 | nền đặc của bảng/timeline/player |
 | `--surface-2` | #F1F4F9 | #161E2E | hàng xen kẽ, ô nhập |
 | `--text` | #0B0F19 | #F3F5F9 | chữ chính |
 | `--text-2` | #4B5565 | #A3ACBD | chữ phụ (đủ tương phản 4.5:1) |
 | `--line` | #E5E9F0 | rgba(255,255,255,.08) | viền |
-| `--accent` | #2563EB | #3B82F6 | màu nhấn duy nhất |
-| `--accent-press` | #1D4ED8 | #2563EB | |
+| `--accent` | #0297DE | #2BAEEC | màu nhấn chính (F13): viền chọn, focus, icon, vùng lớn |
+| `--accent-fill` / `--accent-text` | #0279B5 / #0277B3 | #0297DE / #5CC3F2 | nền có chữ trắng (nút chính) và chữ/link nhỏ, đủ 4.5:1 |
+| `--accent-2` | #D83995 | #F06AB4 | màu phụ chỉ tô điểm (chấm, vạch, chỉ tiêu đủ, bong bóng pet); không làm nút chính |
+| `--accent-press` | #0268A0 | #0297DE | |
 | `--ok` / `--warn` / `--err` | #16A34A / #D97706 / #DC2626 | tương tự sáng hơn | chỉ trạng thái; chữ dùng `--ok-text` #15803D / `--warn-text` #B45309 (đủ 4.5:1, F12) |
 | Màu tập (timeline) | 10 màu nhãn kiểu Premiere, đủ sắc, dịu: slate #56657D, sand #E2C98A, plum #8A4C8E, sage #A9C79B, teal #28837F, rose #E6A6B6, olive #767B38, lavender #B9AEE0, forest #44774F, caramel #D8B08C; tập liền nhau xen kẽ đậm/nhạt; mỗi màu có `--ep-inkN` (chữ trắng/tối). Không dùng xanh dương/magenta (của hook) và đỏ/xanh lá/cam rực (trạng thái). Tập ≥11 lặp vòng. Trace chốt 03/11/2026 (thay 10 sắc độ lạnh khó phân biệt) | | |
-| Loại hook | Màu tín hiệu rực nhất màn: A = `--hook-a` #2563EB (= accent), B = `--hook-b` #D61F8A magenta (dark #F0449E), C = sọc chéo đậm `--hatch-ink` | | |
+| Loại hook | Màu tín hiệu rực nhất màn: A = `--hook-a` #0297DE (= accent), B = `--hook-b` #D83995 (= accent-2, dark #F06AB4), C = sọc chéo đậm `--hatch-ink` | | |
 | Thanh cuộn | `--scroll-thumb` / `--scroll-thumb-hover`, `scrollbar-width: thin` cho mọi vùng cuộn (`base/_scrollbar.scss`) | | |
 
 ## Liquid Glass (`_glass.scss`)
@@ -58,7 +60,7 @@ Mục tiêu: chuyên nghiệp, sạch, nhiều chuyển động mượt, giống
 - `prefers-reduced-motion` → chỉ fade 100ms, tắt mesh động, tắt dải sáng.
 
 ## Icon
-Lucide, nét 1.5px, cỡ 16/20. Không emoji.
+Lucide (bộ icon shadcn dùng), nét 2px kiểu shadcn (F13), cỡ 16/20. Mỗi icon một nghĩa trong cả app, bộ lọc mỗi cái một icon. Không emoji.
 
 ## Đa ngôn ngữ
 - `vi.json` (mặc định), `ko.json`, `en.json`, key dạng `wizard.step2.bodyRange`. Đổi ngay không reload. Thiếu key → fallback `en` và log cảnh báo trong dev.
@@ -70,7 +72,7 @@ Button (primary/secondary/ghost/danger, có loading), Field (text/number/time mm
 
 ## Chống AI slop: checklist trước khi báo xong mỗi màn
 - [ ] Căn trái, phân cấp rõ, lưới 8pt, không có khối căn giữa vô nghĩa.
-- [ ] Chỉ một màu nhấn; không gradient tím/hồng; không emoji.
+- [ ] Một màu nhấn + màu phụ chỉ tô điểm; không gradient tím/hồng; không emoji.
 - [ ] Dữ liệu thật (fixtures Gold Digger), không lorem ipsum.
 - [ ] Trạng thái rỗng, đang tải (skeleton), lỗi đều được thiết kế.
 - [ ] Light + dark + 3 ngôn ngữ + 3 chế độ hiển thị đều ổn ở 1280/1440/1920.
@@ -99,3 +101,11 @@ Quyết định áp cho mọi màn:
 - Liquid: `lib/liquid.js` đặt `--mx/--my` cho mọi phần tử `[data-liquid]` (khung + kính nổi); kính nổi có lớp `--liquid-hi` theo con trỏ trong mixin `glass-float`; logo và ánh trên nút chính dùng filter SVG `#dc-refract`. Tắt ở Đặc, giảm chuyển động, và khi cửa sổ không được chọn (`:root[data-idle]` dừng mesh).
 - Popover mở trong modal / palette dùng nền đặc (không chồng 3 lớp kính). Thanh điều khiển player nằm dưới khung video (không kính trên video đang phát).
 - Command palette: mẫu shadcn CommandDialog, đặt ở 16vh, rộng 640px, `--r-xl`, nhóm có tiêu đề 12px `--text-2`, dòng chọn `--accent-soft` + vạch 2px `--accent` (như hàng bảng), chân có gợi ý phím mono.
+
+## Làm mới F13 (06/11/2026)
+- Bộ màu #FFFFFF / #0297DE / #D83995 (bảng Màu ở trên). Chữ trắng trên #0297DE chỉ ~3:1 nên nút chính dùng `--accent-fill`.
+- **Sidebar**: bỏ số `⌘1..7` (phím vẫn chạy, có trong `?` và ⌘K). Thu gọn = **rail viên kính nổi** tách mép, mục chọn là giọt kính tròn, rê chuột nhãn chảy ra thành viên ngang (goo + spring). Có pet 12 cung hoàng đạo pixel-art tự vẽ chạy trên mục Chỉ tiêu (tắt được ở Cài đặt).
+- **Studio**: phím tắt chỉ trong modal (`?` / nút Phím tắt); panel phải là Tabs Đoạn / Sub / Đánh dấu / Thông tin; thanh công cụ timeline.
+- **So sánh B1 | B2**: vừa một màn không cuộn, một thước chung, một playhead.
+- **Thư viện**: dải tổng quan + Tiếp tục làm (phá lưới, được phép ở Thư viện) + Bảng | Lưới poster.
+- **Hook Lab**: Kanban kiểu Jira (cột nền `--surface-2`, thẻ phẳng, kéo thả FLIP + spring).

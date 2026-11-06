@@ -44,7 +44,7 @@ Tool local trên macOS giúp editor HypeReels cắt creative UA cho phim ngắn 
 
 ## Chống "AI slop" ở UI (bắt buộc)
 - Không gradient tím/hồng, không emoji làm icon, không hero section kiểu landing page, không thẻ bo tròn xếp giữa màn hình một cách chung chung.
-- Một màu nhấn duy nhất (xanh `--accent`). Màu trạng thái chỉ dùng cho trạng thái.
+- Một màu nhấn xanh `--accent` #0297DE + một màu phụ hồng `--accent-2` #D83995 chỉ để tô điểm chi tiết nhỏ (F13, Trace chốt 06/11/2026). Màu trạng thái chỉ dùng cho trạng thái.
 - Lưới 8pt, căn trái, phân cấp chữ rõ ràng. Số và timecode dùng font mono, căn thẳng cột.
 - Dữ liệu mẫu là **dữ liệu thật** của phim "Mistaken for a Gold Digger" (xem `fixtures/`), không lorem ipsum.
 - Motion có mục đích (chỉ hướng, phản hồi, trạng thái), 150–400ms, tôn trọng `prefers-reduced-motion`.
