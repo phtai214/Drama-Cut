@@ -165,6 +165,10 @@ test('rail thu gọn: rê mục thì nhãn chảy ra thành viên ngang, nằm t
   const pill = page.locator('.side__pill');
   await expect(pill).toHaveText('Hàng đợi');
   await expect.poll(() => pill.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.9);
+  // Rail nằm giữa theo chiều dọc
+  const rail = await page.locator('.shell__side').boundingBox();
+  const vh = page.viewportSize().height;
+  expect(Math.abs(rail.y - (vh - rail.y - rail.height))).toBeLessThanOrEqual(2);
   // Viên nhãn tràn ra ngoài rail, sang vùng làm việc (sidebar ở lớp trên, z-index 4)
   const [p, side] = await Promise.all([pill.boundingBox(), page.locator('.shell__side').boundingBox()]);
   expect(p.x + p.width).toBeGreaterThan(side.x + side.width + 24);
