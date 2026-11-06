@@ -544,7 +544,23 @@
       "opened": "Mở lần cuối",
       "intro": "Chọn phim để tạo output. Phim mở gần đây nhất ở trên cùng.",
       "emptyTitle": "Chưa có phim nào",
-      "emptyBody": "Thêm phim ở Thư viện, rồi quay lại đây để tạo output."
+      "emptyBody": "Thêm phim ở Thư viện, rồi quay lại đây để tạo output.",
+      "never": "chưa mở",
+      "suggest": "Gợi ý batch này",
+      "suggestLeft": "còn thiếu {n} creative",
+      "videos": "Số video",
+      "ratio": "A:B:C",
+      "bodyRange": "Khoảng body",
+      "bodyOutputs": "{n} video",
+      "start": "Bắt đầu {batch}",
+      "reuse": "Dùng lại cài đặt {batch}",
+      "filter": "Lọc nhanh",
+      "flag": {
+        "all": "Tất cả",
+        "short": "Còn thiếu chỉ tiêu",
+        "warn": "Có cảnh báo",
+        "recent": "Mở gần đây"
+      }
     },
     "nextRequest": "Tiếp: yêu cầu",
     "nextReview": "Tiếp: xem lại",

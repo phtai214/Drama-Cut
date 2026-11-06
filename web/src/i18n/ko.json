@@ -544,7 +544,23 @@
       "opened": "마지막으로 연 시간",
       "intro": "출력을 만들 작품을 고르세요. 최근에 연 작품이 위에 있습니다.",
       "emptyTitle": "아직 작품이 없습니다",
-      "emptyBody": "라이브러리에서 작품을 추가한 뒤 여기서 출력을 만드세요."
+      "emptyBody": "라이브러리에서 작품을 추가한 뒤 여기서 출력을 만드세요.",
+      "never": "열지 않음",
+      "suggest": "이번 배치 제안",
+      "suggestLeft": "{n}개 부족",
+      "videos": "영상 수",
+      "ratio": "A:B:C",
+      "bodyRange": "바디 범위",
+      "bodyOutputs": "영상 {n}개",
+      "start": "{batch} 시작",
+      "reuse": "{batch} 설정 재사용",
+      "filter": "빠른 필터",
+      "flag": {
+        "all": "전체",
+        "short": "목표 미달",
+        "warn": "경고 있음",
+        "recent": "최근 열람"
+      }
     },
     "nextRequest": "다음: 요청",
     "nextReview": "다음: 검토",

@@ -91,24 +91,40 @@ test('Thêm series: gõ "gd" → Enter chọn folder gợi ý → 6 video → th
   await expect(page.locator('.wiz-quota')).toContainText('2 body: B1 3:00–3:30 cho 3 video');
 });
 
-test('Tạo output ở thanh bên: danh sách phim, mở gần nhất trên cùng; đổi phim; nút trên hàng Thư viện', async ({ page }) => {
+test('Tạo output ở thanh bên: danh sách phim + xem trước, lọc nhanh, ↑↓ Enter, nút Bắt đầu; nút trên hàng Thư viện', async ({ page }) => {
   await withPrefs(page, { quotas: QUOTAS, recentSeries: [{ id: 'jem', at: '2026-11-01T08:00:00.000Z' }, { id: 'gd', at: '2026-10-31T08:00:00.000Z' }] }, { series: [GD_SERIES, JEM_SERIES] });
   await gotoReady(page, '#/library');
   await page.getByRole('link', { name: /Tạo output/ }).click();
   await expect(page).toHaveURL(/#\/wizard$/);
-  const rows = page.locator('.dt tbody tr[data-key]');
+  const rows = page.locator('.pick-row');
   await expect(rows).toHaveCount(2);
   await expect(rows.first()).toContainText("Jared's Estranged Mate");
+  await expect(rows.first()).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('button', { name: 'Thêm series' })).toHaveCount(0);
-  await rows.nth(1).click();
+  // Panel xem trước: gợi ý batch theo chỉ tiêu, thước tập, nút Bắt đầu BatchNN
+  const pv = page.locator('.pick-pv');
+  await expect(pv.locator('.pick-pv__title')).toHaveText("Jared's Estranged Mate");
+  await expect(pv.locator('.pick-pv__grid')).toContainText('6');
+  await expect(pv.locator('.ruler__seg').first()).toBeVisible();
+  await expect(pv.getByRole('button', { name: /Bắt đầu Batch/ })).toBeVisible();
+  // ↓ đổi phim đang xem, Enter mở bước 1
+  await page.locator('.pick-list').focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(pv.locator('.pick-pv__title')).toHaveText('Mistaken for a Gold Digger');
+  await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#\/wizard\/gd$/);
   await expect(page.locator('.wiz-series')).toHaveText('Mistaken for a Gold Digger');
 
-  // Mở xong thì phim này lên đầu lịch sử
+  // Mở xong thì phim này lên đầu lịch sử; lọc "Mở gần đây" có số đếm
   await page.getByRole('button', { name: 'Đổi phim' }).click();
   await expect(rows.first()).toContainText('Mistaken for a Gold Digger');
+  const warn = page.getByRole('radio', { name: /Có cảnh báo/ });
+  const n = Number(await warn.getAttribute('data-count'));
+  await warn.click();
+  await expect(rows).toHaveCount(n);
+  await page.getByRole('radio', { name: 'Tất cả' }).click();
 
-  // Thư viện: double click vẫn mở; nút Tạo output trên hàng cũng mở
+  // Thư viện: nút Tạo output trên hàng mở thẳng bước 1
   await page.goto('/#/library');
   await page.locator('tr', { hasText: "Jared's Estranged Mate" }).first().getByRole('button', { name: 'Tạo output' }).click();
   await expect(page).toHaveURL(/#\/wizard\/jem$/);

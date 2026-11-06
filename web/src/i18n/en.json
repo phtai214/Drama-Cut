@@ -544,7 +544,23 @@
       "opened": "Last opened",
       "intro": "Pick a series to create output. Most recently opened first.",
       "emptyTitle": "No series yet",
-      "emptyBody": "Add a series in the Library, then come back here to create output."
+      "emptyBody": "Add a series in the Library, then come back here to create output.",
+      "never": "never opened",
+      "suggest": "Suggested batch",
+      "suggestLeft": "{n} creatives to go",
+      "videos": "Videos",
+      "ratio": "A:B:C",
+      "bodyRange": "Body range",
+      "bodyOutputs": "{n} videos",
+      "start": "Start {batch}",
+      "reuse": "Reuse {batch} settings",
+      "filter": "Quick filter",
+      "flag": {
+        "all": "All",
+        "short": "Behind quota",
+        "warn": "Has warnings",
+        "recent": "Recently opened"
+      }
     },
     "nextRequest": "Next: request",
     "nextReview": "Next: review",
