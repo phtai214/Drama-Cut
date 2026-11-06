@@ -15,7 +15,7 @@
 | F10 Hook Lab | ✅ xong, đã merge vào main 04/11/2026 | Xem chi tiết bên dưới. |
 | F11 Báo cáo + đặt tên + quét ngược | ✅ xong, đã merge vào main 05/11/2026 | Kèm nợ kỹ thuật F11 (chỉ tiêu thật, cột Batch, dòng chỉ hook) + hoàn tác đổi tên, sửa tay quét ngược (Trace yêu cầu 05/11/2026). Xem chi tiết bên dưới. |
 | F12 Hoàn thiện + đóng gói | ✅ xong, đã merge vào main 05/11/2026 | Kèm trả nợ kỹ thuật F01–F11 (Trace yêu cầu 05/11/2026). Xem chi tiết bên dưới. |
-| F13 Làm mới giao diện | 🔍 xong trên nhánh `feat/F13-ui-refresh`, chờ Trace duyệt (06/11/2026) | Brand #0297DE/#D83995, sidebar rail kính + pet, Studio dựng, So sánh, Thư viện, Hook Lab. Xem chi tiết bên dưới. |
+| F13 Làm mới giao diện | 🔍 xong (2 đợt) trên nhánh `feat/F13-ui-refresh`, chờ Trace duyệt (06/11/2026) | Brand #0297DE/#D83995, sidebar rail kính + pet, Studio dựng, So sánh, Thư viện dashboard, Hook Lab ăn mừng, trang chọn phim. Xem chi tiết bên dưới. |
 
 ## F01 · đã làm
 - Hướng thể hiện đã chốt ghi ở cuối `docs/03-DESIGN-SYSTEM.md`, ảnh ở `docs/design-refs/`.
@@ -264,6 +264,17 @@
 - `npm run golden:update` rồi `git status fixtures/` sạch (không đụng server/builder).
 - Tự kiểm: `npm run dev` → Thư viện (tổng quan, Bảng/Lưới), `[` thu gọn sidebar rồi rê các mục, Studio JEM Batch02: chọn đoạn → tab Đoạn nhích ±frame, `C` rồi bấm lên đoạn để cắt, `M` thêm marker, So sánh B1 | B2; Hook Lab kéo thẻ giữa các cột.
 
+## F13 đợt 2 · đã làm (Trace góp ý 06/11/2026)
+- **Sidebar**: rail thu gọn nằm giữa theo chiều dọc (không đặt overflow để viên nhãn vẫn tràn ra ngoài).
+- **Thư viện = dashboard** (mẫu dashboard-01 shadcn): `dashboard-kpis.js` (4 thẻ: creative 7 ngày + sparkline + xu hướng so tuần trước, job đang chạy, cảnh báo bấm để lọc, tập đã phân tích có thanh), `dashboard-quota.js` (tổng + thanh từng phim, thiếu nhiều nhất lên đầu, thanh chạy từ 0, bấm chọn phim ở bảng), `dashboard-activity.js` + `activity-model.js` (job xong/lỗi/đang chạy, batch đã giao, phim mới quét; thời gian tương đối `formatAgo`; bấm mở đúng màn), `continue-cards.js` (thẻ ngang poster 72×128 + chữ trên nền đặc, nút xuống dòng khi hẹp, không còn cắt chữ "Studio"), tiêu đề "Tất cả phim" trước bảng. Khối vào so le (`stagger` trong `lib/motion.js`), số đếm tăng (`countUp`). Style `_library-dashboard.scss` (thay `_library-overview.scss`).
+- **Lỗi bắt được khi làm**: icon chưa đăng ký ném lỗi trong lúc vẽ, lỗi bị `reports.load` nuốt nên Thư viện không nhận số Báo cáo. Thêm `web/test/icons.test.js` quét mọi tên icon trong mã nguồn.
+- **Hook Lab**: gợi ý phím (`⌥←→ chuyển cột · ↑↓←→ chọn thẻ · Enter mở` + nút mở bảng phím) nằm cùng hàng sau "Mức độ", tách bằng vạch dọc; khung hẹp chỉ còn nút. Thẻ vào cột Xong (kéo, ⌥→, Inspector) và đã lưu: `celebrate.js` cho 4 pet 12 cung chạy đáy vùng làm việc, con đầu dừng nói 1 trong 8 câu chúc mừng, pixel confetti xanh/hồng, toast "Xong hook …". Đang chạy thì không chạy chồng; giảm chuyển động / tắt pet chỉ còn toast.
+- **Tạo output › chọn phim**: hai cột. `picker-list.js` (listbox ↑↓ Enter, bấm đúp; poster, cảnh báo, mã · loại · số tập · thời lượng, chỉ tiêu có thanh, batch kế tiếp, mở lần cuối), lọc nhanh có số đếm (Còn thiếu chỉ tiêu · Có cảnh báo · Mở gần đây). `picker-preview.js`: poster mờ làm nền, thước tập, gợi ý batch (số video = chỉ tiêu còn thiếu, A:B:C, khoảng body, B1/B2 + độ dài), Cần chú ý, nút **Bắt đầu BatchNN** và **Dùng lại cài đặt BatchMM** (đọc `GET /api/jobs/:id` → nháp mở thẳng bước Chọn tập). Hàm thuần `picker-model.js`. Server: tóm tắt phim trả thêm `nextBatch`.
+
+## F13 đợt 2 · cách kiểm tra
+- `npm test` (569: thêm `icons.test.js`, `picker.test.js`, dashboard trong `library-overview.test.js`, `pickPets`), `npm run lint`.
+- `npm run e2e` (687): `shell.spec` (rail cách đều trên/dưới), `library.spec` (dashboard: KPI, tổng chỉ tiêu, feed, nút thẻ không tràn chữ, bấm hàng chỉ tiêu chọn phim; trang chọn phim: xem trước, ↓ Enter, lọc nhanh), `hook-lab.spec` (gợi ý phím cùng hàng sau Mức độ, vào Xong có pet + toast, giảm chuyển động chỉ toast; ảnh `hooks-cheer-1440-light-vi`), ma trận ảnh + axe.
+
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
 
@@ -271,6 +282,7 @@
 - Sửa chữ từng câu sub ngay trong Studio: plan chưa có chỗ lưu sửa chữ (sub lấy từ SRT gốc), cần đổi plan + builder + golden nên để feature riêng. Tab Sub hiện chỉ xem / tua / đánh dấu câu dài.
 - Marker chỉ lưu ở trình duyệt, chưa đặt tên được, chưa xuất ra XML (marker của Premiere).
 - So sánh: chưa có nút hiện lại sóng âm cho từng body; Hook Lab: chưa có nhóm theo phim (swimlane) và chip lọc nhanh A/B/C (bộ lọc Loại đã có).
+- Trang chọn phim chưa có ước tính thời gian máy (cần khoảng tập đầy đủ, `POST /api/jobs/preview`); ở 1280 có Inspector thì panel xem trước xuống dưới danh sách.
 - `screens/studio/index.js` 331 dòng (> ~300): tách phần chọn job / màn review ra file riêng khi đụng lại.
 
 **Đã đóng trước F13**: không còn mục nào (05/11/2026). Các mục còn mở trước đó đã trả ở đợt 2 dưới đây; mục "đóng vì đúng thiết kế" giữ nguyên lý do.

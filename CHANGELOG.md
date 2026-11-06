@@ -9,6 +9,7 @@
 - **Thư viện** mở đầu bằng tổng quan (creative 7 ngày, job đang chạy, cảnh báo bấm để lọc, tập đã phân tích), hàng "Tiếp tục làm" bằng poster, xem Bảng hoặc Lưới.
 - **Hook Lab** kéo thả như Jira: khe thả mở ra đúng chỗ, các thẻ khác dạt ra mượt, thu gọn cột.
 - Test: 559 unit test, 686 e2e (thêm Studio công cụ, so sánh, Thư viện tổng quan, Kanban).
+- **Đợt 2**: Thư viện thành dashboard (KPI có xu hướng tuần, chỉ tiêu theo phim, hoạt động gần đây, thẻ Tiếp tục làm rõ chữ); trang Tạo output có danh sách giàu thông tin + xem trước + gợi ý batch + "Dùng lại cài đặt batch trước"; Hook Lab: hook vào cột Xong thì pet chạy ăn mừng, gợi ý phím lên cạnh bộ lọc; thanh bên thu gọn nằm giữa.
 
 ## F12 · Hoàn thiện, bảng lệnh, trợ năng, đóng gói (05/11/2026)
 - **Mở app bằng double-click** `DramaCut.command`: tự kiểm tra máy, lần đầu tự cài thư viện + build, bật app và mở trình duyệt. `npm run doctor` kiểm tra máy bất cứ lúc nào (✓/✗ kèm lệnh sửa). README viết lại cho người mới (~15 phút từ cài tới chạy).
