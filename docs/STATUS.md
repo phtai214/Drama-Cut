@@ -15,6 +15,7 @@
 | F10 Hook Lab | ✅ xong, đã merge vào main 04/11/2026 | Xem chi tiết bên dưới. |
 | F11 Báo cáo + đặt tên + quét ngược | ✅ xong, đã merge vào main 05/11/2026 | Kèm nợ kỹ thuật F11 (chỉ tiêu thật, cột Batch, dòng chỉ hook) + hoàn tác đổi tên, sửa tay quét ngược (Trace yêu cầu 05/11/2026). Xem chi tiết bên dưới. |
 | F12 Hoàn thiện + đóng gói | ✅ xong, đã merge vào main 05/11/2026 | Kèm trả nợ kỹ thuật F01–F11 (Trace yêu cầu 05/11/2026). Xem chi tiết bên dưới. |
+| F13 Làm mới giao diện | 🔍 xong trên nhánh `feat/F13-ui-refresh`, chờ Trace duyệt (06/11/2026) | Brand #0297DE/#D83995, sidebar rail kính + pet, Studio dựng, So sánh, Thư viện, Hook Lab. Xem chi tiết bên dưới. |
 
 ## F01 · đã làm
 - Hướng thể hiện đã chốt ghi ở cuối `docs/03-DESIGN-SYSTEM.md`, ảnh ở `docs/design-refs/`.
@@ -248,10 +249,31 @@
 - Đóng gói: `npm run doctor` trên máy Trace: đủ 9/9. `npm run build` rồi `node server/src/index.js` → http://127.0.0.1:4317 mở app một cổng, `curl -H 'Host: evil.com' …/api/health` → 403.
 - Tự kiểm: double-click `DramaCut.command` → app mở; ⌘K gõ "tao output gold", "toi", "copy scenario"; `?`; Studio → Bản kiểm; Hook Lab kéo thẻ lên/xuống trong cột; Hàng đợi → Ẩn khỏi danh sách.
 
+## F13 · đã làm (Trace yêu cầu 06/11/2026, spec `docs/features/F13-ui-refresh.md`)
+- **Brand**: token `--accent` #0297DE, màu phụ `--accent-2` #D83995 (chỉ tô điểm), nền sáng #FFFFFF. Chữ trắng trên #0297DE chỉ ~3.2:1 nên nền có chữ trắng dùng `--accent-fill` #0279B5, chữ/link nhỏ dùng `--accent-text`; ô loại A dùng `--hook-a-fill`. Hook A = xanh brand, B = hồng brand. Favicon `web/public/favicon.svg` (+ PNG 32, apple-touch) và logo sidebar dùng chung một file.
+- **Icon**: nét 2px kiểu shadcn (Lucide). `components/shell/nav-icons.js` là nguồn chung cho sidebar + ⌘K + nút dẫn tới màn; Sparkles để dành cho Claude/AI, Hook Lab là `Zap`. Bộ lọc mỗi cái một icon theo đuôi labelKey (`table-toolbar.js` `FACET_ICONS`): Phim `Film`, Tuần `CalendarRange`, Loại `Shapes`, Trạng thái `CircleDashed`, Mức độ `Flame`. Bỏ 6 icon không còn dùng.
+- **Sidebar**: bỏ số `⌘1–7`. Thu gọn = rail viên kính nổi 56px (`sidebar-rail.js`): giọt `--surface` dưới mục đang chọn, rê chuột / focus bàn phím thì giọt trượt tới và nhãn chảy ra thành viên ngang dính liền (góc lõm), spring Motion; nút mở lại ở cuối rail (`PanelLeftOpen`) + phím `[`. Chỉ tiêu (`sidebar-quota.js`): tổng `done/target · %` (phim làm dư không bù phim thiếu), mỗi phim thanh 4px, đủ thì ✓ + vạch xanh→hồng; rail có vòng %. **Pet** (`pet-sprites.js`, `pet-model.js`, `pet-lane.js`): 12 cung hoàng đạo pixel-art tự vẽ (không dùng tài sản Pokémon theo Trace chốt), chạy trái → phải, dừng giữa đường nói 1 trong 24 slogan (vi/ko/en, không lặp câu vừa nói), hết đường đổi con kế; rê vào thì dừng + nhún. Tắt khi giảm chuyển động / thu gọn / pref `sidebarPet` (Cài đặt › Giao diện, chỉ lưu trình duyệt); cửa sổ idle thì dừng hình.
+- **Studio**: bảng phím tắt và dòng gợi ý dưới timeline bỏ khỏi màn; nút Phím tắt (`Keyboard`) + `?` mở modal (nhóm Studio đứng đầu, thêm V/C/S/M/⌥). Panel phải (`studio-panel.js`) thành Tabs: **Thông tin** (như cũ), **Đoạn** (`panel-segment.js`: In/Out TC nguồn, nhích ±1/±10 frame trên lưới frame của clip, cắt, chèn, đổi hook, xóa), **Sub** (`panel-lists.js`: danh sách câu, câu đang phát sáng + tự cuộn, bấm để tua, đánh dấu câu dài), **Đánh dấu** (marker localStorage theo job + timeline, không vào plan/XML). Thanh công cụ trên thước (`timeline-toolbar.js`): Chọn (V) / Dao cắt (C, bấm lên đoạn là cắt tại đó), Bám shot + chặn câu (S, tắt = như giữ ⌥), marker (M, cờ hồng trên thước), ô nhảy timecode (`hh:mm:ss:ff`, `m:ss`, giây). `studio-edit.js` thêm `cutAt`, `nudge`; hàm thuần ở `tools-model.js`.
+- **So sánh B1 | B2** (`compare-view.js`, `_studio-compare.scss`): vừa một màn không cuộn (1440×900, 1280×800 có inspector). Danh sách timeline ẩn; hai player hai bên cao theo cửa sổ; cột giữa: Phát/Dừng cả hai, nghe tiếng B1 / Cả hai / B2, Khóa đồng bộ (mở khóa thì tua riêng từng bên), bảng Độ dài / Đoạn / Câu sub / Tập kèm chênh lệch. Hai timeline chồng nhau cùng tỉ lệ, chỉ timeline trên có thước + nút zoom, playhead thẳng một vạch, zoom/cuộn đồng bộ (`timelineView` thêm `trackIds`, `onView`, `syncView`); bỏ track Hook (body không có hook).
+- **Thư viện**: dải tổng quan (`library-overview.js`, `overview-model.js`): creative 7 ngày + sparkline + chỉ tiêu %, job đang chạy (bấm mở Hàng đợi, chấm nhấp nháy), cảnh báo tập (bấm = lọc "Cần chú ý"), tập đã phân tích; số đếm tăng dần, chỉ dựng lại khi số đổi. **Tiếp tục làm**: thẻ poster của phim mở gần đây (Tạo output, Studio nếu có job xong). **Bảng | Lưới** (`library-gallery.js`), nhớ qua reload. Poster trong bảng to hơn (32×56).
+- **Hook Lab** (`_hook-board.scss`, `board-drag.js`): cột là làn `--surface-2` bo nhẹ, chấm trạng thái + tên viết hoa + số thẻ, thu gọn cột thành dải 44px; thẻ phẳng `--surface` bo 8px, hover nhấc 1px; chip loại cảnh; độ nóng tô hồng brand. Kéo: thẻ thành kính nghiêng 2°, khe thả gạch xanh đúng cỡ thẻ ở đúng vị trí, các thẻ khác dạt ra (FLIP + spring), thả ngoài cột bật về chỗ cũ. Thẻ vào so le 40ms.
+
+## F13 · cách kiểm tra
+- `npm test` (559 unit test: thêm `sidebar.test.js` (pet, slogan, đường đi, tổng chỉ tiêu), `studio-tools.test.js` (nhập TC, marker, nhích mép, bảng so sánh, khe thả), `library-overview.test.js`), `npm run lint`.
+- `npm run e2e` (686, 1.4 phút): `shell.spec.js` (không còn kbd, pet + ẩn khi giảm chuyển động, rail: viên nhãn tràn ra ngoài rail, nút mở lại), `studio-tools.spec.js` (tabs, modal phím tắt từ nút và `?`, nhích In +1 frame lưu đúng + ⌘Z, dao cắt, nhảy TC, marker còn sau reload), `studio.spec.js` (so sánh không cuộn, chung thước, tua đồng bộ, mở khóa), `library.spec.js` (tổng quan, Tiếp tục làm, bấm Cảnh báo để lọc, Lưới nhớ qua reload), `hook-lab.spec.js` (khe thả đúng cỡ, thả ngoài cột, thu gọn cột). Ma trận ảnh + axe a11y (màu mới 0 lỗi serious/critical) chạy lại toàn bộ.
+- `npm run golden:update` rồi `git status fixtures/` sạch (không đụng server/builder).
+- Tự kiểm: `npm run dev` → Thư viện (tổng quan, Bảng/Lưới), `[` thu gọn sidebar rồi rê các mục, Studio JEM Batch02: chọn đoạn → tab Đoạn nhích ±frame, `C` rồi bấm lên đoạn để cắt, `M` thêm marker, So sánh B1 | B2; Hook Lab kéo thẻ giữa các cột.
+
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
 
-**Còn mở**: không còn mục nào (05/11/2026). Các mục còn mở trước đó đã trả ở đợt 2 dưới đây; mục "đóng vì đúng thiết kế" giữ nguyên lý do.
+**Còn mở (F13, 06/11/2026)**:
+- Sửa chữ từng câu sub ngay trong Studio: plan chưa có chỗ lưu sửa chữ (sub lấy từ SRT gốc), cần đổi plan + builder + golden nên để feature riêng. Tab Sub hiện chỉ xem / tua / đánh dấu câu dài.
+- Marker chỉ lưu ở trình duyệt, chưa đặt tên được, chưa xuất ra XML (marker của Premiere).
+- So sánh: chưa có nút hiện lại sóng âm cho từng body; Hook Lab: chưa có nhóm theo phim (swimlane) và chip lọc nhanh A/B/C (bộ lọc Loại đã có).
+- `screens/studio/index.js` 331 dòng (> ~300): tách phần chọn job / màn review ra file riêng khi đụng lại.
+
+**Đã đóng trước F13**: không còn mục nào (05/11/2026). Các mục còn mở trước đó đã trả ở đợt 2 dưới đây; mục "đóng vì đúng thiết kế" giữ nguyên lý do.
 
 **Đã trả ở F12 · đợt 2 (Trace yêu cầu "giải quyết hết", 05/11/2026)**
 - **F07 · quyền ghi của Claude**: thử Claude thật (haiku, ~0.06 USD tổng) trên thư mục `a+(b)`, `a@(b)`, `c!(d)`, `x (y)`, `Video(영상)` đều ghi được với cách cũ; lỗi thật là đường dẫn có `) ` (vd. `Video(영상) Batch`): `--allowedTools` tách chuỗi sai, Claude bị từ chối ghi plan. Sửa: luật Write/Edit đi qua `--settings` JSON (escape không cứu được). Đã thử thật bằng chính `claudeArgs`: ghi được trong `.dramacut`, vẫn bị chặn khi ghi ra ngoài.

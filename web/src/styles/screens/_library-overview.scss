@@ -131,7 +131,7 @@
 
 .lib-continue__list {
   display: grid;
-  grid-auto-columns: minmax(176px, 208px);
+  grid-auto-columns: minmax(160px, 188px);
   grid-auto-flow: column;
   gap: var(--sp-4);
   padding-bottom: var(--sp-1);
@@ -140,7 +140,7 @@
 
 .lib-card {
   position: relative;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 4 / 5; // thấp hơn poster để bảng phim vẫn thấy ngay ở 1280 × 800
   overflow: hidden;
   border-radius: var(--r-md);
   background: var(--surface-2);
