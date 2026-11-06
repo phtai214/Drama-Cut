@@ -1,3 +1,5 @@
+// Sidebar (F13): mở rộng = kính gắn mép như "Sổ dựng"; thu gọn = rail viên kính nổi tách mép,
+// giọt kính sáng dưới mục đang chọn, rê chuột nhãn chảy ra thành viên ngang (sidebar-rail.js).
 .shell__side {
   display: flex;
   flex-direction: column;
@@ -9,13 +11,9 @@
 .side__head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--sp-1);
   margin-bottom: var(--sp-4);
-}
-
-.side__toggle {
-  flex: none;
+  padding-right: 36px; // chỗ cho nút thu gọn nằm góc phải
 }
 
 .side__brand {
@@ -32,8 +30,8 @@
 
 .side__mark {
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
 
   // Cùng hình với favicon (public/favicon.svg): một nguồn cho logo
   background: url('/favicon.svg') center / contain no-repeat;
@@ -50,12 +48,15 @@
 }
 
 .side__nav {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
 .side__item {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -77,12 +78,19 @@
     color: var(--text);
     background: var(--surface);
     font-weight: var(--fw-medium);
-    box-shadow: var(--shadow-1);
+    box-shadow: var(--shadow-1), inset 2px 0 0 var(--accent);
 
     .lucide {
-      color: var(--accent-text);
+      color: var(--accent);
     }
   }
+}
+
+.side__icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  transition: transform var(--d-fast) var(--ease-out);
 }
 
 .side__label {
@@ -90,23 +98,115 @@
   text-overflow: ellipsis;
 }
 
-.side__kbd {
-  margin-left: auto;
-  font-size: 11px;
-  color: var(--text-2); // không làm mờ thêm: số phím tắt vẫn phải đọc được (4.5:1)
+// Giọt + viên nhãn: chỉ dùng khi thu gọn
+.side__drop {
+  display: none;
 }
 
-.side__quota {
+.side__foot {
+  display: flex;
+  flex-direction: column;
   margin-top: auto;
+}
+
+.side__toggle {
+  position: absolute;
+  top: var(--sp-4);
+  right: var(--sp-3);
+}
+
+// Pet chạy trên Chỉ tiêu (pet-lane.js)
+.side__pet {
+  position: relative;
+  height: 76px;
+  margin: 0 calc(-1 * var(--sp-1));
+  overflow: hidden;
+}
+
+.pet {
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  width: 48px;
+  height: 45px;
+  transform: translateX(-48px);
+  cursor: default;
+
+  &[data-hop] .pet__svg {
+    animation: pet-hop 360ms var(--ease-out);
+  }
+}
+
+.pet__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 0 rgb(15 23 42 / 12%));
+}
+
+// Hai frame bước chân đổi nhau khi đang chạy; đứng nói thì giữ frame 0
+.pet__f1 {
+  visibility: hidden;
+}
+
+.pet[data-walk='1'] {
+  .pet__f0 {
+    animation: pet-step 320ms steps(1) infinite;
+  }
+
+  .pet__f1 {
+    animation: pet-step 320ms steps(1) infinite reverse;
+  }
+}
+
+@keyframes pet-step {
+  0% { visibility: visible; }
+  50% { visibility: hidden; }
+}
+
+@keyframes pet-hop {
+  40% { transform: translateY(-6px); }
+}
+
+.pet__bubble {
+  position: absolute;
+  top: 0;
+  max-width: 168px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm) var(--r-sm) var(--r-sm) 2px;
+  background: var(--surface);
+  box-shadow: var(--shadow-1), inset 0 -2px 0 var(--accent-2-soft);
+  font-size: var(--fs-12);
+  line-height: 1.35;
+  color: var(--text);
+  opacity: 0;
+  pointer-events: none;
+}
+
+// Chỉ tiêu
+.side__quota {
   padding: var(--sp-3) var(--sp-2) 0;
   border-top: 1px solid var(--line);
 }
 
+.side__quota-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+
 .side__quota-title {
-  margin-bottom: var(--sp-1);
   font-size: var(--fs-12);
   font-weight: var(--fw-medium);
   letter-spacing: 0;
+  color: var(--text-2);
+}
+
+.side__quota-total {
+  font-size: 11px;
   color: var(--text-2);
 }
 
@@ -123,21 +223,21 @@
 .side__quota-list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  max-height: 168px;
+  gap: var(--sp-1);
+  max-height: 176px;
   overflow: auto;
   list-style: none;
 }
 
 .side__quota-row {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--sp-2);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px var(--sp-2);
   margin: 0 calc(-1 * var(--sp-1));
-  padding: 0 var(--sp-1);
+  padding: 4px var(--sp-1) 6px;
   border-radius: var(--r-xs);
   font-size: var(--fs-12);
-  line-height: 20px;
+  line-height: 16px;
   color: var(--text);
   text-decoration: none;
 
@@ -159,25 +259,84 @@
 
 .side__quota-count {
   display: inline-flex;
-  flex-shrink: 0;
   align-items: center;
   gap: 2px;
+  font-size: 11px;
   color: var(--text-2);
 
-  // Đủ chỉ tiêu: dấu ✓ + số màu ok (màu trạng thái, kèm icon nên không chỉ dựa vào màu)
+  // Đủ chỉ tiêu: dấu ✓ + số màu ok (kèm icon nên không chỉ dựa vào màu)
   [data-full] > & {
     color: var(--ok-text);
   }
 }
 
-// Thu gọn: chỉ còn icon, chữ ẩn nhưng vẫn đọc được bởi trình đọc màn hình
-.shell[data-sidebar='collapsed'] {
-  .shell__side {
-    padding-inline: var(--sp-2);
+.side__quota-bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+
+  i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+    transition: inline-size var(--d-slow) var(--ease-out);
   }
 
-  .side__label,
-  .side__kbd {
+  // Đủ chỉ tiêu: tô hồng brand (màu phụ chỉ tô điểm, trạng thái đã có ✓ + chữ ok)
+  [data-full] > & i {
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  }
+}
+
+.side__quota-row:hover .side__quota-bar {
+  background: var(--surface);
+}
+
+// Vòng tổng chỉ tiêu: chỉ hiện ở rail thu gọn
+.side__quota-ring {
+  display: none;
+}
+
+.side__ring {
+  width: 28px;
+  height: 28px;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke-width: 3;
+}
+
+.side__ring-track {
+  stroke: var(--line);
+}
+
+.side__ring-fill {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  transition: stroke-dasharray var(--d-slow) var(--ease-out);
+}
+
+// ───── Thu gọn: rail viên kính nổi ─────
+.shell[data-sidebar='collapsed'] {
+  .shell__side {
+    align-self: start;
+    align-items: center;
+    width: 56px;
+    max-height: calc(100vh - 2 * var(--sp-3));
+    margin: var(--sp-3) 0 0 var(--sp-3);
+    padding: var(--sp-2) 0;
+    border: 1px solid var(--glass-border);
+    border-radius: 28px;
+    box-shadow: var(--shadow-2), inset 0 1px 0 var(--glass-hi);
+  }
+
+  .shell__side::before {
+    border-radius: inherit;
+  }
+
+  .side__label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -186,23 +345,153 @@
   }
 
   .side__head {
-    flex-direction: column;
-    gap: var(--sp-2);
-  }
-
-  .side__brand,
-  .side__item {
-    justify-content: center;
-    width: 100%;
+    margin-bottom: var(--sp-2);
     padding: 0;
   }
 
+  .side__brand {
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+  }
+
+  .side__nav {
+    gap: var(--sp-1);
+  }
+
+  .side__item {
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: var(--r-full);
+    background: none;
+    box-shadow: none;
+
+    &:hover .side__icon {
+      transform: scale(1.08);
+    }
+
+    &[aria-current='page'],
+    &:hover {
+      color: var(--text);
+    }
+  }
+
+  // Giọt kính tròn + viên nhãn dính liền (cùng màu --surface nên nhìn như một khối chảy ra)
+  .side__drop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-full);
+    background: var(--surface);
+    box-shadow: var(--shadow-1), inset 0 1px 0 var(--glass-hi);
+    pointer-events: none;
+  }
+
+  .side__pill {
+    position: absolute;
+    top: 6px;
+    left: 20px;
+    display: flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 14px 0 32px;
+    border-radius: var(--r-full);
+    background: var(--surface);
+    box-shadow: var(--shadow-2);
+    font-size: var(--fs-13);
+    font-weight: var(--fw-medium);
+    white-space: nowrap;
+    color: var(--text);
+    opacity: 0;
+    transform-origin: 0 50%;
+
+    // Hai góc lõm nối giọt với viên (kiểu giọt nước kéo dài)
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      left: 10px;
+      width: 8px;
+      height: 6px;
+    }
+
+    &::before {
+      top: -6px;
+      background: radial-gradient(circle at 100% 0, transparent 6px, var(--surface) 6.5px);
+    }
+
+    &::after {
+      bottom: -6px;
+      background: radial-gradient(circle at 100% 100%, transparent 6px, var(--surface) 6.5px);
+    }
+  }
+
+  .side__foot {
+    align-items: center;
+    gap: var(--sp-2);
+    padding-top: var(--sp-2);
+  }
+
+  .side__pet,
   .side__quota {
     display: none;
   }
+
+  .side__quota-ring:not([hidden]) {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-full);
+    text-decoration: none;
+
+    &:hover {
+      background: var(--surface);
+    }
+
+    // Rê chuột: số đã làm/chỉ tiêu (cùng kiểu tooltip phải)
+    &:hover::after {
+      content: attr(data-label);
+      position: absolute;
+      left: calc(100% + 8px);
+      padding: 4px 10px;
+      border-radius: var(--r-full);
+      background: var(--surface);
+      box-shadow: var(--shadow-2);
+      font: 500 12px / 20px var(--font-mono);
+      color: var(--text);
+      white-space: nowrap;
+    }
+  }
+
+  .side__quota-ring-label {
+    position: absolute;
+    font: 600 8px / 1 var(--font-mono);
+    color: var(--text-2);
+  }
+
+  .side__toggle {
+    position: static;
+  }
 }
 
-// Mở: tooltip chỉ cần khi thu gọn
-.shell:not([data-sidebar='collapsed']) .side__item::after {
-  display: none;
+:root[data-theme='dark'] .shell[data-sidebar='collapsed'] :is(.side__drop, .side__pill) {
+  background: var(--surface-2);
+}
+
+:root[data-theme='dark'] .shell[data-sidebar='collapsed'] .side__pill {
+  &::before {
+    background: radial-gradient(circle at 100% 0, transparent 6px, var(--surface-2) 6.5px);
+  }
+
+  &::after {
+    background: radial-gradient(circle at 100% 100%, transparent 6px, var(--surface-2) 6.5px);
+  }
 }

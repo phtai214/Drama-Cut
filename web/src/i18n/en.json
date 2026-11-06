@@ -205,7 +205,9 @@
       "reduceMotion": "Reduce motion",
       "reduceMotionHint": "Short fades only, background stays still.",
       "notifyDone": "macOS notification when a job finishes",
-      "notifyDoneHint": "Show a system notification when analysis or the plan is done, even if the browser is hidden."
+      "notifyDoneHint": "Show a system notification when analysis or the plan is done, even if the browser is hidden.",
+      "sidebarPet": "Sidebar pets",
+      "sidebarPetHint": "12 zodiac pets stroll above Quotas. Off automatically with reduced motion."
     },
     "tools": {
       "title": "Tools",
@@ -1294,6 +1296,34 @@
       "remove": "Delete selected segment",
       "undo": "Undo",
       "redo": "Redo"
+    }
+  },
+  "pet": {
+    "slogan": {
+      "1": "Tight cuts, loud hooks, flying views!",
+      "2": "One cut on the beat beats a thousand frames.",
+      "3": "Hydrate, editor!",
+      "4": "The first 3 seconds are gold.",
+      "5": "Let's hit the quota today!",
+      "6": "No orphan words, no lonely editors.",
+      "7": "Never cut mid-line. Promise.",
+      "8": "Slow render? Brew a coffee.",
+      "9": "A solid body keeps them watching.",
+      "10": "Kisses are hooks, talk is body.",
+      "11": "Autosave has your back.",
+      "12": "Every creative is a lottery ticket for views.",
+      "13": "Stretch, then keep cutting!",
+      "14": "Put the climax up front.",
+      "15": "Nice colors, nicer numbers.",
+      "16": "This batch is a winner!",
+      "17": "Rest your eyes: 20 seconds, 6 meters.",
+      "18": "Clean timeline, clear mind.",
+      "19": "Big payoff, happy viewers.",
+      "20": "Cut fast, build solid.",
+      "21": "You're on fire today.",
+      "22": "Strong hook, lower CPI.",
+      "23": "Don't forget to export the SRT!",
+      "24": "Finish this batch, then snacks!"
     }
   }
 }
