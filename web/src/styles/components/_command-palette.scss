@@ -102,7 +102,7 @@
     }
 
     > svg.lucide {
-      color: var(--accent);
+      color: var(--accent-text);
     }
   }
 }
@@ -125,7 +125,7 @@
 
   mark {
     background: none;
-    color: var(--accent);
+    color: var(--accent-text);
     font-weight: var(--fw-semibold);
   }
 }

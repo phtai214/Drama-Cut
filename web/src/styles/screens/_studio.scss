@@ -28,7 +28,7 @@
   gap: var(--sp-2);
 
   [aria-pressed='true'] {
-    color: var(--accent);
+    color: var(--accent-text);
     border-color: var(--accent);
   }
 }

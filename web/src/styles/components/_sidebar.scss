@@ -34,9 +34,9 @@
   flex: none;
   width: 18px;
   height: 18px;
-  border-radius: 5px;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 70%, white), var(--accent) 55%);
-  clip-path: polygon(0 0, 100% 0, 100% 60%, 40% 100%, 0 100%);
+
+  // Cùng hình với favicon (public/favicon.svg): một nguồn cho logo
+  background: url('/favicon.svg') center / contain no-repeat;
   transition: filter var(--d-base) var(--ease-out);
 }
 
@@ -80,7 +80,7 @@
     box-shadow: var(--shadow-1);
 
     .lucide {
-      color: var(--accent);
+      color: var(--accent-text);
     }
   }
 }

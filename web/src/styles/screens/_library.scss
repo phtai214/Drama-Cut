@@ -79,7 +79,7 @@
 
 .lib-scan {
   margin-left: calc(var(--sp-2) * -1);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 // Dải tiến độ quét
@@ -298,7 +298,7 @@
   color: var(--text-2);
 
   svg.lucide {
-    color: var(--accent);
+    color: var(--accent-text);
   }
 }
 

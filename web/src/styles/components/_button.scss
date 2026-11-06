@@ -52,7 +52,7 @@
 
 .btn--primary {
   position: relative;
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--on-accent);
 
   &:hover:not(:disabled) {
@@ -96,7 +96,7 @@
 
   &[aria-pressed='true'],
   &[aria-expanded='true'] {
-    color: var(--accent);
+    color: var(--accent-text);
   }
 }
 
