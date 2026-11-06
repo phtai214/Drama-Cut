@@ -806,13 +806,6 @@
     "nextCut": "다음 컷 (↓)",
     "speed": "재생 속도",
     "liveCue": "현재 대사",
-    "key": {
-      "play": "재생 / 정지",
-      "jkl": "뒤로 · 정지 · 앞으로 (반복하면 빨라짐)",
-      "cut": "이전 / 다음 컷",
-      "frame": "1프레임 이동",
-      "zoom": "타임라인 확대 / 축소"
-    },
     "part": {
       "hook": "Hook",
       "body": "Body"
@@ -940,12 +933,6 @@
         "freeze-out": "OUT 정지 화면"
       }
     },
-    "hint": {
-      "blade": "플레이헤드에서 자르기",
-      "delete": "클립 삭제",
-      "undo": "실행 취소",
-      "alt": "샷 스냅 없이 끌기"
-    },
     "render": {
       "title": "확인용 렌더",
       "desc": "내보내기처럼 자막이 입혀진 540p로, Premiere 편집 전에 확인합니다.",
@@ -955,7 +942,53 @@
       "button": "확인용 렌더",
       "tip": "자막 포함 540p 확인용 렌더"
     },
-    "codecError": "브라우저가 원본 영상을 재생할 수 없습니다(주로 HEVC/H.265). 확인용 렌더로 재생 가능한 H.264 사본을 만드세요."
+    "codecError": "브라우저가 원본 영상을 재생할 수 없습니다(주로 HEVC/H.265). 확인용 렌더로 재생 가능한 H.264 사본을 만드세요.",
+    "shortcuts": "단축키",
+    "panel": {
+      "info": "정보",
+      "segment": "클립",
+      "subs": "자막",
+      "markers": "마커"
+    },
+    "seg": {
+      "none": "타임라인에서 클립을 선택해 In / Out을 조정하세요.",
+      "in": "In",
+      "out": "Out",
+      "len": "길이",
+      "cut": "재생 위치에서 자르기",
+      "insert": "클립 삽입",
+      "replaceHook": "훅 교체",
+      "remove": "클립 삭제",
+      "nudgeInMinus10": "In 10프레임 뒤로",
+      "nudgeInMinus1": "In 1프레임 뒤로",
+      "nudgeInPlus1": "In 1프레임 앞으로",
+      "nudgeInPlus10": "In 10프레임 앞으로",
+      "nudgeOutMinus10": "Out 10프레임 뒤로",
+      "nudgeOutMinus1": "Out 1프레임 뒤로",
+      "nudgeOutPlus1": "Out 1프레임 앞으로",
+      "nudgeOutPlus10": "Out 10프레임 앞으로"
+    },
+    "subs": {
+      "count": "{n}줄",
+      "empty": "이 타임라인에는 자막이 없어요.",
+      "long": "긴 줄, 3줄로 넘어갈 수 있음"
+    },
+    "markers": {
+      "hint": "다시 볼 곳을 표시하세요. 이 컴퓨터에만 저장되고 XML로 내보내지 않아요.",
+      "add": "마커",
+      "empty": "마커가 없어요. 보는 중에 M을 눌러 추가하세요.",
+      "untitled": "마커 {n}",
+      "remove": "마커 삭제"
+    },
+    "tool": {
+      "bar": "편집 도구",
+      "group": "도구",
+      "select": "선택 (V)",
+      "blade": "자르기 (C)",
+      "snap": "샷 스냅 + 대사 보호 (S)",
+      "marker": "마커 (M)",
+      "jump": "타임코드로 이동"
+    }
   },
   "hooklab": {
     "search": "크리에이티브, 제목, 아이디어 검색",
@@ -1295,7 +1328,12 @@
       "split": "플레이헤드에서 자르기",
       "remove": "선택 구간 삭제",
       "undo": "실행 취소",
-      "redo": "다시 실행"
+      "redo": "다시 실행",
+      "toolSelect": "선택 도구",
+      "toolBlade": "자르기 (클립을 클릭해 자르기)",
+      "snap": "샷 스냅 + 대사 보호 켜기/끄기",
+      "marker": "재생 위치에 마커 추가",
+      "alt": "⌥ 누른 채 트림: 스냅 없음"
     }
   },
   "pet": {

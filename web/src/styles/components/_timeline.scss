@@ -64,8 +64,100 @@
 
 .tl__tools {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  min-height: 32px;
+}
+
+.tl__zoom {
+  display: flex;
   gap: var(--sp-1);
+  margin-inline-start: auto;
+}
+
+// Thanh công cụ dựng (F13): nhóm công cụ dạng toggle group, ngăn bằng vạch dọc mảnh
+.tl-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.tl-tools {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+
+.tl-tool {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: none;
+  color: var(--text-2);
+  transition:
+    background-color var(--d-fast) var(--ease-out),
+    color var(--d-fast) var(--ease-out);
+
+  &:hover {
+    color: var(--text);
+  }
+
+  &[aria-checked='true'] {
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+    color: var(--accent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+}
+
+.tl-snap[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.tl-sep {
+  width: 1px;
+  height: 16px;
+  margin-inline: var(--sp-1);
+  background: var(--line);
+}
+
+.tl-jump {
+  width: 112px;
+  height: 28px;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-12);
+
+  &::placeholder {
+    color: var(--text-2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  &[aria-invalid] {
+    border-color: var(--err);
+  }
+}
+
+.tl__stage[data-tool='blade'] {
+  cursor: crosshair;
 }
 
 .tl-hover {
@@ -156,19 +248,3 @@
   }
 }
 
-// Gợi ý phím sửa cạnh nút zoom: chữ nhỏ, đẩy về bên trái hàng công cụ
-.tl__hint {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-1) var(--sp-4);
-  margin-inline-end: auto;
-  font-size: var(--fs-12);
-  color: var(--text-2);
-}
-
-.tl__hint-item {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-}

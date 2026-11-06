@@ -186,4 +186,9 @@
   .st-compare .btn__label {
     display: none;
   }
+
+  // Khung hẹp: nút Phím tắt nhường chỗ (vẫn mở được bằng ? hoặc ⌘K)
+  .st-keys-btn {
+    display: none;
+  }
 }

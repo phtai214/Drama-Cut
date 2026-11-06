@@ -806,13 +806,6 @@
     "nextCut": "Điểm cắt sau (↓)",
     "speed": "Tốc độ phát",
     "liveCue": "Câu đang phát",
-    "key": {
-      "play": "Phát / dừng",
-      "jkl": "Lùi · dừng · tới (nhấn lặp để nhanh hơn)",
-      "cut": "Điểm cắt trước / sau",
-      "frame": "Lùi / tới 1 frame",
-      "zoom": "Phóng to / thu nhỏ timeline"
-    },
     "part": {
       "hook": "Hook",
       "body": "Body"
@@ -940,12 +933,6 @@
         "freeze-out": "Đứng hình ở OUT"
       }
     },
-    "hint": {
-      "blade": "cắt tại playhead",
-      "delete": "xóa đoạn",
-      "undo": "hoàn tác",
-      "alt": "kéo mép không bám shot"
-    },
     "render": {
       "title": "Bản kiểm",
       "desc": "540p có sub burn như bản xuất, để xem lại trước khi dựng trong Premiere.",
@@ -955,7 +942,53 @@
       "button": "Bản kiểm",
       "tip": "Render bản kiểm 540p có sub"
     },
-    "codecError": "Trình duyệt không phát được video gốc (thường là HEVC/H.265). Bấm Bản kiểm để dựng bản H.264 xem được."
+    "codecError": "Trình duyệt không phát được video gốc (thường là HEVC/H.265). Bấm Bản kiểm để dựng bản H.264 xem được.",
+    "shortcuts": "Phím tắt",
+    "panel": {
+      "info": "Thông tin",
+      "segment": "Đoạn",
+      "subs": "Sub",
+      "markers": "Đánh dấu"
+    },
+    "seg": {
+      "none": "Chọn một đoạn trên timeline để chỉnh In / Out.",
+      "in": "In",
+      "out": "Out",
+      "len": "Độ dài",
+      "cut": "Cắt tại playhead",
+      "insert": "Chèn đoạn",
+      "replaceHook": "Đổi hook",
+      "remove": "Xóa đoạn",
+      "nudgeInMinus10": "Lùi In 10 frame",
+      "nudgeInMinus1": "Lùi In 1 frame",
+      "nudgeInPlus1": "Tới In 1 frame",
+      "nudgeInPlus10": "Tới In 10 frame",
+      "nudgeOutMinus10": "Lùi Out 10 frame",
+      "nudgeOutMinus1": "Lùi Out 1 frame",
+      "nudgeOutPlus1": "Tới Out 1 frame",
+      "nudgeOutPlus10": "Tới Out 10 frame"
+    },
+    "subs": {
+      "count": "{n} câu",
+      "empty": "Timeline này chưa có sub.",
+      "long": "Câu dài, dễ thành 3 dòng"
+    },
+    "markers": {
+      "hint": "Đánh dấu chỗ cần xem lại. Chỉ lưu trên máy này, không xuất ra XML.",
+      "add": "Đánh dấu",
+      "empty": "Chưa có đánh dấu. Bấm M khi đang xem để thêm.",
+      "untitled": "Đánh dấu {n}",
+      "remove": "Bỏ đánh dấu"
+    },
+    "tool": {
+      "bar": "Công cụ dựng",
+      "group": "Công cụ",
+      "select": "Chọn (V)",
+      "blade": "Dao cắt (C)",
+      "snap": "Bám shot + chặn câu (S)",
+      "marker": "Đánh dấu (M)",
+      "jump": "Nhảy tới timecode"
+    }
   },
   "hooklab": {
     "search": "Tìm creative, tiêu đề, ý tưởng",
@@ -1295,7 +1328,12 @@
       "split": "Cắt tại playhead",
       "remove": "Xóa đoạn đang chọn",
       "undo": "Hoàn tác",
-      "redo": "Làm lại"
+      "redo": "Làm lại",
+      "toolSelect": "Công cụ chọn",
+      "toolBlade": "Dao cắt (bấm lên đoạn để cắt)",
+      "snap": "Bật/tắt bám shot + chặn câu",
+      "marker": "Thêm đánh dấu tại playhead",
+      "alt": "Giữ ⌥ khi kéo mép: không bám shot"
     }
   },
   "pet": {

@@ -806,13 +806,6 @@
     "nextCut": "Next cut (↓)",
     "speed": "Playback speed",
     "liveCue": "Current line",
-    "key": {
-      "play": "Play / pause",
-      "jkl": "Back · stop · forward (press again for faster)",
-      "cut": "Previous / next cut",
-      "frame": "Step 1 frame",
-      "zoom": "Zoom timeline"
-    },
     "part": {
       "hook": "Hook",
       "body": "Body"
@@ -940,12 +933,6 @@
         "freeze-out": "Frozen at OUT"
       }
     },
-    "hint": {
-      "blade": "cut at playhead",
-      "delete": "delete clip",
-      "undo": "undo",
-      "alt": "drag edge without snapping"
-    },
     "render": {
       "title": "Check render",
       "desc": "540p with burned-in subtitles like the export, to review before editing in Premiere.",
@@ -955,7 +942,53 @@
       "button": "Check render",
       "tip": "Render a 540p check copy with subtitles"
     },
-    "codecError": "The browser cannot play the source video (usually HEVC/H.265). Use Check render to make a playable H.264 copy."
+    "codecError": "The browser cannot play the source video (usually HEVC/H.265). Use Check render to make a playable H.264 copy.",
+    "shortcuts": "Shortcuts",
+    "panel": {
+      "info": "Info",
+      "segment": "Clip",
+      "subs": "Subs",
+      "markers": "Markers"
+    },
+    "seg": {
+      "none": "Select a clip on the timeline to adjust In / Out.",
+      "in": "In",
+      "out": "Out",
+      "len": "Length",
+      "cut": "Cut at playhead",
+      "insert": "Insert clip",
+      "replaceHook": "Replace hook",
+      "remove": "Delete clip",
+      "nudgeInMinus10": "In back 10 frames",
+      "nudgeInMinus1": "In back 1 frame",
+      "nudgeInPlus1": "In forward 1 frame",
+      "nudgeInPlus10": "In forward 10 frames",
+      "nudgeOutMinus10": "Out back 10 frames",
+      "nudgeOutMinus1": "Out back 1 frame",
+      "nudgeOutPlus1": "Out forward 1 frame",
+      "nudgeOutPlus10": "Out forward 10 frames"
+    },
+    "subs": {
+      "count": "{n} lines",
+      "empty": "This timeline has no subtitles.",
+      "long": "Long line, may wrap to 3 lines"
+    },
+    "markers": {
+      "hint": "Mark spots to review. Saved on this computer only, not exported to XML.",
+      "add": "Marker",
+      "empty": "No markers yet. Press M while watching to add one.",
+      "untitled": "Marker {n}",
+      "remove": "Remove marker"
+    },
+    "tool": {
+      "bar": "Editing tools",
+      "group": "Tools",
+      "select": "Select (V)",
+      "blade": "Blade (C)",
+      "snap": "Snap to shots + line guard (S)",
+      "marker": "Marker (M)",
+      "jump": "Go to timecode"
+    }
   },
   "hooklab": {
     "search": "Search creative, title, idea",
@@ -1295,7 +1328,12 @@
       "split": "Split at playhead",
       "remove": "Delete selected segment",
       "undo": "Undo",
-      "redo": "Redo"
+      "redo": "Redo",
+      "toolSelect": "Select tool",
+      "toolBlade": "Blade (click a clip to cut)",
+      "snap": "Toggle shot snapping + line guard",
+      "marker": "Add marker at playhead",
+      "alt": "Hold ⌥ while trimming: no snapping"
     }
   },
   "pet": {

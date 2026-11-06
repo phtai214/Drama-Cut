@@ -4,6 +4,8 @@
 import { api } from '../../lib/api.js';
 import { toast } from '../../components/ui/toast.js';
 import { createEditSession } from './edit-session.js';
+import { nudgeEdge } from './tools-model.js';
+import { snapOff } from './timeline-toolbar.js';
 import { affectedOutputs, insertAfter, pieceSourceTime, removeAt, replaceHook, setBody, setEdge, setSingleLine, splitAt } from './edit-model.js';
 import { blockingErrors, fixedNames, pieceMarks, timelineErrors } from './edit-errors.js';
 import { timelineEditor } from './timeline-edit.js';
@@ -86,6 +88,7 @@ export function createStudioEdit(host) {
       episodes: host.model().episodes,
       clipInfo,
       onTrim: (piece, edge, t) => apply(setEdge(session.edit, piece.path, edge, t)),
+      snapOff,
     });
     return liveEditor;
   };
@@ -105,7 +108,10 @@ export function createStudioEdit(host) {
     // Cắt đôi piece dưới playhead (B); vùng hook AI hoặc sát mép frame thì không làm gì
     cut() {
       // Playhead lúc bấm (không phải lúc chạy lại từ hàng chờ)
-      const at = host.deck()?.position;
+      actions.cutAt(host.deck()?.position);
+    },
+    // Dao cắt (F13): cắt tại đúng giây timeline được bấm
+    cutAt(at) {
       positional(() => {
         const tl = host.deck()?.tl;
         if (!tl?.pieces || at == null) return;
@@ -114,6 +120,16 @@ export function createStudioEdit(host) {
         const p = tl.pieces[i];
         const ci = { fps: fps(), ...clipInfo(p.clip) };
         if (apply(splitAt(session.edit, p.path, pieceSourceTime(p, at, ci), ci.cfps))) nextSelect = i + 1;
+      });
+    },
+    // Nhích mép đoạn đang chọn n frame (panel Đoạn, F13); không bám shot, không chặn câu (QA sẽ nhắc)
+    nudge(edge, frames) {
+      positional(() => {
+        const p = piece();
+        if (!p) return;
+        const t = nudgeEdge(p, edge, frames, clipInfo(p.clip));
+        if (Math.abs(t - (edge === 'in' ? p.a : p.b)) < 1e-6) return;
+        apply(setEdge(session.edit, p.path, edge, t));
       });
     },
     remove() {
@@ -156,6 +172,7 @@ export function createStudioEdit(host) {
     errorsFor: (tl) => timelineErrors(host.model().errors, tl, session?.edit),
     qaFor,
     seek: (sec) => host.seek(sec),
+    clipInfo,
     jobId: () => host.model().job.jobId,
     fps,
     get edit() {

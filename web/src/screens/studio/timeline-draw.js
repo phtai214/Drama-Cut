@@ -23,7 +23,7 @@ export function trackLayout() {
 }
 
 // Màu đọc từ token CSS (đổi theme thì đọc lại)
-const TOKENS = ['surface', 'surface-2', 'line', 'text', 'text-2', 'accent', 'hook-a', 'hook-b', 'hatch-ink', 'err', 'warn', 'on-accent'];
+const TOKENS = ['surface', 'surface-2', 'line', 'text', 'text-2', 'accent', 'accent-2', 'hook-a', 'hook-b', 'hatch-ink', 'err', 'warn', 'on-accent'];
 export function readColors(el) {
   const cs = getComputedStyle(el);
   const c = Object.fromEntries(TOKENS.map((k) => [k, cs.getPropertyValue(`--${k}`).trim()]));
@@ -98,7 +98,7 @@ function block(ctx, x, y, w, h, fill, r = 4) {
   ctx.fill();
 }
 
-// view: { tl, fps, zoom, scroll, width, playhead, hover, selected, peaks, colors, reveal, aiLabel, hookType, overlay, guide }
+// view: { tl, fps, zoom, scroll, width, playhead, hover, selected, peaks, colors, reveal, aiLabel, hookType, overlay, guide, markers }
 export function drawTimeline(ctx, view) {
   const { tl, fps, zoom, scroll, width, colors: C } = view;
   const { tracks: T, height } = trackLayout();
@@ -215,6 +215,27 @@ export function drawTimeline(ctx, view) {
     ctx.setLineDash([]);
   }
   view.guide?.(ctx, { X, T, C, height });
+  // Marker của user (F13): cờ hồng brand trên thước + vạch mảnh xuyên các track
+  for (const m of view.markers ?? []) {
+    const mx = Math.round(X(m.t)) + 0.5;
+    if (mx < -6 || mx > width + 6) continue;
+    ctx.strokeStyle = C['accent-2'];
+    ctx.fillStyle = C['accent-2'];
+    ctx.globalAlpha = 0.35;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(mx, R.h);
+    ctx.lineTo(mx, height);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    ctx.moveTo(mx - 4, 2);
+    ctx.lineTo(mx + 4, 2);
+    ctx.lineTo(mx + 4, 10);
+    ctx.lineTo(mx, 14);
+    ctx.lineTo(mx - 4, 10);
+    ctx.fill();
+  }
   const px = Math.round(X(view.playhead ?? 0)) + 0.5;
   if (px >= 0 && px <= width) {
     ctx.strokeStyle = C.accent;

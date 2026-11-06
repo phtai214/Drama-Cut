@@ -13,7 +13,9 @@ import { hoverCard } from './timeline-hover.js';
 const REVEAL_MS = 600;
 
 // editor (F09, timeline-edit.js): kéo mép piece; có editor thì chọn theo piece (đoạn chưa gộp của plan)
-export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, fps, editor = null, frameUrl = null }) {
+// F13: toolbar = nút công cụ dựng (thanh trên thước), tool() 'select' | 'blade', onBlade(giây) khi bấm bằng dao,
+// markers() = marker của user vẽ trên thước.
+export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, fps, editor = null, frameUrl = null, toolbar = null, tool = () => 'select', onBlade = null, markers = () => [] }) {
   const { height } = trackLayout();
   const canvas = h('canvas.tl__canvas', { role: 'img' });
   const stage = h('div.tl__stage', {}, canvas);
@@ -25,9 +27,10 @@ export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, 
   const zoomOut = button({ variant: 'ghost', size: 'sm', iconOnly: true, icon: 'ZoomOut', tooltipKey: 'studio.zoomOut', onClick: () => zoomBy(1 / 1.5) });
   const zoomIn = button({ variant: 'ghost', size: 'sm', iconOnly: true, icon: 'ZoomIn', tooltipKey: 'studio.zoomIn', onClick: () => zoomBy(1.5) });
   const fit = button({ variant: 'ghost', size: 'sm', iconOnly: true, icon: 'MoveHorizontal', tooltipKey: 'studio.zoomFit', onClick: () => fitAll() });
+  // Thanh công cụ nằm trên thước như phần mềm dựng (F13)
   const el = h('div.tl', {}, [
+    h('div.tl__tools', {}, [toolbar, h('div.tl__zoom', {}, [zoomOut, fit, zoomIn])]),
     h('div.tl__body', {}, [labels, h('div.tl__main', {}, [stage, scrollbar, hover.el, editor?.tip])]),
-    h('div.tl__tools', {}, [editor?.hint, zoomOut, fit, zoomIn]),
   ]);
   stage.style.height = `${height}px`;
 
@@ -61,7 +64,7 @@ export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawTimeline(ctx, {
       tl, fps, zoom, scroll, width, playhead, hover: hoverT, selected, peaks, colors, reveal, aiLabel: t('studio.aiHook', { n: Math.round(tl.leadIn) }), hookType: meta.type,
-      overlay: editor?.overlay(tl), guide: editor?.guide(),
+      overlay: editor?.overlay(tl), guide: editor?.guide(), markers: markers(),
     });
   }
   const schedule = () => { raf ||= requestAnimationFrame(frame); };
@@ -154,7 +157,8 @@ export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, 
   stage.addEventListener('pointerdown', (e) => {
     if (!tl || e.button !== 0) return;
     const p = local(e);
-    if (editor?.down(tl, editView(), p.x, p.y)) {
+    const blade = editor && onBlade && tool() === 'blade';
+    if (!blade && editor?.down(tl, editView(), p.x, p.y)) {
       press = { editing: true };
       stage.setPointerCapture(e.pointerId);
       stage.classList.add('is-trimming');
@@ -177,7 +181,7 @@ export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, 
       editor.move(tl, editView(), p.x, e.altKey);
       return schedule();
     }
-    if (editor && !press) stage.style.cursor = editor.cursor(tl, editView(), p.x, p.y) ?? '';
+    if (editor && !press) stage.style.cursor = onBlade && tool() === 'blade' ? 'crosshair' : editor.cursor(tl, editView(), p.x, p.y) ?? '';
     if (press && !press.scrubbing && Math.abs(e.clientX - press.x) > SCRUB_PX) {
       press.scrubbing = true;
       stage.classList.add('is-scrubbing');
@@ -203,6 +207,10 @@ export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, 
     }
     const at = clampT(e.clientX);
     const seg = segmentAt(tl, at);
+    if (editor && onBlade && tool() === 'blade') {
+      onBlade(at);
+      return schedule();
+    }
     if (editor) {
       selected = tl.pieces.findIndex((pc) => at >= pc.recIn && at < pc.recOut);
       editor.setSelected(selected);

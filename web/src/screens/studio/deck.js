@@ -8,7 +8,8 @@ import { mediaUrl } from './studio-data.js';
 import { liveVideo } from './live-video.js';
 
 // files(): clip → đường dẫn video gốc (model.plan.clips[*].path), đọc lại mỗi lần nạp timeline
-export function createDeck({ data, jobId, fps, episodes, files, compact = false, editor = null, onSelect, onTime, onSeekAll }) {
+// tools (F13): { toolbar, tool, onBlade, markers } cho bàn xem chính đang sửa
+export function createDeck({ data, jobId, fps, episodes, files, compact = false, editor = null, tools = null, onSelect, onTime, onSeekAll }) {
   let tl = null;
   // Vị trí playhead (giây timeline)
   let pos = 0;
@@ -22,7 +23,7 @@ export function createDeck({ data, jobId, fps, episodes, files, compact = false,
     },
   });
   const timeline = timelineView({
-    fps, episodes, editor,
+    fps, episodes, editor, ...tools,
     frameUrl: (clip, f) => `/api/results/${encodeURIComponent(jobId)}/frame?clip=${encodeURIComponent(clip)}&f=${f}`,
     onSeek: (sec) => seekAll(sec),
     onScrub: (sec) => { pl.scrub(sec); onSeekAll?.(sec, { scrub: true, from: deck }); },
