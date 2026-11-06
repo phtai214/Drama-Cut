@@ -157,7 +157,7 @@ export function renderHookLab(ctx) {
     count.textContent = String(hooks.length);
     if (!hooks.length) {
       inspector.setContent(null);
-      return body.replaceChildren(emptyState({ illustration: 'hooks', titleKey: 'screens.hooks.emptyTitle', bodyKey: 'screens.hooks.emptyBody', actionKey: 'screens.hooks.emptyAction', actionIcon: 'SquarePlus', onAction: () => navigate('wizard') }));
+      return body.replaceChildren(emptyState({ illustration: 'hooks', titleKey: 'screens.hooks.emptyTitle', bodyKey: 'screens.hooks.emptyBody', actionKey: 'screens.hooks.emptyAction', actionIcon: 'CirclePlus', onAction: () => navigate('wizard') }));
     }
     syncSeriesFilter(jobs);
     const shown = filterHooks(hooks, jobs, filters);

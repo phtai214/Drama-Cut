@@ -90,7 +90,7 @@ export function renderQueue(ctx, { id } = {}) {
     if (!all) return body.replaceChildren(loading ? skeleton({ rows: 4 }) : '');
     if (!all.length) {
       inspector.setContent(null);
-      return body.replaceChildren(emptyState({ illustration: 'queue', titleKey: 'screens.queue.emptyTitle', bodyKey: 'screens.queue.emptyBody', actionKey: 'screens.queue.emptyAction', actionIcon: 'SquarePlus', onAction: () => navigate('wizard') }));
+      return body.replaceChildren(emptyState({ illustration: 'queue', titleKey: 'screens.queue.emptyTitle', bodyKey: 'screens.queue.emptyBody', actionKey: 'screens.queue.emptyAction', actionIcon: 'CirclePlus', onAction: () => navigate('wizard') }));
     }
     list.setRows(all);
     if (!body.contains(list.el)) body.replaceChildren(h('div.ql-wrap', {}, list.el), detail.el);

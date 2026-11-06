@@ -64,7 +64,7 @@ export function seriesInspector(row, detail, actions) {
       sectionHead('library.insp.batches', 0),
       i18nText('library.insp.noBatches', 'p', { class: 'lib-insp__muted' }),
     ]),
-    footer([button({ labelKey: 'library.createOutput', variant: 'primary', icon: 'SquarePlus', onClick: () => actions.open(row) })]),
+    footer([button({ labelKey: 'library.createOutput', variant: 'primary', icon: 'CirclePlus', onClick: () => actions.open(row) })]),
   ]);
 }
 

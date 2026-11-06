@@ -20,13 +20,17 @@ export function searchInput({ placeholderKey, onInput }) {
   return el;
 }
 
+// Mỗi bộ lọc một icon (F13, hết lặp SlidersHorizontal): theo đuôi labelKey, truyền `icon` để đổi
+const FACET_ICONS = { film: 'Film', series: 'Film', week: 'CalendarRange', type: 'Shapes', kind: 'Shapes', state: 'CircleDashed', tag: 'Flame', batch: 'Package' };
+const facetIcon = (labelKey) => FACET_ICONS[labelKey.split('.').pop()] ?? 'CirclePlus';
+
 // options: [{ value, labelKey }] hoặc { value, label } (tên phim: chữ có sẵn, không qua i18n); setCounts({value: n}) cập nhật số đếm; onChange(Set)
-export function facetedFilter({ labelKey, options, onChange }) {
+export function facetedFilter({ labelKey, options, onChange, icon: iconName = facetIcon(labelKey) }) {
   const id = nextId('facet');
   let selected = new Set();
   const chips = h('span.facet__chips');
   const trigger = h('button.facet__trigger', { type: 'button', popovertarget: id, 'aria-haspopup': 'true', 'aria-expanded': 'false' }, [
-    icon('SlidersHorizontal'), i18nText(labelKey), chips,
+    icon(iconName), i18nText(labelKey), chips,
   ]);
 
   const rows = options.map((o) => {

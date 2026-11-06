@@ -5,16 +5,8 @@ import { SCREENS, toHash } from '../../router.js';
 import { i18nText } from '../ui/text.js';
 import { button } from '../ui/button.js';
 import { quotaDone } from '../../state/reports.js';
+import { NAV_ICONS } from './nav-icons.js';
 
-const ICONS = {
-  library: 'Library',
-  wizard: 'SquarePlus',
-  queue: 'ListOrdered',
-  studio: 'Clapperboard',
-  hooks: 'Sparkles',
-  reports: 'ChartColumn',
-  settings: 'Settings',
-};
 
 function navItem(name, index) {
   const key = `nav.${name}`;
@@ -22,7 +14,7 @@ function navItem(name, index) {
   return h('a.side__item', {
     href: toHash(name),
     dataset: { screen: name, tip: t(key), tipSide: 'right', i18nAttr: `data-tip:${key}` },
-  }, [icon(ICONS[name]), i18nText(key, 'span', { class: 'side__label' }), h('kbd.side__kbd', {}, `⌘${index + 1}`)]);
+  }, [icon(NAV_ICONS[name]), i18nText(key, 'span', { class: 'side__label' }), h('kbd.side__kbd', {}, `⌘${index + 1}`)]);
 }
 
 export function createSidebar(prefs, reports) {

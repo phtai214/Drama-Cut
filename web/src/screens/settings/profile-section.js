@@ -50,7 +50,7 @@ function quotaRow(prefs) {
   const row = settingRow({
     labelKey: 'settings.profile.quota',
     hintKey: 'settings.profile.quotaMoved',
-    control: () => h('div.set-inline', {}, [count, button({ labelKey: 'settings.profile.openLibrary', icon: 'Library', size: 'sm', onClick: () => navigate('library') })]),
+    control: () => h('div.set-inline', {}, [count, button({ labelKey: 'settings.profile.openLibrary', icon: 'LibraryBig', size: 'sm', onClick: () => navigate('library') })]),
   });
   const render = () => {
     const { quotas } = prefs.get();

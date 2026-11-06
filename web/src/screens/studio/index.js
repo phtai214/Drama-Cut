@@ -245,7 +245,7 @@ export function renderStudio(ctx, { id } = {}) {
         model.buildError ? h('p.mono', {}, model.buildError) : null,
         errs.length ? h('ul.st-notes', {}, errs.slice(0, 8).map((e) => h('li', {}, e.message ?? e.rule))) : null,
       ]) }),
-      button({ variant: 'secondary', labelKey: 'studio.openQueue', icon: 'ListOrdered', onClick: () => navigate('queue', { id: model.job.jobId }) }),
+      button({ variant: 'secondary', labelKey: 'studio.openQueue', icon: 'ListTodo', onClick: () => navigate('queue', { id: model.job.jobId }) }),
     ]));
     inspector.setContent(null);
   }

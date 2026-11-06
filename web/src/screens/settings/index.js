@@ -59,11 +59,11 @@ function sectionNav(sections) {
 }
 
 const SECTIONS = [
-  { id: 'set-profile', titleKey: 'settings.profile.title', icon: 'Settings', make: ({ prefs }) => profileSection(prefs) },
+  { id: 'set-profile', titleKey: 'settings.profile.title', icon: 'UserRound', make: ({ prefs }) => profileSection(prefs) },
   { id: 'set-output', titleKey: 'settings.output.title', icon: 'FolderOpen', make: ({ prefs }) => outputSection(prefs) },
   { id: 'set-appearance', titleKey: 'settings.appearance.title', icon: 'Monitor', make: ({ prefs }) => appearanceSection(prefs) },
-  { id: 'set-tools', titleKey: 'settings.tools.title', icon: 'Sparkles', make: (ctx) => toolsSection(ctx) },
-  { id: 'set-data', titleKey: 'settings.data.title', icon: 'Library', make: (ctx) => dataSection(ctx) },
+  { id: 'set-tools', titleKey: 'settings.tools.title', icon: 'Wrench', make: (ctx) => toolsSection(ctx) },
+  { id: 'set-data', titleKey: 'settings.data.title', icon: 'Database', make: (ctx) => dataSection(ctx) },
 ];
 
 export function renderSettings({ prefs, env, settings, series, inspector }) {
