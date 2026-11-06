@@ -439,7 +439,26 @@
     "clearCacheTitle": "Clear analysis cache?",
     "clearCacheBody": "Deletes measurements and contact sheets for {n} episodes of {title}.",
     "clearCacheKeep": "Videos, SRT, Whisper subtitles, jobs and the story bible stay. The next analysis measures these episodes again.",
-    "cacheCleared": "Analysis cache cleared"
+    "cacheCleared": "Analysis cache cleared",
+    "ov": {
+      "label": "Overview",
+      "delivered": "Creatives, 7 days",
+      "deliveredSub": "Quota {done}/{target} · {pct}%",
+      "jobs": "Running jobs",
+      "jobsSub": "Open Queue",
+      "jobsReview": "{n} jobs need review",
+      "warnings": "Episode warnings",
+      "warningsSub": "In {n} series · click to filter",
+      "analyzed": "Episodes analyzed",
+      "analyzedSub": "{pct}% measured + transcribed"
+    },
+    "continue": "Continue",
+    "openStudio": "Studio",
+    "view": {
+      "label": "View",
+      "table": "Table",
+      "grid": "Grid"
+    }
   },
   "wizard": {
     "stepsLabel": "Create output steps",

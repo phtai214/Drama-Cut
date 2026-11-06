@@ -1,0 +1,408 @@
+// Thư viện F13: dải tổng quan, "Tiếp tục làm" bằng poster lớn, chế độ Lưới poster.
+.lib-top {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  margin-bottom: var(--sp-5);
+
+  &:empty {
+    display: none;
+  }
+}
+
+// 4 ô chỉ số một hàng, ngăn bằng vạch dọc (không thẻ, không bóng)
+.lib-overview {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--line);
+}
+
+.lib-stat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+
+  & + & {
+    border-inline-start: 1px solid var(--line);
+  }
+
+  &:is(button) {
+    cursor: pointer;
+    transition: background-color var(--d-fast) var(--ease-out);
+
+    &:hover {
+      background: var(--surface-2);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+  }
+
+  // Có job đang chạy: chấm xanh nhấp nháy như top bar
+  &[data-tone='live'] .lib-stat__label::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-inline-end: 6px;
+    border-radius: var(--r-full);
+    background: var(--accent);
+    vertical-align: 1px;
+    animation: lib-pulse 1.6s var(--ease-out) infinite;
+  }
+
+  &[data-tone='warn'] .lib-stat__num {
+    color: var(--warn-text);
+  }
+}
+
+@keyframes lib-pulse {
+  50% { opacity: 0.35; }
+}
+
+.lib-stat__label,
+.lib-stat__sub {
+  overflow: hidden;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lib-stat__value {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.lib-stat__num {
+  font-size: var(--fs-24);
+  font-weight: var(--fw-semibold);
+  line-height: 1.2;
+}
+
+.lib-stat__of {
+  font-size: var(--fs-14);
+  color: var(--text-2);
+}
+
+.lib-stat__spark {
+  margin-inline-start: auto;
+  align-self: center;
+
+  svg {
+    display: block;
+    width: 56px;
+    height: 24px;
+  }
+
+  rect {
+    fill: var(--line);
+  }
+
+  .is-today {
+    fill: var(--accent);
+  }
+}
+
+// Tiếp tục làm: poster 9:16 lớn, cuộn ngang khi hẹp
+.lib-continue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.lib-continue__title {
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0;
+}
+
+.lib-continue__list {
+  display: grid;
+  grid-auto-columns: minmax(176px, 208px);
+  grid-auto-flow: column;
+  gap: var(--sp-4);
+  padding-bottom: var(--sp-1);
+  overflow-x: auto;
+}
+
+.lib-card {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  isolation: isolate;
+
+  &:hover .lib-card__poster {
+    transform: scale(1.04);
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.lib-card__hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.lib-card__poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--d-slow) var(--ease-out);
+
+  &.is-empty {
+    display: grid;
+    place-items: center;
+    color: var(--text-2);
+  }
+}
+
+// Chữ trắng trên poster: lớp tối dưới đáy đủ tương phản
+.lib-card__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(0 0 0 / 82%) 0%, rgb(0 0 0 / 50%) 42%, transparent 70%);
+}
+
+.lib-card__body {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--sp-3);
+  color: #FFF;
+  pointer-events: none;
+
+  button {
+    pointer-events: auto;
+  }
+}
+
+.lib-card__code {
+  font-size: 11px;
+  color: rgb(255 255 255 / 80%);
+}
+
+.lib-card__title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semibold);
+  line-height: 1.3;
+  letter-spacing: 0;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.lib-card__meta {
+  font-size: var(--fs-12);
+  color: rgb(255 255 255 / 80%);
+}
+
+.lib-card__quota {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 11px;
+}
+
+.lib-card__bar {
+  flex: 1;
+  height: 3px;
+  overflow: hidden;
+  border-radius: var(--r-full);
+  background: rgb(255 255 255 / 25%);
+
+  i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  }
+}
+
+.lib-card__actions {
+  display: flex;
+  gap: var(--sp-1);
+  margin-top: 2px;
+
+  .btn--secondary {
+    border-color: rgb(255 255 255 / 30%);
+    background: rgb(255 255 255 / 14%);
+    color: #FFF;
+    backdrop-filter: blur(8px);
+  }
+}
+
+// Lưới poster
+.lib-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: var(--sp-5) var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lib-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: start;
+  cursor: pointer;
+
+  &:hover .lib-tile__poster img {
+    transform: scale(1.04);
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    .lib-tile__poster {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+  }
+
+  &[aria-pressed='true'] .lib-tile__poster {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  &[data-state='quota'] .lib-tile__poster {
+    border: 1px dashed var(--line);
+    background: none;
+  }
+}
+
+.lib-tile__poster {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 9 / 16;
+  margin-bottom: var(--sp-2);
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text-2);
+  transition: box-shadow var(--d-fast) var(--ease-out);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--d-slow) var(--ease-out);
+  }
+}
+
+.lib-tile__warn {
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--sp-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  border-radius: var(--r-full);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  font-size: 11px;
+  color: var(--warn-text);
+}
+
+.lib-tile__title {
+  overflow: hidden;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lib-tile__meta,
+.lib-tile__quota {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.lib-tile__quota {
+  position: absolute;
+  top: var(--sp-2);
+  left: var(--sp-2);
+  padding: 2px 6px;
+  border-radius: var(--r-full);
+  background: rgb(0 0 0 / 60%);
+  color: #FFF;
+  font-size: 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lib-card__poster,
+  .lib-tile__poster img {
+    transition: none;
+  }
+
+  .lib-stat[data-tone='live'] .lib-stat__label::before {
+    animation: none;
+  }
+}
+
+// Vùng làm việc hẹp (1280 + Inspector): chỉ số 2 × 2
+@container (width < 760px) {
+  .lib-overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lib-stat:nth-child(3) {
+    border-inline-start: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .lib-stat:nth-child(4) {
+    border-top: 1px solid var(--line);
+  }
+}
+
+// Bảng | Lưới trên thanh công cụ: nhãn chỉ cho trình đọc màn hình, nút thẳng hàng với ô tìm
+.toolbar .segmented-field {
+  position: relative;
+
+  .field__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

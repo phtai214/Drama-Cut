@@ -439,7 +439,26 @@
     "clearCacheTitle": "Xóa cache phân tích?",
     "clearCacheBody": "Xóa kết quả đo và contact sheet của {n} tập phim {title}.",
     "clearCacheKeep": "Video, SRT, phụ đề Whisper, job và story bible giữ nguyên. Lần phân tích sau sẽ đo lại các tập này.",
-    "cacheCleared": "Đã xóa cache phân tích"
+    "cacheCleared": "Đã xóa cache phân tích",
+    "ov": {
+      "label": "Tổng quan",
+      "delivered": "Creative 7 ngày",
+      "deliveredSub": "Chỉ tiêu {done}/{target} · {pct}%",
+      "jobs": "Job đang chạy",
+      "jobsSub": "Mở Hàng đợi",
+      "jobsReview": "{n} job cần xem",
+      "warnings": "Cảnh báo tập",
+      "warningsSub": "Ở {n} phim · bấm để lọc",
+      "analyzed": "Tập đã phân tích",
+      "analyzedSub": "{pct}% tập đã đo + có thoại"
+    },
+    "continue": "Tiếp tục làm",
+    "openStudio": "Studio",
+    "view": {
+      "label": "Kiểu xem",
+      "table": "Bảng",
+      "grid": "Lưới"
+    }
   },
   "wizard": {
     "stepsLabel": "Các bước tạo output",

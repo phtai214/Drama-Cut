@@ -70,6 +70,8 @@ export function facetedFilter({ labelKey, options, onChange, icon: iconName = fa
   const el = h('div.facet', {}, [trigger, panel]);
   el.setCounts = (counts) => rows.forEach((r) => { r.count.textContent = String(counts[r.o.value] ?? 0); });
   el.reset = () => set(new Set(), false);
+  // Đặt lựa chọn từ ngoài (vd. bấm ô "Cảnh báo" ở dải tổng quan Thư viện) và báo onChange
+  el.setValue = (values) => set(new Set(values), true);
   return el;
 }
 

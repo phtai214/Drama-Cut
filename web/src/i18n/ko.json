@@ -439,7 +439,26 @@
     "clearCacheTitle": "분석 캐시를 삭제할까요?",
     "clearCacheBody": "{title}의 {n}개 에피소드 측정 결과와 컨택트 시트를 삭제합니다.",
     "clearCacheKeep": "영상, SRT, Whisper 자막, 작업, 스토리 바이블은 그대로 둡니다. 다음 분석 때 이 에피소드를 다시 측정합니다.",
-    "cacheCleared": "분석 캐시를 삭제했습니다"
+    "cacheCleared": "분석 캐시를 삭제했습니다",
+    "ov": {
+      "label": "개요",
+      "delivered": "7일 크리에이티브",
+      "deliveredSub": "목표 {done}/{target} · {pct}%",
+      "jobs": "실행 중인 작업",
+      "jobsSub": "대기열 열기",
+      "jobsReview": "검토 필요 {n}개",
+      "warnings": "에피소드 경고",
+      "warningsSub": "{n}개 시리즈 · 클릭해 필터",
+      "analyzed": "분석된 에피소드",
+      "analyzedSub": "{pct}% 측정 + 자막 완료"
+    },
+    "continue": "이어서 작업",
+    "openStudio": "스튜디오",
+    "view": {
+      "label": "보기",
+      "table": "표",
+      "grid": "그리드"
+    }
   },
   "wizard": {
     "stepsLabel": "출력 만들기 단계",

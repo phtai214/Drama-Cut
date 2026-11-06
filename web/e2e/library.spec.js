@@ -188,3 +188,28 @@ test('Wizard: phim không còn trong Thư viện → màn báo, về Thư viện
   await gotoReady(page, '#/wizard/khong-co');
   await expect(page.getByRole('heading', { name: 'Không tìm thấy phim' })).toBeVisible();
 });
+
+test('Thư viện F13: dải tổng quan, Tiếp tục làm, bấm Cảnh báo để lọc, Bảng | Lưới nhớ qua reload', async ({ page }) => {
+  await withPrefs(page, { quotas: QUOTAS }, { series: [GD_SERIES, JEM_SERIES] });
+  await gotoReady(page, '#/library');
+  const stats = page.locator('.lib-stat');
+  await expect(stats).toHaveCount(4);
+  await expect(stats.nth(3)).toContainText('/40');
+  await expect(page.locator('.lib-card')).toHaveCount(2);
+  await expect(page.locator('.lib-card').first()).toContainText('Tạo output');
+  // Bấm ô Cảnh báo tập → bộ lọc Trạng thái = Cần chú ý
+  await page.locator('.lib-stat', { hasText: 'Cảnh báo tập' }).click();
+  await expect(page.locator('.dt tbody tr[data-key]')).toHaveCount(1);
+  await expect(page.locator('.toolbar__count')).toHaveText(/1 \//);
+  await page.getByRole('button', { name: 'Xóa lọc' }).click();
+  // Lưới poster: chọn thẻ → Inspector, còn sau reload
+  await page.getByRole('radio', { name: 'Lưới' }).click();
+  const tiles = page.locator('.lib-tile');
+  await expect(tiles).toHaveCount(4);
+  await tiles.nth(1).click();
+  await expect(tiles.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(page.locator('.lib-gallery')).toBeVisible();
+  await page.getByRole('radio', { name: 'Bảng' }).click();
+  await expect(page.locator('.dt')).toBeVisible();
+});

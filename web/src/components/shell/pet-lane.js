@@ -7,7 +7,7 @@ import { PET_SIGNS, petSvg } from './pet-sprites.js';
 import { nextPet, petActive, pickSlogan, walkPlan } from './pet-model.js';
 
 const PET_W = 48;
-const BUBBLE_MAX = 168;
+const BUBBLE_MAX = 184;
 
 export function createPetLane(prefs) {
   const pet = h('div.pet');

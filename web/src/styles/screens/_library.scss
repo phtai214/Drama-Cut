@@ -30,8 +30,8 @@
   display: grid;
   place-items: center;
   flex: none;
-  inline-size: 27px;
-  block-size: 48px;
+  inline-size: 32px; // poster to hơn (F13): nhìn ra phim ngay trong bảng
+  block-size: 56px;
   border-radius: var(--r-xs);
   background: var(--surface-2);
   object-fit: cover;
