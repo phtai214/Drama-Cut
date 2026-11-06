@@ -22,7 +22,9 @@ import {
   CircleAlert,
   CircleCheck,
   CircleDashed,
+  CirclePause,
   CirclePlus,
+  CircleX,
   Clapperboard,
   Clock3,
   Columns2,
@@ -65,6 +67,7 @@ import {
   MousePointer2,
   MoveHorizontal,
   Package,
+  PackageCheck,
   PanelLeft,
   PanelLeftOpen,
   PanelRight,
@@ -93,6 +96,7 @@ import {
   Tag,
   Timer,
   Trash2,
+  TrendingDown,
   TrendingUp,
   TriangleAlert,
   Undo2,
@@ -108,14 +112,16 @@ import {
 } from 'lucide';
 
 const ICONS = {
-  Activity, ArrowDown, ArrowRight, ArrowUp, ArrowUpDown, AudioLines, Bookmark, BookmarkPlus, CalendarRange, Captions, ChartNoAxesColumn, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight,
-  CircleAlert, CircleCheck, CircleDashed, CirclePlus, Clapperboard, Clock3, Columns2, Columns3, Copy, CornerDownLeft,
-  Crosshair, Database, Ellipsis, Eraser, ExternalLink, Eye, EyeOff, FileText, Film, Flame, FolderOpen, FolderOutput,
-  FolderSearch, GitBranch, Image, ImageDown, ImageOff, Info, Keyboard, Languages, Layers, LayoutGrid,
-  LibraryBig, Link2, ListTodo, ListVideo, LoaderCircle, Lock, LockOpen, Magnet, Minus, Monitor, Moon,
-  MousePointer2, MoveHorizontal, Package, PanelLeft, PanelLeftOpen, PanelRight, Pause, Pencil, Play, Plus, Redo2,
-  RefreshCw, Replace, RotateCcw, Rows2, Rows3, Scissors, Search, Settings, Settings2, Shapes, SkipBack, SkipForward, Sparkles, Square, SquareKanban, Sun, Table2, Tag, Timer, Trash2, TrendingUp,
-  TriangleAlert, Undo2, Unlink2, UserRound, Volume2, VolumeX, Wrench, X, Zap, ZoomIn, ZoomOut,
+  Activity, ArrowDown, ArrowRight, ArrowUp, ArrowUpDown, AudioLines, Bookmark, BookmarkPlus, CalendarRange, Captions,
+  ChartNoAxesColumn, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, CircleAlert,
+  CircleCheck, CircleDashed, CirclePause, CirclePlus, CircleX, Clapperboard, Clock3, Columns2, Columns3, Copy,
+  CornerDownLeft, Crosshair, Database, Ellipsis, Eraser, ExternalLink, Eye, EyeOff, FileText, Film, Flame, FolderOpen,
+  FolderOutput, FolderSearch, GitBranch, Image, ImageDown, ImageOff, Info, Keyboard, Languages, Layers, LayoutGrid,
+  LibraryBig, Link2, ListTodo, ListVideo, LoaderCircle, Lock, LockOpen, Magnet, Minus, Monitor, Moon, MousePointer2,
+  MoveHorizontal, Package, PackageCheck, PanelLeft, PanelLeftOpen, PanelRight, Pause, Pencil, Play, Plus, Redo2,
+  RefreshCw, Replace, RotateCcw, Rows2, Rows3, Scissors, Search, Settings, Settings2, Shapes, SkipBack, SkipForward,
+  Sparkles, Square, SquareKanban, Sun, Table2, Tag, Timer, Trash2, TrendingDown, TrendingUp, TriangleAlert, Undo2,
+  Unlink2, UserRound, Volume2, VolumeX, Wrench, X, Zap, ZoomIn, ZoomOut,
 };
 
 export function icon(name, { size = 16 } = {}) {

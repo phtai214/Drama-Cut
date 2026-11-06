@@ -458,6 +458,30 @@
       "label": "보기",
       "table": "표",
       "grid": "그리드"
+    },
+    "dash": {
+      "all": "전체 시리즈",
+      "quota": "시리즈별 목표",
+      "quotaHint": "부족한 순",
+      "activity": "최근 활동",
+      "noActivity": "아직 활동이 없어요.",
+      "setQuota": "목표 설정",
+      "noQuota": "목표 없음",
+      "lastBatch": "최근 배치",
+      "trend_up": "지난주 대비 +{n}",
+      "trend_down": "지난주 대비 −{n}",
+      "trend_flat": "지난주와 같음",
+      "kind": {
+        "job-done": "플랜 완료",
+        "job-review": "검토 필요",
+        "job-error": "실패",
+        "job-running": "실행 중",
+        "job-paused": "일시정지",
+        "delivered": "납품",
+        "hooks-delivered": "훅 납품",
+        "scanned": "스캔됨"
+      },
+      "quotaTotal": "목표의 {pct}% · {left}개 남음"
     }
   },
   "wizard": {

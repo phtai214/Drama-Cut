@@ -32,7 +32,12 @@ import { confirmClearCache } from './clear-cache-dialog.js';
 import { segmented } from '../../components/ui/segmented.js';
 import { getLang } from '../../lib/i18n.js';
 import { libraryGallery } from './library-gallery.js';
-import { continueRow, overviewStrip } from './library-overview.js';
+import { dashboardKpis } from './dashboard-kpis.js';
+import { dashboardQuota } from './dashboard-quota.js';
+import { dashboardActivity } from './dashboard-activity.js';
+import { continueCards } from './continue-cards.js';
+import { activityItems } from './activity-model.js';
+import { stagger } from '../../lib/motion.js';
 import { continueRows, overviewStats } from './overview-model.js';
 
 // Giữ lựa chọn khi quay lại màn (router dựng lại DOM mỗi lần)
@@ -87,7 +92,7 @@ export function renderLibrary(ctx) {
       render();
     },
   });
-  const top = h('div.lib-top');
+  const top = h('div.dash');
   const addSeries = () => openAddSeries(ctx, {}, select);
   // Phím N mở hộp thoại khi đang ở Thư viện (⌘N là của trình duyệt)
   defineShortcut({ id: 'add-series', combo: 'n', group: 'library', labelKey: 'shortcuts.addSeries', when: () => el.isConnected && !document.querySelector('dialog[open]'), run: addSeries });
@@ -193,24 +198,33 @@ export function renderLibrary(ctx) {
     if (keep) showInspector(keep);
   }
 
-  // Dải tổng quan + Tiếp tục làm: chỉ khi đã có phim
-  // Chỉ dựng lại khi số liệu đổi (gõ tìm / lọc không làm số đếm chạy lại)
+  // Dashboard (F13 đợt 2, mẫu dashboard-01 shadcn): KPI → Chỉ tiêu theo phim | Hoạt động gần đây → Tiếp tục làm → bảng.
+  // Chỉ dựng lại khi số liệu đổi (gõ tìm / lọc không làm số đếm chạy lại); khối vào so le ở lần đầu.
   let topSig = '';
+  let entered = false;
   function renderTop(all) {
     const list = series.get().list;
     if (!list?.length) {
       topSig = '';
       return top.replaceChildren();
     }
-    const stats = overviewStats({ rows: all, reportRows: reports?.get().rows ?? null, quotas: prefs.get().quotas, jobs: jobs?.get().list ?? [] });
-    const recent = continueRows(all, prefs.get().recentSeries);
-    const sig = JSON.stringify([stats, recent.map((r) => [r.key, r.made, r.quota, r.poster]), getLang()]);
+    const jobList = jobs?.get().list ?? [];
+    const rep = reports?.get();
+    const stats = overviewStats({ rows: all, reportRows: rep?.rows ?? null, quotas: prefs.get().quotas, jobs: jobList });
+    const recent = continueRows(all, prefs.get().recentSeries, 3);
+    const feed = activityItems({ jobs: jobList, batches: rep?.batches ?? [], series: list });
+    const sig = JSON.stringify([stats, all.map((r) => [r.key, r.made, r.quota]), recent.map((r) => [r.key, r.poster]), feed, getLang()]);
     if (sig === topSig) return;
     topSig = sig;
-    top.replaceChildren(
-      overviewStrip(stats, { onWarnings: () => flagFilter.setValue(['warnings']) }),
-      continueRow(recent, { jobs: jobs?.get().list ?? [], onSelect: (r) => select(r.key), onOpen: actions.open }) ?? '',
-    );
+    const blocks = [
+      dashboardKpis(stats, { onWarnings: () => flagFilter.setValue(['warnings']) }),
+      h('div.dash-row', {}, [dashboardQuota(all, { onSelect: select }), dashboardActivity(feed, { onSelect: select })]),
+      continueCards(recent, { jobs: jobList, onSelect: select, onOpen: actions.open }),
+      h('header.dash-section__head', {}, i18nText('library.dash.all', 'h2', { class: 'dash-section__title' })),
+    ].filter(Boolean);
+    top.replaceChildren(...blocks);
+    if (!entered) stagger(blocks);
+    entered = true;
   }
 
   const el = h('div.sheet.library', {}, [

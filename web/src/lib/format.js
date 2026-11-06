@@ -34,3 +34,15 @@ export const shortPath = (p) => (p ?? '').replace(/^\/Users\/[^/]+/, '~');
 
 // Ảnh trong <videoDir>/.dramacut/<rel> qua /api/media (server chỉ cho đọc trong folder đã đăng ký)
 export const cacheUrl = (videoDir, rel) => (rel ? `/api/media?path=${encodeURIComponent(`${videoDir}/.dramacut/${rel}`)}` : null);
+
+// "2 giờ trước", "hôm qua"… theo ngôn ngữ (Tạo output, Hoạt động gần đây ở Thư viện)
+export function formatAgo(iso, lang, now = Date.now()) {
+  if (!iso) return '–';
+  // Đồng hồ lệch (mốc trong tương lai) thì coi như vừa xong
+  const sec = Math.min(0, Math.round((new Date(iso).getTime() - now) / 1000));
+  const rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
+  for (const [unit, size] of [['day', 86400], ['hour', 3600], ['minute', 60]]) {
+    if (Math.abs(sec) >= size) return rtf.format(Math.round(sec / size), unit);
+  }
+  return rtf.format(0, 'minute');
+}

@@ -4,7 +4,7 @@ import { h } from '../../lib/dom.js';
 import { getLang } from '../../lib/i18n.js';
 import { icon } from '../../lib/icons.js';
 import { watch } from '../../lib/watch.js';
-import { cacheUrl, formatDuration } from '../../lib/format.js';
+import { cacheUrl, formatAgo, formatDuration } from '../../lib/format.js';
 import { matchScore } from '../../lib/fuzzy.js';
 import { navigate } from '../../router.js';
 import { dataTable } from '../../components/ui/data-table.js';
@@ -23,17 +23,7 @@ export function pickerRows(list, recent) {
     .sort((a, b) => (b.openedAt ?? '').localeCompare(a.openedAt ?? '') || (b.scannedAt ?? '').localeCompare(a.scannedAt ?? ''));
 }
 
-// "2 giờ trước", "hôm qua"… theo ngôn ngữ đang chọn
-function ago(iso) {
-  if (!iso) return '–';
-  // Đồng hồ lệch (mốc trong tương lai) thì coi như vừa xong
-  const sec = Math.min(0, Math.round((new Date(iso).getTime() - Date.now()) / 1000));
-  const rtf = new Intl.RelativeTimeFormat(getLang(), { numeric: 'auto' });
-  for (const [unit, size] of [['day', 86400], ['hour', 3600], ['minute', 60]]) {
-    if (Math.abs(sec) >= size) return rtf.format(Math.round(sec / size), unit);
-  }
-  return rtf.format(0, 'minute');
-}
+const ago = (iso) => formatAgo(iso, getLang());
 
 export function renderSeriesPicker({ series, prefs }) {
   let query = '';

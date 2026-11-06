@@ -458,6 +458,30 @@
       "label": "Kiểu xem",
       "table": "Bảng",
       "grid": "Lưới"
+    },
+    "dash": {
+      "all": "Tất cả phim",
+      "quota": "Chỉ tiêu theo phim",
+      "quotaHint": "thiếu nhiều nhất lên đầu",
+      "activity": "Hoạt động gần đây",
+      "noActivity": "Chưa có hoạt động nào.",
+      "setQuota": "Đặt chỉ tiêu",
+      "noQuota": "Chưa đặt chỉ tiêu",
+      "lastBatch": "Batch gần nhất",
+      "trend_up": "+{n} so với tuần trước",
+      "trend_down": "−{n} so với tuần trước",
+      "trend_flat": "bằng tuần trước",
+      "kind": {
+        "job-done": "Plan xong",
+        "job-review": "Cần xem",
+        "job-error": "Lỗi",
+        "job-running": "Đang chạy",
+        "job-paused": "Tạm dừng",
+        "delivered": "Đã giao",
+        "hooks-delivered": "Đã giao hook",
+        "scanned": "Đã quét"
+      },
+      "quotaTotal": "{pct}% chỉ tiêu · còn {left} creative"
     }
   },
   "wizard": {

@@ -458,6 +458,30 @@
       "label": "View",
       "table": "Table",
       "grid": "Grid"
+    },
+    "dash": {
+      "all": "All series",
+      "quota": "Quota by series",
+      "quotaHint": "most behind first",
+      "activity": "Recent activity",
+      "noActivity": "No activity yet.",
+      "setQuota": "Set quotas",
+      "noQuota": "No quota set",
+      "lastBatch": "Last batch",
+      "trend_up": "+{n} vs last week",
+      "trend_down": "−{n} vs last week",
+      "trend_flat": "same as last week",
+      "kind": {
+        "job-done": "Plan ready",
+        "job-review": "Needs review",
+        "job-error": "Failed",
+        "job-running": "Running",
+        "job-paused": "Paused",
+        "delivered": "Delivered",
+        "hooks-delivered": "Hooks delivered",
+        "scanned": "Scanned"
+      },
+      "quotaTotal": "{pct}% of quota · {left} creatives to go"
     }
   },
   "wizard": {

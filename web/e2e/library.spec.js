@@ -189,20 +189,27 @@ test('Wizard: phim không còn trong Thư viện → màn báo, về Thư viện
   await expect(page.getByRole('heading', { name: 'Không tìm thấy phim' })).toBeVisible();
 });
 
-test('Thư viện F13: dải tổng quan, Tiếp tục làm, bấm Cảnh báo để lọc, Bảng | Lưới nhớ qua reload', async ({ page }) => {
+test('Thư viện dashboard: KPI, chỉ tiêu theo phim, hoạt động gần đây, Tiếp tục làm đủ chữ, bấm Cảnh báo để lọc, Lưới nhớ qua reload', async ({ page }) => {
   await withPrefs(page, { quotas: QUOTAS }, { series: [GD_SERIES, JEM_SERIES] });
   await gotoReady(page, '#/library');
-  const stats = page.locator('.lib-stat');
-  await expect(stats).toHaveCount(4);
-  await expect(stats.nth(3)).toContainText('/40');
-  await expect(page.locator('.lib-card')).toHaveCount(2);
-  await expect(page.locator('.lib-card').first()).toContainText('Tạo output');
+  const kpis = page.locator('.dash-kpi');
+  await expect(kpis).toHaveCount(4);
+  await expect(kpis.nth(3)).toContainText('/40');
+  await expect(page.locator('.dash-quota__row').first()).toBeVisible();
+  await expect(page.locator('.dash-quota__total')).toContainText('/');
+  await expect(page.locator('.dash-activity__row').first()).toBeVisible();
+  // Thẻ Tiếp tục làm: chữ trên nền đặc, nút không bị cắt chữ
+  const cards = page.locator('.dash-card');
+  await expect(cards).toHaveCount(2);
+  const clipped = await page.locator('.dash-card .btn').evaluateAll((els) => els.filter((b) => b.scrollWidth > b.clientWidth + 1).length);
+  expect(clipped).toBe(0);
+  // Bấm hàng chỉ tiêu → chọn phim ở bảng
+  await page.locator('.dash-quota__row', { hasText: "Jared's" }).click();
+  await expect(page.locator('.dt tbody tr[aria-selected="true"]')).toContainText("Jared's");
   // Bấm ô Cảnh báo tập → bộ lọc Trạng thái = Cần chú ý
-  await page.locator('.lib-stat', { hasText: 'Cảnh báo tập' }).click();
+  await page.locator('.dash-kpi', { hasText: 'Cảnh báo tập' }).click();
   await expect(page.locator('.dt tbody tr[data-key]')).toHaveCount(1);
-  await expect(page.locator('.toolbar__count')).toHaveText(/1 \//);
   await page.getByRole('button', { name: 'Xóa lọc' }).click();
-  // Lưới poster: chọn thẻ → Inspector, còn sau reload
   await page.getByRole('radio', { name: 'Lưới' }).click();
   const tiles = page.locator('.lib-tile');
   await expect(tiles).toHaveCount(4);
