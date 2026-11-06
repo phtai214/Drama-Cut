@@ -50,6 +50,20 @@ const firstLine = (text) => {
 };
 
 // Một message của stream → danh sách sự kiện (thường 0–2)
+// Tổng token của cả lần chạy (F14): modelUsage cộng mọi model (kể cả model phụ của CLI); thiếu thì lấy usage
+export function usageOf(msg) {
+  const models = Object.entries(msg.modelUsage ?? {});
+  if (models.length) {
+    const sum = (k) => models.reduce((s, [, m]) => s + (m[k] ?? 0), 0);
+    return {
+      models: models.map(([name]) => name),
+      input: sum('inputTokens'), output: sum('outputTokens'), cacheRead: sum('cacheReadInputTokens'), cacheWrite: sum('cacheCreationInputTokens'),
+    };
+  }
+  const u = msg.usage ?? {};
+  return { models: [], input: u.input_tokens ?? 0, output: u.output_tokens ?? 0, cacheRead: u.cache_read_input_tokens ?? 0, cacheWrite: u.cache_creation_input_tokens ?? 0 };
+}
+
 export function eventsOf(msg) {
   if (!msg) return [];
   if (msg.type === 'system' && msg.subtype === 'init') return [{ kind: 'init', model: msg.model ?? null, version: msg.claude_code_version ?? null }];
@@ -71,6 +85,7 @@ export function eventsOf(msg) {
       auth: isAuthError(text),
       turns: msg.num_turns ?? null,
       costUsd: msg.total_cost_usd ?? null,
+      usage: usageOf(msg),
       ms: msg.duration_ms ?? null,
       denials: (msg.permission_denials ?? []).map((d) => ({ tool: d.tool_name, file: d.tool_input?.file_path ?? null })),
     }];

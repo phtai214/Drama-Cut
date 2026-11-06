@@ -31,7 +31,12 @@ export class ClaudeError extends Error {
 // ( ) + @ không cần escape: đã thử Claude thật 05/11/2026 với "a+(b)", "a@(b)", "c!(d)", "x (y)" đều ghi được.
 export const escapeGlob = (p) => p.replace(/[[\]*?{}!]/g, '\\$&');
 
-export function claudeArgs({ prompt, cacheDir, flags, maxTurns = MAX_TURNS }) {
+// F14 (giảm usage): chỉ Read + ghi trong .dramacut (không Glob/Grep: digest.md đã gom đủ dữ liệu tập), chặn các tool
+// làm phình context / chạy dài (Agent, ScheduleWakeup… JEM Batch02 đã mở 2 subagent và hẹn giờ 20 phút).
+export const DISALLOWED = ['Bash', 'WebFetch', 'WebSearch', 'Agent', 'Task', 'Glob', 'Grep', 'ScheduleWakeup', 'TodoWrite', 'NotebookEdit'];
+
+// model: 'sonnet' | 'opus' (alias của CLI); effort: low | medium | high; systemPrompt: nội dung JOB.md
+export function claudeArgs({ prompt, cacheDir, flags, maxTurns = MAX_TURNS, model = null, effort = null, systemPrompt = null }) {
   // "//<tuyệt đối>" trong luật quyền Claude Code = đường dẫn tính từ gốc ổ đĩa
   const scope = `/${escapeGlob(cacheDir)}/**`;
   const writeRules = [`Write(${scope})`, `Edit(${scope})`];
@@ -40,9 +45,12 @@ export function claudeArgs({ prompt, cacheDir, flags, maxTurns = MAX_TURNS }) {
   // Thiếu cờ (CLI cũ) thì vẫn truyền qua --allowedTools như trước.
   const viaSettings = flags.has('--settings');
   const args = ['-p', prompt, '--output-format', 'stream-json', '--verbose', '--add-dir', cacheDir, '--permission-mode', 'default',
-    '--allowedTools', 'Read', 'Glob', 'Grep', ...(viaSettings ? [] : writeRules)];
+    '--allowedTools', 'Read', ...(viaSettings ? [] : writeRules)];
   if (viaSettings) args.push('--settings', JSON.stringify({ permissions: { allow: writeRules } }));
-  if (flags.has('--disallowedTools')) args.push('--disallowedTools', 'Bash', 'WebFetch', 'WebSearch');
+  if (flags.has('--disallowedTools')) args.push('--disallowedTools', ...DISALLOWED);
+  if (model && flags.has('--model')) args.push('--model', model);
+  if (effort && flags.has('--effort')) args.push('--effort', effort);
+  if (systemPrompt && flags.has('--append-system-prompt')) args.push('--append-system-prompt', systemPrompt);
   // Không nạp MCP server của user: nhanh hơn, ít token hơn, skill không cần
   if (flags.has('--strict-mcp-config')) args.push('--strict-mcp-config');
   args.push('--max-turns', String(maxTurns));
@@ -79,14 +87,14 @@ export function createClaudeRunner({ bin = 'claude', cwd = REPO_ROOT, help = def
   }
 
   // → { result } (sự kiện result cuối, có thể ok:false), ném ClaudeError khi không có result
-  async function run({ prompt, cacheDir, logFile, timeoutMs, maxTurns, signal, onEvent = () => {} }) {
-    const args = claudeArgs({ prompt, cacheDir, flags: await flags(), maxTurns });
+  async function run({ prompt, cacheDir, logFile, timeoutMs, maxTurns, model, effort, systemPrompt, signal, onEvent = () => {} }) {
+    const args = claudeArgs({ prompt, cacheDir, flags: await flags(), maxTurns, model, effort, systemPrompt });
     if (signal?.aborted) throw abortError();
     const log = logFile ? await fs.open(logFile, 'a') : null;
     // Ghi nối tiếp theo thứ tự dòng; đóng file sau khi dòng cuối đã ghi
     let pending = Promise.resolve();
     const write = (line) => { if (log) pending = pending.then(() => log.write(`${line}\n`)).catch(() => {}); };
-    write(JSON.stringify({ type: 'dramacut', at: new Date().toISOString(), prompt }));
+    write(JSON.stringify({ type: 'dramacut', at: new Date().toISOString(), prompt, model, effort }));
 
     try {
       return await new Promise((resolve, reject) => {

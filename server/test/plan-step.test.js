@@ -42,7 +42,8 @@ describe('plan-step', () => {
     const r = await s.run();
     expect(r).toMatchObject({ outcome: 'done', note: expect.stringContaining('4 creative') });
     expect(s.envCalls[0]).toMatchObject({ refresh: true });
-    expect(await s.prompts()).toEqual([`/drama-ua-cut JOB ${s.jobFile}`]);
+    // F14: prompt trỏ tới job.json + digest.md, luật JOB.md đi qua --append-system-prompt, Sonnet mặc định
+    expect(await s.prompts()).toEqual([`JOB job=${s.jobFile} digest=${path.join(s.dir, 'digest.md')} jobDir=${s.dir}`]);
     const res = await s.result();
     expect(res).toMatchObject({ status: 'done', clipped: [], attempts: [{ kind: 'job', ok: true, turns: 12 }] });
     expect(res.files).toContain('GD_B1/GD_B1.xml');
@@ -58,7 +59,8 @@ describe('plan-step', () => {
     const s = await setup([{ plan: bad }, { plan: await goodPlan() }]);
     expect(await s.run()).toMatchObject({ outcome: 'done' });
     const errorsFile = path.join(s.dir, 'errors.json');
-    expect(await s.prompts()).toEqual([`/drama-ua-cut JOB ${s.jobFile}`, `/drama-ua-cut JOB ${s.jobFile} FIX ${errorsFile}`]);
+    const base = `JOB job=${s.jobFile} digest=${path.join(s.dir, 'digest.md')} jobDir=${s.dir}`;
+    expect(await s.prompts()).toEqual([base, `${base} FIX ${errorsFile}`]);
     const errs = JSON.parse(await fs.readFile(errorsFile, 'utf8'));
     expect(errs.errors.map((e) => e.rule)).toContain('ep-backward');
     expect(errs.errors.every((e) => e.level !== 'warning')).toBe(true);

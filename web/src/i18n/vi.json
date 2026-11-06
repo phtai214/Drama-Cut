@@ -223,7 +223,11 @@
       "turns": "lượt",
       "whisperThreads": "Số luồng Whisper",
       "whisperThreadsHint": "Whisper chỉ chạy khi tập thiếu SRT. 4 luồng nhanh nhưng nóng máy; giảm còn 2 nếu máy nóng.",
-      "threads": "luồng"
+      "threads": "luồng",
+      "claudeModel": "Model Claude cho job",
+      "claudeModelHint": "Sonnet tốn ít usage hơn nhiều, đủ tốt cho phần lớn batch. Opus chọn hook kỹ hơn nhưng tốn usage gấp nhiều lần.",
+      "model_sonnet": "Sonnet (tiết kiệm)",
+      "model_opus": "Opus (kỹ nhất)"
     },
     "output": {
       "title": "Xuất",
@@ -818,7 +822,10 @@
       "attemptsFix": "{n} lần (có sửa)",
       "turns": "Lượt",
       "claudeTime": "Thời gian",
-      "claudeNone": "Job này chưa có bước Claude."
+      "claudeNone": "Job này chưa có bước Claude.",
+      "model": "Model",
+      "tokens": "Token (gồm cache)",
+      "cost": "Giá niêm yết"
     },
     "doneOk": "Phân tích xong: {name}",
     "doneError": "Job có bước lỗi: {name}",

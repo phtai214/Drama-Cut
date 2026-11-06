@@ -7,6 +7,8 @@ export const SETTINGS_OPTIONS = {
   theme: ['light', 'dark', 'system'],
   display: ['glass', 'clean', 'solid'],
   density: ['comfy', 'compact'],
+  // Model Claude cho job (F14): Sonnet mặc định, rẻ hơn Opus nhiều lần usage; Opus khi cần chất lượng chọn hook cao nhất
+  claudeModel: ['sonnet', 'opus'],
 };
 
 export const CLAUDE_TIMEOUT = { min: 5, max: 60 };
@@ -33,6 +35,7 @@ export const defaultSettings = (whisperModel = '', outputRoot = '') => ({
   whisperModel,
   claudeTimeoutMin: 15,
   claudeMaxTurns: 120,
+  claudeModel: 'sonnet',
   whisperThreads: 4,
   // Thông báo macOS khi job xong (F06); tắt được trong Cài đặt › Giao diện (F12)
   notifyDone: true,
@@ -59,6 +62,7 @@ const FIELDS = {
   theme: (v) => (SETTINGS_OPTIONS.theme.includes(v) ? v : undefined),
   display: (v) => (SETTINGS_OPTIONS.display.includes(v) ? v : undefined),
   density: (v) => (SETTINGS_OPTIONS.density.includes(v) ? v : undefined),
+  claudeModel: (v) => (SETTINGS_OPTIONS.claudeModel.includes(v) ? v : undefined),
   transparency: (v) => (isInt(v, 0, 100) ? v : undefined),
   reduceTransparency: (v) => (typeof v === 'boolean' ? v : undefined),
   reduceMotion: (v) => (typeof v === 'boolean' ? v : undefined),

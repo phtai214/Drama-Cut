@@ -223,7 +223,11 @@
       "turns": "turns",
       "whisperThreads": "Whisper threads",
       "whisperThreadsHint": "Whisper only runs when an episode has no SRT. 4 threads is fast but hot; use 2 if the machine gets hot.",
-      "threads": "threads"
+      "threads": "threads",
+      "claudeModel": "Claude model for jobs",
+      "claudeModelHint": "Sonnet uses far less usage and is good enough for most batches. Opus picks hooks more carefully but costs several times more.",
+      "model_sonnet": "Sonnet (efficient)",
+      "model_opus": "Opus (most thorough)"
     },
     "output": {
       "title": "Export",
@@ -818,7 +822,10 @@
       "attemptsFix": "{n} runs (with fix)",
       "turns": "Turns",
       "claudeTime": "Time",
-      "claudeNone": "This job has no Claude step."
+      "claudeNone": "This job has no Claude step.",
+      "model": "Model",
+      "tokens": "Tokens (incl. cache)",
+      "cost": "List price"
     },
     "doneOk": "Analysis finished: {name}",
     "doneError": "Job has failed steps: {name}",

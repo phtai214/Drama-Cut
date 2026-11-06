@@ -15,7 +15,8 @@ describe('claudeArgs', () => {
     expect(args).toContain('Write(//Users/t/4. 🟢\\[실사\\]GD/Video(영상)/.dramacut/**)');
     expect(args).toContain('Edit(//Users/t/4. 🟢\\[실사\\]GD/Video(영상)/.dramacut/**)');
     expect(args).not.toContain('acceptEdits');
-    expect(args.join(' ')).toContain('--disallowedTools Bash WebFetch WebSearch --strict-mcp-config --max-turns 120');
+    // F14: chặn thêm Agent, ScheduleWakeup, Glob, Grep… (job chỉ Read + ghi trong .dramacut)
+    expect(args.join(' ')).toContain('--disallowedTools Bash WebFetch WebSearch Agent Task Glob Grep ScheduleWakeup TodoWrite NotebookEdit --strict-mcp-config --max-turns 120');
     const bare = claudeArgs({ prompt: 'p', cacheDir, flags: new Set() });
     expect(bare).not.toContain('--strict-mcp-config');
     expect(bare).not.toContain('--disallowedTools');
@@ -28,7 +29,20 @@ describe('claudeArgs', () => {
     expect(args.some((a) => a.startsWith('Write('))).toBe(false);
     const settings = JSON.parse(args[args.indexOf('--settings') + 1]);
     expect(settings.permissions.allow).toEqual(['Write(//Users/t/GD/Video(영상) Batch/.dramacut/**)', 'Edit(//Users/t/GD/Video(영상) Batch/.dramacut/**)']);
-    expect(args.slice(args.indexOf('--allowedTools') + 1, args.indexOf('--allowedTools') + 4)).toEqual(['Read', 'Glob', 'Grep']);
+    expect(args[args.indexOf('--allowedTools') + 1]).toBe('Read');
+    expect(args[args.indexOf('--allowedTools') + 2]).toBe('--settings');
+  });
+
+  it('F14: model, effort, system prompt chỉ thêm khi CLI có cờ', () => {
+    const cacheDir = '/Users/t/GD/.dramacut';
+    const all = new Set(['--model', '--effort', '--append-system-prompt']);
+    const args = claudeArgs({ prompt: 'p', cacheDir, flags: all, model: 'sonnet', effort: 'medium', systemPrompt: '# JOB' });
+    expect(args[args.indexOf('--model') + 1]).toBe('sonnet');
+    expect(args[args.indexOf('--effort') + 1]).toBe('medium');
+    expect(args[args.indexOf('--append-system-prompt') + 1]).toBe('# JOB');
+    const old = claudeArgs({ prompt: 'p', cacheDir, flags: new Set(), model: 'sonnet', effort: 'medium', systemPrompt: '# JOB' });
+    expect(old).not.toContain('--model');
+    expect(old).not.toContain('--append-system-prompt');
   });
 });
 

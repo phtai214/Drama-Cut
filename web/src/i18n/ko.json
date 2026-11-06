@@ -223,7 +223,11 @@
       "turns": "턴",
       "whisperThreads": "Whisper 스레드 수",
       "whisperThreadsHint": "Whisper는 SRT가 없는 회차에만 실행됩니다. 4개는 빠르지만 발열이 큽니다. 뜨거우면 2로 줄이세요.",
-      "threads": "스레드"
+      "threads": "스레드",
+      "claudeModel": "작업용 Claude 모델",
+      "claudeModelHint": "Sonnet은 사용량이 훨씬 적고 대부분의 배치에 충분해요. Opus는 훅을 더 꼼꼼히 고르지만 사용량이 몇 배예요.",
+      "model_sonnet": "Sonnet (절약)",
+      "model_opus": "Opus (가장 꼼꼼)"
     },
     "output": {
       "title": "내보내기",
@@ -818,7 +822,10 @@
       "attemptsFix": "{n}회 (수정 포함)",
       "turns": "턴",
       "claudeTime": "시간",
-      "claudeNone": "이 작업에는 Claude 단계가 없습니다."
+      "claudeNone": "이 작업에는 Claude 단계가 없습니다.",
+      "model": "모델",
+      "tokens": "토큰 (캐시 포함)",
+      "cost": "정가 기준"
     },
     "doneOk": "분석 완료: {name}",
     "doneError": "오류 단계가 있는 작업: {name}",

@@ -31,7 +31,17 @@ export const rangesOverlap = (eps, a, b) => {
 const labels = (list) => list.map((e) => e.label);
 const union = (...lists) => [...new Set(lists.flat())];
 
-// episodesToRead: SRT cả bộ (rẻ). episodesToView: contact sheet chỉ các tập đã chọn.
+// Thêm 1 tập đệm mỗi đầu khoảng: đủ mạch truyện nối vào/ra khoảng mà không phải đọc cả bộ
+export function padded(order, list, pad = 1) {
+  const idx = list.map((l) => order.indexOf(l)).filter((i) => i >= 0);
+  if (!idx.length) return [];
+  const out = new Set(list);
+  for (const i of idx) for (let d = -pad; d <= pad; d += 1) if (order[i + d]) out.add(order[i + d]);
+  return order.filter((l) => out.has(l));
+}
+
+// episodesToRead (F14): chỉ khoảng body + khoảng hook (±1 tập), không đọc cả bộ (JEM Batch02 đọc 40 tập
+// trong khi chỉ dùng E1–E9 + E15–E26, làm tốn usage Claude). episodesToView: contact sheet các tập đã chọn.
 // hookScan: tập Claude quét sheet tìm hook (luật hook A/B 03/11/2026): A trong khoảng body, B trong khoảng trả phí.
 export function jobEpisodes(series, request) {
   const eps = usableEpisodes(series);
@@ -41,5 +51,5 @@ export function jobEpisodes(series, request) {
   const view = request.mode === 'hooks' ? scan : union(body, hook);
   const order = labels(eps);
   const sorted = (list) => order.filter((l) => list.includes(l));
-  return { episodesToRead: order, episodesToView: sorted(view), hookScan: sorted(scan) };
+  return { episodesToRead: padded(order, union(body, hook)), episodesToView: sorted(view), hookScan: sorted(scan) };
 }

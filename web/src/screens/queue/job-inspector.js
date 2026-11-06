@@ -27,6 +27,27 @@ function errors(state) {
   return list;
 }
 
+// Tổng token / giá của các lần chạy (JOB + FIX); job trước F14 không có usage thì chỉ hiện giá nếu có
+export function usageSummary(attempts) {
+  const withUsage = attempts.filter((a) => a.usage);
+  const tokens = withUsage.reduce((n, a) => n + a.usage.input + a.usage.output + a.usage.cacheRead + a.usage.cacheWrite, 0);
+  const cost = attempts.reduce((n, a) => n + (a.costUsd ?? 0), 0);
+  const models = [...new Set(attempts.map((a) => a.model ?? a.usage?.models?.[0]).filter(Boolean))];
+  return { tokens: withUsage.length ? tokens : null, cost: cost || null, models };
+}
+
+const fmtTokens = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
+
+function usageRows(attempts) {
+  if (!attempts.length) return [];
+  const u = usageSummary(attempts);
+  return [
+    u.models.length ? row('queue.insp.model', mono(u.models.join(' · '))) : null,
+    u.tokens != null ? row('queue.insp.tokens', mono(fmtTokens(u.tokens))) : null,
+    u.cost != null ? row('queue.insp.cost', mono(`$${u.cost.toFixed(2)}`)) : null,
+  ].filter(Boolean);
+}
+
 function claudeSection(state, job, result) {
   const c = state.claude;
   if (!c) return section('queue.step.claude', [i18nText('queue.insp.claudeNone', 'p', { class: 'lib-insp__muted' })]);
@@ -40,6 +61,8 @@ function claudeSection(state, job, result) {
       row('queue.insp.attempts', attempts.length ? i18nText(attempts.length > 1 ? 'queue.insp.attemptsFix' : 'queue.insp.attemptsOne', 'span', {}, { n: attempts.length }) : mono('–')),
       row('queue.insp.turns', mono(turns || '–')),
       row('queue.insp.claudeTime', mono(c.ms ? formatSeconds(c.ms / 1000) : '–')),
+      // F14: model + token + giá niêm yết, để team thấy mỗi job tốn bao nhiêu usage
+      ...usageRows(attempts),
     ]),
     result?.status === 'done' ? h('p.lib-insp__path.mono', { title: `${job.cacheDir}/jobs/${state.jobId}/build` }, shortPath(`${job.cacheDir}/jobs/${state.jobId}/build`)) : null,
   ]);

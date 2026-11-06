@@ -22,6 +22,8 @@ Trace gửi (hoặc chỉ định folder) video tập + SRT (+ bảng phân cả
 Mẹo Cowork: chưa có folder video → nhờ user bấm "Add folder". Tên folder có ký tự Hàn/emoji → `cd "$HOME/mnt/"Video*/` (glob); file stage về có thể nằm ở path unicode lạ → `cp /mnt/user-data/uploads/<Folder>*/...`. Không chạy job nền trên device (bị kill khi lệnh kết thúc): chạy song song bằng `&` + `wait` trong cùng 1 lệnh, mỗi lệnh dưới 180s. Không xóa được file trên máy user → nhắc user xóa `_claude_tmp/`.
 
 ## Chế độ JOB (DramaCut Studio gọi ngầm)
+> **Từ F14 (06/11/2026)** Studio không gọi `/drama-ua-cut JOB` nữa mà nạp `JOB.md` (cùng thư mục) làm system prompt, kèm `digest.md` do server dựng sẵn: rẻ hơn nhiều usage. Mục dưới giữ để tham khảo khi chạy tay; luật trong `JOB.md` phải khớp LUẬT CỨNG + LUẬT HOOK ở file này.
+
 Nhận diện: tham số bắt đầu bằng `JOB <đường dẫn job.json>` (có thể kèm `FIX <errors.json>`). Ví dụ server chạy: `claude -p "/drama-ua-cut JOB /…/.dramacut/jobs/<id>/job.json"`.
 - **Không tương tác:** không hỏi user, không chờ. Gì chưa rõ thì tự quyết hợp lý và ghi vào `plan.assumptions`.
 - **Không chạy máy móc:** tool đã đo sẵn (scene, đầu/đuôi tập, contact sheet, transcript) và sẽ tự build XML/SRT. Không chạy ffmpeg, Whisper, `build_cuts.py`, không ghi `claude_output/`. Chỉ ghi trong `cacheDir` (`.dramacut/`).

@@ -9,6 +9,7 @@ const OPTIONS = {
   lang: ['vi', 'ko', 'en'],
   display: ['glass', 'clean', 'solid'],
   density: ['comfy', 'compact'],
+  claudeModel: ['sonnet', 'opus'],
 };
 
 export const CLAUDE_TIMEOUT = { min: 5, max: 60 };
@@ -32,6 +33,7 @@ export const DEFAULT_PREFS = {
   whisperModel: '',
   claudeTimeoutMin: 15,
   claudeMaxTurns: 120,
+  claudeModel: 'sonnet',
   whisperThreads: 4,
   notifyDone: true,
   // Server điền đường dẫn thật (~/Downloads/claude_output)
