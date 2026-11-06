@@ -54,3 +54,13 @@ describe('bảng so sánh B1 | B2', async () => {
     expect(rows[3]).toMatchObject({ a: 'E1–E3', b: 'E1–E7' });
   });
 });
+
+describe('khe thả Kanban', async () => {
+  const { slotIndex } = await import('../src/screens/hook-lab/board-drag.js');
+  it('trước thẻ đầu tiên có tâm nằm dưới con trỏ, không có thì cuối cột', () => {
+    expect(slotIndex([100, 200, 300], 50)).toBe(0);
+    expect(slotIndex([100, 200, 300], 150)).toBe(1);
+    expect(slotIndex([100, 200, 300], 350)).toBe(3);
+    expect(slotIndex([], 10)).toBe(0);
+  });
+});

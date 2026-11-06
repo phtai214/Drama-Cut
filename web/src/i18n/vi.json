@@ -1102,7 +1102,8 @@
       "HOOK_NOT_FOUND": "Hook không còn trong hooks.json (Claude vừa chạy lại?). Tải lại màn.",
       "HOOKS_CORRUPT": "hooks.json của job này bị hỏng."
     },
-    "codecError": "Trình duyệt không phát được tập gốc (thường là HEVC/H.265). Mở trong Studio và bấm Bản kiểm để xem bản H.264."
+    "codecError": "Trình duyệt không phát được tập gốc (thường là HEVC/H.265). Mở trong Studio và bấm Bản kiểm để xem bản H.264.",
+    "fold": "Thu gọn / mở cột"
   },
   "reports": {
     "tabs": {

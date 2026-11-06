@@ -1102,7 +1102,8 @@
       "HOOK_NOT_FOUND": "Hook is no longer in hooks.json (Claude re-ran?). Reload the screen.",
       "HOOKS_CORRUPT": "This job’s hooks.json is corrupt."
     },
-    "codecError": "The browser cannot play this episode (usually HEVC/H.265). Open it in Studio and use Check render for an H.264 copy."
+    "codecError": "The browser cannot play this episode (usually HEVC/H.265). Open it in Studio and use Check render for an H.264 copy.",
+    "fold": "Collapse / expand column"
   },
   "reports": {
     "tabs": {

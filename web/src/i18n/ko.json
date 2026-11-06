@@ -1102,7 +1102,8 @@
       "HOOK_NOT_FOUND": "hooks.json에 이 훅이 없습니다 (Claude가 다시 실행됨?). 화면을 새로 고치세요.",
       "HOOKS_CORRUPT": "이 작업의 hooks.json이 손상되었습니다."
     },
-    "codecError": "브라우저가 원본 회차를 재생할 수 없습니다(주로 HEVC/H.265). 스튜디오에서 확인용 렌더로 H.264 사본을 보세요."
+    "codecError": "브라우저가 원본 회차를 재생할 수 없습니다(주로 HEVC/H.265). 스튜디오에서 확인용 렌더로 H.264 사본을 보세요.",
+    "fold": "열 접기 / 펼치기"
   },
   "reports": {
     "tabs": {
