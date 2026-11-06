@@ -116,10 +116,6 @@
   display: flex;
   gap: var(--sp-5);
   min-width: 0;
-
-  &.is-compare {
-    gap: var(--sp-4);
-  }
 }
 
 .deck {
@@ -411,107 +407,6 @@
   min-width: 0;
 }
 
-.st-track-row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-}
-
-.st-track-row__name {
-  font-size: var(--fs-12);
-  color: var(--text-2);
-}
-
-.st-review {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--sp-4);
-  max-width: 720px;
-}
-
-// Inspector Studio
-.st-frames {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--sp-2);
-}
-
-.st-frame {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-  margin: 0;
-}
-
-.st-frame__img {
-  width: 100%;
-  aspect-ratio: 9 / 16;
-  object-fit: cover;
-  background: var(--surface-2);
-  border-radius: var(--r-xs);
-}
-
-.st-frame__cap {
-  display: flex;
-  justify-content: space-between;
-  font-size: var(--fs-12);
-  color: var(--text-2);
-}
-
-.st-notes {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  margin: 0;
-  padding-left: var(--sp-4);
-  font-size: var(--fs-13);
-  line-height: var(--lh-body);
-}
-
-.st-reasons {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.st-reason {
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  gap: var(--sp-2);
-  font-size: var(--fs-13);
-}
-
-.st-reason__kind {
-  color: var(--text-2);
-}
-
-.st-trim {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-1) var(--sp-2);
-}
-
-.st-why,
-.st-summary {
-  font-size: var(--fs-13);
-  color: var(--text-2);
-}
-
-.st-summary {
-  margin: 0;
-  line-height: var(--lh-body);
-}
-
-.st-warn {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 // Khung hẹp (1280 có sidebar + inspector): danh sách hẹp lại (bỏ cột độ dài, độ dài vẫn ở khung "đang phát"),
 // panel tabs vẫn giữ (cuộn riêng)
 @container (width < 760px) {
@@ -524,10 +419,4 @@
   .st-list td:last-child {
     display: none;
   }
-}
-
-.st-top.is-compare .deck {
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: 280px;
 }

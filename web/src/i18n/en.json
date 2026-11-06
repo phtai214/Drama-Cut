@@ -988,6 +988,16 @@
       "snap": "Snap to shots + line guard (S)",
       "marker": "Marker (M)",
       "jump": "Go to timecode"
+    },
+    "pauseBoth": "Pause both",
+    "cmp": {
+      "lock": "Sync lock",
+      "audio": "Audio",
+      "both": "Both",
+      "length": "Length",
+      "cuts": "Clips",
+      "cues": "Sub lines",
+      "episodes": "Episodes"
     }
   },
   "hooklab": {

@@ -988,6 +988,16 @@
       "snap": "샷 스냅 + 대사 보호 (S)",
       "marker": "마커 (M)",
       "jump": "타임코드로 이동"
+    },
+    "pauseBoth": "모두 정지",
+    "cmp": {
+      "lock": "동기화 잠금",
+      "audio": "오디오",
+      "both": "둘 다",
+      "length": "길이",
+      "cuts": "클립",
+      "cues": "자막 줄",
+      "episodes": "에피소드"
     }
   },
   "hooklab": {

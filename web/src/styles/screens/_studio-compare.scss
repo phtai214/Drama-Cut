@@ -1,0 +1,159 @@
+// So sánh B1 | B2 (F13): một màn không cuộn. Danh sách timeline ẩn để nhường chỗ; player cao theo chiều cao
+// cửa sổ; cột giữa là bảng điều khiển chung; hai timeline chồng nhau, chung một thước.
+.st-body.is-compare {
+  grid-template: 'top' auto 'tracks' auto / minmax(0, 1fr);
+  gap: var(--sp-4);
+
+  .st-side {
+    display: none;
+  }
+}
+
+.cmp {
+  // Header + thanh trên + timeline gọn ≈ 470px: player lấy phần còn lại, 1440×900 ≈ 340px
+  --cmp-pl-h: clamp(200px, calc(100vh - 520px), 520px);
+
+  display: grid;
+  flex: 1;
+  grid-template-columns: auto minmax(200px, 1fr) auto;
+  gap: var(--sp-5);
+  align-items: start;
+
+  .deck {
+    width: calc(var(--cmp-pl-h) * 9 / 16 + 56px);
+    min-width: 200px;
+  }
+
+  .pl.is-compact {
+    --pl-h: var(--cmp-pl-h);
+  }
+}
+
+.cmp__center {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-3);
+  max-width: 360px;
+  justify-self: center;
+  width: 100%;
+  padding-top: var(--sp-5);
+}
+
+.cmp__play {
+  height: 40px;
+}
+
+.cmp__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.cmp__lock {
+  align-self: flex-start;
+
+  &[aria-pressed='true'] {
+    color: var(--accent-text);
+    border-color: var(--accent);
+  }
+}
+
+.cmp__stats {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-13);
+
+  th,
+  td {
+    height: 32px;
+    padding: 0 var(--sp-2);
+    border-bottom: 1px solid var(--line);
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  thead th {
+    font-size: var(--fs-12);
+    font-weight: var(--fw-medium);
+    color: var(--text-2);
+  }
+
+  tbody th {
+    font-weight: var(--fw-regular);
+    color: var(--text-2);
+    text-align: start;
+  }
+}
+
+.cmp__diff {
+  font-size: var(--fs-12);
+  color: var(--accent-2);
+}
+
+// Hai timeline chồng nhau: cột tên trái thẳng hàng, khoảng cách nhỏ để playhead hai bên nhìn liền một vạch
+.cmp-tracks {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cmp-tracks__row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  align-items: end;
+
+  // Ẩn nhãn track: main chiếm hết cột (grid 64px | 1fr của .tl__body chỉ còn một cột)
+  .tl__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tl__labels {
+    display: none;
+  }
+
+  gap: var(--sp-2);
+
+  // Timeline dưới không có hàng công cụ (zoom đồng bộ theo timeline trên)
+  & + & .tl__tools {
+    display: none;
+  }
+}
+
+.cmp-tracks__name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  min-width: 0;
+  padding-bottom: var(--sp-3);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-medium);
+
+  .mono:last-child {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// 1280 còn inspector: player nhỏ lại để ba cột vừa khung, không cuộn ngang
+@container (width < 760px) {
+  .cmp {
+    --cmp-pl-h: clamp(200px, calc(100vh - 520px), 260px);
+
+    grid-template-columns: auto minmax(160px, 1fr) auto;
+    gap: var(--sp-3);
+
+    .deck {
+      min-width: 0;
+    }
+  }
+
+  .cmp-tracks__row {
+    grid-template-columns: 88px minmax(0, 1fr);
+  }
+}

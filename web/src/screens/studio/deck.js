@@ -9,7 +9,8 @@ import { liveVideo } from './live-video.js';
 
 // files(): clip → đường dẫn video gốc (model.plan.clips[*].path), đọc lại mỗi lần nạp timeline
 // tools (F13): { toolbar, tool, onBlade, markers } cho bàn xem chính đang sửa
-export function createDeck({ data, jobId, fps, episodes, files, compact = false, editor = null, tools = null, onSelect, onTime, onSeekAll }) {
+// trackIds / onView (so sánh F13): track được vẽ, đồng bộ zoom-cuộn với bàn kia
+export function createDeck({ data, jobId, fps, episodes, files, compact = false, editor = null, tools = null, trackIds, onView = null, onSelect, onTime, onSeekAll }) {
   let tl = null;
   // Vị trí playhead (giây timeline)
   let pos = 0;
@@ -23,7 +24,7 @@ export function createDeck({ data, jobId, fps, episodes, files, compact = false,
     },
   });
   const timeline = timelineView({
-    fps, episodes, editor, ...tools,
+    fps, episodes, editor, ...tools, ...(trackIds ? { trackIds } : {}), onView,
     frameUrl: (clip, f) => `/api/results/${encodeURIComponent(jobId)}/frame?clip=${encodeURIComponent(clip)}&f=${f}`,
     onSeek: (sec) => seekAll(sec),
     onScrub: (sec) => { pl.scrub(sec); onSeekAll?.(sec, { scrub: true, from: deck }); },

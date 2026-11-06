@@ -988,6 +988,16 @@
       "snap": "Bám shot + chặn câu (S)",
       "marker": "Đánh dấu (M)",
       "jump": "Nhảy tới timecode"
+    },
+    "pauseBoth": "Dừng cả hai",
+    "cmp": {
+      "lock": "Khóa đồng bộ",
+      "audio": "Nghe tiếng",
+      "both": "Cả hai",
+      "length": "Độ dài",
+      "cuts": "Đoạn",
+      "cues": "Câu sub",
+      "episodes": "Tập"
     }
   },
   "hooklab": {

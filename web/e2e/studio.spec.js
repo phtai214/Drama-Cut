@@ -102,14 +102,35 @@ test('player phát thẳng video gốc: không có màn chờ dựng, sub vẽ c
   await expect(page.locator('.lv__layer.is-on')).toHaveCount(0);
 });
 
-test('so sánh B1 | B2: hai player, hai timeline cùng thang', async ({ page }) => {
+test('so sánh B1 | B2: vừa một màn không cuộn, chung thước, tua một bên bên kia theo, khóa đồng bộ', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await withPrefs(page, {}, { series: [GD_SERIES] });
   await mockStudio(page);
   await gotoReady(page, `#/studio/${JOB_ID}`);
   await page.getByRole('button', { name: 'So sánh B1 | B2' }).click();
   await expect(page.locator('.deck')).toHaveCount(2);
-  await expect(page.locator('.st-track-row__name')).toHaveText(['GD_B1', 'GD_B2']);
+  await expect(page.locator('.cmp-tracks__name .mono:last-child')).toHaveText(['GD_B1', 'GD_B2']);
   await expect(page.getByRole('button', { name: 'Phát cả hai' })).toBeVisible();
+  await expect(page.locator('.cmp__stats')).toContainText('Độ dài');
+  // Không cuộn: vùng làm việc vừa khung, timeline dưới nằm trọn trong màn
+  const main = page.locator('.shell__main');
+  expect(await main.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+  const last = await page.locator('.cmp-tracks__row').last().boundingBox();
+  expect(last.y + last.height).toBeLessThanOrEqual(900);
+  // Chỉ timeline trên có thước
+  await expect(page.locator('.cmp-tracks .tl__tools:visible')).toHaveCount(1);
+  // Bấm trên thước timeline trên: cả hai player cùng timecode
+  const c = await page.locator('.cmp-tracks canvas').first().boundingBox();
+  await page.mouse.click(c.x + c.width * 0.3, c.y + 10);
+  const times = page.locator('.pl__time');
+  await expect.poll(async () => new Set(await times.allTextContents()).size).toBe(1);
+  // Mở khóa đồng bộ: tua bên trên, bên dưới đứng yên
+  await page.getByRole('button', { name: 'Khóa đồng bộ' }).click();
+  const before = await times.nth(1).textContent();
+  await page.mouse.click(c.x + c.width * 0.6, c.y + 10);
+  await expect(times.nth(0)).not.toHaveText(before);
+  await expect(times.nth(1)).toHaveText(before);
+  await page.getByRole('button', { name: 'Khóa đồng bộ' }).click();
   await page.getByRole('button', { name: 'So sánh B1 | B2' }).click();
   await expect(page.locator('.deck')).toHaveCount(1);
 });

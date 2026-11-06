@@ -42,3 +42,15 @@ describe('nhích mép', () => {
     expect(nudgeEdge({ a: 10, b: 99.99 }, 'out', 10, ci)).toBeCloseTo(100);
   });
 });
+
+describe('bảng so sánh B1 | B2', async () => {
+  const { compareStats } = await import('../src/screens/studio/compare-view.js');
+  const tl = (len, labels, cues) => ({ len, segments: labels.map((label) => ({ label })), cues: Array(cues).fill({}) });
+  it('độ dài, số đoạn, câu, khoảng tập, chênh lệch độ dài', () => {
+    const rows = compareStats([tl(216.63, ['E1', 'E1', 'E2', 'E3'], 108), tl(390.79, ['E1', 'E7'], 203)]);
+    expect(rows.map((r) => r.key)).toEqual(['length', 'cuts', 'cues', 'episodes']);
+    expect(rows[0].diff).toBeCloseTo(174.16);
+    expect(rows[1]).toMatchObject({ a: '4', b: '2' });
+    expect(rows[3]).toMatchObject({ a: 'E1–E3', b: 'E1–E7' });
+  });
+});
