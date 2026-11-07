@@ -149,6 +149,11 @@ export function player({ fps, onTime, onCut, compact = false, video }) {
     play() {
       if (ready()) video.play().catch(() => {});
     },
+    // Home / End (F15): về frame đầu / tới frame cuối của timeline (frame cuối = len − 1 frame, còn hình)
+    seekEdge(dir) {
+      video.pause();
+      this.seek(dir < 0 ? 0 : Math.max(0, len - 1 / fps));
+    },
     get time() {
       return video.currentTime || 0;
     },

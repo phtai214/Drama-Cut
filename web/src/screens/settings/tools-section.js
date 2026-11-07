@@ -5,8 +5,8 @@ import { badge } from '../../components/ui/badge.js';
 import { button, setLoading } from '../../components/ui/button.js';
 import { skeleton } from '../../components/ui/skeleton.js';
 import { i18nText } from '../../components/ui/text.js';
-import { segmented } from '../../components/ui/segmented.js';
-import { CLAUDE_TIMEOUT, CLAUDE_TURNS, PREF_OPTIONS, WHISPER_THREADS } from '../../state/prefs.js';
+import { CLAUDE_TIMEOUT, CLAUDE_TURNS, WHISPER_THREADS } from '../../state/prefs.js';
+import { claudeTasksPanel } from '../../components/claude/claude-tasks-panel.js';
 import { live, liveLang, section, settingRow, textInput } from './parts.js';
 import { TOOL_ORDER, TOOL_NAME, toolStatus, needsAction } from './tool-status.js';
 import { toolInspector, commandBlock } from './tool-inspector.js';
@@ -137,24 +137,10 @@ function modelRow(prefs, env) {
   return row;
 }
 
-// Model Claude cho job (F14): Sonnet mặc định (ít usage), Opus khi muốn chọn hook kỹ nhất
-function modelChoice(prefs) {
-  const row = settingRow({
-    labelKey: 'settings.tools.claudeModel',
-    hintKey: 'settings.tools.claudeModelHint',
-    control: (labelId) => {
-      const seg = segmented({
-        size: 'sm',
-        value: prefs.get().claudeModel,
-        options: PREF_OPTIONS.claudeModel.map((v) => ({ value: v, labelKey: `settings.tools.model_${v}` })),
-        onChange: (v) => prefs.set({ claudeModel: v }),
-      });
-      seg.setAttribute('aria-labelledby', labelId);
-      live(prefs, seg, (p) => seg.setValue(p.claudeModel));
-      return seg;
-    },
-  });
-  return row;
+// F15: model + effort mặc định cho từng việc của job (Wizard lấy làm giá trị đầu, mỗi job chọn lại được)
+function claudeDefaults(prefs) {
+  const panel = claudeTasksPanel({ value: prefs.get().claudeTasks, onChange: (v) => prefs.set({ claudeTasks: v }) });
+  return settingRow({ labelKey: 'settings.tools.claudeTasks', hintKey: 'settings.tools.claudeTasksHint', wide: true, control: () => panel });
 }
 
 export function toolsSection({ prefs, env, inspector }) {
@@ -165,7 +151,7 @@ export function toolsSection({ prefs, env, inspector }) {
     toolsTable(env, inspector),
     numberRow(prefs, { key: 'claudeTimeoutMin', range: CLAUDE_TIMEOUT, labelKey: 'settings.tools.claudeTimeout', hintKey: 'settings.tools.claudeTimeoutHint', unitKey: 'settings.tools.minutes' }),
     numberRow(prefs, { key: 'whisperThreads', range: WHISPER_THREADS, labelKey: 'settings.tools.whisperThreads', hintKey: 'settings.tools.whisperThreadsHint', unitKey: 'settings.tools.threads' }),
-    modelChoice(prefs),
+    claudeDefaults(prefs),
     numberRow(prefs, { key: 'claudeMaxTurns', range: CLAUDE_TURNS, labelKey: 'settings.tools.claudeTurns', hintKey: 'settings.tools.claudeTurnsHint', unitKey: 'settings.tools.turns' }),
     modelRow(prefs, env),
   ], h('div.set-section__actions', {}, [checkedAt(env), recheck]));

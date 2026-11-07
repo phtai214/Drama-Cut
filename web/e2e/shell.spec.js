@@ -152,7 +152,7 @@ test('tooltip trên thanh trên và sidebar thu gọn không bị vùng làm vi�
     return hit === el;
   });
   expect(await topmostIsOwner('.top__dot')).toBe(true);
-  expect(await topmostIsOwner('.top__claude')).toBe(true);
+  expect(await topmostIsOwner('.cls-trigger')).toBe(true);
 });
 
 test('rail thu gọn: rê mục thì nhãn chảy ra thành viên ngang, nằm trên vùng làm việc', async ({ page }) => {

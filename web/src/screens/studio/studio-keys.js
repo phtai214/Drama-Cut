@@ -1,4 +1,5 @@
-// Phím tắt của Studio (chỉ khi màn đang mở): Space phát/dừng, J/K/L, ↑/↓ điểm cắt, ←/→ từng frame, ⌘+/⌘− zoom.
+// Phím tắt của Studio (chỉ khi màn đang mở): Space phát/dừng, J/K/L, ↑/↓ điểm cắt, ←/→ từng frame, ⌘+/⌘− zoom,
+// Home/End về đầu / tới cuối timeline (F15).
 // So sánh B1 | B2: lệnh áp cho cả hai bàn xem để hai body chạy song song.
 // Sửa (F09, edit có khi không so sánh): B cắt tại playhead, Delete/⌫ xóa đoạn, ⌘Z / ⇧⌘Z undo/redo.
 // ⌘K là Command palette ở mọi màn (F12, Trace chốt 05/11/2026), nên cắt chỉ còn B.
@@ -7,7 +8,7 @@ const isTyping = (el) => el instanceof HTMLElement && (el.isContentEditable || [
 
 // Chỉ để hiện trong bảng `?`: phím do onKey bên dưới xử lý tại chỗ
 const LISTED = [
-  ['play', ['Space']], ['jkl', ['J', 'K', 'L']], ['cut', ['↑', '↓']], ['frame', ['←', '→']], ['zoom', ['⌘', '+', '−']],
+  ['play', ['Space']], ['jkl', ['J', 'K', 'L']], ['cut', ['↑', '↓']], ['frame', ['←', '→']], ['edges', ['Home', 'End']], ['zoom', ['⌘', '+', '−']],
   ['split', ['B']], ['remove', ['⌫']], ['undo', ['⌘', 'Z']], ['redo', ['⇧', '⌘', 'Z']],
   ['toolSelect', ['V']], ['toolBlade', ['C']], ['snap', ['S']], ['marker', ['M']], ['alt', ['⌥']],
 ];
@@ -55,6 +56,7 @@ export function bindStudioKeys(el, { decks, toggle, edit, tools = () => null }) 
     else if (e.code === 'ArrowDown') all[0].cut(1);
     else if (e.code === 'ArrowLeft') all.forEach((d) => d.player.stepFrame(-1));
     else if (e.code === 'ArrowRight') all.forEach((d) => d.player.stepFrame(1));
+    else if (e.code === 'Home' || e.code === 'End') all.forEach((d) => d.player.seekEdge(e.code === 'Home' ? -1 : 1));
     else handled = false;
     if (handled) e.preventDefault();
   }

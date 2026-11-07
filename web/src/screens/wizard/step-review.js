@@ -9,6 +9,8 @@ import { button } from '../../components/ui/button.js';
 import { badge } from '../../components/ui/badge.js';
 import { item, itemGroup } from '../../components/ui/item.js';
 import { skeleton } from '../../components/ui/skeleton.js';
+import { claudeMark } from '../../components/ui/claude-mark.js';
+import { passesFor } from '../../../../server/src/services/jobs/claude-tasks.js';
 import { i18nText } from '../../components/ui/text.js';
 import { failToast } from '../library/series-actions.js';
 import { typeSwatch } from './body-table.js';
@@ -17,6 +19,12 @@ import { clock, rangeStats, reviewWarnings, toRequest, TYPES } from './wizard-mo
 const QUOTA_TONE = { low: 'done', mid: 'queued', high: 'warning' };
 const minutes = (sec) => Math.max(1, Math.round(sec / 60));
 
+// F15: mỗi lượt Claude một chip "logo · việc · model · effort"
+const claudeSummary = (draft) => h('span.review-claude', {}, passesFor(draft, draft.claude).map((p) => h('span.ctp-pass', {}, [
+  claudeMark({ size: 'xs' }),
+  ...p.tasks.flatMap((tk, i) => [i ? h('span', {}, ' + ') : null, i18nText(`claude.taskShort.${tk}`, 'span')]).filter(Boolean),
+  h('span.ctp-pass__cfg', {}, [i18nText(`claude.model.${p.model}`, 'span'), h('span', {}, ' · '), i18nText(`claude.effort.${p.effort}`, 'span')]),
+])));
 const row = (labelKey, value) => h('div.review-row', {}, [i18nText(labelKey, 'dt'), h('dd', {}, value)]);
 
 function summary(series, draft) {
@@ -36,6 +44,7 @@ function summary(series, draft) {
     ])))),
     !hooks && draft.ratio.C > 0 ? row('wizard.req.aiHookLen', h('span.mono', {}, t('wizard.req.seconds', { n: draft.aiHookLen }))) : null,
     hooks ? null : row('wizard.req.timer', i18nText(draft.timer ? 'wizard.review.on' : 'wizard.review.off')),
+    draft.claude ? row('wizard.req.claude', claudeSummary(draft)) : null,
     row('wizard.req.sub', i18nText(draft.sub.singleLine ? 'wizard.review.subOne' : 'wizard.review.subTwo', 'span', {}, { n: draft.sub.maxChars })),
   ]);
 }

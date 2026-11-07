@@ -115,3 +115,28 @@
   font-size: var(--fs-12);
   color: var(--text-2);
 }
+
+// Lựa chọn có dòng mô tả (vd. model Claude: tên + "Cân bằng · khuyên dùng")
+.menu-select__option:has(.menu-select__text) {
+  height: auto;
+  padding-block: var(--sp-2);
+}
+
+.menu-select__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.menu-select__hint {
+  font-size: var(--fs-12);
+  font-weight: var(--fw-regular);
+  color: var(--text-2);
+}
+
+.menu-select__value:has(.claude-mark) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}

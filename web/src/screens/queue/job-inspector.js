@@ -8,6 +8,7 @@ import { badge } from '../../components/ui/badge.js';
 import { i18nText } from '../../components/ui/text.js';
 import { item, itemGroup } from '../../components/ui/item.js';
 import { icon } from '../../lib/icons.js';
+import { claudeMark } from '../../components/ui/claude-mark.js';
 import { skeleton } from '../../components/ui/skeleton.js';
 import { STATUS_TONE, formatSeconds } from './queue-model.js';
 
@@ -38,11 +39,26 @@ export function usageSummary(attempts) {
 
 const fmtTokens = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
 
+// F15: một dòng mỗi lượt (việc · model · effort | token | giá) để thấy lượt nào tốn
+function passList(attempts) {
+  return h('ul.qi-passes', {}, attempts.map((a) => {
+    const kind = a.kind === 'job' ? [i18nText('queue.insp.passJob', 'span')] : a.kind === 'fix' ? [i18nText('queue.insp.passFix', 'span')]
+      : a.kind.split('+').flatMap((tk, i) => [i ? h('span', {}, ' + ') : null, i18nText(`claude.taskShort.${tk}`, 'span')]).filter(Boolean);
+    const tokens = a.usage ? a.usage.input + a.usage.output + a.usage.cacheRead + a.usage.cacheWrite : null;
+    return h('li.qi-pass', {}, [
+      h('span.ctp-pass', {}, [claudeMark({ size: 'xs' }), ...kind, a.model ? h('span.ctp-pass__cfg.mono', {}, [a.model, a.effort ? ` · ${a.effort}` : '']) : null]),
+      mono(tokens != null ? fmtTokens(tokens) : '–'),
+      mono(a.costUsd ? `$${a.costUsd.toFixed(2)}` : '–'),
+    ]);
+  }));
+}
+
 function usageRows(attempts) {
   if (!attempts.length) return [];
   const u = usageSummary(attempts);
   return [
     u.models.length ? row('queue.insp.model', mono(u.models.join(' · '))) : null,
+    attempts.length > 1 ? row('queue.insp.passes', passList(attempts)) : null,
     u.tokens != null ? row('queue.insp.tokens', mono(fmtTokens(u.tokens))) : null,
     u.cost != null ? row('queue.insp.cost', mono(`$${u.cost.toFixed(2)}`)) : null,
   ].filter(Boolean);

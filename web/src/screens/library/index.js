@@ -37,13 +37,14 @@ import { dashboardQuota } from './dashboard-quota.js';
 import { dashboardActivity } from './dashboard-activity.js';
 import { continueCards } from './continue-cards.js';
 import { activityItems } from './activity-model.js';
-import { stagger } from '../../lib/motion.js';
+import { prefersReducedMotion, stagger } from '../../lib/motion.js';
 import { continueRows, overviewStats } from './overview-model.js';
 
 // Giữ lựa chọn khi quay lại màn (router dựng lại DOM mỗi lần)
 // view: Bảng | Lưới poster (F13), nhớ qua reload ở trình duyệt
 const VIEW_KEY = 'dramacut.libraryView';
 const readView = () => { try { return localStorage.getItem(VIEW_KEY) === 'grid' ? 'grid' : 'table'; } catch { return 'table'; } };
+const runningIds = (list) => new Set((list ?? []).filter((j) => j.status === 'running').map((j) => j.jobId));
 const memory = { selected: null, sort: {}, query: '', view: readView() };
 
 export function renderLibrary(ctx) {
@@ -93,6 +94,9 @@ export function renderLibrary(ctx) {
     },
   });
   const top = h('div.dash');
+  // Trace góp ý 07/11/2026: "Tất cả phim" lên ngay dưới KPI (thêm series nhanh), chỉ tiêu / hoạt động / tiếp tục làm xuống dưới
+  const bottom = h('div.dash.dash--after');
+  const allHead = h('header.dash-section__head', {}, i18nText('library.dash.all', 'h2', { class: 'dash-section__title' }));
   const addSeries = () => openAddSeries(ctx, {}, select);
   // Phím N mở hộp thoại khi đang ở Thư viện (⌘N là của trình duyệt)
   defineShortcut({ id: 'add-series', combo: 'n', group: 'library', labelKey: 'shortcuts.addSeries', when: () => el.isConnected && !document.querySelector('dialog[open]'), run: addSeries });
@@ -204,8 +208,10 @@ export function renderLibrary(ctx) {
   let entered = false;
   function renderTop(all) {
     const list = series.get().list;
+    allHead.hidden = !list?.length;
     if (!list?.length) {
       topSig = '';
+      bottom.replaceChildren();
       return top.replaceChildren();
     }
     const jobList = jobs?.get().list ?? [];
@@ -216,29 +222,53 @@ export function renderLibrary(ctx) {
     const sig = JSON.stringify([stats, all.map((r) => [r.key, r.made, r.quota]), recent.map((r) => [r.key, r.poster]), feed, getLang()]);
     if (sig === topSig) return;
     topSig = sig;
-    const blocks = [
-      dashboardKpis(stats, { onWarnings: () => flagFilter.setValue(['warnings']) }),
+    const kpis = dashboardKpis(stats, { onWarnings: () => focusTable({ flags: ['warnings'] }), onAnalyzed: () => focusTable({ sort: { id: 'analyzed', dir: 'asc' } }), onDelivered: () => navigate('reports') });
+    const after = [
       h('div.dash-row', {}, [dashboardQuota(all, { onSelect: select }), dashboardActivity(feed, { onSelect: select })]),
       continueCards(recent, { jobs: jobList, onSelect: select, onOpen: actions.open }),
-      h('header.dash-section__head', {}, i18nText('library.dash.all', 'h2', { class: 'dash-section__title' })),
     ].filter(Boolean);
-    top.replaceChildren(...blocks);
-    if (!entered) stagger(blocks);
+    top.replaceChildren(kpis);
+    bottom.replaceChildren(...after);
+    if (!entered) stagger([kpis, allHead, ...after]);
     entered = true;
   }
 
   const el = h('div.sheet.library', {}, [
     h('header.sheet__head', {}, [i18nText('screens.library.title', 'h1', { class: 'sheet__title' }), count]),
     top,
+    allHead,
     toolbar,
     strip,
     body,
+    bottom,
   ]);
+
+  // Bấm thẻ KPI: lọc / sắp bảng rồi cuộn tới bảng, nháy viền bảng để mắt thấy chỗ vừa đổi
+  function focusTable({ flags, sort }) {
+    if (flags) flagFilter.setValue(flags);
+    if (sort) {
+      memory.sort = sort;
+      render();
+    }
+    allHead.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    body.classList.remove('is-flash');
+    requestAnimationFrame(() => body.classList.add('is-flash'));
+  }
 
   // Chỉ vẽ lại khi danh sách đổi (không theo tiến độ quét)
   watch(series, el, (next, prev) => (next.list !== prev.list || next.error !== prev.error || next.loading !== prev.loading) && render());
   watch(prefs, el, (next, prev) => next.quotas !== prev.quotas && render());
-  if (jobs) watch(jobs, el, (next, prev) => next.list !== prev.list && renderTop(withReports(libraryRows(series.get().list ?? [], prefs.get().quotas), reports?.get())));
+  // Realtime: số tập đã phân tích / cảnh báo nằm trong danh sách phim → job vừa xong một bước (hết chạy) thì tải lại
+  // danh sách; tiến độ job đổi thì chỉ vẽ lại phần dashboard
+  let running = runningIds(jobs?.get().list);
+  if (jobs) watch(jobs, el, (next, prev) => {
+    if (next.list === prev.list) return;
+    const now = runningIds(next.list);
+    const finished = [...running].some((id) => !now.has(id));
+    running = now;
+    if (finished) series.load();
+    else renderTop(withReports(libraryRows(series.get().list ?? [], prefs.get().quotas), reports?.get()));
+  });
   // Số liệu báo cáo về muộn: chỉ vẽ lại khi số đã làm / batch của các phim thật sự đổi (không đóng menu, hộp thoại đang mở)
   let reportSig = '';
   const sigOf = () => JSON.stringify(withReports(libraryRows(series.get().list ?? [], prefs.get().quotas), reports.get()).map((r) => [r.key, r.made, r.batches?.count, r.batches?.latest?.batch]));

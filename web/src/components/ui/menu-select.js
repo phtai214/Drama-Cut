@@ -5,7 +5,8 @@ import { anchorBelow } from '../../lib/popover.js';
 import { i18nText, labelNode } from './text.js';
 
 // Ô chọn dạng menu kính xổ xuống (thay <select> gốc vì menu của macOS không theo giao diện app).
-// options: [{ value, labelKey | label, short? }].
+// options: [{ value, labelKey | label, short?, media?, hintKey? }]; media() trả node đứng trước nhãn (vd. logo model),
+// hintKey là dòng mô tả nhỏ dưới nhãn trong danh sách.
 // variant 'compact' (thanh trên): nút hiện `short`. variant 'field' (form): có nhãn, nút rộng như ô nhập, hiện tên đầy đủ.
 // Bàn phím: Enter/Space/↓ mở, ↑↓ Home End di chuyển, Enter chọn, Esc đóng (popover tự lo).
 export function menuSelect({ labelKey, ariaKey, options, value, onChange, variant = 'compact', align = 'end' } = {}) {
@@ -32,7 +33,14 @@ export function menuSelect({ labelKey, ariaKey, options, value, onChange, varian
     tabindex: '-1',
     dataset: { value: o.value },
     onclick: () => choose(o.value),
-  }, [labelNode(o, 'span', { class: 'menu-select__label' }), o.short ? h('span.menu-select__short.mono', {}, o.short) : null, icon('Check')]));
+  }, [
+    o.media ? o.media() : null,
+    o.hintKey
+      ? h('span.menu-select__text', {}, [labelNode(o, 'span', { class: 'menu-select__label' }), i18nText(o.hintKey, 'span', { class: 'menu-select__hint' })])
+      : labelNode(o, 'span', { class: 'menu-select__label' }),
+    o.short ? h('span.menu-select__short.mono', {}, o.short) : null,
+    icon('Check'),
+  ]));
 
   const list = h('div.menu-select__list.popover-glass', {
     id,
@@ -52,7 +60,7 @@ export function menuSelect({ labelKey, ariaKey, options, value, onChange, varian
 
   function sync() {
     const option = options[indexOf(current)];
-    triggerText.replaceChildren(isField ? labelNode(option) : option.short);
+    triggerText.replaceChildren(...(isField ? [option.media?.(), labelNode(option)].filter(Boolean) : [option.short]));
     for (const item of items) item.setAttribute('aria-selected', String(item.dataset.value === current));
   }
 

@@ -44,7 +44,8 @@ export function pickerPreview({ onStart, onReuse }) {
       const reuse = row.lastJob && row.lastJob.batch;
       el.replaceChildren(h('div.pick-pv__inner', {}, [
         h('div.pick-pv__hero', { style: poster ? { '--pick-bg': `url("${poster}")` } : {} }, [
-          poster ? h('img.pick-pv__poster', { src: poster, alt: '' }) : h('span.pick-pv__poster.is-empty', {}, icon('Clapperboard', { size: 20 })),
+          // Poster phim đang chọn có viền chạy (F15): điểm nhấn duy nhất của trang chọn phim
+          poster ? h('span.pick-pv__frame', { dataset: { trail: 'on' } }, h('img.pick-pv__poster', { src: poster, alt: '' })) : h('span.pick-pv__poster.is-empty', {}, icon('Clapperboard', { size: 20 })),
           h('div.pick-pv__id', {}, [
             h('span.pick-pv__code.mono', {}, row.code),
             h('h2.pick-pv__title', {}, row.title),

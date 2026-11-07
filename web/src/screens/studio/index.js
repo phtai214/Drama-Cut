@@ -50,7 +50,7 @@ function listColumns() {
 }
 
 export function renderStudio(ctx, { id } = {}) {
-  const { jobs, inspector } = ctx;
+  const { jobs, inspector, prefs } = ctx;
   const data = createStudioData({ api });
   const title = h('div.st-heading');
   const actions = h('div.st-actions');
@@ -100,7 +100,11 @@ export function renderStudio(ctx, { id } = {}) {
     selected: () => sel,
     select: (i) => selectPiece(i),
     applyModel,
-    openErrors: () => showInspector(find(current)),
+    // Inspector đang đóng thì mở ra, không thì bấm "Xem trong Chi tiết" như không có gì
+    openErrors: () => {
+      if (prefs && !prefs.get().inspectorOpen) prefs.set({ inspectorOpen: true });
+      showInspector(find(current));
+    },
     openAdd: () => openAddSegment({ model, edit: edit.actions.edit, timeline: find(current), selectedPath: find(current)?.pieces?.[sel]?.path, onInsert: (seg) => edit.actions.insert(seg) }),
     openHook: (tl) => openHookPicker({ model, edit: edit.actions.edit, timeline: tl, onPick: (seg, desc) => edit.actions.replaceHook(tl, seg, desc) }),
     openExport: () => openExport({ model, flush: () => edit.flush() }),
@@ -242,6 +246,7 @@ export function renderStudio(ctx, { id } = {}) {
       editing() ? tb.history : null,
       edit.active ? tb.status : null,
       editing() ? tb.errors : null,
+      editing() ? tb.errPanel : null,
       editing() ? tb.sub : null,
       canCompare ? compareBtn : null,
       model && !compare ? renderBtn : null,

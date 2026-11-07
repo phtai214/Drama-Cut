@@ -31,14 +31,21 @@
     "claude": {
       "checking": "Đang kiểm tra Claude Code",
       "ready": "Đã đăng nhập, sẵn sàng",
-      "login": "Cần đăng nhập: bấm để xem hướng dẫn",
-      "missing": "Chưa cài Claude Code: bấm để xem hướng dẫn",
+      "login": "Cần đăng nhập",
+      "missing": "Chưa cài Claude Code",
       "offline": "Không kết nối được server"
     },
     "jobRunning": "Đang phân tích {name}",
     "jobError": "{name}: có bước lỗi",
     "jobPaused": "{name} đang tạm dừng",
-    "skip": "Bỏ qua tới nội dung"
+    "skip": "Bỏ qua tới nội dung",
+    "claudePanel": {
+      "version": "Phiên bản",
+      "plan": "Gói",
+      "models": "Mặc định",
+      "settings": "Cài đặt",
+      "run": "Chạy lệnh này trong Terminal:"
+    }
   },
   "theme": {
     "title": "Chế độ màu",
@@ -224,10 +231,8 @@
       "whisperThreads": "Số luồng Whisper",
       "whisperThreadsHint": "Whisper chỉ chạy khi tập thiếu SRT. 4 luồng nhanh nhưng nóng máy; giảm còn 2 nếu máy nóng.",
       "threads": "luồng",
-      "claudeModel": "Model Claude cho job",
-      "claudeModelHint": "Sonnet tốn ít usage hơn nhiều, đủ tốt cho phần lớn batch. Opus chọn hook kỹ hơn nhưng tốn usage gấp nhiều lần.",
-      "model_sonnet": "Sonnet (tiết kiệm)",
-      "model_opus": "Opus (kỹ nhất)"
+      "claudeTasks": "Claude cho từng việc (mặc định)",
+      "claudeTasksHint": "Model và effort mặc định khi tạo output. Mỗi job vẫn chọn lại được ở bước Yêu cầu. Việc liền nhau cùng cấu hình chạy chung một lượt, tốn ít nhất."
     },
     "output": {
       "title": "Xuất",
@@ -454,7 +459,12 @@
       "warnings": "Cảnh báo tập",
       "warningsSub": "Ở {n} phim · bấm để lọc",
       "analyzed": "Tập đã phân tích",
-      "analyzedSub": "{pct}% tập đã đo + có thoại"
+      "analyzedSub": "{pct}% tập đã đo + có thoại",
+      "tipDelivered": "Bấm để mở Báo cáo",
+      "tipJobs": "Bấm để mở Hàng đợi",
+      "tipWarnings": "Bấm để lọc phim có tập cần chú ý",
+      "tipWarningsNone": "Không có tập nào cần chú ý",
+      "tipAnalyzed": "Bấm để xếp phim ít tập đã phân tích lên đầu bảng"
     },
     "continue": "Tiếp tục làm",
     "openStudio": "Studio",
@@ -599,7 +609,8 @@
       "formats": "Cần ít nhất một timeline: XML hoặc EDL.",
       "notes": "Ghi chú tối đa 2000 ký tự.",
       "mode": "Chọn chế độ xuất.",
-      "outRoot": "Thư mục xuất phải là đường dẫn đầy đủ."
+      "outRoot": "Thư mục xuất phải là đường dẫn đầy đủ.",
+      "claude": "Cấu hình Claude không hợp lệ, chọn lại model và effort."
     },
     "req": {
       "mode": "Chế độ",
@@ -649,7 +660,9 @@
       "formatsHint": "Mặc định lấy từ Cài đặt › Xuất, đổi ở đây chỉ cho batch này.",
       "notes": "Ghi chú cho Claude",
       "notesHint": "Ví dụ: cảnh nên tránh, nhân vật cần nổi bật, feedback của lead.",
-      "notesPlaceholder": "Tránh cảnh biển E3; ưu tiên Victoria…"
+      "notesPlaceholder": "Tránh cảnh biển E3; ưu tiên Victoria…",
+      "claude": "Claude",
+      "claudeHint": "Chọn model và effort cho từng việc. Model mạnh + effort cao chọn kỹ hơn nhưng tốn usage và thời gian hơn."
     },
     "review": {
       "request": "Yêu cầu",
@@ -825,7 +838,10 @@
       "claudeNone": "Job này chưa có bước Claude.",
       "model": "Model",
       "tokens": "Token (gồm cache)",
-      "cost": "Giá niêm yết"
+      "cost": "Giá niêm yết",
+      "passes": "Từng lượt",
+      "passJob": "Cả job",
+      "passFix": "Sửa lỗi"
     },
     "doneOk": "Phân tích xong: {name}",
     "doneError": "Job có bước lỗi: {name}",
@@ -927,7 +943,10 @@
       "fixNames": "Sửa tên",
       "blocked": "dừng ở mép câu (giữ ⌥ để cắt ngang)",
       "crossing": "cắt ngang câu",
-      "snapped": "bám điểm đổi shot"
+      "snapped": "bám điểm đổi shot",
+      "errorsTip": "{n} lỗi chặn xuất, {w} nhắc · bấm để xem",
+      "warningsTip": "{w} nhắc (không chặn xuất) · bấm để xem",
+      "errorsOpen": "Xem trong Chi tiết"
     },
     "save": {
       "saved": "Đã lưu",
@@ -1425,7 +1444,8 @@
       "toolBlade": "Dao cắt (bấm lên đoạn để cắt)",
       "snap": "Bật/tắt bám shot + chặn câu",
       "marker": "Thêm đánh dấu tại playhead",
-      "alt": "Giữ ⌥ khi kéo mép: không bám shot"
+      "alt": "Giữ ⌥ khi kéo mép: không bám shot",
+      "edges": "Về đầu / tới cuối timeline"
     }
   },
   "pet": {
@@ -1455,5 +1475,60 @@
       "23": "Đừng quên xuất SRT nha!",
       "24": "Xong batch này là đi ăn!"
     }
+  },
+  "claude": {
+    "preset": "Đặt sẵn",
+    "presets": {
+      "save": "Tiết kiệm",
+      "balanced": "Cân bằng",
+      "quality": "Chất lượng",
+      "custom": "Tùy chỉnh"
+    },
+    "task": {
+      "hooks": "Chọn hook A/B",
+      "body": "Dựng body",
+      "ai": "Brief hook AI"
+    },
+    "taskShort": {
+      "hooks": "Chọn hook",
+      "body": "Body",
+      "ai": "Hook AI"
+    },
+    "taskHint": {
+      "hooks": "Xem contact sheet, chọn đỉnh cao trào",
+      "body": "Ghép tập, cắt theo shot, cliffhanger",
+      "ai": "Ý tưởng + prompt cho hook loại C"
+    },
+    "model": {
+      "fable": "Fable",
+      "opus": "Opus",
+      "sonnet": "Sonnet",
+      "haiku": "Haiku"
+    },
+    "modelHint": {
+      "fable": "Mạnh nhất · tốn nhất",
+      "opus": "Rất kỹ · tốn nhiều",
+      "sonnet": "Cân bằng · khuyên dùng",
+      "haiku": "Nhanh · rẻ nhất"
+    },
+    "effort": {
+      "low": "Thấp",
+      "medium": "Vừa",
+      "high": "Cao",
+      "xhigh": "Rất cao",
+      "max": "Tối đa"
+    },
+    "cost": {
+      "l1": "Tốn rất ít",
+      "l2": "Tốn ít",
+      "l3": "Tốn vừa",
+      "l4": "Tốn nhiều",
+      "l5": "Tốn rất nhiều"
+    },
+    "passes": {
+      "one": "Chạy 1 lượt (cùng cấu hình, tốn ít nhất):",
+      "many": "Chạy {n} lượt:"
+    },
+    "effortLabel": "Effort"
   }
 }

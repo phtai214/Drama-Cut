@@ -5,15 +5,20 @@ import { animate } from 'motion';
 import { h } from '../../lib/dom.js';
 import { prefersReducedMotion } from '../../lib/motion.js';
 
-const SPRING = { type: 'spring', stiffness: 300, damping: 26 };
+const SPRING = { type: 'spring', stiffness: 340, damping: 28 };
+// Giọt hơi kéo dài theo hướng chạy rồi tròn lại, như giọt nước trượt (chỉ khi có chuyển động)
+const SQUASH = { scaleY: [1, 1.18, 1], scaleX: [1, 0.9, 1] };
 
 export function attachRail(nav, items, prefs) {
   const label = h('span.side__pill-label');
   const pill = h('span.side__pill', { 'aria-hidden': 'true' }, label);
-  const drop = h('span.side__drop', { 'aria-hidden': 'true' }, pill);
+  // blob = hình tròn kính (co giãn riêng để viên nhãn không méo chữ)
+  const blob = h('span.side__drop-blob');
+  const drop = h('span.side__drop', { 'aria-hidden': 'true' }, [blob, pill]);
   nav.prepend(drop);
   let active = null;
   let shown = false;
+  let lastY = null;
 
   const collapsed = () => prefs.get().sidebarCollapsed;
   const go = (el, props, opts = SPRING) => (prefersReducedMotion() ? animate(el, props, { duration: 0 }) : animate(el, props, opts));
@@ -21,8 +26,14 @@ export function attachRail(nav, items, prefs) {
   function moveTo(item, { instant = false } = {}) {
     if (!item) return;
     const y = item.offsetTop + (item.offsetHeight - drop.offsetHeight) / 2;
-    if (instant) animate(drop, { y }, { duration: 0 });
-    else go(drop, { y });
+    if (instant) {
+      lastY = y;
+      return animate(drop, { y }, { duration: 0 });
+    }
+    const far = Math.abs(y - (lastY ?? y)) > 4;
+    lastY = y;
+    go(drop, { y });
+    if (far && !prefersReducedMotion()) animate(blob, SQUASH, { duration: 0.32, ease: 'easeOut' });
   }
 
   function open(item) {

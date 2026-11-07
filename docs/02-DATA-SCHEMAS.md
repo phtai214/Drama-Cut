@@ -118,7 +118,12 @@ Mọi thời gian trong JSON là **giây nguồn** (float, 2–3 số lẻ) tr�
     "sub": { "maxChars": 32, "singleLine": false },
     "intensityMax": "hot",                  // romance | hot | very hot
     "formats": ["xml", "srt"],              // mặc định settings.exportFormats, đổi theo job
-    "notes": "ghi chú tự do của user"
+    "notes": "ghi chú tự do của user",
+    "claude": {                             // F15, không bắt buộc (job cũ không có → lấy settings.claudeTasks)
+      "hooks": { "model": "sonnet", "effort": "medium" },   // model: fable | opus | sonnet | haiku
+      "body": { "model": "sonnet", "effort": "low" },       // effort: low | medium | high | xhigh | max
+      "ai": { "model": "haiku", "effort": "medium" }        // việc liền nhau cùng cấu hình chạy chung 1 lượt
+    }
   },
   "episodesToRead": ["E1", "…", "E30"],     // đọc SRT (chữ): mọi tập dùng được (bỏ nhánh phụ)
   "episodesToView": ["E1", "…", "E10", "E12", "…", "E15"],   // contact sheet: body ∪ hook (mode hooks: = hookScan.episodes)
@@ -197,4 +202,4 @@ Port `engine-reference/match_outputs.py`: khung 4 fps, cắt 10–70% chiều ca
 Vai trò: đoạn không khớp ở đầu = `ai-hook`, ở cuối = `end-card`, ở giữa = `unknown`; body = chuỗi đoạn khớp ở cuối đi tới liên tục (tập tăng, giây nguồn tăng, cho chồng 4s); đoạn khớp trước body = `payoff`. Scenario như builder: `Hook AI + Time + E5` / `Pay Off E3 + Time + E3` (`+ Time` theo ô "Có overlay Time"). Bản ghi `<appSupport>/matches/<id>.json` `{id, at, seriesId, title, show, timer, status, pct, videos: [{file, name, exportId, status, dur, segments, auto, scenario, scenarioManual?, edited, type, aiLen, payoff, bodyEps, bodyLen, endCard}]}`.
 
 ## Settings (`~/Library/Application Support/DramaCut/settings.json`)
-`{ editor, quotas: [{ title, target, seriesId? }] (thêm/sửa ở Thư viện; seriesId gắn khi có folder, chưa gắn thì ghép theo tên), recentTitles: [tên phim đã nhập, mới nhất trước, ≤50], recentSeries: [{ id, at }] (phim mở ở Tạo output, mới nhất trước, ≤50), lang: "vi|ko|en", theme: "light|dark|system", display: "glass|clean|solid", density: "comfy|compact", transparency: 0–100, reduceTransparency, knownSeries: [videoDir…], whisperModel, claudeTimeoutMin, claudeMaxTurns: 30–300 (mặc định 120, F12), whisperThreads: 1–8 (mặc định 4, F12), notifyDone: true (thông báo macOS khi job xong, F12), outputRoot: "/Users/…/Downloads/claude_output", exportFormats: ["xml","edl","srt"] (tập con, cần xml hoặc edl, mặc định ["xml","srt"]), nextExportId: số | null (F11) }`
+`{ editor, quotas: [{ title, target, seriesId? }] (thêm/sửa ở Thư viện; seriesId gắn khi có folder, chưa gắn thì ghép theo tên), recentTitles: [tên phim đã nhập, mới nhất trước, ≤50], recentSeries: [{ id, at }] (phim mở ở Tạo output, mới nhất trước, ≤50), lang: "vi|ko|en", theme: "light|dark|system", display: "glass|clean|solid", density: "comfy|compact", transparency: 0–100, reduceTransparency, knownSeries: [videoDir…], whisperModel, claudeTimeoutMin, claudeMaxTurns: 30–300 (mặc định 120, F12), claudeTasks: { hooks, body, ai: { model, effort } } (F15, mặc định cả 3 Sonnet · medium; thay claudeModel của F14, file cũ tự chuyển), whisperThreads: 1–8 (mặc định 4, F12), notifyDone: true (thông báo macOS khi job xong, F12), outputRoot: "/Users/…/Downloads/claude_output", exportFormats: ["xml","edl","srt"] (tập con, cần xml hoặc edl, mặc định ["xml","srt"]), nextExportId: số | null (F11) }`

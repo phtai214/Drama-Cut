@@ -1,6 +1,7 @@
 // Lựa chọn của user. Nguồn thật là /api/settings (state/settings-sync.js); localStorage chỉ là bản cache
 // để lần mở sau áp đúng theme ngay khung hình đầu, không nháy màu trong lúc chờ server.
 import { createStore } from './store.js';
+import { DEFAULT_TASKS, isValidTasks } from '../../../server/src/services/jobs/claude-tasks.js';
 
 const KEY = 'dramacut.prefs';
 
@@ -9,7 +10,6 @@ const OPTIONS = {
   lang: ['vi', 'ko', 'en'],
   display: ['glass', 'clean', 'solid'],
   density: ['comfy', 'compact'],
-  claudeModel: ['sonnet', 'opus'],
 };
 
 export const CLAUDE_TIMEOUT = { min: 5, max: 60 };
@@ -33,7 +33,8 @@ export const DEFAULT_PREFS = {
   whisperModel: '',
   claudeTimeoutMin: 15,
   claudeMaxTurns: 120,
-  claudeModel: 'sonnet',
+  // F15: model + effort mặc định cho chọn hook · body · hook AI (Wizard lấy làm giá trị đầu)
+  claudeTasks: DEFAULT_TASKS,
   whisperThreads: 4,
   notifyDone: true,
   // Server điền đường dẫn thật (~/Downloads/claude_output)
@@ -62,6 +63,7 @@ const CHECKS = {
   exportFormats: (v) => Array.isArray(v) && v.every((f) => FORMATS.includes(f)) && v.some((f) => f !== 'srt'),
   recentSeries: (v) => Array.isArray(v) && v.every((r) => r && typeof r.id === 'string' && typeof r.at === 'string'),
   recentTitles: (v) => Array.isArray(v) && v.every((s) => typeof s === 'string'),
+  claudeTasks: isValidTasks,
   quotas: (v) => Array.isArray(v) && v.every((q) => q && typeof q.title === 'string' && Number.isInteger(q.target)),
 };
 

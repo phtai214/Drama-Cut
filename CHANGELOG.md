@@ -1,5 +1,14 @@
 # Changelog
 
+## F15 · Chọn model cho từng việc, chỉnh giao diện (07/11/2026)
+- **Chọn model + effort riêng** cho chọn hook, dựng body và brief hook AI ngay ở bước Yêu cầu khi tạo output (Fable, Opus, Sonnet, Haiku kèm logo Claude; effort kéo 5 nấc). Có sẵn 3 kiểu Tiết kiệm / Cân bằng / Chất lượng; giống nhau thì vẫn chạy 1 lượt như cũ, khác nhau mới tách lượt. Mặc định đặt ở Cài đặt › Công cụ.
+- **Logo mới** sáng/tối và icon tab trình duyệt mới.
+- **Nút Claude** trên thanh trên dùng logo Claude: sáng màu khi đã kết nối, xám khi chưa; bấm xem phiên bản, gói, model mặc định, lệnh cần chạy.
+- **Thanh bên**: mục đang chọn có vạch xanh gọn; thu gọn thì rê chuột thấy giọt kính xanh nhạt trượt mượt.
+- **Thư viện**: bảng Tất cả phim lên ngay dưới các thẻ số; mọi thẻ bấm được và có chú thích; số "Tập đã phân tích" giờ đúng (trước luôn 0) và tự cập nhật khi job xong.
+- **Viền chạy** nhẹ cho phim đang có job chạy và poster phim đang chọn.
+- **Studio**: Home / End về đầu / tới cuối timeline, khung xem to hơn, nút "nhắc" bấm ra danh sách ngay.
+
 ## F14 · Tiết kiệm usage Claude (06/11/2026)
 - Một job tốn khoảng **1/8 usage so với trước**: chạy thử JEM Batch02 từ 4,95 USD xuống 0,57 USD (giá niêm yết), từ ~5,7 triệu xuống ~0,36 triệu token, plan đạt ngay lần đầu trong ~2 phút.
 - Mặc định dùng **Sonnet**; đổi sang Opus ở Cài đặt › Công cụ khi cần chọn hook kỹ nhất.

@@ -7,7 +7,7 @@ import { openPalette } from '../ui/command-palette.js';
 import { kbd } from '../ui/kbd.js';
 import { i18nText } from '../ui/text.js';
 import { createAppearanceMenu } from './appearance-menu.js';
-import { claudeState } from '../../state/env.js';
+import { createClaudeStatus } from './claude-status.js';
 import { jobDot } from '../../state/jobs.js';
 
 const crumbKey = (route) => (route.name === 'dev-components' ? 'nav.devComponents' : `screens.${route.name}.title`);
@@ -44,23 +44,14 @@ export function createTopbar(prefs, env, jobs) {
   syncJob();
   jobs?.subscribe((next, prev) => next.list !== prev.list && syncJob());
   onLangChange(syncJob);
-  // Badge Claude theo env-check; bấm mở Cài đặt › Công cụ để xem hướng dẫn
-  const claude = h('a.top__claude', { href: '#/settings', dataset: { tipSide: 'left' } }, [h('span.top__claude-dot', { 'aria-hidden': 'true' }), 'Claude']);
-  const syncClaude = () => {
-    const state = claudeState(env.get());
-    const key = `shell.claude.${state}`;
-    claude.dataset.state = state;
-    claude.dataset.tip = t(key);
-    claude.setAttribute('aria-label', `Claude: ${t(key)}`);
-    claude.dataset.i18nAttr = `data-tip:${key}`;
-  };
-  syncClaude();
-  env.subscribe(syncClaude);
+  // F15: logo Claude sáng/xám theo env-check, bấm mở bảng chi tiết
+  const claude = createClaudeStatus(env, prefs);
 
   const el = h('header.shell__top', {}, [
     h('nav.top__nav', { 'aria-label': t('shell.breadcrumb'), dataset: { i18nAttr: 'aria-label:shell.breadcrumb' } }, crumbs),
-    h('div.top__tools', {}, [search, job, claude, trigger, lang, inspBtn]),
+    h('div.top__tools', {}, [search, job, claude.trigger, trigger, lang, inspBtn]),
     panel,
+    claude.panel,
   ]);
 
   const sync = ({ inspectorOpen, lang: l }) => {

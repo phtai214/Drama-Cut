@@ -233,6 +233,12 @@
   }
 }
 
+.pick-pv__frame {
+  display: block;
+  flex: none;
+  border-radius: var(--r-sm);
+}
+
 .pick-pv__poster {
   display: grid;
   place-items: center;

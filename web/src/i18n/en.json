@@ -31,14 +31,21 @@
     "claude": {
       "checking": "Checking Claude Code",
       "ready": "Signed in, ready",
-      "login": "Sign-in needed: click for steps",
-      "missing": "Claude Code not installed: click for steps",
+      "login": "Needs sign-in",
+      "missing": "Claude Code not installed",
       "offline": "Cannot reach the server"
     },
     "jobRunning": "Analyzing {name}",
     "jobError": "{name}: some steps failed",
     "jobPaused": "{name} is paused",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "claudePanel": {
+      "version": "Version",
+      "plan": "Plan",
+      "models": "Defaults",
+      "settings": "Settings",
+      "run": "Run this in Terminal:"
+    }
   },
   "theme": {
     "title": "Color mode",
@@ -224,10 +231,8 @@
       "whisperThreads": "Whisper threads",
       "whisperThreadsHint": "Whisper only runs when an episode has no SRT. 4 threads is fast but hot; use 2 if the machine gets hot.",
       "threads": "threads",
-      "claudeModel": "Claude model for jobs",
-      "claudeModelHint": "Sonnet uses far less usage and is good enough for most batches. Opus picks hooks more carefully but costs several times more.",
-      "model_sonnet": "Sonnet (efficient)",
-      "model_opus": "Opus (most thorough)"
+      "claudeTasks": "Claude per task (defaults)",
+      "claudeTasksHint": "Default model and effort for new outputs. Each job can still change them in the Request step. Adjacent tasks with the same setup run in one pass, which uses the least."
     },
     "output": {
       "title": "Export",
@@ -454,7 +459,12 @@
       "warnings": "Episode warnings",
       "warningsSub": "In {n} series · click to filter",
       "analyzed": "Episodes analyzed",
-      "analyzedSub": "{pct}% measured + transcribed"
+      "analyzedSub": "{pct}% measured + transcribed",
+      "tipDelivered": "Click to open Reports",
+      "tipJobs": "Click to open the Queue",
+      "tipWarnings": "Click to filter series with episodes needing attention",
+      "tipWarningsNone": "No episodes need attention",
+      "tipAnalyzed": "Click to sort series with the fewest analyzed episodes first"
     },
     "continue": "Continue",
     "openStudio": "Studio",
@@ -599,7 +609,8 @@
       "formats": "At least one timeline is needed: XML or EDL.",
       "notes": "Notes are limited to 2000 characters.",
       "mode": "Pick an output mode.",
-      "outRoot": "The output folder must be an absolute path."
+      "outRoot": "The output folder must be an absolute path.",
+      "claude": "Invalid Claude setup, pick the model and effort again."
     },
     "req": {
       "mode": "Mode",
@@ -649,7 +660,9 @@
       "formatsHint": "Defaults come from Settings › Export; changes here apply to this batch only.",
       "notes": "Notes for Claude",
       "notesHint": "For example: scenes to avoid, characters to feature, lead feedback.",
-      "notesPlaceholder": "Avoid the beach scene in E3; feature Victoria…"
+      "notesPlaceholder": "Avoid the beach scene in E3; feature Victoria…",
+      "claude": "Claude",
+      "claudeHint": "Pick a model and effort for each task. Stronger models and higher effort choose more carefully but use more usage and time."
     },
     "review": {
       "request": "Request",
@@ -825,7 +838,10 @@
       "claudeNone": "This job has no Claude step.",
       "model": "Model",
       "tokens": "Tokens (incl. cache)",
-      "cost": "List price"
+      "cost": "List price",
+      "passes": "Passes",
+      "passJob": "Whole job",
+      "passFix": "Fix"
     },
     "doneOk": "Analysis finished: {name}",
     "doneError": "Job has failed steps: {name}",
@@ -927,7 +943,10 @@
       "fixNames": "Fix names",
       "blocked": "stopped at line edge (hold ⌥ to cut through)",
       "crossing": "cuts a line",
-      "snapped": "snapped to shot change"
+      "snapped": "snapped to shot change",
+      "errorsTip": "{n} errors block export, {w} notes · click to view",
+      "warningsTip": "{w} notes (export not blocked) · click to view",
+      "errorsOpen": "Show in Details"
     },
     "save": {
       "saved": "Saved",
@@ -1425,7 +1444,8 @@
       "toolBlade": "Blade (click a clip to cut)",
       "snap": "Toggle shot snapping + line guard",
       "marker": "Add marker at playhead",
-      "alt": "Hold ⌥ while trimming: no snapping"
+      "alt": "Hold ⌥ while trimming: no snapping",
+      "edges": "Go to start / end of timeline"
     }
   },
   "pet": {
@@ -1455,5 +1475,60 @@
       "23": "Don't forget to export the SRT!",
       "24": "Finish this batch, then snacks!"
     }
+  },
+  "claude": {
+    "preset": "Preset",
+    "presets": {
+      "save": "Save",
+      "balanced": "Balanced",
+      "quality": "Quality",
+      "custom": "Custom"
+    },
+    "task": {
+      "hooks": "Pick A/B hooks",
+      "body": "Build body",
+      "ai": "AI hook brief"
+    },
+    "taskShort": {
+      "hooks": "Hooks",
+      "body": "Body",
+      "ai": "AI hook"
+    },
+    "taskHint": {
+      "hooks": "Review contact sheets, pick the climax",
+      "body": "Join episodes, cut on shots, cliffhanger",
+      "ai": "Idea + prompt for type C hooks"
+    },
+    "model": {
+      "fable": "Fable",
+      "opus": "Opus",
+      "sonnet": "Sonnet",
+      "haiku": "Haiku"
+    },
+    "modelHint": {
+      "fable": "Most capable · most usage",
+      "opus": "Very thorough · heavy usage",
+      "sonnet": "Balanced · recommended",
+      "haiku": "Fast · cheapest"
+    },
+    "effort": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "xhigh": "Extra high",
+      "max": "Max"
+    },
+    "cost": {
+      "l1": "Very light",
+      "l2": "Light",
+      "l3": "Moderate",
+      "l4": "Heavy",
+      "l5": "Very heavy"
+    },
+    "passes": {
+      "one": "Runs in 1 pass (same setup, least usage):",
+      "many": "Runs in {n} passes:"
+    },
+    "effortLabel": "Effort"
   }
 }

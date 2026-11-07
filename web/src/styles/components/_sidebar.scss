@@ -28,10 +28,24 @@
   white-space: nowrap;
 }
 
+// Logo chữ: cao 26px (tỉ lệ file 298×80); theme nào hiện bản đó
+.side__logo {
+  display: block;
+  block-size: 26px;
+  inline-size: auto;
+}
+
+:root:not([data-theme='dark']) .side__logo.is-dark,
+:root[data-theme='dark'] .side__logo.is-light {
+  display: none;
+}
+
+// Dấu riêng chỉ dùng ở rail thu gọn (logo chữ đã có dấu)
 .side__mark {
+  display: none;
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
 
   // Cùng hình với favicon (public/favicon.svg): một nguồn cho logo
   background: url('/favicon.svg') center / contain no-repeat;
@@ -74,14 +88,29 @@
     background: color-mix(in srgb, var(--surface) 50%, transparent);
   }
 
+  // Mục đang chọn (Trace góp ý 07/11/2026, kiểu GitHub Settings): nền phẳng nhạt + vạch xanh bo tròn nằm ngoài mép trái,
+  // không bóng, không viền
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 8px;
+    inset-inline-start: calc(-1 * var(--sp-2));
+    inline-size: 4px;
+    border-radius: var(--r-full);
+    background: var(--accent);
+    opacity: 0;
+    transform: scaleY(0.4);
+    transition: opacity var(--d-fast) var(--ease-out), transform var(--d-base) var(--ease-out);
+  }
+
   &[aria-current='page'] {
     color: var(--text);
-    background: var(--surface);
-    font-weight: var(--fw-medium);
-    box-shadow: var(--shadow-1), inset 2px 0 0 var(--accent);
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    font-weight: var(--fw-semibold);
 
-    .lucide {
-      color: var(--accent);
+    &::before {
+      opacity: 1;
+      transform: none;
     }
   }
 }
@@ -320,6 +349,12 @@
 
 // ───── Thu gọn: rail viên kính nổi ─────
 .shell[data-sidebar='collapsed'] {
+  // Giọt kính xanh nhạt (Trace góp ý 07/11/2026): màu đặc trộn từ accent để hai góc lõm nối viên nhãn khớp màu,
+  // viền sáng + quầng xanh mảnh cho nổi trên rail kính
+  --rail-glass: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  --rail-ring: color-mix(in srgb, var(--accent) 45%, transparent);
+  --rail-glow: color-mix(in srgb, var(--accent) 28%, transparent);
+
   // Rail nằm giữa theo chiều dọc (F13 đợt 2): cân với vùng làm việc. Không đặt overflow: viên nhãn phải tràn ra ngoài rail
   .shell__side {
     align-self: center;
@@ -357,6 +392,14 @@
     padding: 0;
   }
 
+  .side__mark {
+    display: block;
+  }
+
+  .side__logo {
+    display: none;
+  }
+
   .side__nav {
     gap: var(--sp-1);
   }
@@ -369,6 +412,10 @@
     border-radius: var(--r-full);
     background: none;
     box-shadow: none;
+
+    &::before {
+      display: none;
+    }
 
     &:hover .side__icon {
       transform: scale(1.08);
@@ -388,10 +435,25 @@
     display: block;
     width: 40px;
     height: 40px;
-    border-radius: var(--r-full);
-    background: var(--surface);
-    box-shadow: var(--shadow-1), inset 0 1px 0 var(--glass-hi);
     pointer-events: none;
+  }
+
+  .side__drop-blob {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--r-full);
+    background: var(--rail-glass);
+    box-shadow:
+      0 0 0 1px var(--rail-ring),
+      0 0 14px var(--rail-glow),
+      inset 0 1px 0 rgb(255 255 255 / 55%),
+      inset 0 -6px 12px rgb(255 255 255 / 12%);
+    pointer-events: none;
+  }
+
+  // Mục đang chọn / đang rê nằm trên giọt xanh: icon màu nhấn
+  .side__item[aria-current='page'] .lucide {
+    color: var(--accent-text);
   }
 
   .side__pill {
@@ -403,8 +465,8 @@
     height: 28px;
     padding: 0 14px 0 32px;
     border-radius: var(--r-full);
-    background: var(--surface);
-    box-shadow: var(--shadow-2);
+    background: var(--rail-glass);
+    box-shadow: var(--shadow-2), inset 0 1px 0 rgb(255 255 255 / 45%);
     font-size: var(--fs-13);
     font-weight: var(--fw-medium);
     white-space: nowrap;
@@ -424,12 +486,12 @@
 
     &::before {
       top: -6px;
-      background: radial-gradient(circle at 100% 0, transparent 6px, var(--surface) 6.5px);
+      background: radial-gradient(circle at 100% 0, transparent 6px, var(--rail-glass) 6.5px);
     }
 
     &::after {
       bottom: -6px;
-      background: radial-gradient(circle at 100% 100%, transparent 6px, var(--surface) 6.5px);
+      background: radial-gradient(circle at 100% 100%, transparent 6px, var(--rail-glass) 6.5px);
     }
   }
 
@@ -483,16 +545,8 @@
   }
 }
 
-:root[data-theme='dark'] .shell[data-sidebar='collapsed'] :is(.side__drop, .side__pill) {
-  background: var(--surface-2);
-}
-
-:root[data-theme='dark'] .shell[data-sidebar='collapsed'] .side__pill {
-  &::before {
-    background: radial-gradient(circle at 100% 0, transparent 6px, var(--surface-2) 6.5px);
-  }
-
-  &::after {
-    background: radial-gradient(circle at 100% 100%, transparent 6px, var(--surface-2) 6.5px);
-  }
+// Nền tối: giọt cần nhiều xanh hơn mới ra "xanh nhạt" thay vì xanh đen
+:root[data-theme='dark'] .shell[data-sidebar='collapsed'] {
+  --rail-glass: color-mix(in srgb, var(--accent) 28%, var(--surface));
+  --rail-ring: color-mix(in srgb, var(--accent) 60%, transparent);
 }

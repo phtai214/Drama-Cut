@@ -3,6 +3,7 @@
 import { FORMATS } from '../builder/formats.js';
 import { labelKey } from '../scan/labels.js';
 import { usableEpisodes } from './episodes.js';
+import { isValidTasks, normalizeTasks } from './claude-tasks.js';
 
 export const MODES = ['full', 'hooks'];
 export const INTENSITY = ['romance', 'hot', 'very hot'];
@@ -56,6 +57,8 @@ export function requestErrors(req, series) {
   const formats = Array.isArray(req.formats) ? req.formats : [];
   if (!formats.every((f) => FORMATS.includes(f)) || !formats.some((f) => f === 'xml' || f === 'edl')) add('request', 'formats', 'formats');
   if (typeof req.notes !== 'string' || req.notes.length > LIMITS.notes) add('request', 'notes', 'notes');
+  // F15: không bắt buộc (job/nháp cũ không có); có thì phải đúng model + effort cho cả 3 việc
+  if (req.claude != null && !isValidTasks(req.claude)) add('request', 'claude', 'claude');
   return errors;
 }
 
@@ -75,5 +78,6 @@ export function normalizeRequest(req) {
     intensityMax: req.intensityMax,
     formats: FORMATS.filter((f) => req.formats.includes(f)),
     notes: req.notes.trim(),
+    ...(req.claude ? { claude: normalizeTasks(req.claude) } : {}),
   };
 }

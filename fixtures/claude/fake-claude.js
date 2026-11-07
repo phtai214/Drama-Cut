@@ -3,7 +3,8 @@
 // <jobDir>/fake-scenario.json, ghi plan.json, ghi lại tham số vào <jobDir>/fake-args.json.
 // Kịch bản: { attempts: [{ read, view, plan, marker: 'ok'|'fail'|'none', reason, auth, hang, crash, subtype, big }] };
 // big: một câu nói ~300 KB chữ Việt + emoji (vắt qua nhiều chunk của pipe);
-// lần 0 = JOB, lần 1 = JOB … FIX …
+// lần 0 = JOB, lần 1 = JOB … FIX …; byCall: true thì lần thứ n của tiến trình = attempts[n] (F15: nhiều lượt TASKS=…);
+// files: { 'hooks.pick.json': [...] } ghi thêm file vào jobDir
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -19,7 +20,7 @@ if (args.includes('--help')) {
 const prompt = args[args.indexOf('-p') + 1];
 // Hai dạng prompt: trước F14 "/drama-ua-cut JOB <job.json> [FIX <errors.json>]",
 // từ F14 "JOB job=<job.json> digest=<digest.md> jobDir=<dir> [FIX <errors.json>]" (luật nằm trong --append-system-prompt)
-const m = /^\/drama-ua-cut JOB (.+?)(?: FIX (.+))?$/.exec(prompt) ?? /^JOB job=(.+?) digest=.+? jobDir=.+?(?: FIX (.+))?$/.exec(prompt);
+const m = /^\/drama-ua-cut JOB (.+?)(?: FIX (.+))?$/.exec(prompt) ?? /^JOB job=(.+?) digest=.+? jobDir=.+?(?: TASKS=\S+)?(?: picks=.+?)?(?: FIX (.+))?$/.exec(prompt);
 const jobDir = path.dirname(m[1]);
 const cacheDir = path.dirname(path.dirname(jobDir));
 const argsFile = path.join(jobDir, 'fake-args.json');
@@ -28,7 +29,7 @@ calls.push({ args, cwd: process.cwd() });
 fs.writeFileSync(argsFile, JSON.stringify(calls));
 
 const scenario = JSON.parse(fs.readFileSync(path.join(jobDir, 'fake-scenario.json'), 'utf8'));
-const a = scenario.attempts[m[2] ? 1 : 0] ?? {};
+const a = scenario.attempts[scenario.byCall ? calls.length - 1 : m[2] ? 1 : 0] ?? {};
 const out = (o) => process.stdout.write(`${JSON.stringify(o)}\n`);
 const tool = (name, input) => out({ type: 'assistant', message: { content: [{ type: 'tool_use', id: `t${Math.random()}`, name, input }] }, session_id: 's' });
 
@@ -52,6 +53,7 @@ else {
     fs.writeFileSync(planFile, typeof a.plan === 'string' ? a.plan : JSON.stringify(a.plan, null, 2));
     tool('Write', { file_path: planFile, content: '…' });
   }
+  for (const [name, data] of Object.entries(a.files ?? {})) fs.writeFileSync(path.join(jobDir, name), JSON.stringify(data));
   out({ type: 'assistant', message: { content: [{ type: 'text', text: 'Đã lên plan B1.\nChi tiết…' }] } });
   const marker = a.marker === 'fail' ? `PLAN_FAIL ${a.reason ?? ''}` : a.marker === 'none' ? '' : `PLAN_OK ${planFile}`;
   const isError = Boolean(a.subtype && a.subtype !== 'success');

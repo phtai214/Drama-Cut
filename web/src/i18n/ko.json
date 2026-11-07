@@ -31,14 +31,21 @@
     "claude": {
       "checking": "Claude Code 확인 중",
       "ready": "로그인됨, 사용 가능",
-      "login": "로그인 필요: 눌러서 안내 보기",
-      "missing": "Claude Code 미설치: 눌러서 안내 보기",
+      "login": "로그인 필요",
+      "missing": "Claude Code 미설치",
       "offline": "서버에 연결할 수 없음"
     },
     "jobRunning": "{name} 분석 중",
     "jobError": "{name}: 오류 단계 있음",
     "jobPaused": "{name} 일시정지됨",
-    "skip": "본문으로 건너뛰기"
+    "skip": "본문으로 건너뛰기",
+    "claudePanel": {
+      "version": "버전",
+      "plan": "플랜",
+      "models": "기본값",
+      "settings": "설정",
+      "run": "터미널에서 실행하세요:"
+    }
   },
   "theme": {
     "title": "색상 모드",
@@ -224,10 +231,8 @@
       "whisperThreads": "Whisper 스레드 수",
       "whisperThreadsHint": "Whisper는 SRT가 없는 회차에만 실행됩니다. 4개는 빠르지만 발열이 큽니다. 뜨거우면 2로 줄이세요.",
       "threads": "스레드",
-      "claudeModel": "작업용 Claude 모델",
-      "claudeModelHint": "Sonnet은 사용량이 훨씬 적고 대부분의 배치에 충분해요. Opus는 훅을 더 꼼꼼히 고르지만 사용량이 몇 배예요.",
-      "model_sonnet": "Sonnet (절약)",
-      "model_opus": "Opus (가장 꼼꼼)"
+      "claudeTasks": "작업별 Claude (기본값)",
+      "claudeTasksHint": "새 출력의 기본 모델과 effort예요. 작업마다 요청 단계에서 다시 고를 수 있어요. 설정이 같은 인접 작업은 한 번에 실행해 사용량이 가장 적어요."
     },
     "output": {
       "title": "내보내기",
@@ -454,7 +459,12 @@
       "warnings": "에피소드 경고",
       "warningsSub": "{n}개 시리즈 · 클릭해 필터",
       "analyzed": "분석된 에피소드",
-      "analyzedSub": "{pct}% 측정 + 자막 완료"
+      "analyzedSub": "{pct}% 측정 + 자막 완료",
+      "tipDelivered": "클릭하면 리포트를 열어요",
+      "tipJobs": "클릭하면 대기열을 열어요",
+      "tipWarnings": "클릭하면 확인이 필요한 에피소드가 있는 시리즈만 보여요",
+      "tipWarningsNone": "확인이 필요한 에피소드가 없어요",
+      "tipAnalyzed": "클릭하면 분석된 에피소드가 적은 시리즈부터 정렬해요"
     },
     "continue": "이어서 작업",
     "openStudio": "스튜디오",
@@ -599,7 +609,8 @@
       "formats": "타임라인이 하나 이상 필요합니다: XML 또는 EDL.",
       "notes": "메모는 최대 2000자입니다.",
       "mode": "출력 모드를 고르세요.",
-      "outRoot": "출력 폴더는 전체 경로여야 합니다."
+      "outRoot": "출력 폴더는 전체 경로여야 합니다.",
+      "claude": "Claude 설정이 올바르지 않아요. 모델과 effort를 다시 고르세요."
     },
     "req": {
       "mode": "모드",
@@ -649,7 +660,9 @@
       "formatsHint": "기본값은 설정 › 내보내기, 여기서 바꾸면 이 배치에만 적용됩니다.",
       "notes": "Claude 메모",
       "notesHint": "예: 피할 장면, 강조할 인물, 리드 피드백.",
-      "notesPlaceholder": "E3 바다 장면 피하기; Victoria 우선…"
+      "notesPlaceholder": "E3 바다 장면 피하기; Victoria 우선…",
+      "claude": "Claude",
+      "claudeHint": "작업마다 모델과 effort를 고르세요. 강한 모델과 높은 effort는 더 꼼꼼하지만 사용량과 시간이 더 들어요."
     },
     "review": {
       "request": "요청",
@@ -825,7 +838,10 @@
       "claudeNone": "이 작업에는 Claude 단계가 없습니다.",
       "model": "모델",
       "tokens": "토큰 (캐시 포함)",
-      "cost": "정가 기준"
+      "cost": "정가 기준",
+      "passes": "실행별",
+      "passJob": "전체 작업",
+      "passFix": "수정"
     },
     "doneOk": "분석 완료: {name}",
     "doneError": "오류 단계가 있는 작업: {name}",
@@ -927,7 +943,10 @@
       "fixNames": "이름 수정",
       "blocked": "대사 경계에서 멈춤 (⌥로 중간 컷)",
       "crossing": "대사 중간 컷",
-      "snapped": "샷 전환점에 스냅"
+      "snapped": "샷 전환점에 스냅",
+      "errorsTip": "내보내기를 막는 오류 {n}개, 알림 {w}개 · 클릭해서 보기",
+      "warningsTip": "알림 {w}개 (내보내기 가능) · 클릭해서 보기",
+      "errorsOpen": "상세에서 보기"
     },
     "save": {
       "saved": "저장됨",
@@ -1425,7 +1444,8 @@
       "toolBlade": "자르기 (클립을 클릭해 자르기)",
       "snap": "샷 스냅 + 대사 보호 켜기/끄기",
       "marker": "재생 위치에 마커 추가",
-      "alt": "⌥ 누른 채 트림: 스냅 없음"
+      "alt": "⌥ 누른 채 트림: 스냅 없음",
+      "edges": "타임라인 처음 / 끝으로"
     }
   },
   "pet": {
@@ -1455,5 +1475,60 @@
       "23": "SRT 내보내기 잊지 마세요!",
       "24": "이 배치 끝나면 간식 타임!"
     }
+  },
+  "claude": {
+    "preset": "프리셋",
+    "presets": {
+      "save": "절약",
+      "balanced": "균형",
+      "quality": "품질",
+      "custom": "사용자 지정"
+    },
+    "task": {
+      "hooks": "A/B 훅 고르기",
+      "body": "바디 편집",
+      "ai": "AI 훅 브리프"
+    },
+    "taskShort": {
+      "hooks": "훅",
+      "body": "바디",
+      "ai": "AI 훅"
+    },
+    "taskHint": {
+      "hooks": "콘택트 시트를 보고 클라이맥스 선택",
+      "body": "에피소드 연결, 샷 단위 컷, 클리프행어",
+      "ai": "C 타입 훅 아이디어 + 프롬프트"
+    },
+    "model": {
+      "fable": "Fable",
+      "opus": "Opus",
+      "sonnet": "Sonnet",
+      "haiku": "Haiku"
+    },
+    "modelHint": {
+      "fable": "가장 강력 · 사용량 최대",
+      "opus": "매우 꼼꼼 · 사용량 많음",
+      "sonnet": "균형 · 추천",
+      "haiku": "빠름 · 가장 저렴"
+    },
+    "effort": {
+      "low": "낮음",
+      "medium": "보통",
+      "high": "높음",
+      "xhigh": "매우 높음",
+      "max": "최대"
+    },
+    "cost": {
+      "l1": "아주 적음",
+      "l2": "적음",
+      "l3": "보통",
+      "l4": "많음",
+      "l5": "아주 많음"
+    },
+    "passes": {
+      "one": "1회 실행 (같은 설정, 사용량 최소):",
+      "many": "{n}회 실행:"
+    },
+    "effortLabel": "Effort"
   }
 }

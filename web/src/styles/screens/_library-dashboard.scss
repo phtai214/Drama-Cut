@@ -1,5 +1,5 @@
-// Thư viện = dashboard (F13 đợt 2, mẫu dashboard-01 của shadcn): KPI → Chỉ tiêu theo phim | Hoạt động gần đây →
-// Tiếp tục làm → Tất cả phim (bảng | lưới). Thẻ viền mảnh --line trên nền đặc, không bóng đậm, căn trái, lưới 8pt.
+// Thư viện = dashboard (F13 đợt 2, mẫu dashboard-01 của shadcn). F15: KPI → Tất cả phim (bảng | lưới) →
+// Chỉ tiêu theo phim | Hoạt động gần đây → Tiếp tục làm. Thẻ viền mảnh --line trên nền đặc, không bóng đậm, căn trái, lưới 8pt.
 .dash {
   container-type: inline-size;
   display: flex;
@@ -10,6 +10,29 @@
   &:empty {
     display: none;
   }
+}
+
+// Khối dưới bảng: cách bảng một nhịp lớn
+.dash--after {
+  margin-block: var(--sp-6) 0;
+}
+
+.dash-section__head[hidden] {
+  display: none;
+}
+
+// Bấm thẻ KPI → bảng nháy viền xanh một lần để mắt thấy chỗ vừa lọc/sắp
+.lib-body.is-flash > * {
+  animation: lib-flash 900ms var(--ease-out);
+}
+
+@keyframes lib-flash {
+  0%, 30% { box-shadow: 0 0 0 2px var(--accent); border-radius: var(--r-sm); }
+  100% { box-shadow: 0 0 0 2px transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lib-body.is-flash > * { animation-duration: 1ms; }
 }
 
 .dash-section__head {

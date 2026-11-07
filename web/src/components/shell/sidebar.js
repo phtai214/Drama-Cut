@@ -43,9 +43,11 @@ export function createSidebar(prefs, reports) {
 
   const el = h('aside.shell__side', {}, [
     h('div.side__head', {}, [
+      // Logo chữ 2 bản sáng/tối (Trace thiết kế 06/11/2026); thu gọn chỉ còn dấu (= favicon)
       h('a.side__brand', { href: toHash('library'), 'aria-label': t('app.name') }, [
         h('span.side__mark', { 'aria-hidden': 'true' }),
-        i18nText('app.name', 'span', { class: 'side__label' }),
+        h('img.side__logo.is-light', { src: '/brand/dramacut-light.svg', alt: '', 'aria-hidden': 'true' }),
+        h('img.side__logo.is-dark', { src: '/brand/dramacut-dark.svg', alt: '', 'aria-hidden': 'true' }),
       ]),
     ]),
     nav,

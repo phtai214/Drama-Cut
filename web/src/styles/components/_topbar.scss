@@ -132,48 +132,158 @@
   animation: none;
 }
 
-.top__claude {
+// Nút Claude (F15): logo Claude gốc, sáng màu khi sẵn sàng, xám khi chưa (claude-status.js)
+.cls-trigger {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   height: var(--control-h-sm);
   padding: 0 var(--sp-2);
-  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  border-radius: var(--r-full);
+  background: none;
   font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
   color: var(--text-2);
-}
+  cursor: pointer;
+  transition: background-color var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
 
-.top__claude-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  border: 1px solid var(--text-2);
-}
-
-// Trạng thái từ env-check: chỉ chấm đổi màu, chữ "Claude" giữ màu phụ
-.top__claude {
-  text-decoration: none;
-  transition: background-color var(--d-fast) var(--ease-out);
-
-  &:hover {
+  &:hover,
+  &[aria-expanded='true'] {
+    border-color: var(--line);
     background: var(--surface-2);
+    color: var(--text);
   }
 
-  &[data-state='ready'] .top__claude-dot {
-    border-color: var(--ok);
-    background: var(--ok);
+  &[data-state='ready'] {
+    color: var(--text);
   }
 
-  &[data-state='login'] .top__claude-dot {
-    border-color: var(--warn);
-    background: var(--warn);
+  // Chưa đăng nhập / chưa cài: chữ vẫn đọc được, logo xám + chấm trạng thái nhỏ ở góc logo
+  &:is([data-state='login'], [data-state='missing'], [data-state='offline']) .cls-trigger__mark {
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-block-start: -1px;
+      inset-inline-end: -2px;
+      inline-size: 6px;
+      block-size: 6px;
+      border-radius: 50%;
+      background: var(--warn);
+      box-shadow: 0 0 0 2px var(--surface);
+    }
   }
 
-  &[data-state='missing'] .top__claude-dot,
-  &[data-state='offline'] .top__claude-dot {
-    border-color: var(--err);
+  &:is([data-state='missing'], [data-state='offline']) .cls-trigger__mark::after {
     background: var(--err);
   }
+
+  &[data-state='checking'] .claude-mark {
+    animation: cls-pulse 1.2s var(--ease-out) infinite;
+  }
+}
+
+.cls-trigger__mark {
+  display: inline-flex;
+}
+
+@keyframes cls-pulse {
+  50% { opacity: 0.35; }
+}
+
+.cls {
+  flex-direction: column;
+  gap: var(--sp-3);
+  inline-size: 320px;
+  padding: var(--sp-4);
+
+  &:popover-open {
+    display: flex;
+  }
+}
+
+.cls__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.cls__title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+
+  strong {
+    font-size: var(--fs-14);
+    font-weight: var(--fw-semibold);
+  }
+}
+
+.cls__state {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+
+  &[data-state='ready'] { color: var(--ok-text); }
+  &[data-state='login'] { color: var(--warn-text); }
+  &:is([data-state='missing'], [data-state='offline']) { color: var(--err); }
+}
+
+.cls__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding-block-start: var(--sp-3);
+  border-block-start: 1px solid var(--line);
+}
+
+.cls__row {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: var(--sp-3);
+  align-items: start;
+  font-size: var(--fs-13);
+
+  dt { color: var(--text-2); }
+  dd { margin: 0; }
+}
+
+.cls__models {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  font-size: var(--fs-12);
+}
+
+.cls__hint {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  background: var(--warn-soft);
+  font-size: var(--fs-12);
+
+  &[hidden] { display: none; }
+
+  code {
+    user-select: all;
+    color: var(--text);
+  }
+}
+
+.cls__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cls-trigger[data-state='checking'] .claude-mark { animation: none; }
 }
 
 // Popover giao diện (khung chung ở _popover.scss)
