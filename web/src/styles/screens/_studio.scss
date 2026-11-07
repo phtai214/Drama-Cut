@@ -120,7 +120,7 @@
   // Player Studio to hơn (Trace góp ý 07/11/2026: khung xem chỉnh còn nhỏ): ~56% chiều cao cửa sổ, tối đa 680px;
   // timeline vẫn nằm ngay dưới ở 1280×800. So sánh B1 | B2 (is-compact) giữ cỡ riêng.
   .pl:not(.is-compact) {
-    --pl-h: clamp(360px, 56vh, 680px);
+    --pl-h: clamp(350px, 50vh, 650px);
   }
 }
 

@@ -427,7 +427,8 @@
     }
   }
 
-  // Giọt kính tròn + viên nhãn dính liền (cùng màu --surface nên nhìn như một khối chảy ra)
+  // Giọt + viên nhãn (F15): hình nằm trong .side__goo (lọc metaball), viền sáng + quầng xanh là drop-shadow sau lọc
+  // nên ôm theo cả khối đã hòa; chữ ở lớp trên, không lọc
   .side__drop {
     position: absolute;
     top: 0;
@@ -438,61 +439,59 @@
     pointer-events: none;
   }
 
+  // Khung lọc phải bao cả thân viên (filter của HTML cắt phần tràn ngoài hộp)
+  .side__goo {
+    position: absolute;
+    inset: -4px auto -4px -4px;
+    width: calc(var(--pill-w, 0px) + 40px);
+    min-width: 48px;
+    filter: url('#dc-goo') drop-shadow(0 0 0.6px var(--rail-ring)) drop-shadow(0 0 0.6px var(--rail-ring)) drop-shadow(0 0 10px var(--rail-glow));
+  }
+
   .side__drop-blob {
     position: absolute;
-    inset: 0;
+    inset-block: 0;
+    left: 0;
+    width: 48px;
     border-radius: var(--r-full);
     background: var(--rail-glass);
-    box-shadow:
-      0 0 0 1px var(--rail-ring),
-      0 0 14px var(--rail-glow),
-      inset 0 1px 0 rgb(255 255 255 / 55%),
-      inset 0 -6px 12px rgb(255 255 255 / 12%);
-    pointer-events: none;
   }
 
-  // Mục đang chọn / đang rê nằm trên giọt xanh: icon màu nhấn
-  .side__item[aria-current='page'] .lucide {
-    color: var(--accent-text);
-  }
-
+  // Thân viên: bắt đầu từ tâm giọt (phần dưới giọt bị che), thấp hơn giọt để lộ "cổ" lõm hai bên
   .side__pill {
     position: absolute;
-    top: 6px;
-    left: 20px;
-    display: flex;
-    align-items: center;
-    height: 28px;
-    padding: 0 14px 0 32px;
+    top: 9px;
+    left: 24px;
+    width: var(--pill-w, 120px);
+    height: 30px;
     border-radius: var(--r-full);
     background: var(--rail-glass);
-    box-shadow: var(--shadow-2), inset 0 1px 0 rgb(255 255 255 / 45%);
+    opacity: 0;
+    transform-origin: 0 50%;
+  }
+
+  .side__pill-label {
+    position: absolute;
+    top: 0;
+    left: 52px;
+    display: flex;
+    align-items: center;
+    height: 40px;
     font-size: var(--fs-13);
-    font-weight: var(--fw-medium);
+    font-weight: var(--fw-semibold);
     white-space: nowrap;
     color: var(--text);
     opacity: 0;
-    transform-origin: 0 50%;
+  }
 
-    // Hai góc lõm nối giọt với viên (kiểu giọt nước kéo dài)
-    &::before,
-    &::after {
-      content: '';
-      position: absolute;
-      left: 10px;
-      width: 8px;
-      height: 6px;
-    }
+  // Bóng nổi nhẹ dưới cả khối (không theo lọc goo để khỏi nhòe)
+  .side__drop[data-on] .side__goo {
+    filter: url('#dc-goo') drop-shadow(0 0 0.6px var(--rail-ring)) drop-shadow(0 0 0.6px var(--rail-ring)) drop-shadow(0 0 12px var(--rail-glow)) drop-shadow(0 6px 10px rgb(0 0 0 / 18%));
+  }
 
-    &::before {
-      top: -6px;
-      background: radial-gradient(circle at 100% 0, transparent 6px, var(--rail-glass) 6.5px);
-    }
-
-    &::after {
-      bottom: -6px;
-      background: radial-gradient(circle at 100% 100%, transparent 6px, var(--rail-glass) 6.5px);
-    }
+  // Đặc / giảm chuyển động / trình duyệt không lọc được: vẫn là hai khối liền màu, có viền
+  :root:is([data-display='solid']) & .side__goo {
+    filter: drop-shadow(0 0 0.6px var(--rail-ring)) drop-shadow(0 0 10px var(--rail-glow));
   }
 
   .side__foot {

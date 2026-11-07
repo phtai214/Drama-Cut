@@ -193,6 +193,12 @@
   position: sticky;
   top: 0;
   min-width: 0;
+  border-radius: var(--r-md);
+
+  &:empty::before,
+  &:empty::after {
+    display: none;
+  }
 }
 
 .pick-pv__inner {
@@ -231,12 +237,6 @@
     z-index: -1;
     background: linear-gradient(to top, var(--surface) 8%, color-mix(in srgb, var(--surface) 55%, transparent));
   }
-}
-
-.pick-pv__frame {
-  display: block;
-  flex: none;
-  border-radius: var(--r-sm);
 }
 
 .pick-pv__poster {

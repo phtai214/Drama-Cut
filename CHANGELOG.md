@@ -8,6 +8,8 @@
 - **Thư viện**: bảng Tất cả phim lên ngay dưới các thẻ số; mọi thẻ bấm được và có chú thích; số "Tập đã phân tích" giờ đúng (trước luôn 0) và tự cập nhật khi job xong.
 - **Viền chạy** nhẹ cho phim đang có job chạy và poster phim đang chọn.
 - **Studio**: Home / End về đầu / tới cuối timeline, khung xem to hơn, nút "nhắc" bấm ra danh sách ngay.
+- **Intro khi mở app**: logo DramaCut vẽ nét và ghép chữ, rồi bay về góc thanh bên; Thư viện hiện ra với số liệu nhảy số và biểu đồ mọc lên. Bấm phím bất kỳ để bỏ qua, tắt được ở Cài đặt › Giao diện.
+- **Thanh bên thu gọn**: giọt kính và nhãn hòa vào nhau như giọt nước, không còn che nhau. **Viền chạy** sáng quanh cả card phim đang chọn.
 
 ## F14 · Tiết kiệm usage Claude (06/11/2026)
 - Một job tốn khoảng **1/8 usage so với trước**: chạy thử JEM Batch02 từ 4,95 USD xuống 0,57 USD (giá niêm yết), từ ~5,7 triệu xuống ~0,36 triệu token, plan đạt ngay lần đầu trong ~2 phút.

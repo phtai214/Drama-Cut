@@ -1,6 +1,6 @@
 // Viền chạy (F15, ý tưởng BorderTrail của motion-primitives, viết lại bằng CSS thuần): một vệt sáng xanh chạy vòng
 // quanh viền. Chỉ dùng ở chỗ cần mắt chú ý, tối đa 1–2 chỗ trên một màn: thẻ phim đang có job chạy (Tiếp tục làm,
-// lưới Thư viện) và poster phim đang chọn ở trang chọn phim. Gắn `data-trail` lên phần tử có border-radius.
+// lưới Thư viện) và card phim đang chọn ở trang chọn phim (biến thể glow). Gắn `data-trail` lên phần tử có border-radius.
 @property --trail-angle {
   syntax: '<angle>';
   initial-value: 0deg;
@@ -31,6 +31,30 @@
   animation: trail-spin 3.6s linear infinite;
 }
 
+// Biến thể glow: thêm quầng sáng mờ chạy cùng vệt, nằm sau card (card phải có nền đặc)
+[data-trail='glow'] {
+  isolation: isolate;
+}
+
+[data-trail='glow']::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--trail-angle),
+    transparent 0 55%,
+    color-mix(in srgb, var(--accent) 45%, transparent) 80%,
+    color-mix(in srgb, var(--accent-2) 30%, transparent) 90%,
+    transparent 98%
+  );
+  filter: blur(14px);
+  opacity: 0.7;
+  pointer-events: none;
+  animation: trail-spin 3.6s linear infinite;
+}
+
 @keyframes trail-spin {
   to { --trail-angle: 360deg; }
 }
@@ -41,9 +65,17 @@
     background: color-mix(in srgb, var(--accent) 70%, transparent);
     animation: none;
   }
+
+  [data-trail='glow']::before {
+    display: none;
+  }
 }
 
 :root[data-motion='reduce'] [data-trail]::after {
   background: color-mix(in srgb, var(--accent) 70%, transparent);
   animation: none;
+}
+
+:root[data-motion='reduce'] [data-trail='glow']::before {
+  display: none;
 }

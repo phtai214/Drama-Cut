@@ -154,6 +154,8 @@ test('Thư viện: Xóa cache phân tích khi phim đã có kết quả đo', as
   const posts = [];
   page.on('request', (r) => r.method() === 'POST' && r.url().includes('clear-cache') && posts.push(r.url()));
   await gotoReady(page, '#/library');
+  // Inspector vẽ lại khi chi tiết phim tải xong (thước tập): chờ xong rồi mới mở menu, không thì menu bị thay giữa chừng
+  await page.locator('.lib-insp .ruler__seg').first().waitFor();
   await page.locator('.lib-insp').getByRole('button', { name: 'Thao tác khác' }).click();
   await page.getByRole('menuitem', { name: 'Xóa cache phân tích' }).click();
   const dialog = page.getByRole('dialog');

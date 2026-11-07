@@ -288,10 +288,14 @@
 - Chọn model (Fable/Opus/Sonnet/Haiku, logo Claude gốc) + effort (5 nấc) cho Chọn hook A/B · Dựng body · Brief hook AI ở Tạo output › Yêu cầu; mặc định ở Cài đặt › Công cụ; đặt sẵn Tiết kiệm / Cân bằng / Chất lượng. Cùng cấu hình = 1 lượt như F14; khác nhau thì tách lượt (`plan-passes.js`, JOB.md mục "Lượt tách"), lượt hook AI đọc digest gọn.
 - Logo chữ sáng/tối + favicon mới; nút Claude ở thanh trên (logo màu/xám + bảng chi tiết); sidebar vạch xanh kiểu GitHub; rail giọt kính xanh nhạt; Thư viện: bảng lên dưới KPI, thẻ KPI bấm được + tooltip, sửa "Tập đã phân tích" luôn 0, realtime khi job xong; viền chạy cho phim đang chạy job / poster đang chọn; Studio Home/End, player to hơn, popover nhắc/lỗi.
 
+## F15 đợt 2 · đã làm (Trace góp ý 07/11/2026)
+- Rail: giọt + viên nhãn hòa nhau bằng lọc metaball (`#dc-goo`), không còn che giọt. Viền chạy + quầng sáng quanh cả card xem trước phim. Intro mở app (logo vẽ nét + chữ ghép + thanh %, logo bay về sidebar, app hiện từ mờ), tắt được ở Cài đặt › Giao diện. Thư viện chờ intro rồi mới cho số "giải mã", cột/thanh chạy.
+- Sửa test chập chờn "Xóa cache phân tích": Inspector vẽ lại khi chi tiết phim tải xong, test chờ thước tập trước khi mở menu.
+
 ## F15 · cách kiểm tra
 - `npm test` (590: `claude-tasks.test.js`, `series-summary.test.js`, `plan-step.test.js` thêm 1 lượt / 3 lượt / 2 lượt / thiếu hooks.pick.json), `npm run lint`.
-- `npm run e2e` (693): `f15.spec.js` (khối Claude, chỉ xuất hook, Cài đặt lưu server, nút Claude sẵn sàng / chưa đăng nhập, Thư viện thứ tự + KPI, Studio Home/End + popover nhắc mở lại Inspector), ma trận ảnh + axe chạy lại. `npm run golden:update` sạch.
-- Tự kiểm: `npm run dev` → Tạo output › JEM › Yêu cầu: bấm Tiết kiệm → "Chạy 3 lượt"; Thư viện bấm 4 thẻ KPI; `[` rồi rê rail; Studio JEM Batch02: `End`, `Home`, bấm "4 nhắc".
+- `npm run e2e` (695): `f15.spec.js` (intro `?intro` + Esc bỏ qua, tắt intro ở Cài đặt, khối Claude, chỉ xuất hook, Cài đặt lưu server, nút Claude sẵn sàng / chưa đăng nhập, Thư viện thứ tự + KPI, Studio Home/End + popover nhắc mở lại Inspector), ma trận ảnh + axe chạy lại. `npm run golden:update` sạch.
+- Tự kiểm: `npm run dev` → Tạo output › JEM › Yêu cầu: bấm Tiết kiệm → "Chạy 3 lượt"; Thư viện bấm 4 thẻ KPI; `[` rồi rê rail; Studio JEM Batch02: `End`, `Home`, bấm "4 nhắc"; tải lại trang xem intro (cả sáng/tối).
 
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)

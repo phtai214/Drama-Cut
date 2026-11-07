@@ -148,3 +148,23 @@ test('Studio: Home về đầu, End tới cuối timeline; nút nhắc/lỗi m�
   await expect(page.locator('.shell')).toHaveAttribute('data-inspector', 'open');
   await expect(panel).toBeHidden();
 });
+
+test('Intro (?intro): logo ghép trên lớp phủ, app mờ phía sau; phím bất kỳ bỏ qua, số liệu chạy về đúng', async ({ page }) => {
+  await withPrefs(page, { quotas: QUOTAS }, { series: [GD_SERIES] });
+  await page.goto('/?intro#/library');
+  const overlay = page.locator('.intro');
+  await expect(overlay).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-intro', 'playing');
+  await expect(overlay.locator('.intro__letter')).toHaveCount(8);
+  await page.keyboard.press('Escape');
+  await expect(overlay).toHaveCount(0);
+  await expect(page.locator('html')).not.toHaveAttribute('data-intro');
+  await expect(page.locator('.dash-kpi').nth(3).locator('.dash-kpi__num')).toHaveText(/^\d+$/);
+});
+
+test('Intro tắt được ở Cài đặt › Giao diện (chỉ lưu trên máy)', async ({ page }) => {
+  await withPrefs(page, {}, {});
+  await gotoReady(page, '#/settings');
+  await page.getByRole('switch', { name: 'Intro khi mở app' }).click();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('dramacut.prefs')).intro)).toBe(false);
+});

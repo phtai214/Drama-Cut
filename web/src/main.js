@@ -19,6 +19,7 @@ import { startRouter, navigate } from './router.js';
 import { setupAppCommands } from './components/shell/app-commands.js';
 import { relinkQuotas } from './screens/library/quota-model.js';
 import { createShell } from './components/shell/app-shell.js';
+import { playIntro } from './components/shell/intro.js';
 import { toast } from './components/ui/toast.js';
 import { renderScreen } from './screens/index.js';
 
@@ -42,6 +43,8 @@ const shell = createShell(prefs, { env, jobs, reports });
 document.getElementById('app').replaceWith(shell.el);
 startLiquid();
 startTooltipEdges();
+// Intro mở app (F15): chạy trên lớp phủ, Thư viện chờ intro xong mới cho số liệu chạy
+playIntro(prefs);
 
 // Đổi ngôn ngữ: dịch lại tại chỗ, không dựng lại DOM (giữ focus, chữ đang gõ)
 prefs.subscribe((next, prev) => next.lang !== prev.lang && setLang(next.lang));

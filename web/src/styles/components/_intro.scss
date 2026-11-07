@@ -1,0 +1,138 @@
+// Intro khi mở app (F15, components/shell/intro.js). Nền theo theme (--bg), lưới mảnh mờ dần ra mép + quầng xanh
+// giữa màn, logo đúng màu file thiết kế: dấu xanh brand, chữ #101828 (sáng) / #F6F8FF (tối).
+.intro {
+  --intro-ink: #101828;
+
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--bg);
+  cursor: progress;
+}
+
+:root[data-theme='dark'] .intro {
+  --intro-ink: #F6F8FF;
+}
+
+.intro__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center;
+  mask: radial-gradient(ellipse 60% 55% at 50% 50%, #000 0%, transparent 75%);
+  animation: intro-grid 2.4s var(--ease-out) both;
+}
+
+.intro__glow {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 720px;
+  height: 720px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent) 0%, color-mix(in srgb, var(--accent-2) 6%, transparent) 40%, transparent 70%);
+  translate: -50% -50%;
+  animation: intro-glow 2.4s var(--ease-out) both;
+}
+
+.intro__stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-5);
+}
+
+.intro__logo {
+  display: block;
+  width: min(440px, 70vw);
+  height: auto;
+  overflow: visible;
+}
+
+.intro__piece {
+  fill-opacity: 0;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linejoin: round;
+}
+
+.intro__letter {
+  fill: var(--intro-ink);
+  opacity: 0;
+  transform-box: fill-box;
+}
+
+.intro__tag {
+  margin: 0;
+  font-size: var(--fs-14);
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  opacity: 0;
+}
+
+.intro__load {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 240px;
+}
+
+.intro__bar {
+  flex: 1;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: var(--line);
+
+  i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+}
+
+.intro__pct {
+  min-width: 3ch;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  text-align: end;
+
+  &::after {
+    content: '%';
+  }
+}
+
+@keyframes intro-grid {
+  from { opacity: 0; transform: scale(1.06); }
+  to { opacity: 0.7; transform: none; }
+}
+
+@keyframes intro-glow {
+  0% { opacity: 0; scale: 0.6; }
+  60% { opacity: 1; }
+  100% { opacity: 0.85; scale: 1; }
+}
+
+// App phía sau: mờ + lùi nhẹ trong lúc intro, gỡ thuộc tính là hiện ra mượt
+.shell {
+  transition: filter 600ms var(--ease-out), scale 600ms var(--ease-out);
+}
+
+:root[data-intro='playing'] .shell {
+  filter: blur(14px);
+  scale: 0.985;
+}
+
+// Số liệu / thanh chạy bằng CSS của Thư viện đứng chờ tới khi intro xong
+:root[data-intro='playing'] .dash * {
+  animation-play-state: paused !important;
+}

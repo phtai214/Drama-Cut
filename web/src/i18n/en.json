@@ -214,7 +214,9 @@
       "notifyDone": "macOS notification when a job finishes",
       "notifyDoneHint": "Show a system notification when analysis or the plan is done, even if the browser is hidden.",
       "sidebarPet": "Sidebar pets",
-      "sidebarPetHint": "12 zodiac pets stroll above Quotas. Off automatically with reduced motion."
+      "sidebarPetHint": "12 zodiac pets stroll above Quotas. Off automatically with reduced motion.",
+      "intro": "Intro on launch",
+      "introHint": "The logo assembles, then the Library opens with animated stats. Off when reduced motion is on. Saved on this computer only."
     },
     "tools": {
       "title": "Tools",
@@ -1530,5 +1532,8 @@
       "many": "Runs in {n} passes:"
     },
     "effortLabel": "Effort"
+  },
+  "intro": {
+    "tagline": "UA creative cuts for short dramas"
   }
 }

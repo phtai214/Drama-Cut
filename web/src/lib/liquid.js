@@ -1,6 +1,6 @@
 // Liquid Glass (docs/03): dải sáng theo con trỏ trên mọi lớp kính có [data-liquid] (khung, palette, modal, toast;
 // component tự gắn thuộc tính khi tạo),
-// khúc xạ SVG cho logo + nút chính, và tạm dừng hiệu ứng nặng khi cửa sổ không được chọn (mesh, dải sáng).
+// khúc xạ SVG cho logo + nút chính, "goo" (metaball) cho giọt + viên nhãn của rail thu gọn, và tạm dừng hiệu ứng nặng khi cửa sổ không được chọn (mesh, dải sáng).
 // Một listener cho cả trang, gộp theo khung hình; CSS đọc --mx/--my.
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -15,6 +15,11 @@ function refractionFilter() {
   svg.innerHTML = `<filter id="dc-refract" x="-10%" y="-10%" width="120%" height="120%">
     <feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="2" seed="7" result="n"/>
     <feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="dc-goo" x="-20%" y="-40%" width="140%" height="180%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b"/>
+    <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="g"/>
+    <feComposite in="SourceGraphic" in2="g" operator="atop"/>
   </filter>`;
   return svg;
 }

@@ -214,7 +214,9 @@
       "notifyDone": "Thông báo macOS khi job xong",
       "notifyDoneHint": "Hiện thông báo của hệ thống khi phân tích hoặc plan xong, kể cả khi trình duyệt đang ẩn.",
       "sidebarPet": "Pet trên thanh bên",
-      "sidebarPetHint": "Pet 12 cung hoàng đạo chạy trên mục Chỉ tiêu. Tự tắt khi giảm chuyển động."
+      "sidebarPetHint": "Pet 12 cung hoàng đạo chạy trên mục Chỉ tiêu. Tự tắt khi giảm chuyển động.",
+      "intro": "Intro khi mở app",
+      "introHint": "Logo ghép hình rồi vào Thư viện với số liệu chạy. Tự tắt khi giảm chuyển động. Chỉ lưu trên máy này."
     },
     "tools": {
       "title": "Công cụ",
@@ -1530,5 +1532,8 @@
       "many": "Chạy {n} lượt:"
     },
     "effortLabel": "Effort"
+  },
+  "intro": {
+    "tagline": "Cắt creative UA cho phim ngắn"
   }
 }

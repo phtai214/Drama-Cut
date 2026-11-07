@@ -15,7 +15,7 @@ function spark(days) {
   wrap.className = 'dash-kpi__spark';
   wrap.innerHTML = `<svg viewBox="0 0 ${days.length * 10} 32" aria-hidden="true">${days.map((v, i) => {
     const hh = Math.max(2, (v / max) * 30);
-    return `<rect x="${i * 10}" y="${32 - hh}" width="6" height="${hh}" rx="2" class="${i === days.length - 1 ? 'is-today' : ''}"/>`;
+    return `<rect x="${i * 10}" y="${32 - hh}" width="6" height="${hh}" rx="2" style="--i:${i}" class="${i === days.length - 1 ? 'is-today' : ''}"/>`;
   }).join('')}</svg>`;
   return wrap;
 }

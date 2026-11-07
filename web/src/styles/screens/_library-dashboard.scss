@@ -159,8 +159,13 @@
   width: 70px;
   height: 32px;
 
+  // F15: cột mọc lên lần lượt khi vào Thư viện (chờ intro, xem _intro.scss)
   rect {
     fill: var(--line);
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: dash-grow 600ms var(--ease-out) backwards;
+    animation-delay: calc(200ms + var(--i, 0) * 60ms);
   }
 
   .is-today {
@@ -722,4 +727,23 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
+}
+
+// F15: thanh "Tập đã phân tích" chạy từ 0 khi vào màn
+.dash-kpi__meter i {
+  transform-origin: 0 50%;
+  animation: dash-fill 900ms var(--ease-out) 300ms backwards;
+}
+
+@keyframes dash-grow {
+  from { transform: scaleY(0); }
+}
+
+@keyframes dash-fill {
+  from { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-kpi__spark rect,
+  .dash-kpi__meter i { animation: none; }
 }
