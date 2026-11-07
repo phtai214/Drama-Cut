@@ -15,8 +15,8 @@ const EASE = [0.2, 0.8, 0.2, 1];
 // Ra chậm, đáp êm (kiểu expo-out): chữ trồi lên rồi lắng lại thay vì bật vào
 const SETTLE = [0.16, 1, 0.3, 1];
 const GLIDE = [0.65, 0, 0.35, 1];
-// Trace góp ý 07/11/2026: dài thêm ~1,5s rồi bớt 0,5s (3,1s), chữ ghép chậm để kịp nhìn
-const HOLD_MS = 3100;
+// Trace góp ý 07/11/2026: dài thêm ~1,5s rồi bớt 2 lần 0,5s (2,6s), chữ ghép vẫn đủ chậm để kịp nhìn
+const HOLD_MS = 2600;
 
 const svgEl = (tag, attrs) => {
   const el = document.createElementNS(NS, tag);
@@ -67,13 +67,13 @@ export function playIntro(prefs) {
   const run = (...a) => { const c = animate(...a); running.push(c); return c; };
 
   // 1. Vẽ nét dấu → tô màu; 2. chữ ghép từng ký tự; 3. dòng giới thiệu giãn chữ về bình thường; 4. thanh nạp + %
-  run(pieces, { strokeDashoffset: [1, 0] }, { duration: 1.0, ease: EASE, delay: (i) => 0.1 + i * 0.12 });
-  run(pieces, { fillOpacity: [0, 1], strokeOpacity: [1, 0] }, { duration: 0.6, ease: EASE, delay: 0.85 });
-  run(letters, { opacity: [0, 1], y: [24, 0], filter: ['blur(12px)', 'blur(0px)'] }, { duration: 0.85, ease: SETTLE, delay: (i) => 0.75 + i * 0.1 });
-  run(tagline, { opacity: [0, 1], letterSpacing: ['0.6em', '0.24em'] }, { duration: 1.0, ease: SETTLE, delay: 1.65 });
+  run(pieces, { strokeDashoffset: [1, 0] }, { duration: 0.85, ease: EASE, delay: (i) => 0.08 + i * 0.1 });
+  run(pieces, { fillOpacity: [0, 1], strokeOpacity: [1, 0] }, { duration: 0.5, ease: EASE, delay: 0.7 });
+  run(letters, { opacity: [0, 1], y: [24, 0], filter: ['blur(12px)', 'blur(0px)'] }, { duration: 0.75, ease: SETTLE, delay: (i) => 0.6 + i * 0.085 });
+  run(tagline, { opacity: [0, 1], letterSpacing: ['0.6em', '0.24em'] }, { duration: 0.9, ease: SETTLE, delay: 1.35 });
   run(load, { opacity: [0, 1], y: [8, 0] }, { duration: 0.6, ease: SETTLE, delay: 0.3 });
-  run(bar.firstChild, { scaleX: [0, 1] }, { duration: 2.5, ease: [0.4, 0, 0.2, 1], delay: 0.4 });
-  run(0, 100, { duration: 2.5, ease: [0.4, 0, 0.2, 1], delay: 0.4, onUpdate: (v) => { pct.textContent = String(Math.round(v)).padStart(2, '0'); } });
+  run(bar.firstChild, { scaleX: [0, 1] }, { duration: 2.0, ease: [0.4, 0, 0.2, 1], delay: 0.35 });
+  run(0, 100, { duration: 2.0, ease: [0.4, 0, 0.2, 1], delay: 0.35, onUpdate: (v) => { pct.textContent = String(Math.round(v)).padStart(2, '0'); } });
 
   let done = false;
   async function leave(fast) {

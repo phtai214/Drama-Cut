@@ -244,8 +244,9 @@
   background: color-mix(in srgb, var(--surface) 55%, transparent);
 }
 
-// Vùng làm việc trong hơn khi bật nền sao: các đốm mesh lộ thành vòng màu giữa màn (Trace báo 07/11/2026) → bật nền
-// sao thì bỏ hẳn mesh, nền chỉ còn sao
-:root[data-sparkles] .mesh {
+// Vùng làm việc trong hơn khi bật nền sao: các đốm mesh và nền poster phim làm mờ (.backdrop, ảnh poster phim đang
+// chọn) lộ thành vệt màu giữa màn (Trace báo 07/11/2026, đã đo bằng Playwright) → bật nền sao thì bỏ cả hai, nền
+// chỉ còn sao
+:root[data-sparkles] :is(.mesh, .backdrop) {
   display: none;
 }

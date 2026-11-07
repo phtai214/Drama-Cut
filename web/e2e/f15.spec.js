@@ -174,8 +174,12 @@ test('Nền sao: có canvas sau khung kính, tắt ở Cài đặt thì gỡ dat
   await gotoReady(page, '#/settings');
   await expect(page.locator('canvas.sparkles')).toHaveCount(1);
   await expect(page.locator('html')).toHaveAttribute('data-sparkles', '');
+  // Bật nền sao: không còn đốm mesh hay nền poster mờ (Trace báo vệt màu sau intro)
+  await expect(page.locator('.mesh')).toBeHidden();
+  await expect(page.locator('.backdrop')).toBeHidden();
   await page.getByRole('switch', { name: 'Nền sao lấp lánh' }).click();
   await expect(page.locator('html')).not.toHaveAttribute('data-sparkles');
+  await expect(page.locator('.mesh')).toBeVisible();
   await page.getByRole('switch', { name: 'Nền sao lấp lánh' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-sparkles', '');
   await page.evaluate(() => { document.documentElement.dataset.display = 'solid'; });
