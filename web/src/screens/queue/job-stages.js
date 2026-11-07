@@ -45,12 +45,29 @@ function stage(step) {
     set(s) {
       el.dataset.status = s.status;
       fill.style.inlineSize = `${Math.round(s.pct * 1000) / 10}%`;
-      count.textContent = s.step === 'claude' ? '' : `${s.done}/${s.total}`;
+      // Claude là một bước cả job: hiện % (cập nhật theo SSE khi Claude đọc / xem từng tập)
+      count.textContent = s.step === 'claude' ? (s.status === 'pending' ? '' : `${Math.round(s.pct * 100)}%`) : `${s.done}/${s.total}`;
       const key = s.errors ? 'queue.live.errors' : `queue.live.${s.status}`;
       state.replaceChildren(i18nText(key, 'span', {}, { n: s.errors }));
       el.setAttribute('aria-label', `${t(`queue.step.${s.step}`)}: ${t(key, { n: s.errors })}`);
     },
   };
+}
+
+// Độ dài đường sáng (0 → 1) giữa tâm icon chặng đầu và chặng cuối: chặng xong đẩy đường tới chặng kế, chặng đang
+// chạy đẩy thêm theo % của nó
+function flowOf(stats) {
+  const seg = 1 / (stats.length - 1);
+  let flow = 0;
+  for (let i = 0; i < stats.length - 1; i++) {
+    const s = stats[i];
+    if (s.status === 'done') flow += seg;
+    else {
+      flow += seg * s.pct;
+      break;
+    }
+  }
+  return flow;
 }
 
 export function jobStages() {
@@ -92,7 +109,8 @@ export function jobStages() {
     const stats = stageStats(next);
     for (const s of stats) stages[s.step].set(s);
     // Đường nối giữa các chặng sáng tới chặng đang chạy
-    el.style.setProperty('--qflow', String(stats.filter((s) => s.status === 'done').length / (stats.length - 1)));
+    // (đường dài từ chặng đầu tới chặng cuối nên 4 chặng xong = 1, không vượt 1 kẻo tràn khung)
+    el.style.setProperty('--qflow', String(Math.min(1, flowOf(stats))));
     const a = currentActivity(next);
     live.dataset.on = String(Boolean(a) && running);
     live.replaceChildren(

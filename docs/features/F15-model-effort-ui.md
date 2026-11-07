@@ -33,7 +33,7 @@
 - **Sửa**: bảng Thư viện ở 1440 có Chi tiết bị ép cột tên còn 44px (mất tên phim): vùng bảng < 900px thì ẩn cột phụ (Thời lượng, Batch, Cập nhật), cột tên tối thiểu 160px.
 
 ## Đợt 4 (Trace góp ý 07/11/2026)
-- **"Vòng hồng" sau intro**: không phải intro sót lại mà là đốm hồng của mesh (mesh-c) lộ ra khi vùng làm việc trong hơn cho nền sao → ẩn đốm đó khi bật nền sao.
+- **"Vòng hồng" sau intro**: không phải intro sót lại mà là đốm hồng của mesh (mesh-c) lộ ra khi vùng làm việc trong hơn cho nền sao → bật nền sao thì bỏ hẳn mesh (Trace: không giữ đốm nào).
 - **Bong bóng chữ của pet**: kính trong sáng (nền trắng mờ + blur, viền sáng, quầng xanh), chữ đậm tối luôn đọc được ở cả hai theme.
 - **Cài đặt**: tiêu đề + thanh mục đứng yên, chỉ cột nội dung (`.settings__body`) cuộn; dạng hẹp thanh mục thành hàng tab cũng đứng yên. Cột nội dung `position: relative` để phần tử absolute bên trong không làm vùng ngoài cuộn.
 - **Hàng đợi** (thiết kế lại phần hiển thị, dữ liệu SSE + nút giữ nguyên):
@@ -44,3 +44,4 @@
   - Hàm thuần mới ở `queue-model.js`: `stageStats`, `elapsedMs`, `currentActivity`, `tileStatus`, `filterLogKind`; `formatSeconds` có giờ.
 - **Báo cáo › Creative**: dải 4 thẻ tóm tắt chạy theo bộ lọc (`creative-summary.js`: số creative / tổng + phim · batch, thanh tỉ lệ A/B/C bấm để lọc nhanh, trạng thái giao có chấm màu, tổng + trung bình thời lượng). Dòng chỉ hook hiện loại A/B lấy từ tên + chữ "hook" (lọc Loại cũng tính).
 - **Báo cáo › Thống kê**: hàng KPI (tuần này + xu hướng, đã giao, số phim, chỉ tiêu % có thanh), các khối thành thẻ; theo tuần cả hàng có số trên đầu cột và cột mọc lên; theo phim + chỉ tiêu cạnh nhau khi rộng.
+- **Sau đợt 4**: intro rời màn ở 3,1s (nhanh hơn 0,5s, các nhịp rút theo); đường tiến độ giữa các chặng Hàng đợi tính theo chặng xong + % chặng đang chạy, tối đa tới tâm icon Claude (trước tràn ra ngoài khung khi 4 chặng xong); chặng Claude hiện % cập nhật theo SSE.
