@@ -219,3 +219,27 @@
     transform: none;
   }
 }
+
+// Nền sao lấp lánh (F15, components/shell/sparkles-bg.js): canvas cố định dưới khung kính. Sao lộ rõ qua kính
+// (sidebar, thanh trên, Chi tiết); vùng làm việc trong ~40–45% (--bg và --surface gần cùng màu nên chữ giữ nguyên
+// tương phản), thẻ KPI / panel có nền đặc riêng nên chữ không bị sao lấn
+.sparkles {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+
+  :root[data-display='solid'] & {
+    display: none;
+  }
+}
+
+:root[data-sparkles]:not([data-display='solid']) .shell__main {
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+}
+
+:root[data-sparkles][data-theme='dark']:not([data-display='solid']) .shell__main {
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+}

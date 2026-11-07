@@ -74,6 +74,7 @@ export function appearanceSection(prefs) {
     toggleRow(prefs, 'reduceMotion', 'settings.appearance.reduceMotion', 'settings.appearance.reduceMotionHint'),
     toggleRow(prefs, 'sidebarPet', 'settings.appearance.sidebarPet', 'settings.appearance.sidebarPetHint'),
     toggleRow(prefs, 'intro', 'settings.appearance.intro', 'settings.appearance.introHint'),
+    toggleRow(prefs, 'sparkles', 'settings.appearance.sparkles', 'settings.appearance.sparklesHint'),
     toggleRow(prefs, 'notifyDone', 'settings.appearance.notifyDone', 'settings.appearance.notifyDoneHint'),
   ]);
 }

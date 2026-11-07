@@ -292,9 +292,12 @@
 - Rail: giọt + viên nhãn hòa nhau bằng lọc metaball (`#dc-goo`), không còn che giọt. Viền chạy + quầng sáng quanh cả card xem trước phim. Intro mở app (logo vẽ nét + chữ ghép + thanh %, logo bay về sidebar, app hiện từ mờ), tắt được ở Cài đặt › Giao diện. Thư viện chờ intro rồi mới cho số "giải mã", cột/thanh chạy.
 - Sửa test chập chờn "Xóa cache phân tích": Inspector vẽ lại khi chi tiết phim tải xong, test chờ thước tập trước khi mở menu.
 
+## F15 đợt 3 · đã làm (Trace góp ý 07/11/2026)
+- Intro chậm + to hơn, thanh nạp phát sáng, logo đáp vào sidebar không dư ảnh; favicon to hơn; nền sao lấp lánh có tương tác (tắt được ở Cài đặt › Giao diện); sửa bảng Thư viện mất tên phim khi vùng làm việc hẹp.
+
 ## F15 · cách kiểm tra
 - `npm test` (590: `claude-tasks.test.js`, `series-summary.test.js`, `plan-step.test.js` thêm 1 lượt / 3 lượt / 2 lượt / thiếu hooks.pick.json), `npm run lint`.
-- `npm run e2e` (695): `f15.spec.js` (intro `?intro` + Esc bỏ qua, tắt intro ở Cài đặt, khối Claude, chỉ xuất hook, Cài đặt lưu server, nút Claude sẵn sàng / chưa đăng nhập, Thư viện thứ tự + KPI, Studio Home/End + popover nhắc mở lại Inspector), ma trận ảnh + axe chạy lại. `npm run golden:update` sạch.
+- `npm run e2e` (696): `f15.spec.js` (nền sao bật/tắt + chế độ Đặc, intro `?intro` + Esc bỏ qua, tắt intro ở Cài đặt, khối Claude, chỉ xuất hook, Cài đặt lưu server, nút Claude sẵn sàng / chưa đăng nhập, Thư viện thứ tự + KPI, Studio Home/End + popover nhắc mở lại Inspector), ma trận ảnh + axe chạy lại. `npm run golden:update` sạch.
 - Tự kiểm: `npm run dev` → Tạo output › JEM › Yêu cầu: bấm Tiết kiệm → "Chạy 3 lượt"; Thư viện bấm 4 thẻ KPI; `[` rồi rê rail; Studio JEM Batch02: `End`, `Home`, bấm "4 nhắc"; tải lại trang xem intro (cả sáng/tối).
 
 ## Nợ kỹ thuật

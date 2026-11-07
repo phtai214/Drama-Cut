@@ -26,18 +26,18 @@
   background-size: 48px 48px;
   background-position: center;
   mask: radial-gradient(ellipse 60% 55% at 50% 50%, #000 0%, transparent 75%);
-  animation: intro-grid 2.4s var(--ease-out) both;
+  animation: intro-grid 3s var(--ease-out) both;
 }
 
 .intro__glow {
   position: absolute;
   inset: 50% auto auto 50%;
-  width: 720px;
-  height: 720px;
   border-radius: 50%;
   background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent) 0%, color-mix(in srgb, var(--accent-2) 6%, transparent) 40%, transparent 70%);
   translate: -50% -50%;
-  animation: intro-glow 2.4s var(--ease-out) both;
+  animation: intro-glow 3.2s var(--ease-out) both;
+  width: 960px;
+  height: 960px;
 }
 
 .intro__stage {
@@ -45,12 +45,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--sp-5);
+  gap: var(--sp-6);
 }
 
+// To như animate-ui.com: logo chiếm ~45% bề ngang màn rộng, khoảng cách logo · dòng giới thiệu · thanh nạp đều 32px
 .intro__logo {
   display: block;
-  width: min(440px, 70vw);
+  width: clamp(420px, 46vw, 720px);
   height: auto;
   overflow: visible;
 }
@@ -70,8 +71,8 @@
 
 .intro__tag {
   margin: 0;
-  font-size: var(--fs-14);
-  letter-spacing: 0.4em;
+  font-size: var(--fs-16);
+  letter-spacing: 0.6em;
   text-transform: uppercase;
   color: var(--text-2);
   opacity: 0;
@@ -80,35 +81,63 @@
 .intro__load {
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
-  width: 240px;
+  gap: var(--sp-4);
+  width: clamp(320px, 26vw, 420px);
+  padding: var(--sp-2) var(--sp-4);
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  border-radius: var(--r-full);
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  opacity: 0;
 }
 
+// Thanh nạp phát sáng: vệt xanh → hồng có quầng, một dải sáng trắng chạy dọc thanh
 .intro__bar {
+  position: relative;
   flex: 1;
-  height: 2px;
-  overflow: hidden;
-  border-radius: 1px;
-  background: var(--line);
+  height: 4px;
+  border-radius: var(--r-full);
+  background: color-mix(in srgb, var(--accent) 12%, var(--line));
 
   i {
+    position: relative;
     display: block;
     height: 100%;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    overflow: hidden;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 50%, var(--accent-2)), var(--accent-2));
+    box-shadow:
+      0 0 8px color-mix(in srgb, var(--accent) 70%, transparent),
+      0 0 18px color-mix(in srgb, var(--accent-2) 35%, transparent);
     transform: scaleX(0);
     transform-origin: 0 50%;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgb(255 255 255 / 85%), transparent);
+      width: 40%;
+      animation: intro-shine 1.2s linear infinite;
+    }
   }
 }
 
 .intro__pct {
-  min-width: 3ch;
-  font-size: var(--fs-12);
-  color: var(--text-2);
+  min-width: 4ch;
+  font-size: var(--fs-13);
+  color: var(--text);
   text-align: end;
+  font-variant-numeric: tabular-nums;
 
   &::after {
     content: '%';
+    color: var(--text-2);
   }
+}
+
+@keyframes intro-shine {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(260%); }
 }
 
 @keyframes intro-grid {
@@ -123,13 +152,13 @@
 }
 
 // App phía sau: mờ + lùi nhẹ trong lúc intro, gỡ thuộc tính là hiện ra mượt
+// Không co giãn app (logo đang bay cần chỗ đáp đứng yên), chỉ mờ → rõ
 .shell {
-  transition: filter 600ms var(--ease-out), scale 600ms var(--ease-out);
+  transition: filter 700ms var(--ease-out);
 }
 
 :root[data-intro='playing'] .shell {
   filter: blur(14px);
-  scale: 0.985;
 }
 
 // Số liệu / thanh chạy bằng CSS của Thư viện đứng chờ tới khi intro xong

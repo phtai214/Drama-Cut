@@ -216,7 +216,9 @@
       "sidebarPet": "Sidebar pets",
       "sidebarPetHint": "12 zodiac pets stroll above Quotas. Off automatically with reduced motion.",
       "intro": "Intro on launch",
-      "introHint": "The logo assembles, then the Library opens with animated stats. Off when reduced motion is on. Saved on this computer only."
+      "introHint": "The logo assembles, then the Library opens with animated stats. Off when reduced motion is on. Saved on this computer only.",
+      "sparkles": "Sparkle background",
+      "sparklesHint": "Twinkling stars behind the glass that light up under the pointer; click empty space for a burst. Off in Solid mode, still with reduced motion. Saved on this computer only."
     },
     "tools": {
       "title": "Tools",

@@ -216,7 +216,9 @@
       "sidebarPet": "Pet trên thanh bên",
       "sidebarPetHint": "Pet 12 cung hoàng đạo chạy trên mục Chỉ tiêu. Tự tắt khi giảm chuyển động.",
       "intro": "Intro khi mở app",
-      "introHint": "Logo ghép hình rồi vào Thư viện với số liệu chạy. Tự tắt khi giảm chuyển động. Chỉ lưu trên máy này."
+      "introHint": "Logo ghép hình rồi vào Thư viện với số liệu chạy. Tự tắt khi giảm chuyển động. Chỉ lưu trên máy này.",
+      "sparkles": "Nền sao lấp lánh",
+      "sparklesHint": "Sao lấp lánh sau lớp kính, sáng lên khi rê chuột, bấm vào khoảng trống để bung tia. Tắt ở chế độ Đặc; giảm chuyển động thì đứng yên. Chỉ lưu trên máy này."
     },
     "tools": {
       "title": "Công cụ",

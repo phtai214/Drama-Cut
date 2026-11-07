@@ -168,3 +168,16 @@ test('Intro tắt được ở Cài đặt › Giao diện (chỉ lưu trên má
   await page.getByRole('switch', { name: 'Intro khi mở app' }).click();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('dramacut.prefs')).intro)).toBe(false);
 });
+
+test('Nền sao: có canvas sau khung kính, tắt ở Cài đặt thì gỡ data-sparkles; chế độ Đặc không hiện', async ({ page }) => {
+  await withPrefs(page, {}, {});
+  await gotoReady(page, '#/settings');
+  await expect(page.locator('canvas.sparkles')).toHaveCount(1);
+  await expect(page.locator('html')).toHaveAttribute('data-sparkles', '');
+  await page.getByRole('switch', { name: 'Nền sao lấp lánh' }).click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-sparkles');
+  await page.getByRole('switch', { name: 'Nền sao lấp lánh' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-sparkles', '');
+  await page.evaluate(() => { document.documentElement.dataset.display = 'solid'; });
+  await expect(page.locator('canvas.sparkles')).toBeHidden();
+});

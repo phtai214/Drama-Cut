@@ -47,9 +47,11 @@ export const DEFAULT_PREFS = {
   sidebarPet: true,
   // Intro khi mở app (F15); sở thích riêng máy này
   intro: true,
+  // Nền sao lấp lánh (F15); sở thích riêng máy này
+  sparkles: true,
 };
 
-export const LOCAL_KEYS = ['sidebarCollapsed', 'inspectorOpen', 'sidebarPet', 'intro'];
+export const LOCAL_KEYS = ['sidebarCollapsed', 'inspectorOpen', 'sidebarPet', 'intro', 'sparkles'];
 export const SYNC_KEYS = Object.keys(DEFAULT_PREFS).filter((k) => !LOCAL_KEYS.includes(k));
 
 const isInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
@@ -76,7 +78,7 @@ export function sanitizePrefs(raw) {
   for (const [key, allowed] of Object.entries(OPTIONS)) {
     if (allowed.includes(raw[key])) out[key] = raw[key];
   }
-  for (const key of ['sidebarCollapsed', 'inspectorOpen', 'sidebarPet', 'intro', 'reduceTransparency', 'reduceMotion', 'notifyDone']) {
+  for (const key of ['sidebarCollapsed', 'inspectorOpen', 'sidebarPet', 'intro', 'sparkles', 'reduceTransparency', 'reduceMotion', 'notifyDone']) {
     if (typeof raw[key] === 'boolean') out[key] = raw[key];
   }
   for (const [key, ok] of Object.entries(CHECKS)) {

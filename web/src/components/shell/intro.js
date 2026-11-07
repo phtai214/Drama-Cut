@@ -12,7 +12,11 @@ import { LETTERS, MARK } from './brand-paths.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const EASE = [0.2, 0.8, 0.2, 1];
-const HOLD_MS = 1850;
+// Ra chậm, đáp êm (kiểu expo-out): chữ trồi lên rồi lắng lại thay vì bật vào
+const SETTLE = [0.16, 1, 0.3, 1];
+const GLIDE = [0.65, 0, 0.35, 1];
+// Trace góp ý 07/11/2026: intro dài thêm ~1,5s, chữ ghép chậm lại để kịp nhìn
+const HOLD_MS = 3600;
 
 const svgEl = (tag, attrs) => {
   const el = document.createElementNS(NS, tag);
@@ -49,21 +53,27 @@ export function playIntro(prefs) {
   const pct = h('span.intro__pct.mono', {}, '00');
   const bar = h('span.intro__bar', {}, h('i'));
   const tagline = h('p.intro__tag', {}, t('intro.tagline'));
-  const stage = h('div.intro__stage', {}, [svg, tagline, h('div.intro__load', {}, [bar, pct])]);
+  const load = h('div.intro__load', {}, [bar, pct]);
+  const stage = h('div.intro__stage', {}, [svg, tagline, load]);
   const overlay = h('div.intro', { role: 'presentation' }, [h('div.intro__grid'), h('div.intro__glow'), stage]);
   root.dataset.intro = 'playing';
   document.body.append(overlay);
+  // Logo thật ở sidebar ẩn suốt intro: logo intro bay về đáp đúng chỗ rồi mới đổi sang logo thật trong cùng một
+  // khung hình, nên không có hai logo chồng nhau (dư ảnh)
+  const sideLogos = [...document.querySelectorAll('.side__logo, .side__mark')];
+  sideLogos.forEach((el) => { el.style.visibility = 'hidden'; });
 
   const running = [];
   const run = (...a) => { const c = animate(...a); running.push(c); return c; };
 
-  // 1. Vẽ nét dấu → tô màu; 2. chữ ghép; 3. dòng giới thiệu giãn chữ về bình thường; 4. thanh nạp + %
-  run(pieces, { strokeDashoffset: [1, 0] }, { duration: 0.8, ease: EASE, delay: (i) => i * 0.08 });
-  run(pieces, { fillOpacity: [0, 1], strokeOpacity: [1, 0] }, { duration: 0.45, delay: 0.6 });
-  run(letters, { opacity: [0, 1], y: [14, 0], filter: ['blur(8px)', 'blur(0px)'] }, { duration: 0.5, ease: EASE, delay: (i) => 0.45 + i * 0.055 });
-  run(tagline, { opacity: [0, 1], letterSpacing: ['0.4em', '0.02em'] }, { duration: 0.7, ease: EASE, delay: 0.95 });
-  run(bar.firstChild, { scaleX: [0, 1] }, { duration: 1.5, ease: [0.4, 0, 0.2, 1], delay: 0.2 });
-  run(0, 100, { duration: 1.5, ease: [0.4, 0, 0.2, 1], delay: 0.2, onUpdate: (v) => { pct.textContent = String(Math.round(v)).padStart(2, '0'); } });
+  // 1. Vẽ nét dấu → tô màu; 2. chữ ghép từng ký tự; 3. dòng giới thiệu giãn chữ về bình thường; 4. thanh nạp + %
+  run(pieces, { strokeDashoffset: [1, 0] }, { duration: 1.2, ease: EASE, delay: (i) => 0.1 + i * 0.15 });
+  run(pieces, { fillOpacity: [0, 1], strokeOpacity: [1, 0] }, { duration: 0.7, ease: EASE, delay: 1.0 });
+  run(letters, { opacity: [0, 1], y: [24, 0], filter: ['blur(12px)', 'blur(0px)'] }, { duration: 0.9, ease: SETTLE, delay: (i) => 0.9 + i * 0.12 });
+  run(tagline, { opacity: [0, 1], letterSpacing: ['0.6em', '0.24em'] }, { duration: 1.1, ease: SETTLE, delay: 2.0 });
+  run(load, { opacity: [0, 1], y: [8, 0] }, { duration: 0.6, ease: SETTLE, delay: 0.3 });
+  run(bar.firstChild, { scaleX: [0, 1] }, { duration: 3.0, ease: [0.4, 0, 0.2, 1], delay: 0.4 });
+  run(0, 100, { duration: 3.0, ease: [0.4, 0, 0.2, 1], delay: 0.4, onUpdate: (v) => { pct.textContent = String(Math.round(v)).padStart(2, '0'); } });
 
   let done = false;
   async function leave(fast) {
@@ -73,11 +83,18 @@ export function playIntro(prefs) {
     removeEventListener('keydown', skip, true);
     overlay.removeEventListener('pointerdown', skip);
     if (fast) running.forEach((c) => c.complete?.());
+    root.removeAttribute('data-intro');
+    finishIntro();
     // Logo bay về đúng logo ở sidebar (mở rộng: logo chữ; thu gọn: dấu), lớp phủ tan cùng lúc
-    const target = [...document.querySelectorAll('.side__logo, .side__mark')].find((el) => el.getClientRects().length && el.getBoundingClientRect().width);
-    const from = svg.getBoundingClientRect();
-    const fly = [];
-    if (target && !fast) {
+    const target = sideLogos.find((el) => el.getClientRects().length && el.getBoundingClientRect().width);
+    const dur = fast ? 0.45 : 0.9;
+    const fly = [
+      animate([tagline, load], { opacity: 0, y: 10 }, { duration: 0.3 }),
+      animate(overlay.querySelectorAll('.intro__grid, .intro__glow'), { opacity: 0 }, { duration: dur * 0.7 }),
+      animate(overlay, { backgroundColor: 'rgba(0,0,0,0)' }, { duration: dur * 0.8, ease: EASE, delay: 0.05 }),
+    ];
+    if (target) {
+      const from = svg.getBoundingClientRect();
       const to = target.getBoundingClientRect();
       const collapsed = target.classList.contains('side__mark');
       // Thu gọn chỉ có dấu: dấu chiếm ~86% chiều cao logo, tâm dấu ở 13% bề ngang logo (theo viewBox gốc)
@@ -85,20 +102,18 @@ export function playIntro(prefs) {
       const fx = collapsed ? 0.132 : 0.5;
       const tx = to.left + to.width / 2 - (from.left + from.width / 2 + (fx - 0.5) * from.width * scale);
       const ty = to.top + to.height / 2 - (from.top + from.height / 2);
-      if (collapsed) fly.push(animate(letters, { opacity: 0 }, { duration: 0.2 }));
-      fly.push(animate(svg, { x: tx, y: ty, scale }, { duration: 0.6, ease: [0.65, 0, 0.35, 1] }));
+      if (collapsed) fly.push(animate(letters, { opacity: 0 }, { duration: dur * 0.4 }));
+      fly.push(animate(svg, { x: tx, y: ty, scale }, { duration: dur, ease: GLIDE }));
+    } else {
+      fly.push(animate(svg, { opacity: 0 }, { duration: 0.3 }));
     }
-    root.removeAttribute('data-intro');
-    fly.push(animate([tagline, overlay.querySelector('.intro__load')], { opacity: 0, y: 8 }, { duration: 0.25 }));
-    fly.push(animate(overlay, { backgroundColor: 'rgba(0,0,0,0)' }, { duration: 0.5, delay: 0.1 }));
-    fly.push(animate(overlay.querySelectorAll('.intro__grid, .intro__glow'), { opacity: 0 }, { duration: 0.4 }));
-    finishIntro();
     await Promise.all(fly.map((c) => c.finished ?? c));
-    await animate(svg, { opacity: 0 }, { duration: 0.15 }).finished;
+    // Đổi logo intro → logo thật trong cùng khung hình (không fade): mắt thấy logo "dính" vào chỗ
+    sideLogos.forEach((el) => { el.style.visibility = ''; });
     overlay.remove();
   }
   const skip = () => leave(true);
-  const timer = setTimeout(() => leave(false), HOLD_MS + 250);
+  const timer = setTimeout(() => leave(false), HOLD_MS);
   addEventListener('keydown', skip, { capture: true, once: true });
   overlay.addEventListener('pointerdown', skip, { once: true });
 }
