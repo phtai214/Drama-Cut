@@ -864,7 +864,36 @@
     },
     "donePlan": "플랜 완료: {name}",
     "doneReview": "플랜 검토 필요: {name}",
-    "progress": "작업 진행률"
+    "progress": "작업 진행률",
+    "live": {
+      "done": "완료",
+      "running": "진행 중",
+      "pending": "대기",
+      "error": "오류",
+      "errors": "오류 {n}개",
+      "now": "{ep} {step} 중 · {pct}%",
+      "elapsed": "경과",
+      "noEta": "남은 작업 없음"
+    },
+    "view": {
+      "grid": "그리드",
+      "table": "표"
+    },
+    "legend": {
+      "done": "완료",
+      "running": "진행 중",
+      "pending": "대기",
+      "error": "오류"
+    },
+    "episodesTitle": "에피소드",
+    "logKind": {
+      "all": "전체",
+      "error": "오류",
+      "claude": "Claude"
+    },
+    "logJump": "최신으로",
+    "logFollowing": "따라가는 중",
+    "logPaused": "스크롤 멈춤"
   },
   "studio": {
     "listLabel": "타임라인 목록",
@@ -1207,7 +1236,8 @@
     "state": {
       "delivered": "납품됨",
       "pending": "미내보내기",
-      "hooks": "훅만"
+      "hooks": "훅만",
+      "hooksShort": "훅"
     },
     "weekLabel": "{n}주 · {d}",
     "copyScenario": "시나리오 열 복사",
@@ -1381,7 +1411,26 @@
       "emptyBody": "통계는 내보낸 크리에이티브를 집계합니다. Studio에서 첫 배치를 내보내세요.",
       "none": "납품한 크리에이티브가 없습니다."
     },
-    "weekShort": "{n}주"
+    "weekShort": "{n}주",
+    "sum": {
+      "label": "표시 중인 행 요약",
+      "creative": "크리에이티브",
+      "scope": "작품 {films}개 · 배치 {batches}개",
+      "types": "타입 비율",
+      "typesHint": "타입을 클릭해 필터",
+      "typeTip": "{k} 타입: {n} · 클릭해 필터",
+      "delivery": "상태",
+      "length": "총 길이",
+      "avg": "평균 {len} / 크리에이티브"
+    },
+    "kpi": {
+      "week": "이번 주",
+      "total": "납품",
+      "totalSub": "납품한 {n}주 동안",
+      "films": "작품",
+      "filmsSub": "최다: {title}",
+      "quota": "목표"
+    }
   },
   "palette": {
     "label": "명령 팔레트",

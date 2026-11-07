@@ -60,7 +60,8 @@ export const episodeSeconds = (ep) => Object.values(ep.steps).reduce((s, x) => s
 export function formatSeconds(sec) {
   if (sec < 1) return '–';
   if (sec < 60) return `${Math.round(sec)}s`;
-  return `${Math.floor(sec / 60)}m${String(Math.round(sec % 60)).padStart(2, '0')}s`;
+  if (sec < 3600) return `${Math.floor(sec / 60)}m${String(Math.round(sec % 60)).padStart(2, '0')}s`;
+  return `${Math.floor(sec / 3600)}h${String(Math.floor((sec % 3600) / 60)).padStart(2, '0')}m`;
 }
 
 // Tập đang có bước chạy (để cuộn tới và nhấn mạnh)
@@ -93,4 +94,60 @@ export function claudeNotice(state, result) {
   }
   if (state.status === 'done' && result?.clipped?.length) return { tone: 'warn', key: 'queue.claude.clipped', vars: { n: result.clipped.length }, lines: result.clipped.slice(0, NOTICE_MAX) };
   return null;
+}
+
+// F15 · Hàng đợi trực quan: tổng hợp theo chặng (Đo → Frame → Thoại → Claude) cho thanh chặng
+// → [{ step, total, done, errors, running, pct, status: done | running | error | pending }]
+export function stageStats(state) {
+  return STEPS.map((step) => {
+    if (step === 'claude') {
+      const c = state.claude ?? { status: 'pending', pct: 0 };
+      const done = c.status === 'done' ? 1 : 0;
+      return { step, total: 1, done, errors: c.status === 'error' ? 1 : 0, running: c.status === 'running' ? 1 : 0, pct: done ? 1 : c.pct ?? 0, status: c.status === 'done' ? 'done' : c.status === 'error' ? 'error' : c.status === 'running' ? 'running' : 'pending' };
+    }
+    const list = state.episodes.map((e) => e.steps[step]).filter((s) => s && s.status !== 'na');
+    const total = list.length;
+    const done = list.filter((s) => s.status === 'done' || s.status === 'cached').length;
+    const errors = list.filter((s) => s.status === 'error').length;
+    const running = list.filter((s) => s.status === 'running');
+    const pct = total ? Math.min(1, (done + running.reduce((n, s) => n + (s.pct ?? 0), 0)) / total) : 1;
+    const status = errors ? 'error' : total && done === total ? 'done' : running.length || done ? 'running' : total ? 'pending' : 'done';
+    return { step, total, done, errors, running: running.length, pct, status };
+  });
+}
+
+// Thời gian job đã chạy (ms); job đang chạy tính tới bây giờ
+export function elapsedMs(state, now = Date.now()) {
+  if (!state.startedAt) return 0;
+  const end = state.finishedAt && !['running', 'queued'].includes(state.status) ? Date.parse(state.finishedAt) : now;
+  return Math.max(0, end - Date.parse(state.startedAt));
+}
+
+// Việc máy đang làm ngay lúc này (dòng "Đang làm" có chấm nhấp nháy) → { ep, step, pct } | { claude, ep } | null
+export function currentActivity(state) {
+  if (state.claude?.status === 'running') return { claude: true, ep: claudeEpisode(state) };
+  for (const ep of state.episodes) {
+    for (const step of STEPS) {
+      const s = ep.steps[step];
+      if (s?.status === 'running' && step !== 'claude') return { ep: ep.label, step, pct: s.pct ?? 0 };
+    }
+  }
+  return null;
+}
+
+// Trạng thái gộp của một ô tập trong lưới: lỗi > đang chạy > xong (mọi bước xong / bỏ qua) > chờ
+export function tileStatus(ep) {
+  const all = Object.values(ep.steps);
+  if (all.some((s) => s.status === 'error')) return 'error';
+  if (all.some((s) => s.status === 'running')) return 'running';
+  if (all.every((s) => ['done', 'cached', 'na'].includes(s.status))) return 'done';
+  return all.some((s) => s.status === 'done' || s.status === 'cached') ? 'partial' : 'pending';
+}
+
+// Lọc log nhanh: tất cả | lỗi | Claude (theo mã dòng log)
+export const LOG_KINDS = ['all', 'error', 'claude'];
+export function filterLogKind(logs, kind) {
+  if (kind === 'error') return logs.filter((l) => l.code === 'error' || (l.code === 'finished' && ['error', 'review'].includes(l.note)));
+  if (kind === 'claude') return logs.filter((l) => l.step === 'claude' || String(l.code).startsWith('claude'));
+  return logs;
 }

@@ -1,0 +1,208 @@
+// F15 · Báo cáo: dải thẻ tóm tắt (Creative chạy theo bộ lọc, Thống kê KPI), thanh tỉ lệ A/B/C bấm để lọc, trạng thái
+// giao có chấm màu + số, loại có chữ "hook" cho dòng chỉ hook. Cùng kiểu thẻ KPI của Thư viện (nền đặc, viền mảnh).
+.rp-sums {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+
+@container (width < 820px) {
+  .rp-sums {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.rp-sum {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.rp-sum__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.rp-sum__label {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.rp-sum__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  color: var(--text-2);
+
+  .lucide {
+    inline-size: 14px;
+    block-size: 14px;
+  }
+}
+
+.rp-sum__body {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  min-block-size: 32px;
+}
+
+.rp-sum__num {
+  font-size: var(--fs-24);
+  font-weight: var(--fw-semibold);
+  line-height: 1.2;
+}
+
+.rp-sum__of {
+  margin-inline-start: var(--sp-1);
+  font-size: var(--fs-13);
+  color: var(--text-2);
+}
+
+.rp-sum__foot {
+  overflow: hidden;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rp-sum__meter {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+
+  i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  }
+}
+
+.rp-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  .lucide {
+    inline-size: 14px;
+    block-size: 14px;
+  }
+
+  &[data-dir='up'] { color: var(--ok-text); }
+  &[data-dir='down'] { color: var(--warn-text); }
+}
+
+// Thanh tỉ lệ A/B/C: mỗi đoạn là nút lọc
+.rp-mix {
+  display: flex;
+  gap: 2px;
+  inline-size: 100%;
+  block-size: 28px;
+  align-self: center;
+  overflow: hidden;
+  border-radius: var(--r-xs);
+}
+
+.rp-mix__seg {
+  display: grid;
+  place-items: center;
+  min-inline-size: 6px;
+  padding: 0;
+  border: 0;
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semibold);
+  color: var(--on-accent);
+  cursor: pointer;
+  transition: filter var(--d-fast) var(--ease-out), opacity var(--d-fast) var(--ease-out);
+
+  &[data-part='A'] { background: var(--hook-a-fill); }
+  &[data-part='B'] { background: color-mix(in srgb, var(--hook-b) 75%, #000); } // chữ trắng cần 4.5:1
+
+  &[data-part='C'] {
+    background: repeating-linear-gradient(135deg, var(--hatch-ink) 0 3px, transparent 3px 7px), var(--surface-2);
+    color: var(--text);
+
+    // Chữ trên nền sọc: đặt trên viên nền đặc cho đọc được
+    span {
+      padding: 0 6px;
+      border-radius: var(--r-xs);
+      background: var(--surface);
+    }
+  }
+
+  &:hover { filter: brightness(1.08); }
+
+  // Đang lọc một loại: loại khác mờ đi
+  .rp-mix:has([aria-pressed='true']) &[aria-pressed='false'] { opacity: 0.35; }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+}
+
+.rp-states {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-12);
+
+  li {
+    display: grid;
+    grid-template-columns: 8px 1fr auto;
+    gap: var(--sp-2);
+    align-items: center;
+    color: var(--text-2);
+  }
+
+  i {
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: var(--text-2);
+  }
+
+  b {
+    font-weight: var(--fw-semibold);
+    color: var(--text);
+  }
+
+  [data-state='delivered'] i { background: var(--ok); }
+  [data-state='pending'] i { background: var(--warn); }
+  [data-state='hooks'] i { background: var(--accent); }
+}
+
+.rp-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rp-type__tag {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.rp-creative .rp-tab__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}

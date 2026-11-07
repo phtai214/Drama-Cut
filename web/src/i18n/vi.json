@@ -864,7 +864,36 @@
     },
     "donePlan": "Plan xong: {name}",
     "doneReview": "Plan cần xem lại: {name}",
-    "progress": "Tiến độ job"
+    "progress": "Tiến độ job",
+    "live": {
+      "done": "Xong",
+      "running": "Đang chạy",
+      "pending": "Chờ",
+      "error": "Lỗi",
+      "errors": "{n} lỗi",
+      "now": "Đang {step} {ep} · {pct}%",
+      "elapsed": "Đã chạy",
+      "noEta": "không còn việc chờ"
+    },
+    "view": {
+      "grid": "Lưới",
+      "table": "Bảng"
+    },
+    "legend": {
+      "done": "Xong",
+      "running": "Đang chạy",
+      "pending": "Chờ",
+      "error": "Lỗi"
+    },
+    "episodesTitle": "Các tập",
+    "logKind": {
+      "all": "Tất cả",
+      "error": "Lỗi",
+      "claude": "Claude"
+    },
+    "logJump": "Xuống dòng mới",
+    "logFollowing": "Đang theo dõi",
+    "logPaused": "Đã dừng cuộn"
   },
   "studio": {
     "listLabel": "Danh sách timeline",
@@ -1207,7 +1236,8 @@
     "state": {
       "delivered": "Đã giao",
       "pending": "Chưa xuất",
-      "hooks": "Chỉ hook"
+      "hooks": "Chỉ hook",
+      "hooksShort": "hook"
     },
     "weekLabel": "T{n} · {d}",
     "copyScenario": "Copy cột Scenario",
@@ -1381,7 +1411,26 @@
       "emptyBody": "Thống kê đếm creative đã xuất. Xuất batch đầu tiên ở Studio để có số.",
       "none": "Chưa có creative đã giao."
     },
-    "weekShort": "T{n}"
+    "weekShort": "T{n}",
+    "sum": {
+      "label": "Tóm tắt các dòng đang xem",
+      "creative": "Creative",
+      "scope": "{films} phim · {batches} batch",
+      "types": "Tỉ lệ loại",
+      "typesHint": "Bấm một loại để lọc nhanh",
+      "typeTip": "Loại {k}: {n} · bấm để lọc",
+      "delivery": "Trạng thái",
+      "length": "Tổng thời lượng",
+      "avg": "Trung bình {len} / creative"
+    },
+    "kpi": {
+      "week": "Tuần này",
+      "total": "Đã giao",
+      "totalSub": "Trong {n} tuần có giao",
+      "films": "Phim",
+      "filmsSub": "Nhiều nhất: {title}",
+      "quota": "Chỉ tiêu"
+    }
   },
   "palette": {
     "label": "Bảng lệnh",

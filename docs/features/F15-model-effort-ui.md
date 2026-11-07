@@ -31,3 +31,16 @@
 - **Favicon** cắt sát dấu (viewBox 50×50 quanh dấu) nên to hơn trên tab; PNG 32 + apple-touch dựng lại.
 - **Nền sao lấp lánh** (`components/shell/sparkles-bg.js`, ý tưởng Sparkles của shadcn.io, tự viết bằng canvas vì code gốc là bản Pro): bụi xa + chấm gần có quầng lấp lánh lệch nhịp và trôi lên chậm, 2–4 tia 4 cánh bật ra xoay rồi tắt; điểm gần con trỏ sáng lên và dạt ra rồi về chỗ (lò xo); bấm vào khoảng trống bung 3 tia. Màu token `--spark-*` (tối: xanh băng + tia trắng; sáng: xanh brand đậm). Vùng làm việc trong ~40–45% để sao lộ ở khoảng trống, thẻ/panel giữ nền đặc. Tắt ở chế độ Đặc, khi tắt ở Cài đặt › Giao diện (pref `sparkles`, chỉ lưu máy này); giảm chuyển động chỉ vẽ khung tĩnh; ẩn tab / cửa sổ không được chọn thì dừng vẽ; ~45 khung hình/giây, DPR tối đa 1,5.
 - **Sửa**: bảng Thư viện ở 1440 có Chi tiết bị ép cột tên còn 44px (mất tên phim): vùng bảng < 900px thì ẩn cột phụ (Thời lượng, Batch, Cập nhật), cột tên tối thiểu 160px.
+
+## Đợt 4 (Trace góp ý 07/11/2026)
+- **"Vòng hồng" sau intro**: không phải intro sót lại mà là đốm hồng của mesh (mesh-c) lộ ra khi vùng làm việc trong hơn cho nền sao → ẩn đốm đó khi bật nền sao.
+- **Bong bóng chữ của pet**: kính trong sáng (nền trắng mờ + blur, viền sáng, quầng xanh), chữ đậm tối luôn đọc được ở cả hai theme.
+- **Cài đặt**: tiêu đề + thanh mục đứng yên, chỉ cột nội dung (`.settings__body`) cuộn; dạng hẹp thanh mục thành hàng tab cũng đứng yên. Cột nội dung `position: relative` để phần tử absolute bên trong không làm vùng ngoài cuộn.
+- **Hàng đợi** (thiết kế lại phần hiển thị, dữ liệu SSE + nút giữ nguyên):
+  - Thẻ job (`job-list.js`): poster phim, trạng thái, thanh + %, còn lại / giờ tạo, viền chạy khi đang chạy, ←→ chuyển.
+  - Bảng theo dõi trực tiếp (`job-stages.js`): vòng % gradient (phát sáng khi chạy), 4 chặng Đo → Frame → Thoại → Claude (logo Claude) nối bằng đường tiến độ, mỗi chặng xong/tổng + thanh + trạng thái, dòng "Đang làm" có chấm nhấp nháy, thời gian đã chạy tự tăng mỗi giây, còn lại.
+  - Lưới tập (`episode-grid.js`): ô mỗi tập có 4 vạch bước, ô đang chạy viền xanh + %, lỗi viền đỏ, tập chỉ đọc chữ vạch sọc; rê thấy chi tiết từng bước, bấm lọc log. Nút Lưới | Bảng (nhớ trên máy), Bảng là bảng 4 chấm cũ.
+  - Log: mở sẵn, lọc nhanh Tất cả / Lỗi / Claude có số đếm, chỉ báo "Đang theo dõi", nút "Xuống dòng mới" khi đã cuộn lên, nền terminal.
+  - Hàm thuần mới ở `queue-model.js`: `stageStats`, `elapsedMs`, `currentActivity`, `tileStatus`, `filterLogKind`; `formatSeconds` có giờ.
+- **Báo cáo › Creative**: dải 4 thẻ tóm tắt chạy theo bộ lọc (`creative-summary.js`: số creative / tổng + phim · batch, thanh tỉ lệ A/B/C bấm để lọc nhanh, trạng thái giao có chấm màu, tổng + trung bình thời lượng). Dòng chỉ hook hiện loại A/B lấy từ tên + chữ "hook" (lọc Loại cũng tính).
+- **Báo cáo › Thống kê**: hàng KPI (tuần này + xu hướng, đã giao, số phim, chỉ tiêu % có thanh), các khối thành thẻ; theo tuần cả hàng có số trên đầu cột và cột mọc lên; theo phim + chỉ tiêu cạnh nhau khi rộng.

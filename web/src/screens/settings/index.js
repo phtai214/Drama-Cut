@@ -41,7 +41,8 @@ function sectionNav(sections) {
   mark(sections[0].id);
   // Mục nằm trong dải trên của vùng làm việc là mục đang xem
   requestAnimationFrame(() => {
-    const root = nav.closest('.shell__main');
+    // Cột nội dung tự cuộn (F15: tiêu đề + thanh mục đứng yên); khung hẹp vẫn vậy, thanh mục thành hàng tab trên đầu
+    const root = nav.closest('.settings')?.querySelector('.settings__body');
     if (!root) return;
     const io = new IntersectionObserver((entries) => {
       const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];

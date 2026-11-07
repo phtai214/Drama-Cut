@@ -243,3 +243,9 @@
 :root[data-sparkles][data-theme='dark']:not([data-display='solid']) .shell__main {
   background: color-mix(in srgb, var(--surface) 55%, transparent);
 }
+
+// Vùng làm việc trong hơn khi bật nền sao: đốm hồng của mesh (mesh-c) lộ thành một vòng hồng giữa màn (Trace báo
+// 07/11/2026 tưởng intro còn sót) → ẩn, chỉ giữ hai đốm xanh
+:root[data-sparkles] .mesh i:nth-child(3) {
+  display: none;
+}

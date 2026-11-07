@@ -1,51 +1,9 @@
-// S3 · Hàng đợi: bảng job (cao tối đa ~4 hàng, cuộn trong) → chi tiết job: tiêu đề + nút, thanh tổng có dải sáng,
-// bảng tập với 4 cột chấm thẳng hàng, log terminal thu gọn.
+// S3 · Hàng đợi: thẻ job → chi tiết job: tiêu đề + nút, bảng theo dõi trực tiếp (_queue-live.scss), lưới / bảng tập,
+// log terminal.
 .q-body {
   display: flex;
   flex-direction: column;
   gap: var(--sp-6);
-}
-
-.ql-wrap {
-  max-height: 268px;
-  overflow: auto;
-  container-type: inline-size;
-  border-bottom: 1px solid var(--line);
-}
-
-.ql-name {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.ql-name__title {
-  overflow: hidden;
-  font-weight: var(--fw-medium);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ql-name__sub {
-  font-size: var(--fs-12);
-  color: var(--text-2);
-  white-space: nowrap;
-}
-
-.ql-progress {
-  min-width: 140px;
-}
-
-.ql-eta {
-  font-size: var(--fs-13);
-  color: var(--text-2);
-  white-space: nowrap;
-}
-
-@container (width < 640px) {
-  .ql-table .is-opt {
-    display: none;
-  }
 }
 
 // Chi tiết job
@@ -95,28 +53,8 @@
   gap: var(--sp-2);
 }
 
-.qd__progress {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-}
-
-.qd__meta {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  font-size: var(--fs-13);
-  color: var(--text-2);
-}
-
 .qd__errs {
   color: var(--err);
-}
-
-// "Claude đang xem E5": giữa số bước và thời gian còn lại
-.qd__claude {
-  flex: 1;
-  color: var(--accent-text);
 }
 
 .qd__notice:empty {
@@ -137,51 +75,6 @@
   margin: var(--sp-1) 0 0;
   color: var(--text-2);
   font-size: var(--fs-12);
-}
-
-// Thanh tổng: dày hơn progress thường, dải sáng chạy qua khi đang chạy (docs/03 Motion)
-.qbar {
-  position: relative;
-  height: 6px;
-  overflow: hidden;
-  border-radius: var(--r-full);
-  background: var(--surface-2);
-}
-
-.qbar__fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: inherit;
-  background: var(--accent);
-  transition: width var(--d-slow) var(--ease-out);
-}
-
-.qbar.is-running::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 45%) 50%, transparent 100%) 0 0 / 40% 100% no-repeat;
-  animation: qbar-sheen 1.8s var(--ease-out) infinite;
-}
-
-@keyframes qbar-sheen {
-  from {
-    background-position: -40% 0;
-  }
-
-  to {
-    background-position: 140% 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .qbar.is-running::after {
-    animation: none;
-  }
-}
-
-:root[data-motion='reduce'] .qbar.is-running::after {
-  animation: none;
 }
 
 .qd__table-wrap {
@@ -283,7 +176,7 @@
 }
 
 .qlog__body {
-  max-height: 240px;
+  max-height: 320px;
   overflow: auto;
   padding: var(--sp-2) 0;
 }

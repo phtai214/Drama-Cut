@@ -295,9 +295,12 @@
 ## F15 đợt 3 · đã làm (Trace góp ý 07/11/2026)
 - Intro chậm + to hơn, thanh nạp phát sáng, logo đáp vào sidebar không dư ảnh; favicon to hơn; nền sao lấp lánh có tương tác (tắt được ở Cài đặt › Giao diện); sửa bảng Thư viện mất tên phim khi vùng làm việc hẹp.
 
+## F15 đợt 4 · đã làm (Trace góp ý 07/11/2026)
+- Ẩn đốm hồng của mesh khi bật nền sao (tưởng intro sót); bong bóng pet kính sáng; Cài đặt chỉ cột nội dung cuộn; thiết kế lại Hàng đợi (thẻ job, theo dõi trực tiếp 4 chặng + vòng %, lưới tập, log lọc nhanh) và Báo cáo (tóm tắt Creative theo bộ lọc, KPI + thẻ biểu đồ Thống kê).
+
 ## F15 · cách kiểm tra
-- `npm test` (590: `claude-tasks.test.js`, `series-summary.test.js`, `plan-step.test.js` thêm 1 lượt / 3 lượt / 2 lượt / thiếu hooks.pick.json), `npm run lint`.
-- `npm run e2e` (696): `f15.spec.js` (nền sao bật/tắt + chế độ Đặc, intro `?intro` + Esc bỏ qua, tắt intro ở Cài đặt, khối Claude, chỉ xuất hook, Cài đặt lưu server, nút Claude sẵn sàng / chưa đăng nhập, Thư viện thứ tự + KPI, Studio Home/End + popover nhắc mở lại Inspector), ma trận ảnh + axe chạy lại. `npm run golden:update` sạch.
+- `npm test` (594: `f15-views.test.js` (chặng, ô tập, lọc log, tóm tắt Báo cáo), `claude-tasks.test.js`, `series-summary.test.js`, `plan-step.test.js` thêm 1 lượt / 3 lượt / 2 lượt / thiếu hooks.pick.json), `npm run lint`.
+- `npm run e2e` (696, `queue.spec` theo thẻ job + lưới tập, chuyển Bảng khi kiểm 4 chấm): `f15.spec.js` (nền sao bật/tắt + chế độ Đặc, intro `?intro` + Esc bỏ qua, tắt intro ở Cài đặt, khối Claude, chỉ xuất hook, Cài đặt lưu server, nút Claude sẵn sàng / chưa đăng nhập, Thư viện thứ tự + KPI, Studio Home/End + popover nhắc mở lại Inspector), ma trận ảnh + axe chạy lại. `npm run golden:update` sạch.
 - Tự kiểm: `npm run dev` → Tạo output › JEM › Yêu cầu: bấm Tiết kiệm → "Chạy 3 lượt"; Thư viện bấm 4 thẻ KPI; `[` rồi rê rail; Studio JEM Batch02: `End`, `Home`, bấm "4 nhắc"; tải lại trang xem intro (cả sáng/tối).
 
 ## Nợ kỹ thuật

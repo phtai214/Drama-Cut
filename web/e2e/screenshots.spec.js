@@ -23,7 +23,7 @@ async function settle(page, pageName) {
   if (pageName === 'shell') await page.locator('.lib-insp .ruler').waitFor();
   if (pageName === 'wizard') await page.locator('.map-table tbody tr').first().waitFor();
   if (pageName === 'pick') await page.locator('.pick-row').first().waitFor();
-  if (pageName === 'queue') await page.locator('.ql-table tbody tr').first().waitFor();
+  if (pageName === 'queue') await page.locator('.qjob').first().waitFor();
   if (pageName === 'studio') await page.locator('.tl__canvas').first().waitFor();
   if (pageName === 'hooks') await page.locator('.hl-card').first().waitFor();
   if (pageName === 'reports') await page.locator('.dt tbody tr').first().waitFor();
@@ -50,7 +50,8 @@ for (const [pageName, hash] of Object.entries(PAGES)) {
             await page.screenshot({ path: `web/test-results/shots/${name}.png` });
             if (LONG_PAGES.includes(pageName)) {
               // Phần dưới của trang dài: cuộn vùng làm việc rồi chụp thêm một ảnh
-              await page.locator('.shell__main').evaluate((el) => { el.scrollTop = el.scrollHeight; });
+              // Cài đặt (F15) cuộn trong cột nội dung, các màn khác cuộn cả vùng làm việc
+              await page.evaluate(() => { for (const el of document.querySelectorAll('.shell__main, .settings__body')) el.scrollTop = el.scrollHeight; });
               await page.screenshot({ path: `web/test-results/shots/${name}-bottom.png` });
             }
           });
@@ -92,7 +93,7 @@ for (const width of WIDTHS) {
         await withPrefs(page, { theme, lang, quotas: QUOTAS, outputRoot: '/Users/trace/Downloads/4. 🟢[실사]Mistaken for a Gold Digger/EDL_Cuts', exportFormats: ['xml', 'edl', 'srt'] });
         await gotoReady(page, '#/settings');
         await page.locator('.set-path-value').scrollIntoViewIfNeeded();
-        await page.locator('.shell__main').evaluate((el) => { el.scrollTop = el.querySelector('.set-path-value').closest('.set-section').offsetTop - 24; });
+        await page.locator('.settings__body').evaluate((el) => { el.scrollTop = el.querySelector('.set-path-value').closest('.set-section').offsetTop - el.offsetTop; });
         expect(await overflowReport(page)).toEqual([]);
         await page.screenshot({ path: `web/test-results/shots/${name}.png` });
       });

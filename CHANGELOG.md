@@ -10,6 +10,9 @@
 - **Studio**: Home / End về đầu / tới cuối timeline, khung xem to hơn, nút "nhắc" bấm ra danh sách ngay.
 - **Intro khi mở app**: logo DramaCut vẽ nét và ghép chữ, rồi bay về và gắn gọn vào góc thanh bên, thanh nạp phát sáng; Thư viện hiện ra với số liệu nhảy số và biểu đồ mọc lên. Bấm phím bất kỳ để bỏ qua, tắt được ở Cài đặt › Giao diện.
 - **Nền sao lấp lánh** sau lớp kính: sáng lên khi rê chuột, bấm vào khoảng trống để bung tia sáng; chữ và thẻ vẫn rõ. Tắt được ở Cài đặt › Giao diện. Icon tab trình duyệt to hơn.
+- **Hàng đợi mới**: thẻ job có poster, bảng theo dõi trực tiếp với vòng % và 4 chặng Đo → Frame → Thoại → Claude, lưới tập nhìn là biết tập nào xong / đang chạy / lỗi, log mở sẵn có lọc nhanh và tự theo dòng mới.
+- **Báo cáo**: tab Creative có dải tóm tắt (tỉ lệ A/B/C bấm để lọc, trạng thái giao, tổng thời lượng); tab Thống kê có KPI tuần này / chỉ tiêu và biểu đồ dạng thẻ có số trên cột.
+- **Cài đặt**: menu bên trái đứng yên khi cuộn. Bong bóng chữ của pet sáng, dễ đọc hơn.
 - **Thanh bên thu gọn**: giọt kính và nhãn hòa vào nhau như giọt nước, không còn che nhau. **Viền chạy** sáng quanh cả card phim đang chọn.
 
 ## F14 · Tiết kiệm usage Claude (06/11/2026)

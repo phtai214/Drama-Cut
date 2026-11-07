@@ -201,14 +201,21 @@
   position: absolute;
   top: 0;
   max-width: 184px;
-  padding: 4px 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm) var(--r-sm) var(--r-sm) 2px;
-  background: var(--surface);
-  box-shadow: var(--shadow-1), inset 0 -2px 0 var(--accent-2-soft);
+  padding: 5px 12px;
+
+  // Kính trong sáng (Trace góp ý 07/11/2026: nền đặc tối bị chìm): nền trắng mờ + blur, viền sáng, mép dưới hồng brand
+  border: 1px solid rgb(255 255 255 / 55%);
+  border-radius: var(--r-md) var(--r-md) var(--r-md) 4px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 92%), rgb(236 247 255 / 82%));
+  backdrop-filter: blur(12px) saturate(1.6);
+  box-shadow:
+    0 6px 18px rgb(2 151 222 / 18%),
+    inset 0 1px 0 rgb(255 255 255 / 90%),
+    inset 0 -2px 0 var(--accent-2-soft);
   font-size: var(--fs-12);
+  font-weight: var(--fw-medium);
   line-height: 1.35;
-  color: var(--text);
+  color: #0B0F19;
   opacity: 0;
   pointer-events: none;
 }

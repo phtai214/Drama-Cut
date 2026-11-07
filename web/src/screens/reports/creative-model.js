@@ -9,7 +9,8 @@ export const CSV_COLUMNS = ['film', 'output', 'type', 'scenario', 'body', 'bodyE
 
 export const rowState = (r) => (r.hooksOnly ? 'hooks' : r.delivered ? 'delivered' : 'pending');
 export const filmKey = (r) => r.seriesId ?? r.title;
-const typeOf = (r) => (TYPES.includes(r.type) ? r.type : null);
+// Loại để hiện / lọc: creative thường có `type`; dòng chỉ hook (F15) lấy A/B từ tên "<SHOW>_HookA1_…"
+export const typeOf = (r) => (TYPES.includes(r.type) ? r.type : /_Hook([AB])\d/.exec(r.output ?? '')?.[1] ?? null);
 
 export function filmOptions(rows) {
   const seen = new Map();
@@ -101,4 +102,31 @@ const field = (v) => (/[",\r\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '
 export function toCsv(rows, headers) {
   const lines = [headers, ...rows.map((r) => CSV_COLUMNS.map((c) => cell(r, c)))];
   return `\uFEFF${lines.map((l) => l.map(field).join(',')).join('\r\n')}\r\n`;
+}
+
+// F15: tóm tắt các dòng đang xem cho dải thẻ đầu tab Creative
+export function summarize(rows) {
+  const types = { A: 0, B: 0, C: 0 };
+  const states = { delivered: 0, pending: 0, hooks: 0 };
+  let seconds = 0;
+  for (const r of rows) {
+    const ty = typeOf(r);
+    if (ty) types[ty] += 1;
+    states[rowState(r)] += 1;
+    seconds += Math.max(0, lenSec(r.timelineLen));
+  }
+  return {
+    total: rows.length, types, states, seconds,
+    films: new Set(rows.map(filmKey)).size,
+    batches: new Set(rows.map((r) => `${filmKey(r)}|${r.batch}`)).size,
+  };
+}
+
+// 4312.5 → "1:11:52"
+export function clockLen(sec) {
+  const s = Math.round(sec);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const ss = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
 }

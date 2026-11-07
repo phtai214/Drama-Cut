@@ -1,5 +1,6 @@
-// Tab Thống kê: creative đã giao theo phim (thanh ngang chồng A/B/C), theo tuần (cột chồng 12 tuần gần nhất),
-// tiến độ chỉ tiêu (cùng số với sidebar). Vẽ bằng HTML/CSS (không thư viện): màu hook A/B, C sọc chéo như ô loại;
+// Tab Thống kê: F15 thêm hàng KPI (tuần này + xu hướng, tổng đã giao, số phim, chỉ tiêu %) và xếp các khối thành thẻ:
+// theo tuần (cột chồng 12 tuần gần nhất, số trên đầu cột), theo phim (thanh ngang chồng A/B/C), tiến độ chỉ tiêu
+// (cùng số với sidebar). Vẽ bằng HTML/CSS (không thư viện): màu hook A/B, C sọc chéo như ô loại;
 // mọi cột có tooltip số liệu, có chú giải và số tổng, nên không đọc bằng màu một mình.
 import { h } from '../../lib/dom.js';
 import { t } from '../../lib/i18n.js';
@@ -16,8 +17,8 @@ const legend = () => h('ul.chart-legend', {}, ['A', 'B', 'C'].map((k) => h('li',
 const tipOf = (d) => PARTS.filter((k) => d[k]).map((k) => `${k === 'other' ? '–' : k}: ${d[k]}`).join(' · ');
 
 // Đầu mục: tiêu đề + số tổng; chú giải nằm riêng một dòng dưới (không chen vào tiêu đề khi hẹp)
-function section(key, body, { total = null, withLegend = false } = {}) {
-  return h('section.rp-stat', {}, [
+function section(key, body, { total = null, withLegend = false, wide = false } = {}) {
+  return h(`section.rp-stat${wide ? '.is-wide' : ''}`, {}, [
     h('div.rp-section-head', {}, [i18nText(key, 'h2'), total != null ? h('span.mono.rp-muted', {}, String(total)) : null]),
     withLegend ? legend() : null,
     body,
@@ -50,7 +51,10 @@ function weekColumns(byWeek) {
       const label = t('reports.weekLabel', { n, d: date });
       // Trục chỉ ghi số tuần ngắn (12 cột vừa khung hẹp); ngày thứ Hai nằm trong tooltip
       return h('li.vcols__col', { dataset: { tip: `${label} · ${w.total ? tipOf(w) : '0'}` }, tabindex: '0', 'aria-label': `${label}: ${w.total}` }, [
-        h('span.vcols__bar', { style: { height: `${(w.total / top) * 100}%` } }, PARTS.filter((k) => w[k]).map((k) => h('span.vcols__seg', { dataset: { part: k }, style: { flexGrow: String(w[k]) } }))),
+        h('span.vcols__bar', { style: { height: `${(w.total / top) * 100}%` } }, [
+          w.total ? h('span.vcols__val.mono', {}, String(w.total)) : null,
+          ...PARTS.filter((k) => w[k]).map((k) => h('span.vcols__seg', { dataset: { part: k }, style: { flexGrow: String(w[k]) } })),
+        ]),
         h('span.vcols__x.mono', {}, t('reports.weekShort', { n })),
       ]);
     })),
@@ -70,6 +74,32 @@ function quotaList(quotas, rows) {
   }));
 }
 
+// Hàng KPI đầu tab (F15): số mono lớn + dòng phụ, xu hướng tuần có mũi tên + chữ (không chỉ dựa vào màu)
+function kpis(stats, quotas, rows) {
+  const weeks = stats.byWeek;
+  const now = weeks.at(-1)?.total ?? 0;
+  const prev = weeks.at(-2)?.total ?? 0;
+  const d = now - prev;
+  const dir = d > 0 ? 'up' : d < 0 ? 'down' : 'flat';
+  const total = stats.byFilm.reduce((n, f) => n + f.total, 0);
+  const target = quotas.reduce((n, q) => n + q.target, 0);
+  const done = quotas.reduce((n, q) => n + Math.min(q.target, quotaDone(rows, q) ?? 0), 0);
+  const pct = target ? Math.round((done / target) * 100) : null;
+  const tile = (labelKey, iconName, value, foot) => h('div.rp-sum', {}, [
+    h('div.rp-sum__head', {}, [i18nText(labelKey, 'span', { class: 'rp-sum__label' }), h('span.rp-sum__icon', {}, icon(iconName))]),
+    h('div.rp-sum__body', {}, value),
+    h('div.rp-sum__foot', {}, foot),
+  ]);
+  return h('section.rp-sums', {}, [
+    tile('reports.kpi.week', 'CalendarRange', h('span.rp-sum__num.mono', {}, String(now)),
+      h('span.rp-trend', { dataset: { dir } }, [icon(d > 0 ? 'TrendingUp' : d < 0 ? 'TrendingDown' : 'Minus'), i18nText(`library.dash.trend_${dir}`, 'span', {}, { n: Math.abs(d) })])),
+    tile('reports.kpi.total', 'PackageCheck', h('span.rp-sum__num.mono', {}, String(total)), i18nText('reports.kpi.totalSub', 'span', {}, { n: weeks.filter((w) => w.total).length })),
+    tile('reports.kpi.films', 'Film', h('span.rp-sum__num.mono', {}, String(stats.byFilm.length)), i18nText('reports.kpi.filmsSub', 'span', {}, { title: stats.byFilm[0]?.title ?? '–' })),
+    tile('reports.kpi.quota', 'ListTodo', pct == null ? h('span.rp-sum__num.mono', {}, '–') : [h('span.rp-sum__num.mono', {}, `${pct}%`), h('span.rp-sum__of.mono', {}, ` ${done}/${target}`)],
+      h('span.rp-sum__meter', { 'aria-hidden': 'true' }, h('i', { style: { inlineSize: `${pct ?? 0}%` } }))),
+  ]);
+}
+
 export function statsTab({ reports, prefs }) {
   const el = h('div.rp-tab.rp-stats', {}, skeleton({ rows: 4 }));
   function render() {
@@ -82,9 +112,12 @@ export function statsTab({ reports, prefs }) {
     }
     const total = stats.byFilm.reduce((n, f) => n + f.total, 0);
     el.replaceChildren(
-      section('reports.stats.quota', quotaList(quotas, rows)),
-      section('reports.stats.byFilm', stats.byFilm.length ? filmBars(stats.byFilm) : i18nText('reports.stats.none', 'p', { class: 'rp-muted' }), { total, withLegend: true }),
-      section('reports.stats.byWeek', weekColumns(stats.byWeek), { withLegend: true }),
+      kpis(stats, quotas, rows),
+      h('div.rp-stats__grid', {}, [
+        section('reports.stats.byWeek', weekColumns(stats.byWeek), { withLegend: true, wide: true }),
+        section('reports.stats.byFilm', stats.byFilm.length ? filmBars(stats.byFilm) : i18nText('reports.stats.none', 'p', { class: 'rp-muted' }), { total, withLegend: true }),
+        section('reports.stats.quota', quotaList(quotas, rows)),
+      ]),
     );
   }
   render();

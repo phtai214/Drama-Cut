@@ -864,7 +864,36 @@
     },
     "donePlan": "Plan ready: {name}",
     "doneReview": "Plan needs review: {name}",
-    "progress": "Job progress"
+    "progress": "Job progress",
+    "live": {
+      "done": "Done",
+      "running": "Running",
+      "pending": "Waiting",
+      "error": "Error",
+      "errors": "{n} errors",
+      "now": "{step} {ep} · {pct}%",
+      "elapsed": "Elapsed",
+      "noEta": "nothing left"
+    },
+    "view": {
+      "grid": "Grid",
+      "table": "Table"
+    },
+    "legend": {
+      "done": "Done",
+      "running": "Running",
+      "pending": "Waiting",
+      "error": "Error"
+    },
+    "episodesTitle": "Episodes",
+    "logKind": {
+      "all": "All",
+      "error": "Errors",
+      "claude": "Claude"
+    },
+    "logJump": "Jump to latest",
+    "logFollowing": "Following",
+    "logPaused": "Scroll paused"
   },
   "studio": {
     "listLabel": "Timelines",
@@ -1207,7 +1236,8 @@
     "state": {
       "delivered": "Delivered",
       "pending": "Not exported",
-      "hooks": "Hooks only"
+      "hooks": "Hooks only",
+      "hooksShort": "hook"
     },
     "weekLabel": "W{n} · {d}",
     "copyScenario": "Copy Scenario column",
@@ -1381,7 +1411,26 @@
       "emptyBody": "Stats count exported creatives. Export your first batch from Studio to see numbers.",
       "none": "No delivered creatives yet."
     },
-    "weekShort": "W{n}"
+    "weekShort": "W{n}",
+    "sum": {
+      "label": "Summary of rows in view",
+      "creative": "Creatives",
+      "scope": "{films} series · {batches} batches",
+      "types": "Type mix",
+      "typesHint": "Click a type to filter",
+      "typeTip": "Type {k}: {n} · click to filter",
+      "delivery": "Status",
+      "length": "Total length",
+      "avg": "Average {len} / creative"
+    },
+    "kpi": {
+      "week": "This week",
+      "total": "Delivered",
+      "totalSub": "Across {n} active weeks",
+      "films": "Series",
+      "filmsSub": "Top: {title}",
+      "quota": "Quota"
+    }
   },
   "palette": {
     "label": "Command palette",
