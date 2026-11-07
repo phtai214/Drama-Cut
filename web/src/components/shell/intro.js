@@ -83,16 +83,14 @@ export function playIntro(prefs) {
     removeEventListener('keydown', skip, true);
     overlay.removeEventListener('pointerdown', skip);
     if (fast) running.forEach((c) => c.complete?.());
-    root.removeAttribute('data-intro');
-    finishIntro();
-    // Logo bay về đúng logo ở sidebar (mở rộng: logo chữ; thu gọn: dấu), lớp phủ tan cùng lúc
+    // Hai pha (Trace gửi video 08/11/2026: lớp phủ tan ngay khi logo bay nên logo lớn lơ lửng trên app đang hiện,
+    // nhìn như dư ảnh / chớp). Như animate-ui: (1) logo bay và đáp đúng chỗ logo ở sidebar trên nền vẫn che kín,
+    // (2) rồi nền tan, app mờ → rõ; logo intro giữ nguyên chỗ suốt pha 2 và chỉ đổi sang logo thật khi nền đã tan hết
+    // (logo thật ẩn tới lúc đó) → không có hai logo, không nháy.
     const target = sideLogos.find((el) => el.getClientRects().length && el.getBoundingClientRect().width);
-    const dur = fast ? 0.45 : 0.9;
-    const fly = [
-      animate([tagline, load], { opacity: 0, y: 10 }, { duration: 0.3 }),
-      animate(overlay.querySelectorAll('.intro__grid, .intro__glow'), { opacity: 0 }, { duration: dur * 0.7 }),
-      animate(overlay, { backgroundColor: 'rgba(0,0,0,0)' }, { duration: dur * 0.8, ease: EASE, delay: 0.05 }),
-    ];
+    const dur = fast ? 0.45 : 0.8;
+    overlay.classList.add('is-leaving');
+    const fly = [animate([tagline, load], { opacity: 0, y: 10 }, { duration: 0.25 })];
     if (target) {
       const from = svg.getBoundingClientRect();
       const to = target.getBoundingClientRect();
@@ -108,9 +106,13 @@ export function playIntro(prefs) {
       fly.push(animate(svg, { opacity: 0 }, { duration: 0.3 }));
     }
     await Promise.all(fly.map((c) => c.finished ?? c));
-    // Đổi logo intro → logo thật trong cùng khung hình (không fade): mắt thấy logo "dính" vào chỗ
+    // Pha 2: nền tan + app rõ dần cùng nhịp; logo intro vẫn đứng đúng chỗ logo thật
+    root.removeAttribute('data-intro');
+    await animate(overlay, { backgroundColor: 'rgba(0,0,0,0)' }, { duration: fast ? 0.25 : 0.45, ease: EASE }).finished;
     sideLogos.forEach((el) => { el.style.visibility = ''; });
     overlay.remove();
+    // Số liệu Thư viện chạy khi app đã hiện hẳn (trước đây chạy lúc còn mờ, cộng với logo bay nên trông như chớp)
+    finishIntro();
   }
   const skip = () => leave(true);
   const timer = setTimeout(() => leave(false), HOLD_MS);
