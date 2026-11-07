@@ -214,3 +214,66 @@ test('F12: ⌥↑ / ⌥↓ đổi thứ tự trong cột, lưu order', async ({ 
   expect(calls.some((c) => c.method === 'PUT' && `${c.jobId}/${c.sub}` === key && c.body.order === 20)).toBe(true);
 });
 
+
+test('F13 Kanban: kéo hiện khe thả đúng cỡ thẻ trong cột đích, thu gọn / mở cột', async ({ page }) => {
+  await open(page);
+  const lanes = page.locator('.hl-lane');
+  const card = page.locator('.hl-card').first();
+  const box = await card.boundingBox();
+  const target = await lanes.nth(1).boundingBox();
+  await page.mouse.move(box.x + 40, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 80, box.y + 60, { steps: 4 });
+  await page.mouse.move(target.x + target.width / 2, target.y + 120, { steps: 8 });
+  const slot = lanes.nth(1).locator('.hl-slot');
+  await expect(slot).toHaveCount(1);
+  expect(Math.round((await slot.boundingBox()).height)).toBe(Math.round(box.height));
+  await expect(lanes.nth(1)).toHaveAttribute('data-drop', '');
+  // Thả ngoài mọi cột: không đổi gì, khe biến mất
+  await page.mouse.move(target.x + target.width / 2, 20, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.locator('.hl-slot')).toHaveCount(0);
+  await expect(page.locator('.hl-card--ghost')).toHaveCount(0);
+
+  const fold = lanes.nth(2).getByRole('button', { name: 'Thu gọn / mở cột' });
+  await fold.click();
+  await expect(lanes.nth(2)).toHaveAttribute('data-collapsed', '');
+  // Cột co lại có chuyển động: đo khi đã đứng yên
+  await expect.poll(async () => Math.round((await lanes.nth(2).boundingBox()).width)).toBe(44);
+  await fold.click();
+  await expect(lanes.nth(2)).not.toHaveAttribute('data-collapsed', '');
+});
+
+test('F13 đợt 2: gợi ý phím nằm cùng hàng sau "Mức độ"; thẻ vào Xong → pet ăn mừng + toast, giảm chuyển động chỉ toast', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page);
+  await page.keyboard.press(']');
+  const hint = page.locator('.hl-keyhint');
+  await expect(hint).toBeVisible();
+  const [h, tag] = await Promise.all([hint.boundingBox(), page.locator('.facet', { hasText: 'Mức độ' }).boundingBox()]);
+  expect(Math.abs((h.y + h.height / 2) - (tag.y + tag.height / 2))).toBeLessThanOrEqual(4);
+  expect(h.x).toBeGreaterThanOrEqual(tag.x + tag.width + 16);
+  await expect(page.locator('.hl-keys')).toHaveCount(0);
+
+  const key = `${JEM_JOB.jobId}/a1`;
+  await card(page, key).focus();
+  await page.keyboard.press('Alt+ArrowRight');
+  await page.keyboard.press('Alt+ArrowRight');
+  await expect(lane(page, 'done').locator(`.hl-card[data-key="${key}"]`)).toHaveCount(1);
+  await expect(page.locator('.cheer')).toHaveCount(1);
+  await expect(page.locator('.cheer .cheer__pet')).toHaveCount(4);
+  await expect(page.locator('.toast')).toContainText('Xong hook');
+  // Chụp lúc con đầu dừng giữa màn nói câu chúc mừng
+  await page.waitForTimeout(1300);
+  await page.screenshot({ path: 'web/test-results/shots/hooks-cheer-1440-light-vi.png' });
+  await expect(page.locator('.cheer')).toHaveCount(0, { timeout: 6000 });
+
+  // Giảm chuyển động: chỉ toast
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const other = page.locator('.hl-lane[data-status="idea"] .hl-card').first();
+  await other.focus();
+  await page.keyboard.press('Alt+ArrowRight');
+  await page.keyboard.press('Alt+ArrowRight');
+  await expect(page.locator('.toast').last()).toContainText('Xong hook');
+  await expect(page.locator('.cheer')).toHaveCount(0);
+});

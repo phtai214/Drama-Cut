@@ -22,7 +22,7 @@ const HEIGHT = { 1280: 800, 1440: 900, 1920: 1080 };
 async function settle(page, pageName) {
   if (pageName === 'shell') await page.locator('.lib-insp .ruler').waitFor();
   if (pageName === 'wizard') await page.locator('.map-table tbody tr').first().waitFor();
-  if (pageName === 'pick') await page.locator('.dt tbody tr[data-key]').first().waitFor();
+  if (pageName === 'pick') await page.locator('.pick-row').first().waitFor();
   if (pageName === 'queue') await page.locator('.ql-table tbody tr').first().waitFor();
   if (pageName === 'studio') await page.locator('.tl__canvas').first().waitFor();
   if (pageName === 'hooks') await page.locator('.hl-card').first().waitFor();

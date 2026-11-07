@@ -56,13 +56,13 @@
   .is-current &,
   .is-done & {
     border-color: var(--accent);
-    background: var(--accent);
+    background: var(--accent-fill);
     color: var(--on-accent);
   }
 
   .is-done & {
     background: var(--accent-soft);
-    color: var(--accent);
+    color: var(--accent-text);
   }
 
   svg.lucide {

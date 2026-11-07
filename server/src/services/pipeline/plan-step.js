@@ -7,12 +7,18 @@ import path from 'node:path';
 import { readJson, writeJsonAtomic } from '../../store.js';
 import { validatePlan, formatErrors } from '../plan-validate.js';
 import { buildPlan, writeBuild } from '../builder/index.js';
-import { ClaudeError } from '../claude-runner.js';
+import { ClaudeError, REPO_ROOT } from '../claude-runner.js';
+import { digestFile, mergeSummaries, writeDigest } from '../jobs/digest.js';
 import { jobDir } from './job-state.js';
 import { readJobSeries } from '../series-store.js';
 
 export const resultFile = (job) => path.join(jobDir(job), 'result.json');
 const isBlocking = (e) => e.level !== 'warning';
+// F14: luật JOB gọn nạp làm system prompt (thay cho cả SKILL.md 44 KB); thiếu file thì gọi skill như cũ
+export const JOB_PROMPT_FILE = path.join(REPO_ROOT, '.claude/skills/drama-ua-cut/JOB.md');
+const readJobPrompt = () => fs.readFile(JOB_PROMPT_FILE, 'utf8').catch(() => null);
+// Lượt FIX chỉ sửa theo errors.json: không cần model đắt; effort thấp hơn lượt JOB
+const FIX_MODEL = 'sonnet';
 // Phần trăm của bước: theo số tập Claude đã đụng tới, chừa phần cuối cho kiểm + build
 const TOUCH_SHARE = 0.9;
 
@@ -44,9 +50,13 @@ export function createPlanStep({ runner, envCheck, settings }) {
     const planFile = path.join(dir, 'plan.json');
     const errorsFile = path.join(dir, 'errors.json');
     const jobFile = path.join(dir, 'job.json');
-    const { claudeTimeoutMin, claudeMaxTurns } = await settings.get();
+    const { claudeTimeoutMin, claudeMaxTurns, claudeModel = 'sonnet' } = await settings.get();
     const request = job.request;
     const series = await readJobSeries(job);
+    const systemPrompt = await readJobPrompt();
+    // Digest: dữ liệu đúng các tập của job trong một file (Claude không phải đọc từng episodes/*.json)
+    const digest = systemPrompt ? await writeDigest(job, dir, series) : null;
+    if (digest) onEvent({ kind: 'digest', ...digest });
 
     // Plan của lần chạy trước để sang bên: không bao giờ kiểm nhầm plan cũ khi Claude không ghi plan mới.
     // result.json cũ bỏ đi để lần này lỗi giữa chừng thì không hiện kết quả của lần trước
@@ -66,9 +76,9 @@ export function createPlanStep({ runner, envCheck, settings }) {
       onEvent(ev);
     };
 
-    async function attempt(prompt, kind) {
-      const { result } = await runner.run({ prompt, cacheDir: job.cacheDir, logFile: path.join(dir, 'claude.log.ndjson'), timeoutMs: claudeTimeoutMin * 60_000, maxTurns: claudeMaxTurns, signal, onEvent: relay });
-      attempts.push({ kind, subtype: result.subtype, ok: result.ok, turns: result.turns, costUsd: result.costUsd, ms: result.ms, marker: result.marker, denials: result.denials });
+    async function attempt(prompt, kind, { model, effort }) {
+      const { result } = await runner.run({ prompt, cacheDir: job.cacheDir, logFile: path.join(dir, 'claude.log.ndjson'), timeoutMs: claudeTimeoutMin * 60_000, maxTurns: claudeMaxTurns, model, effort, systemPrompt, signal, onEvent: relay });
+      attempts.push({ kind, model, subtype: result.subtype, ok: result.ok, turns: result.turns, costUsd: result.costUsd, usage: result.usage ?? null, ms: result.ms, marker: result.marker, denials: result.denials });
       if (result.auth) throw new ClaudeError('CLAUDE_LOGIN', 'Claude Code chưa đăng nhập (claude auth login)');
       return result;
     }
@@ -79,8 +89,10 @@ export function createPlanStep({ runner, envCheck, settings }) {
       return out;
     };
 
-    // Lần 1: JOB
-    let result = await attempt(`/drama-ua-cut JOB ${jobFile}`, 'job');
+    // Lần 1: JOB. Có JOB.md: prompt trỏ thẳng tới job.json + digest.md; không có thì gọi skill như trước F14
+    const jobPrompt = systemPrompt ? `JOB job=${jobFile} digest=${digestFile(dir)} jobDir=${dir}` : `/drama-ua-cut JOB ${jobFile}`;
+    let result = await attempt(jobPrompt, 'job', { model: claudeModel, effort: 'medium' });
+    if (systemPrompt) await mergeSummaries(job, dir);
     if (result.marker?.ok === false) {
       const reason = result.marker.reason || 'PLAN_FAIL';
       await finish('review', { reason, errors: [] });
@@ -95,7 +107,7 @@ export function createPlanStep({ runner, envCheck, settings }) {
       const blocking = errors.filter(isBlocking);
       await writeJsonAtomic(errorsFile, { errors: blocking, text: formatErrors(blocking) });
       onEvent({ kind: 'fix', count: blocking.length });
-      result = await attempt(`/drama-ua-cut JOB ${jobFile} FIX ${errorsFile}`, 'fix');
+      result = await attempt(`${jobPrompt} FIX ${errorsFile}`, 'fix', { model: FIX_MODEL, effort: 'low' });
       ({ plan, errors } = await readPlan(planFile));
       if (!plan && !errors) throw new ClaudeError('CLAUDE_NO_PLAN', `Claude không ghi plan.json khi sửa (${result.subtype ?? 'không rõ'})`);
       errors ??= validatePlan(plan, { request, series });

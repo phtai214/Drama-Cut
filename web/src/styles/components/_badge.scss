@@ -25,7 +25,7 @@
 }
 
 .badge--running {
-  color: var(--accent);
+  color: var(--accent-text);
 
   .badge__dot {
     animation: pulse 1.6s var(--ease-out) infinite;
@@ -59,7 +59,7 @@
 }
 
 .hook-badge--A {
-  background: var(--hook-a);
+  background: var(--hook-a-fill);
 }
 
 .hook-badge--B {

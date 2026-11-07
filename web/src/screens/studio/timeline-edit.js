@@ -3,19 +3,15 @@
 // Kéo chỉ vẽ "bóng" của mép mới; nhả chuột mới gửi một thao tác (một bước undo).
 import { h } from '../../lib/dom.js';
 import { t } from '../../lib/i18n.js';
-import { kbd } from '../../components/ui/kbd.js';
-import { i18nText } from '../../components/ui/text.js';
 import { outline } from './timeline-draw.js';
 import { pieceSourceTime, snapEdge } from './edit-model.js';
 import { tc } from './studio-model.js';
 
 const EDGE_PX = 6;
-// Gợi ý phím sửa: một dòng cạnh nút zoom (không chiếm chỗ của bảng phím xem ở trên)
-const HINTS = [['B', 'studio.hint.blade'], ['⌫', 'studio.hint.delete'], ['⌘Z', 'studio.hint.undo'], ['⌥', 'studio.hint.alt']];
-
-export function timelineEditor({ fps, episodes, clipInfo, onTrim }) {
+// Phím sửa không còn gợi ý dưới timeline (F13): xem trong modal phím tắt. snapOff(): tắt "Bám shot" ở thanh công cụ
+// thì kéo mép như đang giữ Option (không hút shot, không chặn câu).
+export function timelineEditor({ fps, episodes, clipInfo, onTrim, snapOff = () => false }) {
   const tip = h('div.tl__edit-tip', { role: 'status', hidden: true });
-  const hint = h('div.tl__hint', {}, HINTS.map(([k, key]) => h('span.tl__hint-item', {}, [kbd([k]), i18nText(key)])));
   let drag = null;
   let selected = -1;
   let marks = new Map();
@@ -60,7 +56,6 @@ export function timelineEditor({ fps, episodes, clipInfo, onTrim }) {
 
   return {
     tip,
-    hint,
     setEnabled(on) {
       enabled = on;
     },
@@ -90,7 +85,7 @@ export function timelineEditor({ fps, episodes, clipInfo, onTrim }) {
       const ci = info(piece);
       const ep = episodes[piece.label] ?? {};
       const src = pieceSourceTime(piece, view.timeAt(x), ci);
-      drag.result = snapEdge(src, { edge, scenes: ep.scenes, cues: ep.cues, cfps: ci.cfps, dur: ci.dur, other: edge === 'in' ? piece.b : piece.a, alt });
+      drag.result = snapEdge(src, { edge, scenes: ep.scenes, cues: ep.cues, cfps: ci.cfps, dur: ci.dur, other: edge === 'in' ? piece.b : piece.a, alt: alt || snapOff() });
       const r = drag.result;
       const label = `${edge.toUpperCase()} ${tc(Math.round(r.t * ci.cfps), ci.cfps)}`;
       if (r.blocked) showTip(view.X(recOf(piece, r.t)), `${label} · ${t('studio.edit.blocked')}`, 'warn');

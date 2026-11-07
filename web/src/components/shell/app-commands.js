@@ -9,7 +9,7 @@ import { openShortcutSheet } from '../ui/shortcut-sheet.js';
 import { toast } from '../ui/toast.js';
 import { focusStudio } from '../../screens/studio/index.js';
 
-const NAV_ICON = { library: 'Library', wizard: 'SquarePlus', queue: 'ListOrdered', studio: 'Clapperboard', hooks: 'Sparkles', reports: 'ChartColumn', settings: 'Settings' };
+import { NAV_ICONS as NAV_ICON } from './nav-icons.js';
 const OPENABLE = ['done', 'review'];
 // Từ khóa động từ cả 3 ngôn ngữ: gõ "tạo output jared" / "create jared" / "출력 jared" đều ra
 const CREATE_WORDS = ['tao output', 'create output', 'new output', '출력 만들기', 'wizard'];
@@ -54,7 +54,7 @@ export function setupAppCommands({ prefs, series, jobs, reports, currentScreen }
   // ---- Phim: Tạo output ----
   registerCommands('series', () => (series.get().list ?? []).filter((s) => s.id && !s.missing).map((s) => ({
     id: `create-${s.id}`, group: 'series', label: t('palette.cmd.create', { name: s.title ?? s.code }),
-    sub: s.code, keywords: [s.title, s.code, ...CREATE_WORDS].filter(Boolean), icon: 'SquarePlus',
+    sub: s.code, keywords: [s.title, s.code, ...CREATE_WORDS].filter(Boolean), icon: NAV_ICON.wizard,
     run: () => navigate('wizard', { id: s.id }),
   })));
 
@@ -63,7 +63,7 @@ export function setupAppCommands({ prefs, series, jobs, reports, currentScreen }
     const studio = OPENABLE.includes(j.status);
     return {
       id: `batch-${j.jobId}`, group: 'batches', label: t('palette.cmd.openBatch', { name: `${j.show} ${j.batch}` }),
-      sub: `${j.title} · ${t(`queue.status.${j.status}`)}`, keywords: [j.title, j.show, j.batch, 'batch', 'mo'], icon: studio ? 'Clapperboard' : 'ListOrdered',
+      sub: `${j.title} · ${t(`queue.status.${j.status}`)}`, keywords: [j.title, j.show, j.batch, 'batch', 'mo'], icon: studio ? NAV_ICON.studio : NAV_ICON.queue,
       run: () => navigate(studio ? 'studio' : 'queue', { id: j.jobId }),
     };
   }));

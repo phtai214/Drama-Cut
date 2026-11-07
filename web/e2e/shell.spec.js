@@ -96,16 +96,25 @@ test('tiếng Hàn dùng Pretendard, tiếng Việt dùng Geist', async ({ page 
   await expect.poll(() => renderedFonts('.sheet__title')).toEqual(['Geist']);
 });
 
-test('Tab đi đúng thứ tự: bỏ qua tới nội dung → logo → nút thu gọn → menu', async ({ page }) => {
+test('Tab đi đúng thứ tự: bỏ qua tới nội dung → logo → menu', async ({ page }) => {
   await gotoReady(page, '#/library');
   await page.keyboard.press('Tab');
   await expect(page.locator(':focus')).toHaveText('Bỏ qua tới nội dung');
   await page.keyboard.press('Tab');
   await expect(page.locator(':focus')).toHaveClass(/side__brand/);
   await page.keyboard.press('Tab');
-  await expect(page.locator(':focus')).toHaveAttribute('aria-label', 'Thu gọn hoặc mở thanh bên');
-  await page.keyboard.press('Tab');
   await expect(page.locator(':focus')).toHaveAttribute('href', '#/library');
+});
+
+test('sidebar không hiện số phím tắt, có pet + chỉ tiêu; giảm chuyển động thì ẩn pet', async ({ page }) => {
+  await gotoReady(page, '#/library');
+  await expect(page.locator('.shell__side kbd')).toHaveCount(0);
+  await expect(page.locator('.shell__side')).not.toContainText('⌘');
+  await expect(page.locator('.side__pet')).toBeVisible();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.keyboard.press('[');
+  await page.keyboard.press('[');
+  await expect(page.locator('.side__pet')).toBeHidden();
 });
 
 test('nút trong sidebar thu gọn rồi mở lại sidebar', async ({ page }) => {
@@ -144,9 +153,28 @@ test('tooltip trên thanh trên và sidebar thu gọn không bị vùng làm vi�
   });
   expect(await topmostIsOwner('.top__dot')).toBe(true);
   expect(await topmostIsOwner('.top__claude')).toBe(true);
+});
+
+test('rail thu gọn: rê mục thì nhãn chảy ra thành viên ngang, nằm trên vùng làm việc', async ({ page }) => {
+  await gotoReady(page, '#/library');
   await page.keyboard.press('[');
-  // Sidebar co lại có chuyển động ~240ms, đo khi đã đứng yên
-  await expect.poll(() => topmostIsOwner('.side__item[href="#/queue"]')).toBe(true);
+  const item = page.locator('.side__item[href="#/queue"]');
+  // Sidebar co lại có chuyển động ~240ms, rê khi đã đứng yên
+  await page.waitForTimeout(400);
+  await item.hover();
+  const pill = page.locator('.side__pill');
+  await expect(pill).toHaveText('Hàng đợi');
+  await expect.poll(() => pill.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.9);
+  // Rail nằm giữa theo chiều dọc
+  const rail = await page.locator('.shell__side').boundingBox();
+  const vh = page.viewportSize().height;
+  expect(Math.abs(rail.y - (vh - rail.y - rail.height))).toBeLessThanOrEqual(2);
+  // Viên nhãn tràn ra ngoài rail, sang vùng làm việc (sidebar ở lớp trên, z-index 4)
+  const [p, side] = await Promise.all([pill.boundingBox(), page.locator('.shell__side').boundingBox()]);
+  expect(p.x + p.width).toBeGreaterThan(side.x + side.width + 24);
+  // Nút mở lại sidebar nằm cuối rail
+  await page.locator('.shell__side').getByRole('button', { name: 'Thu gọn hoặc mở thanh bên' }).click();
+  await expect(page.locator('.shell')).toHaveAttribute('data-sidebar', 'open');
 });
 
 test('menu ngôn ngữ xổ xuống dưới nút, dùng được bằng bàn phím', async ({ page }) => {

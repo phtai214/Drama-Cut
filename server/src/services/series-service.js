@@ -42,6 +42,8 @@ export function summarize({ videoDir, missing, series }) {
     cached: eps.filter((ep) => ep.status?.scenes || ep.status?.sheets).length,
     seqFps: series.seqFps ?? null,
     scannedAt: series.scannedAt ?? null,
+    // Batch kế tiếp (trang chọn phim của Tạo output hiện "Bắt đầu BatchNN")
+    nextBatch: series.nextBatch ?? 1,
   };
 }
 

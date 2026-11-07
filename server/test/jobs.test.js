@@ -7,7 +7,7 @@ import Ajv from 'ajv';
 import request from 'supertest';
 import { createApp } from '../src/index.js';
 import { defaultBodies, defaultRatio } from '../src/services/body-plan.js';
-import { defaultRanges, episodesIn, jobEpisodes, rangesOverlap, usableEpisodes } from '../src/services/jobs/episodes.js';
+import { defaultRanges, episodesIn, jobEpisodes, padded, rangesOverlap, usableEpisodes } from '../src/services/jobs/episodes.js';
 import { requestErrors } from '../src/services/jobs/request.js';
 import { estimateJob } from '../src/services/jobs/estimate.js';
 import { tempDir, fakeEnvCheck } from './helpers.js';
@@ -51,7 +51,10 @@ describe('chọn tập', () => {
   });
   it('xem ảnh body + hook; quét hook A trong body, B trong trả phí', () => {
     const r = jobEpisodes(GD, REQ());
-    expect(r.episodesToRead.length).toBe(eps.length);
+    // F14: chỉ đọc khoảng body + hook ±1 tập, không đọc cả bộ
+    expect(r.episodesToRead.length).toBeLessThan(eps.length);
+    expect(r.episodesToRead).toEqual(padded(eps.map((e) => e.label), [...r.episodesToView, ...episodesIn(eps, REQ().bodyRange).map((e) => e.label)]));
+    expect(r.episodesToRead).toContain('E26');
     expect(r.episodesToView).toEqual(r.hookScan);
     expect(r.episodesToView.at(-1)).toBe('E25');
     const onlyC = jobEpisodes(GD, { ...REQ(), ratio: { A: 0, B: 0, C: 4 } });
@@ -185,5 +188,14 @@ describe('/api/jobs', () => {
     await expect(fs.access(path.join(video, '.dramacut', 'sheets'))).rejects.toThrow();
     await expect(fs.access(path.join(video, '.dramacut', 'transcripts'))).resolves.toBeUndefined();
     await expect(fs.access(path.join(video, '.dramacut', 'series.json'))).resolves.toBeUndefined();
+  });
+});
+
+describe('tập cần đọc (F14)', () => {
+  it('thêm 1 tập đệm mỗi đầu, giữ thứ tự, bỏ nhãn lạ', () => {
+    const order = ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7'];
+    expect(padded(order, ['E2', 'E3'])).toEqual(['E1', 'E2', 'E3', 'E4']);
+    expect(padded(order, ['E1', 'E7'])).toEqual(['E1', 'E2', 'E6', 'E7']);
+    expect(padded(order, ['X9'])).toEqual([]);
   });
 });

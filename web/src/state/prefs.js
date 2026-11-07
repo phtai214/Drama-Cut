@@ -9,6 +9,7 @@ const OPTIONS = {
   lang: ['vi', 'ko', 'en'],
   display: ['glass', 'clean', 'solid'],
   density: ['comfy', 'compact'],
+  claudeModel: ['sonnet', 'opus'],
 };
 
 export const CLAUDE_TIMEOUT = { min: 5, max: 60 };
@@ -32,6 +33,7 @@ export const DEFAULT_PREFS = {
   whisperModel: '',
   claudeTimeoutMin: 15,
   claudeMaxTurns: 120,
+  claudeModel: 'sonnet',
   whisperThreads: 4,
   notifyDone: true,
   // Server điền đường dẫn thật (~/Downloads/claude_output)
@@ -40,9 +42,11 @@ export const DEFAULT_PREFS = {
   // Bố cục cửa sổ: chỉ lưu ở trình duyệt, không gửi server
   sidebarCollapsed: false,
   inspectorOpen: true,
+  // Pet 12 cung hoàng đạo chạy trên mục Chỉ tiêu (F13); sở thích riêng máy này
+  sidebarPet: true,
 };
 
-export const LOCAL_KEYS = ['sidebarCollapsed', 'inspectorOpen'];
+export const LOCAL_KEYS = ['sidebarCollapsed', 'inspectorOpen', 'sidebarPet'];
 export const SYNC_KEYS = Object.keys(DEFAULT_PREFS).filter((k) => !LOCAL_KEYS.includes(k));
 
 const isInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
@@ -68,7 +72,7 @@ export function sanitizePrefs(raw) {
   for (const [key, allowed] of Object.entries(OPTIONS)) {
     if (allowed.includes(raw[key])) out[key] = raw[key];
   }
-  for (const key of ['sidebarCollapsed', 'inspectorOpen', 'reduceTransparency', 'reduceMotion', 'notifyDone']) {
+  for (const key of ['sidebarCollapsed', 'inspectorOpen', 'sidebarPet', 'reduceTransparency', 'reduceMotion', 'notifyDone']) {
     if (typeof raw[key] === 'boolean') out[key] = raw[key];
   }
   for (const [key, ok] of Object.entries(CHECKS)) {

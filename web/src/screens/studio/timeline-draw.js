@@ -11,11 +11,13 @@ export const TRACKS = [
 ];
 const GAP = 4;
 
-// y của từng track (px CSS)
-export function trackLayout() {
+export const TRACK_IDS = TRACKS.map((t) => t.id);
+
+// y của từng track (px CSS); ids: chỉ các track được vẽ (so sánh B1 | B2 gọn: bỏ sóng âm, timeline dưới bỏ thước)
+export function trackLayout(ids = TRACK_IDS) {
   let y = 0;
   const out = {};
-  for (const t of TRACKS) {
+  for (const t of TRACKS.filter((tr) => ids.includes(tr.id))) {
     out[t.id] = { y, h: t.h };
     y += t.h + GAP;
   }
@@ -23,7 +25,7 @@ export function trackLayout() {
 }
 
 // Màu đọc từ token CSS (đổi theme thì đọc lại)
-const TOKENS = ['surface', 'surface-2', 'line', 'text', 'text-2', 'accent', 'hook-a', 'hook-b', 'hatch-ink', 'err', 'warn', 'on-accent'];
+const TOKENS = ['surface', 'surface-2', 'line', 'text', 'text-2', 'accent', 'accent-2', 'hook-a', 'hook-b', 'hatch-ink', 'err', 'warn', 'on-accent'];
 export function readColors(el) {
   const cs = getComputedStyle(el);
   const c = Object.fromEntries(TOKENS.map((k) => [k, cs.getPropertyValue(`--${k}`).trim()]));
@@ -98,10 +100,10 @@ function block(ctx, x, y, w, h, fill, r = 4) {
   ctx.fill();
 }
 
-// view: { tl, fps, zoom, scroll, width, playhead, hover, selected, peaks, colors, reveal, aiLabel, hookType, overlay, guide }
+// view: { tl, fps, zoom, scroll, width, playhead, hover, selected, peaks, colors, reveal, aiLabel, hookType, overlay, guide, markers, trackIds }
 export function drawTimeline(ctx, view) {
   const { tl, fps, zoom, scroll, width, colors: C } = view;
-  const { tracks: T, height } = trackLayout();
+  const { tracks: T, height } = trackLayout(view.trackIds);
   const X = (t) => t * zoom - scroll;
   const t0 = scroll / zoom;
   const t1 = (scroll + width) / zoom;
@@ -113,28 +115,30 @@ export function drawTimeline(ctx, view) {
   ctx.rect(0, 0, width * (view.reveal ?? 1), height);
   ctx.clip();
 
-  // Thước: vạch nhỏ mỗi bước, nhãn m:ss mono
-  const R = T.ruler;
-  const step = rulerStep(zoom);
+  // Thước: vạch nhỏ mỗi bước, nhãn m:ss mono (timeline dưới của so sánh không có thước)
+  const R = T.ruler ?? { y: 0, h: 0 };
   ctx.font = C.mono;
   ctx.textBaseline = 'middle';
-  ctx.strokeStyle = C.line;
-  ctx.fillStyle = C['text-2'];
-  ctx.lineWidth = 1;
-  for (let s = Math.floor(t0 / step) * step; s <= Math.min(t1, tl.len); s += step) {
-    const x = Math.round(X(s)) + 0.5;
+  if (T.ruler) {
+    const step = rulerStep(zoom);
+    ctx.strokeStyle = C.line;
+    ctx.fillStyle = C['text-2'];
+    ctx.lineWidth = 1;
+    for (let s = Math.floor(t0 / step) * step; s <= Math.min(t1, tl.len); s += step) {
+      const x = Math.round(X(s)) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(x, R.y + R.h - 8);
+      ctx.lineTo(x, R.y + R.h);
+      ctx.stroke();
+      // Nhãn sát mép phải bị cắt dở thì bỏ, không in "3:3"
+      const text = clock(s);
+      if (x + 4 + ctx.measureText(text).width <= width) ctx.fillText(text, x + 4, R.y + R.h / 2 - 2);
+    }
     ctx.beginPath();
-    ctx.moveTo(x, R.y + R.h - 8);
-    ctx.lineTo(x, R.y + R.h);
+    ctx.moveTo(0, R.y + R.h - 0.5);
+    ctx.lineTo(width, R.y + R.h - 0.5);
     ctx.stroke();
-    // Nhãn sát mép phải bị cắt dở thì bỏ, không in "3:3"
-    const text = clock(s);
-    if (x + 4 + ctx.measureText(text).width <= width) ctx.fillText(text, x + 4, R.y + R.h / 2 - 2);
   }
-  ctx.beginPath();
-  ctx.moveTo(0, R.y + R.h - 0.5);
-  ctx.lineTo(width, R.y + R.h - 0.5);
-  ctx.stroke();
 
   // Hook: A = accent, B = hook-b, C = sọc chéo "AI hook Ns"
   const H = T.hook;
@@ -180,11 +184,11 @@ export function drawTimeline(ctx, view) {
   }
 
   // Sóng âm: mỗi cột pixel đổi về giây nguồn của clip rồi lấy đỉnh (đúng cả clip realtime/Interpret)
-  const Wv = T.wave;
-  const mid = Wv.y + Wv.h / 2;
+  const Wv = T.wave ?? null;
+  const mid = Wv ? Wv.y + Wv.h / 2 : 0;
   ctx.fillStyle = C['text-2'];
   ctx.globalAlpha = 0.55;
-  for (let px = 0; px < width; px += 2) {
+  for (let px = 0; Wv && px < width; px += 2) {
     const t = (scroll + px) / zoom;
     if (t >= tl.len) break;
     const seg = segmentAt(tl, t);
@@ -215,6 +219,27 @@ export function drawTimeline(ctx, view) {
     ctx.setLineDash([]);
   }
   view.guide?.(ctx, { X, T, C, height });
+  // Marker của user (F13): cờ hồng brand trên thước + vạch mảnh xuyên các track
+  for (const m of view.markers ?? []) {
+    const mx = Math.round(X(m.t)) + 0.5;
+    if (mx < -6 || mx > width + 6) continue;
+    ctx.strokeStyle = C['accent-2'];
+    ctx.fillStyle = C['accent-2'];
+    ctx.globalAlpha = 0.35;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(mx, R.h);
+    ctx.lineTo(mx, height);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    ctx.moveTo(mx - 4, 2);
+    ctx.lineTo(mx + 4, 2);
+    ctx.lineTo(mx + 4, 10);
+    ctx.lineTo(mx, 14);
+    ctx.lineTo(mx - 4, 10);
+    ctx.fill();
+  }
   const px = Math.round(X(view.playhead ?? 0)) + 0.5;
   if (px >= 0 && px <= width) {
     ctx.strokeStyle = C.accent;

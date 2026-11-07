@@ -1,16 +1,21 @@
 @use 'sass:list';
 
-// Bảng màu theo docs/03. Một màu nhấn (accent); ok/warn/err chỉ dùng cho trạng thái.
+// Bảng màu theo docs/03 (F13: #FFFFFF / #0297DE / #D83995). accent là màu nhấn, accent-2 chỉ tô điểm;
+// ok/warn/err chỉ dùng cho trạng thái. Chữ trắng trên #0297DE chỉ ~3.2:1 nên nền có chữ trắng dùng accent-fill.
 $light: (
-  bg: #F6F8FB,
+  bg: #FFF,
   surface: #FFF,
-  surface-2: #F1F4F9,
+  surface-2: #F3F6F9,
   text: #0B0F19,
   text-2: #4B5565,
   line: #E5E9F0,
-  accent: #2563EB,
-  accent-press: #1D4ED8,
-  accent-soft: rgb(37 99 235 / 10%),
+  accent: #0297DE,
+  accent-press: #0268A0,
+  accent-soft: rgb(2 151 222 / 10%),
+  accent-fill: #0279B5, // nền nút chính có chữ trắng: 4.8:1
+  accent-text: #0277B3, // chữ/link nhỏ màu nhấn trên nền trắng
+  accent-2: #D83995,
+  accent-2-soft: rgb(216 57 149 / 10%),
   on-accent: #FFF,
   ok: #16A34A,
   ok-text: #15803D, // #16A34A làm chữ trên --surface-2 chỉ 3:1
@@ -18,15 +23,16 @@ $light: (
   warn-text: #B45309, // #D97706 trên nền trắng chỉ 3.2:1, chữ cảnh báo cần 4.5:1
   warn-soft: rgb(217 119 6 / 10%), // nền ô có cảnh báo (bảng ghép tập)
   err: #DC2626,
-  // Hook là màu tín hiệu rực nhất màn hình: A xanh điện (= accent), B magenta; C sọc chéo đậm
-  hook-a: #2563EB,
-  hook-b: #D61F8A,
+  // Hook là màu tín hiệu rực nhất màn hình: A = xanh brand (= accent), B = hồng brand (= accent-2); C sọc chéo đậm
+  hook-a: #0297DE,
+  hook-a-fill: #0279B5, // ô chữ A trắng cần 4.5:1
+  hook-b: #D83995,
   hatch-ink: #9AA3B2,
   scroll-thumb: rgb(11 15 25 / 22%),
   scroll-thumb-hover: rgb(11 15 25 / 40%),
-  mesh-a: rgb(37 99 235 / 26%),
-  mesh-b: rgb(14 165 233 / 22%),
-  mesh-c: rgb(99 140 255 / 18%),
+  mesh-a: rgb(2 151 222 / 18%),
+  mesh-b: rgb(2 151 222 / 10%),
+  mesh-c: rgb(216 57 149 / 7%),
 );
 $dark: (
   bg: #0B0F19,
@@ -35,9 +41,13 @@ $dark: (
   text: #F3F5F9,
   text-2: #A3ACBD,
   line: rgb(255 255 255 / 8%),
-  accent: #3B82F6,
-  accent-press: #2563EB,
-  accent-soft: rgb(59 130 246 / 16%),
+  accent: #2BAEEC,
+  accent-press: #0297DE,
+  accent-soft: rgb(43 174 236 / 16%),
+  accent-fill: #0279B5,
+  accent-text: #5CC3F2,
+  accent-2: #F06AB4,
+  accent-2-soft: rgb(240 106 180 / 14%),
   on-accent: #FFF,
   ok: #22C55E,
   ok-text: #4ADE80,
@@ -45,14 +55,15 @@ $dark: (
   warn-text: #FBBF24,
   warn-soft: rgb(245 158 11 / 12%),
   err: #F87171,
-  hook-a: #3B82F6,
-  hook-b: #F0449E,
+  hook-a: #2BAEEC,
+  hook-a-fill: #0279B5,
+  hook-b: #F06AB4,
   hatch-ink: #5B6577,
   scroll-thumb: rgb(255 255 255 / 18%),
   scroll-thumb-hover: rgb(255 255 255 / 34%),
-  mesh-a: rgb(37 99 235 / 32%),
-  mesh-b: rgb(14 165 233 / 20%),
-  mesh-c: rgb(59 130 246 / 16%),
+  mesh-a: rgb(2 151 222 / 26%),
+  mesh-b: rgb(2 151 222 / 14%),
+  mesh-c: rgb(216 57 149 / 12%),
 );
 
 // Màu tập = nhãn clip kiểu Premiere (editor đã quen): đủ sắc, dịu hơn màu hook để hook luôn nổi.

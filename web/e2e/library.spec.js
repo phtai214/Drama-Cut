@@ -91,24 +91,40 @@ test('Thêm series: gõ "gd" → Enter chọn folder gợi ý → 6 video → th
   await expect(page.locator('.wiz-quota')).toContainText('2 body: B1 3:00–3:30 cho 3 video');
 });
 
-test('Tạo output ở thanh bên: danh sách phim, mở gần nhất trên cùng; đổi phim; nút trên hàng Thư viện', async ({ page }) => {
+test('Tạo output ở thanh bên: danh sách phim + xem trước, lọc nhanh, ↑↓ Enter, nút Bắt đầu; nút trên hàng Thư viện', async ({ page }) => {
   await withPrefs(page, { quotas: QUOTAS, recentSeries: [{ id: 'jem', at: '2026-11-01T08:00:00.000Z' }, { id: 'gd', at: '2026-10-31T08:00:00.000Z' }] }, { series: [GD_SERIES, JEM_SERIES] });
   await gotoReady(page, '#/library');
   await page.getByRole('link', { name: /Tạo output/ }).click();
   await expect(page).toHaveURL(/#\/wizard$/);
-  const rows = page.locator('.dt tbody tr[data-key]');
+  const rows = page.locator('.pick-row');
   await expect(rows).toHaveCount(2);
   await expect(rows.first()).toContainText("Jared's Estranged Mate");
+  await expect(rows.first()).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('button', { name: 'Thêm series' })).toHaveCount(0);
-  await rows.nth(1).click();
+  // Panel xem trước: gợi ý batch theo chỉ tiêu, thước tập, nút Bắt đầu BatchNN
+  const pv = page.locator('.pick-pv');
+  await expect(pv.locator('.pick-pv__title')).toHaveText("Jared's Estranged Mate");
+  await expect(pv.locator('.pick-pv__grid')).toContainText('6');
+  await expect(pv.locator('.ruler__seg').first()).toBeVisible();
+  await expect(pv.getByRole('button', { name: /Bắt đầu Batch/ })).toBeVisible();
+  // ↓ đổi phim đang xem, Enter mở bước 1
+  await page.locator('.pick-list').focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(pv.locator('.pick-pv__title')).toHaveText('Mistaken for a Gold Digger');
+  await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#\/wizard\/gd$/);
   await expect(page.locator('.wiz-series')).toHaveText('Mistaken for a Gold Digger');
 
-  // Mở xong thì phim này lên đầu lịch sử
+  // Mở xong thì phim này lên đầu lịch sử; lọc "Mở gần đây" có số đếm
   await page.getByRole('button', { name: 'Đổi phim' }).click();
   await expect(rows.first()).toContainText('Mistaken for a Gold Digger');
+  const warn = page.getByRole('radio', { name: /Có cảnh báo/ });
+  const n = Number(await warn.getAttribute('data-count'));
+  await warn.click();
+  await expect(rows).toHaveCount(n);
+  await page.getByRole('radio', { name: 'Tất cả' }).click();
 
-  // Thư viện: double click vẫn mở; nút Tạo output trên hàng cũng mở
+  // Thư viện: nút Tạo output trên hàng mở thẳng bước 1
   await page.goto('/#/library');
   await page.locator('tr', { hasText: "Jared's Estranged Mate" }).first().getByRole('button', { name: 'Tạo output' }).click();
   await expect(page).toHaveURL(/#\/wizard\/jem$/);
@@ -187,4 +203,36 @@ test('Wizard: phim không còn trong Thư viện → màn báo, về Thư viện
   await withPrefs(page, {});
   await gotoReady(page, '#/wizard/khong-co');
   await expect(page.getByRole('heading', { name: 'Không tìm thấy phim' })).toBeVisible();
+});
+
+test('Thư viện dashboard: KPI, chỉ tiêu theo phim, hoạt động gần đây, Tiếp tục làm đủ chữ, bấm Cảnh báo để lọc, Lưới nhớ qua reload', async ({ page }) => {
+  await withPrefs(page, { quotas: QUOTAS }, { series: [GD_SERIES, JEM_SERIES] });
+  await gotoReady(page, '#/library');
+  const kpis = page.locator('.dash-kpi');
+  await expect(kpis).toHaveCount(4);
+  await expect(kpis.nth(3)).toContainText('/40');
+  await expect(page.locator('.dash-quota__row').first()).toBeVisible();
+  await expect(page.locator('.dash-quota__total')).toContainText('/');
+  await expect(page.locator('.dash-activity__row').first()).toBeVisible();
+  // Thẻ Tiếp tục làm: chữ trên nền đặc, nút không bị cắt chữ
+  const cards = page.locator('.dash-card');
+  await expect(cards).toHaveCount(2);
+  const clipped = await page.locator('.dash-card .btn').evaluateAll((els) => els.filter((b) => b.scrollWidth > b.clientWidth + 1).length);
+  expect(clipped).toBe(0);
+  // Bấm hàng chỉ tiêu → chọn phim ở bảng
+  await page.locator('.dash-quota__row', { hasText: "Jared's" }).click();
+  await expect(page.locator('.dt tbody tr[aria-selected="true"]')).toContainText("Jared's");
+  // Bấm ô Cảnh báo tập → bộ lọc Trạng thái = Cần chú ý
+  await page.locator('.dash-kpi', { hasText: 'Cảnh báo tập' }).click();
+  await expect(page.locator('.dt tbody tr[data-key]')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Xóa lọc' }).click();
+  await page.getByRole('radio', { name: 'Lưới' }).click();
+  const tiles = page.locator('.lib-tile');
+  await expect(tiles).toHaveCount(4);
+  await tiles.nth(1).click();
+  await expect(tiles.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(page.locator('.lib-gallery')).toBeVisible();
+  await page.getByRole('radio', { name: 'Bảng' }).click();
+  await expect(page.locator('.dt')).toBeVisible();
 });

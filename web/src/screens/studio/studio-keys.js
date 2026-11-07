@@ -9,10 +9,12 @@ const isTyping = (el) => el instanceof HTMLElement && (el.isContentEditable || [
 const LISTED = [
   ['play', ['Space']], ['jkl', ['J', 'K', 'L']], ['cut', ['↑', '↓']], ['frame', ['←', '→']], ['zoom', ['⌘', '+', '−']],
   ['split', ['B']], ['remove', ['⌫']], ['undo', ['⌘', 'Z']], ['redo', ['⇧', '⌘', 'Z']],
+  ['toolSelect', ['V']], ['toolBlade', ['C']], ['snap', ['S']], ['marker', ['M']], ['alt', ['⌥']],
 ];
 LISTED.forEach(([id, keys]) => defineShortcut({ id: `studio-${id}`, combo: `studio:${id}`, keys, group: 'studio', labelKey: `shortcuts.studio.${id}` }));
 
-export function bindStudioKeys(el, { decks, toggle, edit }) {
+// tools() (F13): công cụ timeline (V chọn, C dao, S bám shot, M marker); null khi so sánh
+export function bindStudioKeys(el, { decks, toggle, edit, tools = () => null }) {
   // Phím sửa; true = đã xử lý
   function onEditKey(e, mod, ed) {
     let run = null;
@@ -32,6 +34,12 @@ export function bindStudioKeys(el, { decks, toggle, edit }) {
     const mod = e.metaKey || e.ctrlKey;
     const ed = edit();
     if (ed && !e.target.closest?.('tr') && onEditKey(e, mod, ed)) return e.preventDefault();
+    const tk = !mod && !e.shiftKey ? tools() : null;
+    const toolRun = tk && { KeyV: () => tk.setTool('select'), KeyC: () => ed && tk.setTool('blade'), KeyS: tk.toggleSnap, KeyM: tk.addMarker }[e.code];
+    if (toolRun) {
+      toolRun();
+      return e.preventDefault();
+    }
     // Mũi tên trong danh sách timeline là đổi hàng, không phải nhảy điểm cắt
     const inList = Boolean(e.target.closest?.('tr'));
     let handled = true;

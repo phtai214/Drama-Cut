@@ -44,6 +44,20 @@ Thứ tự ưu tiên khi mâu thuẫn: `docs/03-DESIGN-SYSTEM.md` (hướng "S�
 | Separator | `.sep` | thay `<hr>` / viền tự vẽ |
 | Kbd | `kbd()` | |
 
+## Mẫu thêm ở F13 (tham chiếu github.com/shadcn-ui/ui, viết lại JS thuần)
+| shadcn | DramaCut | Ghi chú |
+|---|---|---|
+| Tabs (TabsList/Trigger/Content) | `ui/tabs.js` trong panel phải Studio | gạch chân 2px `--accent`, ←/→ đổi tab, nội dung giữ khi đổi |
+| Sidebar (collapsible="icon") | `shell/sidebar.js` + `sidebar-rail.js` | thu gọn = rail viên kính nổi; nhãn mục hiện bằng viên ngang khi rê, không dùng tooltip thường |
+| Card + Kanban column | `hook-lab/board.js`, `hook-card.js` | cột nền `--surface-2`, thẻ phẳng `--surface` viền `--line`, header: chấm trạng thái + tên + số đếm |
+| ToggleGroup | `segmented()` | Bảng \| Lưới, Cạnh nhau \| Chồng, công cụ Chọn/Dao/Trim |
+| KbdGroup | `kbd([...])` | chỉ trong modal phím tắt, ⌘K, menu; không rải trên màn |
+| Stat card (dashboard-01 "SectionCards") | `library/library-overview.js` | nhãn 12px `--text-2`, số 24px mono, dòng phụ xu hướng; không bóng, một hàng kẻ dọc |
+| Toolbar | `studio/timeline-toolbar.js` | nhóm nút icon 28px, ngăn bằng `.sep` dọc |
+| DataTableFacetedFilter icon | `table-toolbar` `icon` theo bộ lọc | mỗi bộ lọc một icon riêng, không lặp `SlidersHorizontal` |
+
+Icon: shadcn dùng **Lucide** nét 2px; ta dùng đúng bộ đó (`lib/icons.js`), mỗi icon chỉ một nghĩa trong cả app.
+
 ## Bảng dữ liệu
 - Cột đầu là cột nhận diện (thumbnail nhỏ + tên + dòng phụ `--text-2`). Số, timecode, fps căn phải bằng Geist Mono.
 - Ô trống hiện `–` màu `--text-2`, không để rỗng.

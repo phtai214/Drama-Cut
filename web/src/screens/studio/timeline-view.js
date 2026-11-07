@@ -7,27 +7,30 @@ import { prefersReducedMotion } from '../../lib/motion.js';
 import { button } from '../../components/ui/button.js';
 import { i18nText } from '../../components/ui/text.js';
 import { clampScroll, clampZoom, fitZoom, segmentAt, zoomAround, ZOOM_MAX } from './studio-model.js';
-import { drawTimeline, readColors, trackLayout, TRACKS } from './timeline-draw.js';
+import { drawTimeline, readColors, trackLayout, TRACKS, TRACK_IDS } from './timeline-draw.js';
 import { hoverCard } from './timeline-hover.js';
 
 const REVEAL_MS = 600;
 
 // editor (F09, timeline-edit.js): kéo mép piece; có editor thì chọn theo piece (đoạn chưa gộp của plan)
-export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, fps, editor = null, frameUrl = null }) {
-  const { height } = trackLayout();
+// F13: toolbar = nút công cụ dựng (thanh trên thước), tool() 'select' | 'blade', onBlade(giây) khi bấm bằng dao,
+// markers() = marker của user vẽ trên thước.
+export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, fps, editor = null, frameUrl = null, toolbar = null, tool = () => 'select', onBlade = null, markers = () => [], trackIds = TRACK_IDS, onView = null }) {
+  const { height, tracks: layout } = trackLayout(trackIds);
   const canvas = h('canvas.tl__canvas', { role: 'img' });
   const stage = h('div.tl__stage', {}, canvas);
   const scrollbar = h('div.tl__scroll', {}, h('div.tl__scroll-inner'));
   const hover = hoverCard({ frameUrl });
-  const labels = h('div.tl__labels', {}, TRACKS.map((tr) => (tr.id === 'ruler'
+  const labels = h('div.tl__labels', {}, TRACKS.filter((tr) => trackIds.includes(tr.id)).map((tr) => (tr.id === 'ruler'
     ? h('span.tl__label', { style: { height: `${tr.h}px` } })
     : i18nText(`studio.track.${tr.id}`, 'span', { class: 'tl__label', style: { height: `${tr.h}px` } }))));
   const zoomOut = button({ variant: 'ghost', size: 'sm', iconOnly: true, icon: 'ZoomOut', tooltipKey: 'studio.zoomOut', onClick: () => zoomBy(1 / 1.5) });
   const zoomIn = button({ variant: 'ghost', size: 'sm', iconOnly: true, icon: 'ZoomIn', tooltipKey: 'studio.zoomIn', onClick: () => zoomBy(1.5) });
   const fit = button({ variant: 'ghost', size: 'sm', iconOnly: true, icon: 'MoveHorizontal', tooltipKey: 'studio.zoomFit', onClick: () => fitAll() });
+  // Thanh công cụ nằm trên thước như phần mềm dựng (F13)
   const el = h('div.tl', {}, [
+    h('div.tl__tools', {}, [toolbar, h('div.tl__zoom', {}, [zoomOut, fit, zoomIn])]),
     h('div.tl__body', {}, [labels, h('div.tl__main', {}, [stage, scrollbar, hover.el, editor?.tip])]),
-    h('div.tl__tools', {}, [editor?.hint, zoomOut, fit, zoomIn]),
   ]);
   stage.style.height = `${height}px`;
 
@@ -61,7 +64,7 @@ export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawTimeline(ctx, {
       tl, fps, zoom, scroll, width, playhead, hover: hoverT, selected, peaks, colors, reveal, aiLabel: t('studio.aiHook', { n: Math.round(tl.leadIn) }), hookType: meta.type,
-      overlay: editor?.overlay(tl), guide: editor?.guide(),
+      overlay: editor?.overlay(tl), guide: editor?.guide(), markers: markers(), trackIds,
     });
   }
   const schedule = () => { raf ||= requestAnimationFrame(frame); };
@@ -72,9 +75,11 @@ export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, 
     scrollbar.hidden = !tl || tl.len * zoom <= width + 1;
   }
 
-  function setView(nextZoom, nextScroll) {
+  // onView (so sánh B1 | B2): zoom/cuộn bên này thì bên kia theo; syncView nhận lại không báo ngược
+  function setView(nextZoom, nextScroll, notify = true) {
     zoom = clampZoom(nextZoom, minZoom);
     scroll = clampScroll(nextScroll, tl?.len ?? 0, zoom, width);
+    if (notify) onView?.(zoom, scroll);
     zoomOut.disabled = zoom <= minZoom + 1e-9;
     zoomIn.disabled = zoom >= ZOOM_MAX;
     syncScrollbar();
@@ -117,7 +122,7 @@ export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, 
     const r = canvas.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
-  const editView = () => ({ X: (sec) => sec * zoom - scroll, T: trackLayout().tracks, timeAt: (x) => (scroll + x) / zoom });
+  const editView = () => ({ X: (sec) => sec * zoom - scroll, T: layout, timeAt: (x) => (scroll + x) / zoom });
 
   // Trackpad: cuộn ngang; ⌘/Ctrl + lăn hoặc pinch (Chrome gửi ctrlKey) → zoom quanh con trỏ
   stage.addEventListener('wheel', (e) => {
@@ -154,14 +159,15 @@ export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, 
   stage.addEventListener('pointerdown', (e) => {
     if (!tl || e.button !== 0) return;
     const p = local(e);
-    if (editor?.down(tl, editView(), p.x, p.y)) {
+    const blade = editor && onBlade && tool() === 'blade';
+    if (!blade && editor?.down(tl, editView(), p.x, p.y)) {
       press = { editing: true };
       stage.setPointerCapture(e.pointerId);
       stage.classList.add('is-trimming');
       hover.hide();
       return schedule();
     }
-    const onRuler = e.clientY - canvas.getBoundingClientRect().top < TRACKS[0].h;
+    const onRuler = Boolean(layout.ruler) && e.clientY - canvas.getBoundingClientRect().top < layout.ruler.h;
     press = { x: e.clientX, scrubbing: onRuler };
     stage.setPointerCapture(e.pointerId);
     if (onRuler) {
@@ -177,7 +183,7 @@ export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, 
       editor.move(tl, editView(), p.x, e.altKey);
       return schedule();
     }
-    if (editor && !press) stage.style.cursor = editor.cursor(tl, editView(), p.x, p.y) ?? '';
+    if (editor && !press) stage.style.cursor = onBlade && tool() === 'blade' ? 'crosshair' : editor.cursor(tl, editView(), p.x, p.y) ?? '';
     if (press && !press.scrubbing && Math.abs(e.clientX - press.x) > SCRUB_PX) {
       press.scrubbing = true;
       stage.classList.add('is-scrubbing');
@@ -203,6 +209,10 @@ export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, 
     }
     const at = clampT(e.clientX);
     const seg = segmentAt(tl, at);
+    if (editor && onBlade && tool() === 'blade') {
+      onBlade(at);
+      return schedule();
+    }
     if (editor) {
       selected = tl.pieces.findIndex((pc) => at >= pc.recIn && at < pc.recOut);
       editor.setSelected(selected);
@@ -273,5 +283,6 @@ export function timelineView({ onSeek, onScrub, onScrubEnd, onSelect, episodes, 
     },
     zoomBy,
     fitAll,
+    syncView: (z, x) => setView(z, x, false),
   };
 }

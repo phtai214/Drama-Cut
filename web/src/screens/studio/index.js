@@ -11,10 +11,9 @@ import { badge } from '../../components/ui/badge.js';
 import { button } from '../../components/ui/button.js';
 import { dataTable } from '../../components/ui/data-table.js';
 import { emptyState } from '../../components/ui/empty-state.js';
-import { kbd } from '../../components/ui/kbd.js';
 import { skeleton } from '../../components/ui/skeleton.js';
 import { i18nText } from '../../components/ui/text.js';
-import { compareBodies, cueAt, fpsOf, listRow, pieceView } from './studio-model.js';
+import { compareBodies, fpsOf, listRow, pieceView } from './studio-model.js';
 import { createStudioData, watchPlanSaved } from './studio-data.js';
 import { createDeck } from './deck.js';
 import { segmentInspector, timelineInspector } from './studio-inspector.js';
@@ -25,6 +24,10 @@ import { openHookPicker } from './hook-picker.js';
 import { openExport } from './export-dialog.js';
 import { renderCheckButton } from './render-check.js';
 import { registerStudioCommands } from './studio-commands.js';
+import { createStudioPanel } from './studio-panel.js';
+import { compareLocked, compareView } from './compare-view.js';
+import { studioTool, timelineToolbar } from './timeline-toolbar.js';
+import { openShortcutSheet } from '../../components/ui/shortcut-sheet.js';
 
 const memory = { byJob: {} };
 
@@ -46,8 +49,6 @@ function listColumns() {
   ];
 }
 
-const KEYS = [['Space', 'studio.key.play'], ['J K L', 'studio.key.jkl'], ['↑ ↓', 'studio.key.cut'], ['← →', 'studio.key.frame'], ['⌘ + −', 'studio.key.zoom']];
-
 export function renderStudio(ctx, { id } = {}) {
   const { jobs, inspector } = ctx;
   const data = createStudioData({ api });
@@ -60,19 +61,33 @@ export function renderStudio(ctx, { id } = {}) {
   let current = null;
   let decks = [];
   let compare = false;
-  let liveCue = null;
   // Piece đang chọn trên timeline đang sửa (-1: không chọn)
   let sel = -1;
   let mainEditor = null;
 
   const list = dataTable({ columns: listColumns(), getKey: (r) => r.name, labelKey: 'studio.listLabel', class: 'st-list', onSelect: (r) => open(r.name) });
   const compareBtn = button({ variant: 'secondary', size: 'sm', icon: 'Columns2', labelKey: 'studio.compare', class: 'st-compare', 'aria-label': t('studio.compare'), dataset: { i18nAttr: 'aria-label:studio.compare' }, onClick: () => setCompare(!compare) });
-  const playBoth = button({ variant: 'secondary', size: 'sm', icon: 'Play', labelKey: 'studio.playBoth', onClick: () => togglePlay() });
+  let cmp = null;
   const renderTarget = () => (model && current && !compare ? { jobId: model.job.jobId, name: current } : null);
   const renderBtn = renderCheckButton({ target: renderTarget, events: ctx.events });
   const top = h('div.st-top');
   const tracks = h('div.st-tracks');
-  const now = h('div.st-now');
+  const panel = createStudioPanel({
+    jobId: () => model.job.jobId,
+    fps: () => fpsOf(model.plan.fps),
+    seek: (sec) => decks[0]?.player.seek(sec),
+    position: () => decks[0]?.position ?? 0,
+    actions: () => (editing() ? edit.actions : null),
+    onMarkers: () => decks[0]?.timeline.redraw(),
+  });
+  const keysBtn = button({ variant: 'ghost', size: 'sm', iconOnly: true, icon: 'Keyboard', tooltipKey: 'studio.shortcuts', class: 'st-keys-btn', onClick: () => openShortcutSheet({ screen: 'studio' }) });
+  const toolbar = timelineToolbar({
+    onJump: (sec) => decks[0]?.player.seek(sec),
+    onMarker: () => panel.addMarker(),
+    position: () => decks[0]?.position ?? 0,
+    fps: () => fpsOf(model.plan.fps),
+    len: () => find(current)?.len ?? 0,
+  });
 
   const find = (name) => model.timelines.find((t) => t.name === name);
   const meta = (tl) => ({ name: tl.name, type: tl.type ?? null });
@@ -110,6 +125,7 @@ export function renderStudio(ctx, { id } = {}) {
     sel = tl?.pieces?.[i] ? i : -1;
     decks[0]?.selectSegment(sel);
     showInspector(tl, sel);
+    panel.setSelection(sel);
   }
 
   function syncMarks(tl) {
@@ -129,24 +145,9 @@ export function renderStudio(ctx, { id } = {}) {
     if (compare) return layout();
     const tl = find(current);
     decks[0].update(tl);
-    nowPanel(tl);
+    panel.setTimeline(tl);
     syncMarks(tl);
     selectPiece(Math.min(sel, (tl.pieces?.length ?? 0) - 1));
-  }
-
-  function nowPanel(tl) {
-    liveCue = h('p.st-now__cue');
-    now.replaceChildren(
-      h('div.st-now__head', {}, [tl.kind === 'body' ? h('span.st-tag.mono', {}, tl.body) : badge({ tone: tl.type }), h('h2.st-now__name.mono', {}, tl.name)]),
-      tl.summary?.scenario ? h('p.st-now__scenario', {}, tl.summary.scenario) : i18nText('studio.bodyShared', 'p', { class: 'st-now__scenario' }),
-      h('dl.st-now__stats', {}, [
-        h('div', {}, [i18nText('studio.insp.length', 'dt'), h('dd.mono', {}, formatDuration(tl.len))]),
-        h('div', {}, [i18nText('studio.insp.cuts', 'dt'), h('dd.mono', {}, String(tl.segments.length))]),
-        h('div', {}, [i18nText('studio.insp.cues', 'dt'), h('dd.mono', {}, String(tl.cues.length))]),
-      ]),
-      h('div.st-now__live', {}, [i18nText('studio.liveCue', 'span', { class: 'st-now__live-label' }), liveCue]),
-      h('dl.st-keys', {}, KEYS.map(([k, key]) => h('div', {}, [h('dt', {}, kbd(k.split(' '))), i18nText(key, 'dd')]))),
-    );
   }
 
   function clearDecks() {
@@ -154,19 +155,30 @@ export function renderStudio(ctx, { id } = {}) {
     decks = [];
   }
 
-  function makeDeck(tl, compact, sharedLen = null) {
+  // i: thứ tự bàn xem khi so sánh (timeline dưới không có thước: hai timeline chung một thước ở trên)
+  function makeDeck(tl, compact, sharedLen = null, i = 0) {
     const deck = createDeck({
       data, jobId: model.job.jobId, fps: fpsOf(model.plan.fps), episodes: model.episodes, compact,
       // Đọc model mới nhất: tập vừa chèn khi sửa cũng có đường dẫn
       files: () => Object.fromEntries(Object.entries(model.plan.clips).map(([c, v]) => [c, v.path])),
       editor: compact ? null : mainEditor,
       onSelect: (t, i) => {
-        if (!compact) sel = i;
+        if (!compact) {
+          sel = i;
+          panel.setSelection(i);
+        }
         showInspector(t, i);
       },
-      onSeekAll: compact ? (sec, { scrub, from }) => decks.forEach((d) => d !== from && (scrub ? d.player.scrub(sec) : d.player.seek(sec))) : null,
+      onSeekAll: compact ? (sec, { scrub, from }) => compareLocked() && decks.forEach((d) => d !== from && (scrub ? d.player.scrub(sec) : d.player.seek(sec))) : null,
+      // So sánh hai body: không có hook nên bỏ track Hook; timeline dưới bỏ thước (chung thước với trên)
+      trackIds: compact ? (i === 0 ? ['ruler', 'body', 'sub'] : ['body', 'sub']) : undefined,
+      onView: compact ? (z, x) => decks.forEach((d, j) => j !== i && d.timeline.syncView(z, x)) : null,
       // Câu thoại đang phát hiện to bên cạnh player để soát sub nhanh
-      onTime: compact ? null : (sec) => { if (liveCue) liveCue.textContent = cueAt(tl, sec)?.t.replace(/\n/g, ' ') ?? ''; },
+      onTime: compact ? null : (sec) => panel.setTime(sec),
+      tools: compact ? null : {
+        toolbar: toolbar.el, tool: studioTool, markers: () => panel.markers(),
+        onBlade: (at) => { decks[0].player.seek(at); edit.actions.cutAt(at); },
+      },
     });
     deck.show(tl, meta(tl), { sharedLen });
     return deck;
@@ -177,10 +189,11 @@ export function renderStudio(ctx, { id } = {}) {
     const pair = compare ? compareBodies(model.timelines) : null;
     if (pair) {
       const longest = Math.max(...pair.map((t) => t.len));
-      decks = pair.map((tl) => makeDeck(tl, true, longest));
-      top.classList.add('is-compare');
-      top.replaceChildren(...decks.map((d) => d.el));
-      tracks.replaceChildren(...decks.map((d, i) => h('div.st-track-row', {}, [h('span.st-track-row__name.mono', {}, pair[i].name), d.timelineEl])));
+      decks = pair.map((tl, i) => makeDeck(tl, true, longest, i));
+      cmp = compareView({ pair, decks, togglePlay });
+      body.classList.add('is-compare');
+      top.replaceChildren(cmp.top);
+      tracks.replaceChildren(cmp.tracks);
       showInspector(pair[0]);
     } else {
       const tl = find(current);
@@ -188,13 +201,13 @@ export function renderStudio(ctx, { id } = {}) {
       mainEditor = edit.active ? edit.editor() : null;
       decks = [makeDeck(tl, false)];
       syncMarks(tl);
-      nowPanel(tl);
-      top.classList.remove('is-compare');
-      top.replaceChildren(decks[0].el, now);
+      panel.setTimeline(tl);
+      cmp = null;
+      body.classList.remove('is-compare');
+      top.replaceChildren(decks[0].el, panel.el);
       tracks.replaceChildren(decks[0].timelineEl);
       showInspector(tl);
     }
-    playBoth.hidden = !pair;
     compareBtn.setAttribute('aria-pressed', String(Boolean(pair)));
     renderHead();
   }
@@ -217,6 +230,7 @@ export function renderStudio(ctx, { id } = {}) {
   function togglePlay() {
     const playing = decks.some((d) => d.player.playing);
     decks.forEach((d) => (playing ? d.player.pause() : d.player.play()));
+    cmp?.syncPlaying(!playing);
   }
 
   function renderHead() {
@@ -229,13 +243,12 @@ export function renderStudio(ctx, { id } = {}) {
       edit.active ? tb.status : null,
       editing() ? tb.errors : null,
       editing() ? tb.sub : null,
-      canCompare ? playBoth : null,
       canCompare ? compareBtn : null,
       model && !compare ? renderBtn : null,
+      model ? keysBtn : null,
       edit.active ? tb.more : null,
       edit.active ? tb.exportBtn : null,
     ].filter(Boolean));
-    playBoth.hidden = !compare;
   }
 
   function renderReview() {
@@ -245,7 +258,7 @@ export function renderStudio(ctx, { id } = {}) {
         model.buildError ? h('p.mono', {}, model.buildError) : null,
         errs.length ? h('ul.st-notes', {}, errs.slice(0, 8).map((e) => h('li', {}, e.message ?? e.rule))) : null,
       ]) }),
-      button({ variant: 'secondary', labelKey: 'studio.openQueue', icon: 'ListOrdered', onClick: () => navigate('queue', { id: model.job.jobId }) }),
+      button({ variant: 'secondary', labelKey: 'studio.openQueue', icon: 'ListTodo', onClick: () => navigate('queue', { id: model.job.jobId }) }),
     ]));
     inspector.setContent(null);
   }
@@ -292,6 +305,7 @@ export function renderStudio(ctx, { id } = {}) {
     decks: () => decks,
     toggle: togglePlay,
     edit: () => (editing() ? edit.keys() : null),
+    tools: () => (compare || !model ? null : { setTool: toolbar.setTool, toggleSnap: toolbar.toggleSnap, addMarker: () => panel.addMarker() }),
   });
   // Rời màn: dừng video, bỏ nghe SSE preview
   const onLeave = () => setTimeout(() => {

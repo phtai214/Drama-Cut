@@ -1,5 +1,22 @@
 # Changelog
 
+## F14 · Tiết kiệm usage Claude (06/11/2026)
+- Một job tốn khoảng **1/8 usage so với trước**: chạy thử JEM Batch02 từ 4,95 USD xuống 0,57 USD (giá niêm yết), từ ~5,7 triệu xuống ~0,36 triệu token, plan đạt ngay lần đầu trong ~2 phút.
+- Mặc định dùng **Sonnet**; đổi sang Opus ở Cài đặt › Công cụ khi cần chọn hook kỹ nhất.
+- Claude chỉ đọc đúng các tập của batch (khoảng body + hook), dữ liệu được tool gom sẵn vào một file; tóm tắt tập lưu lại để batch sau dùng tiếp.
+- Hàng đợi hiện model, số token và giá của mỗi job.
+
+## F13 · Làm mới giao diện (06/11/2026)
+- **Màu mới** trắng / xanh #0297DE / hồng #D83995 cho cả app, có icon riêng trên tab trình duyệt.
+- **Thanh bên** gọn hơn: bỏ số phím tắt; thu gọn thành viên kính nổi, rê chuột thì tên mục "chảy" ra; chỉ tiêu có thanh tiến độ và tổng %; 12 bé pet cung hoàng đạo chạy qua lại kèm câu động viên (tắt được ở Cài đặt).
+- **Icon** nét shadcn, mỗi màn và mỗi bộ lọc một icon riêng, hết trùng.
+- **Studio** dựng được ngay trong tool: tab Đoạn (nhích In/Out từng frame, cắt, chèn, đổi hook, xóa), tab Sub (bấm câu để tua), tab Đánh dấu (phím M); thanh công cụ có dao cắt (C), bật/tắt bám shot (S), nhảy tới timecode. Phím tắt gom vào một bảng (nút Phím tắt hoặc `?`).
+- **So sánh B1 | B2** gọn một màn, không phải cuộn: hai player + bảng điều khiển chung (phát cả hai, chọn tiếng, khóa đồng bộ, chênh lệch), hai timeline chung một thước.
+- **Thư viện** mở đầu bằng tổng quan (creative 7 ngày, job đang chạy, cảnh báo bấm để lọc, tập đã phân tích), hàng "Tiếp tục làm" bằng poster, xem Bảng hoặc Lưới.
+- **Hook Lab** kéo thả như Jira: khe thả mở ra đúng chỗ, các thẻ khác dạt ra mượt, thu gọn cột.
+- Test: 559 unit test, 686 e2e (thêm Studio công cụ, so sánh, Thư viện tổng quan, Kanban).
+- **Đợt 2**: Thư viện thành dashboard (KPI có xu hướng tuần, chỉ tiêu theo phim, hoạt động gần đây, thẻ Tiếp tục làm rõ chữ); trang Tạo output có danh sách giàu thông tin + xem trước + gợi ý batch + "Dùng lại cài đặt batch trước"; Hook Lab: hook vào cột Xong thì pet chạy ăn mừng, gợi ý phím lên cạnh bộ lọc; thanh bên thu gọn nằm giữa.
+
 ## F12 · Hoàn thiện, bảng lệnh, trợ năng, đóng gói (05/11/2026)
 - **Mở app bằng double-click** `DramaCut.command`: tự kiểm tra máy, lần đầu tự cài thư viện + build, bật app và mở trình duyệt. `npm run doctor` kiểm tra máy bất cứ lúc nào (✓/✗ kèm lệnh sửa). README viết lại cho người mới (~15 phút từ cài tới chạy).
 - **Bảng lệnh ⌘K** ở mọi màn: gõ "tạo output jared", "mở batch 03", "tối", "copy scenario GD_V9"… Không dấu, gõ mã phim cũng ra. **`?`** mở bảng phím tắt. Trong Studio, cắt bằng `B` (⌘K giờ là bảng lệnh).

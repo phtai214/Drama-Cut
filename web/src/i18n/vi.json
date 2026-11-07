@@ -205,7 +205,9 @@
       "reduceMotion": "Giảm chuyển động",
       "reduceMotionHint": "Chỉ còn hiệu ứng mờ dần ngắn, nền đứng yên.",
       "notifyDone": "Thông báo macOS khi job xong",
-      "notifyDoneHint": "Hiện thông báo của hệ thống khi phân tích hoặc plan xong, kể cả khi trình duyệt đang ẩn."
+      "notifyDoneHint": "Hiện thông báo của hệ thống khi phân tích hoặc plan xong, kể cả khi trình duyệt đang ẩn.",
+      "sidebarPet": "Pet trên thanh bên",
+      "sidebarPetHint": "Pet 12 cung hoàng đạo chạy trên mục Chỉ tiêu. Tự tắt khi giảm chuyển động."
     },
     "tools": {
       "title": "Công cụ",
@@ -221,7 +223,11 @@
       "turns": "lượt",
       "whisperThreads": "Số luồng Whisper",
       "whisperThreadsHint": "Whisper chỉ chạy khi tập thiếu SRT. 4 luồng nhanh nhưng nóng máy; giảm còn 2 nếu máy nóng.",
-      "threads": "luồng"
+      "threads": "luồng",
+      "claudeModel": "Model Claude cho job",
+      "claudeModelHint": "Sonnet tốn ít usage hơn nhiều, đủ tốt cho phần lớn batch. Opus chọn hook kỹ hơn nhưng tốn usage gấp nhiều lần.",
+      "model_sonnet": "Sonnet (tiết kiệm)",
+      "model_opus": "Opus (kỹ nhất)"
     },
     "output": {
       "title": "Xuất",
@@ -437,7 +443,50 @@
     "clearCacheTitle": "Xóa cache phân tích?",
     "clearCacheBody": "Xóa kết quả đo và contact sheet của {n} tập phim {title}.",
     "clearCacheKeep": "Video, SRT, phụ đề Whisper, job và story bible giữ nguyên. Lần phân tích sau sẽ đo lại các tập này.",
-    "cacheCleared": "Đã xóa cache phân tích"
+    "cacheCleared": "Đã xóa cache phân tích",
+    "ov": {
+      "label": "Tổng quan",
+      "delivered": "Creative 7 ngày",
+      "deliveredSub": "Chỉ tiêu {done}/{target} · {pct}%",
+      "jobs": "Job đang chạy",
+      "jobsSub": "Mở Hàng đợi",
+      "jobsReview": "{n} job cần xem",
+      "warnings": "Cảnh báo tập",
+      "warningsSub": "Ở {n} phim · bấm để lọc",
+      "analyzed": "Tập đã phân tích",
+      "analyzedSub": "{pct}% tập đã đo + có thoại"
+    },
+    "continue": "Tiếp tục làm",
+    "openStudio": "Studio",
+    "view": {
+      "label": "Kiểu xem",
+      "table": "Bảng",
+      "grid": "Lưới"
+    },
+    "dash": {
+      "all": "Tất cả phim",
+      "quota": "Chỉ tiêu theo phim",
+      "quotaHint": "thiếu nhiều nhất lên đầu",
+      "activity": "Hoạt động gần đây",
+      "noActivity": "Chưa có hoạt động nào.",
+      "setQuota": "Đặt chỉ tiêu",
+      "noQuota": "Chưa đặt chỉ tiêu",
+      "lastBatch": "Batch gần nhất",
+      "trend_up": "+{n} so với tuần trước",
+      "trend_down": "−{n} so với tuần trước",
+      "trend_flat": "bằng tuần trước",
+      "kind": {
+        "job-done": "Plan xong",
+        "job-review": "Cần xem",
+        "job-error": "Lỗi",
+        "job-running": "Đang chạy",
+        "job-paused": "Tạm dừng",
+        "delivered": "Đã giao",
+        "hooks-delivered": "Đã giao hook",
+        "scanned": "Đã quét"
+      },
+      "quotaTotal": "{pct}% chỉ tiêu · còn {left} creative"
+    }
   },
   "wizard": {
     "stepsLabel": "Các bước tạo output",
@@ -499,7 +548,23 @@
       "opened": "Mở lần cuối",
       "intro": "Chọn phim để tạo output. Phim mở gần đây nhất ở trên cùng.",
       "emptyTitle": "Chưa có phim nào",
-      "emptyBody": "Thêm phim ở Thư viện, rồi quay lại đây để tạo output."
+      "emptyBody": "Thêm phim ở Thư viện, rồi quay lại đây để tạo output.",
+      "never": "chưa mở",
+      "suggest": "Gợi ý batch này",
+      "suggestLeft": "còn thiếu {n} creative",
+      "videos": "Số video",
+      "ratio": "A:B:C",
+      "bodyRange": "Khoảng body",
+      "bodyOutputs": "{n} video",
+      "start": "Bắt đầu {batch}",
+      "reuse": "Dùng lại cài đặt {batch}",
+      "filter": "Lọc nhanh",
+      "flag": {
+        "all": "Tất cả",
+        "short": "Còn thiếu chỉ tiêu",
+        "warn": "Có cảnh báo",
+        "recent": "Mở gần đây"
+      }
     },
     "nextRequest": "Tiếp: yêu cầu",
     "nextReview": "Tiếp: xem lại",
@@ -757,7 +822,10 @@
       "attemptsFix": "{n} lần (có sửa)",
       "turns": "Lượt",
       "claudeTime": "Thời gian",
-      "claudeNone": "Job này chưa có bước Claude."
+      "claudeNone": "Job này chưa có bước Claude.",
+      "model": "Model",
+      "tokens": "Token (gồm cache)",
+      "cost": "Giá niêm yết"
     },
     "doneOk": "Phân tích xong: {name}",
     "doneError": "Job có bước lỗi: {name}",
@@ -804,13 +872,6 @@
     "nextCut": "Điểm cắt sau (↓)",
     "speed": "Tốc độ phát",
     "liveCue": "Câu đang phát",
-    "key": {
-      "play": "Phát / dừng",
-      "jkl": "Lùi · dừng · tới (nhấn lặp để nhanh hơn)",
-      "cut": "Điểm cắt trước / sau",
-      "frame": "Lùi / tới 1 frame",
-      "zoom": "Phóng to / thu nhỏ timeline"
-    },
     "part": {
       "hook": "Hook",
       "body": "Body"
@@ -938,12 +999,6 @@
         "freeze-out": "Đứng hình ở OUT"
       }
     },
-    "hint": {
-      "blade": "cắt tại playhead",
-      "delete": "xóa đoạn",
-      "undo": "hoàn tác",
-      "alt": "kéo mép không bám shot"
-    },
     "render": {
       "title": "Bản kiểm",
       "desc": "540p có sub burn như bản xuất, để xem lại trước khi dựng trong Premiere.",
@@ -953,7 +1008,63 @@
       "button": "Bản kiểm",
       "tip": "Render bản kiểm 540p có sub"
     },
-    "codecError": "Trình duyệt không phát được video gốc (thường là HEVC/H.265). Bấm Bản kiểm để dựng bản H.264 xem được."
+    "codecError": "Trình duyệt không phát được video gốc (thường là HEVC/H.265). Bấm Bản kiểm để dựng bản H.264 xem được.",
+    "shortcuts": "Phím tắt",
+    "panel": {
+      "info": "Thông tin",
+      "segment": "Đoạn",
+      "subs": "Sub",
+      "markers": "Đánh dấu"
+    },
+    "seg": {
+      "none": "Chọn một đoạn trên timeline để chỉnh In / Out.",
+      "in": "In",
+      "out": "Out",
+      "len": "Độ dài",
+      "cut": "Cắt tại playhead",
+      "insert": "Chèn đoạn",
+      "replaceHook": "Đổi hook",
+      "remove": "Xóa đoạn",
+      "nudgeInMinus10": "Lùi In 10 frame",
+      "nudgeInMinus1": "Lùi In 1 frame",
+      "nudgeInPlus1": "Tới In 1 frame",
+      "nudgeInPlus10": "Tới In 10 frame",
+      "nudgeOutMinus10": "Lùi Out 10 frame",
+      "nudgeOutMinus1": "Lùi Out 1 frame",
+      "nudgeOutPlus1": "Tới Out 1 frame",
+      "nudgeOutPlus10": "Tới Out 10 frame"
+    },
+    "subs": {
+      "count": "{n} câu",
+      "empty": "Timeline này chưa có sub.",
+      "long": "Câu dài, dễ thành 3 dòng"
+    },
+    "markers": {
+      "hint": "Đánh dấu chỗ cần xem lại. Chỉ lưu trên máy này, không xuất ra XML.",
+      "add": "Đánh dấu",
+      "empty": "Chưa có đánh dấu. Bấm M khi đang xem để thêm.",
+      "untitled": "Đánh dấu {n}",
+      "remove": "Bỏ đánh dấu"
+    },
+    "tool": {
+      "bar": "Công cụ dựng",
+      "group": "Công cụ",
+      "select": "Chọn (V)",
+      "blade": "Dao cắt (C)",
+      "snap": "Bám shot + chặn câu (S)",
+      "marker": "Đánh dấu (M)",
+      "jump": "Nhảy tới timecode"
+    },
+    "pauseBoth": "Dừng cả hai",
+    "cmp": {
+      "lock": "Khóa đồng bộ",
+      "audio": "Nghe tiếng",
+      "both": "Cả hai",
+      "length": "Độ dài",
+      "cuts": "Đoạn",
+      "cues": "Câu sub",
+      "episodes": "Tập"
+    }
   },
   "hooklab": {
     "search": "Tìm creative, tiêu đề, ý tưởng",
@@ -989,7 +1100,6 @@
     "used": "Đã dùng",
     "play": "Phát đoạn nguồn",
     "pause": "Dừng",
-    "keys": "Kéo thẻ sang cột khác, hoặc ⌥← / ⌥→ trên thẻ đang chọn. ↑↓←→ di chuyển giữa các thẻ.",
     "copiedPrompt": "Đã sao chép prompt",
     "copiedNegative": "Đã sao chép negative",
     "copyFailed": "Không sao chép được. Chọn chữ trong khung rồi ⌘C.",
@@ -1038,7 +1148,24 @@
       "HOOK_NOT_FOUND": "Hook không còn trong hooks.json (Claude vừa chạy lại?). Tải lại màn.",
       "HOOKS_CORRUPT": "hooks.json của job này bị hỏng."
     },
-    "codecError": "Trình duyệt không phát được tập gốc (thường là HEVC/H.265). Mở trong Studio và bấm Bản kiểm để xem bản H.264."
+    "codecError": "Trình duyệt không phát được tập gốc (thường là HEVC/H.265). Mở trong Studio và bấm Bản kiểm để xem bản H.264.",
+    "fold": "Thu gọn / mở cột",
+    "doneToast": "Xong hook {name}",
+    "keyhint": {
+      "move": "chuyển cột",
+      "select": "chọn thẻ",
+      "open": "mở"
+    },
+    "cheer": {
+      "1": "Xong một hook! Đỉnh quá!",
+      "2": "Hook này chắc chắn viral!",
+      "3": "Thêm một cú chốt đẹp!",
+      "4": "Nhanh như chớp, chuẩn như đinh!",
+      "5": "Cả team tự hào nè!",
+      "6": "Hook xịn, CPI giảm!",
+      "7": "Đi tiếp thẻ sau nào!",
+      "8": "Quá dữ, xong rồi!"
+    }
   },
   "reports": {
     "tabs": {
@@ -1293,7 +1420,40 @@
       "split": "Cắt tại playhead",
       "remove": "Xóa đoạn đang chọn",
       "undo": "Hoàn tác",
-      "redo": "Làm lại"
+      "redo": "Làm lại",
+      "toolSelect": "Công cụ chọn",
+      "toolBlade": "Dao cắt (bấm lên đoạn để cắt)",
+      "snap": "Bật/tắt bám shot + chặn câu",
+      "marker": "Thêm đánh dấu tại playhead",
+      "alt": "Giữ ⌥ khi kéo mép: không bám shot"
+    }
+  },
+  "pet": {
+    "slogan": {
+      "1": "Cắt gọn, hook nổ, view bay!",
+      "2": "Một cú cắt đúng nhịp đáng giá ngàn khung hình.",
+      "3": "Uống nước đi editor ơi!",
+      "4": "Hook 3 giây đầu là vàng.",
+      "5": "Hôm nay chốt chỉ tiêu nha!",
+      "6": "Sub không mồ côi, editor không cô đơn.",
+      "7": "Không cắt ngang câu thoại, hứa nha.",
+      "8": "Render chậm thì pha ly cà phê.",
+      "9": "Body chuẩn, khách xem tới cuối.",
+      "10": "Cảnh hôn là hook, cảnh nói là body.",
+      "11": "Ctrl+S trong tim, lưu tự động trong tool.",
+      "12": "Mỗi creative là một vé số view.",
+      "13": "Vươn vai cái rồi dựng tiếp!",
+      "14": "Đỉnh cao trào thì để lên đầu.",
+      "15": "Ra màu đẹp, ra số đẹp.",
+      "16": "Batch này chắc chắn win!",
+      "17": "Nghỉ mắt 20 giây, nhìn xa 6 mét.",
+      "18": "Timeline gọn, đầu óc nhẹ.",
+      "19": "Payoff đủ đô, người xem đủ đã.",
+      "20": "Cắt nhanh như chớp, dựng chắc như đinh.",
+      "21": "Hôm nay mình hơi bị đỉnh đó.",
+      "22": "Hook mạnh, CPI giảm.",
+      "23": "Đừng quên xuất SRT nha!",
+      "24": "Xong batch này là đi ăn!"
     }
   }
 }

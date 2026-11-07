@@ -29,12 +29,25 @@ const withReports = (rows, rep) => rows.map((r) => ({
 }));
 import { scanStrip } from './scan-strip.js';
 import { confirmClearCache } from './clear-cache-dialog.js';
+import { segmented } from '../../components/ui/segmented.js';
+import { getLang } from '../../lib/i18n.js';
+import { libraryGallery } from './library-gallery.js';
+import { dashboardKpis } from './dashboard-kpis.js';
+import { dashboardQuota } from './dashboard-quota.js';
+import { dashboardActivity } from './dashboard-activity.js';
+import { continueCards } from './continue-cards.js';
+import { activityItems } from './activity-model.js';
+import { stagger } from '../../lib/motion.js';
+import { continueRows, overviewStats } from './overview-model.js';
 
 // Giữ lựa chọn khi quay lại màn (router dựng lại DOM mỗi lần)
-const memory = { selected: null, sort: {}, query: '' };
+// view: Bảng | Lưới poster (F13), nhớ qua reload ở trình duyệt
+const VIEW_KEY = 'dramacut.libraryView';
+const readView = () => { try { return localStorage.getItem(VIEW_KEY) === 'grid' ? 'grid' : 'table'; } catch { return 'table'; } };
+const memory = { selected: null, sort: {}, query: '', view: readView() };
 
 export function renderLibrary(ctx) {
-  const { series, prefs, inspector, backdrop, reports } = ctx;
+  const { series, prefs, inspector, backdrop, reports, jobs } = ctx;
   const filters = { query: memory.query, kinds: new Set(), flags: new Set() };
   const details = new Map();
   let rows = [];
@@ -69,6 +82,17 @@ export function renderLibrary(ctx) {
     memory.selected = key;
     render();
   };
+  const gallery = libraryGallery({ onSelect: (r) => { gallery.select(r.key); showInspector(r); }, onOpen: (r) => actions.open(r) });
+  const viewToggle = segmented({
+    labelKey: 'library.view.label', size: 'sm', value: memory.view,
+    options: [{ value: 'table', labelKey: 'library.view.table' }, { value: 'grid', labelKey: 'library.view.grid' }],
+    onChange: (v) => {
+      memory.view = v;
+      try { localStorage.setItem(VIEW_KEY, v); } catch { /* chế độ riêng tư */ }
+      render();
+    },
+  });
+  const top = h('div.dash');
   const addSeries = () => openAddSeries(ctx, {}, select);
   // Phím N mở hộp thoại khi đang ở Thư viện (⌘N là của trình duyệt)
   defineShortcut({ id: 'add-series', combo: 'n', group: 'library', labelKey: 'shortcuts.addSeries', when: () => el.isConnected && !document.querySelector('dialog[open]'), run: addSeries });
@@ -126,7 +150,7 @@ export function renderLibrary(ctx) {
   const flagFilter = facetedFilter({ labelKey: 'library.filter.state', options: ['needsQuota', 'warnings', 'unscanned'].map((v) => ({ value: v, labelKey: `library.filter.${v}` })), onChange: (v) => { filters.flags = v; render(); } });
   const toolbar = tableToolbar({
     start: [search, kindFilter, flagFilter],
-    end: [button({ labelKey: 'library.addSeries', variant: 'primary', icon: 'Plus', onClick: addSeries })],
+    end: [viewToggle, button({ labelKey: 'library.addSeries', variant: 'primary', icon: 'Plus', onClick: addSeries })],
     onReset: () => {
       filters.query = memory.query = '';
       search.input.value = '';
@@ -150,6 +174,7 @@ export function renderLibrary(ctx) {
     kindFilter.setCounts(counts.kinds);
     flagFilter.setCounts(counts.flags);
 
+    renderTop(all);
     if (error && !list) return body.replaceChildren(loadError(() => series.load()));
     if (!list) return body.replaceChildren(loading ? skeleton({ rows: 4 }) : '');
     if (!all.length) {
@@ -160,18 +185,51 @@ export function renderLibrary(ctx) {
     rows = sortRows(filterRows(all, filters), memory.sort);
     const filtering = Boolean(filters.query || filters.kinds.size || filters.flags.size);
     toolbar.setState({ filtering, shown: rows.length, total: all.length });
-    table.setSort(memory.sort);
-    table.setRows(rows, { empty: i18nText('library.noMatch', 'p', { class: 'lib-insp__muted' }) });
-    if (!body.contains(table.el)) body.replaceChildren(h('div.lib-table', {}, table.el));
     const keep = rows.find((r) => r.key === memory.selected) ?? rows[0];
-    if (keep) {
-      table.select(keep.key, { notify: false });
-      showInspector(keep);
+    if (memory.view === 'grid') {
+      gallery.setRows(rows, keep?.key);
+      body.replaceChildren(rows.length ? gallery.el : i18nText('library.noMatch', 'p', { class: 'lib-insp__muted' }));
+    } else {
+      table.setSort(memory.sort);
+      table.setRows(rows, { empty: i18nText('library.noMatch', 'p', { class: 'lib-insp__muted' }) });
+      if (!body.contains(table.el)) body.replaceChildren(h('div.lib-table', {}, table.el));
+      if (keep) table.select(keep.key, { notify: false });
     }
+    if (keep) showInspector(keep);
+  }
+
+  // Dashboard (F13 đợt 2, mẫu dashboard-01 shadcn): KPI → Chỉ tiêu theo phim | Hoạt động gần đây → Tiếp tục làm → bảng.
+  // Chỉ dựng lại khi số liệu đổi (gõ tìm / lọc không làm số đếm chạy lại); khối vào so le ở lần đầu.
+  let topSig = '';
+  let entered = false;
+  function renderTop(all) {
+    const list = series.get().list;
+    if (!list?.length) {
+      topSig = '';
+      return top.replaceChildren();
+    }
+    const jobList = jobs?.get().list ?? [];
+    const rep = reports?.get();
+    const stats = overviewStats({ rows: all, reportRows: rep?.rows ?? null, quotas: prefs.get().quotas, jobs: jobList });
+    const recent = continueRows(all, prefs.get().recentSeries, 3);
+    const feed = activityItems({ jobs: jobList, batches: rep?.batches ?? [], series: list });
+    const sig = JSON.stringify([stats, all.map((r) => [r.key, r.made, r.quota]), recent.map((r) => [r.key, r.poster]), feed, getLang()]);
+    if (sig === topSig) return;
+    topSig = sig;
+    const blocks = [
+      dashboardKpis(stats, { onWarnings: () => flagFilter.setValue(['warnings']) }),
+      h('div.dash-row', {}, [dashboardQuota(all, { onSelect: select }), dashboardActivity(feed, { onSelect: select })]),
+      continueCards(recent, { jobs: jobList, onSelect: select, onOpen: actions.open }),
+      h('header.dash-section__head', {}, i18nText('library.dash.all', 'h2', { class: 'dash-section__title' })),
+    ].filter(Boolean);
+    top.replaceChildren(...blocks);
+    if (!entered) stagger(blocks);
+    entered = true;
   }
 
   const el = h('div.sheet.library', {}, [
     h('header.sheet__head', {}, [i18nText('screens.library.title', 'h1', { class: 'sheet__title' }), count]),
+    top,
     toolbar,
     strip,
     body,
@@ -180,6 +238,7 @@ export function renderLibrary(ctx) {
   // Chỉ vẽ lại khi danh sách đổi (không theo tiến độ quét)
   watch(series, el, (next, prev) => (next.list !== prev.list || next.error !== prev.error || next.loading !== prev.loading) && render());
   watch(prefs, el, (next, prev) => next.quotas !== prev.quotas && render());
+  if (jobs) watch(jobs, el, (next, prev) => next.list !== prev.list && renderTop(withReports(libraryRows(series.get().list ?? [], prefs.get().quotas), reports?.get())));
   // Số liệu báo cáo về muộn: chỉ vẽ lại khi số đã làm / batch của các phim thật sự đổi (không đóng menu, hộp thoại đang mở)
   let reportSig = '';
   const sigOf = () => JSON.stringify(withReports(libraryRows(series.get().list ?? [], prefs.get().quotas), reports.get()).map((r) => [r.key, r.made, r.batches?.count, r.batches?.latest?.batch]));

@@ -11,12 +11,15 @@ const args = process.argv.slice(2);
 if (args.includes('--help')) {
   console.log(`Usage: claude [options] [command] [prompt]
   -p, --print  --output-format <format>  --verbose  --add-dir <directories...>  --permission-mode <mode>
-  --allowedTools, --allowed-tools <tools...>  --disallowedTools <tools...>  --strict-mcp-config`);
+  --allowedTools, --allowed-tools <tools...>  --disallowedTools <tools...>  --strict-mcp-config
+  --model <model>  --effort <level>  --append-system-prompt <prompt>`);
   process.exit(0);
 }
 
 const prompt = args[args.indexOf('-p') + 1];
-const m = /^\/drama-ua-cut JOB (.+?)(?: FIX (.+))?$/.exec(prompt);
+// Hai dạng prompt: trước F14 "/drama-ua-cut JOB <job.json> [FIX <errors.json>]",
+// từ F14 "JOB job=<job.json> digest=<digest.md> jobDir=<dir> [FIX <errors.json>]" (luật nằm trong --append-system-prompt)
+const m = /^\/drama-ua-cut JOB (.+?)(?: FIX (.+))?$/.exec(prompt) ?? /^JOB job=(.+?) digest=.+? jobDir=.+?(?: FIX (.+))?$/.exec(prompt);
 const jobDir = path.dirname(m[1]);
 const cacheDir = path.dirname(path.dirname(jobDir));
 const argsFile = path.join(jobDir, 'fake-args.json');

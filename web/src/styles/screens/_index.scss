@@ -2,12 +2,16 @@
 @use 'dev-components';
 @use 'settings';
 @use 'library';
+@use 'library-dashboard';
+@use 'wizard-picker';
 @use 'wizard';
 @use 'wizard-steps';
 @use 'queue';
 @use 'studio';
 @use 'studio-edit';
 @use 'studio-dialogs';
+@use 'studio-compare';
 @use 'hook-lab';
+@use 'hook-board';
 @use 'reports';
 @use 'reports-charts';

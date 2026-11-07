@@ -205,7 +205,9 @@
       "reduceMotion": "동작 줄이기",
       "reduceMotionHint": "짧은 페이드만 남기고 배경을 멈춥니다.",
       "notifyDone": "작업 완료 시 macOS 알림",
-      "notifyDoneHint": "분석이나 플랜이 끝나면 브라우저가 숨겨져 있어도 시스템 알림을 표시합니다."
+      "notifyDoneHint": "분석이나 플랜이 끝나면 브라우저가 숨겨져 있어도 시스템 알림을 표시합니다.",
+      "sidebarPet": "사이드바 펫",
+      "sidebarPetHint": "12 별자리 펫이 목표 위를 걸어다녀요. 동작 줄이기에서는 자동으로 꺼져요."
     },
     "tools": {
       "title": "도구",
@@ -221,7 +223,11 @@
       "turns": "턴",
       "whisperThreads": "Whisper 스레드 수",
       "whisperThreadsHint": "Whisper는 SRT가 없는 회차에만 실행됩니다. 4개는 빠르지만 발열이 큽니다. 뜨거우면 2로 줄이세요.",
-      "threads": "스레드"
+      "threads": "스레드",
+      "claudeModel": "작업용 Claude 모델",
+      "claudeModelHint": "Sonnet은 사용량이 훨씬 적고 대부분의 배치에 충분해요. Opus는 훅을 더 꼼꼼히 고르지만 사용량이 몇 배예요.",
+      "model_sonnet": "Sonnet (절약)",
+      "model_opus": "Opus (가장 꼼꼼)"
     },
     "output": {
       "title": "내보내기",
@@ -437,7 +443,50 @@
     "clearCacheTitle": "분석 캐시를 삭제할까요?",
     "clearCacheBody": "{title}의 {n}개 에피소드 측정 결과와 컨택트 시트를 삭제합니다.",
     "clearCacheKeep": "영상, SRT, Whisper 자막, 작업, 스토리 바이블은 그대로 둡니다. 다음 분석 때 이 에피소드를 다시 측정합니다.",
-    "cacheCleared": "분석 캐시를 삭제했습니다"
+    "cacheCleared": "분석 캐시를 삭제했습니다",
+    "ov": {
+      "label": "개요",
+      "delivered": "7일 크리에이티브",
+      "deliveredSub": "목표 {done}/{target} · {pct}%",
+      "jobs": "실행 중인 작업",
+      "jobsSub": "대기열 열기",
+      "jobsReview": "검토 필요 {n}개",
+      "warnings": "에피소드 경고",
+      "warningsSub": "{n}개 시리즈 · 클릭해 필터",
+      "analyzed": "분석된 에피소드",
+      "analyzedSub": "{pct}% 측정 + 자막 완료"
+    },
+    "continue": "이어서 작업",
+    "openStudio": "스튜디오",
+    "view": {
+      "label": "보기",
+      "table": "표",
+      "grid": "그리드"
+    },
+    "dash": {
+      "all": "전체 시리즈",
+      "quota": "시리즈별 목표",
+      "quotaHint": "부족한 순",
+      "activity": "최근 활동",
+      "noActivity": "아직 활동이 없어요.",
+      "setQuota": "목표 설정",
+      "noQuota": "목표 없음",
+      "lastBatch": "최근 배치",
+      "trend_up": "지난주 대비 +{n}",
+      "trend_down": "지난주 대비 −{n}",
+      "trend_flat": "지난주와 같음",
+      "kind": {
+        "job-done": "플랜 완료",
+        "job-review": "검토 필요",
+        "job-error": "실패",
+        "job-running": "실행 중",
+        "job-paused": "일시정지",
+        "delivered": "납품",
+        "hooks-delivered": "훅 납품",
+        "scanned": "스캔됨"
+      },
+      "quotaTotal": "목표의 {pct}% · {left}개 남음"
+    }
   },
   "wizard": {
     "stepsLabel": "출력 만들기 단계",
@@ -499,7 +548,23 @@
       "opened": "마지막으로 연 시간",
       "intro": "출력을 만들 작품을 고르세요. 최근에 연 작품이 위에 있습니다.",
       "emptyTitle": "아직 작품이 없습니다",
-      "emptyBody": "라이브러리에서 작품을 추가한 뒤 여기서 출력을 만드세요."
+      "emptyBody": "라이브러리에서 작품을 추가한 뒤 여기서 출력을 만드세요.",
+      "never": "열지 않음",
+      "suggest": "이번 배치 제안",
+      "suggestLeft": "{n}개 부족",
+      "videos": "영상 수",
+      "ratio": "A:B:C",
+      "bodyRange": "바디 범위",
+      "bodyOutputs": "영상 {n}개",
+      "start": "{batch} 시작",
+      "reuse": "{batch} 설정 재사용",
+      "filter": "빠른 필터",
+      "flag": {
+        "all": "전체",
+        "short": "목표 미달",
+        "warn": "경고 있음",
+        "recent": "최근 열람"
+      }
     },
     "nextRequest": "다음: 요청",
     "nextReview": "다음: 검토",
@@ -757,7 +822,10 @@
       "attemptsFix": "{n}회 (수정 포함)",
       "turns": "턴",
       "claudeTime": "시간",
-      "claudeNone": "이 작업에는 Claude 단계가 없습니다."
+      "claudeNone": "이 작업에는 Claude 단계가 없습니다.",
+      "model": "모델",
+      "tokens": "토큰 (캐시 포함)",
+      "cost": "정가 기준"
     },
     "doneOk": "분석 완료: {name}",
     "doneError": "오류 단계가 있는 작업: {name}",
@@ -804,13 +872,6 @@
     "nextCut": "다음 컷 (↓)",
     "speed": "재생 속도",
     "liveCue": "현재 대사",
-    "key": {
-      "play": "재생 / 정지",
-      "jkl": "뒤로 · 정지 · 앞으로 (반복하면 빨라짐)",
-      "cut": "이전 / 다음 컷",
-      "frame": "1프레임 이동",
-      "zoom": "타임라인 확대 / 축소"
-    },
     "part": {
       "hook": "Hook",
       "body": "Body"
@@ -938,12 +999,6 @@
         "freeze-out": "OUT 정지 화면"
       }
     },
-    "hint": {
-      "blade": "플레이헤드에서 자르기",
-      "delete": "클립 삭제",
-      "undo": "실행 취소",
-      "alt": "샷 스냅 없이 끌기"
-    },
     "render": {
       "title": "확인용 렌더",
       "desc": "내보내기처럼 자막이 입혀진 540p로, Premiere 편집 전에 확인합니다.",
@@ -953,7 +1008,63 @@
       "button": "확인용 렌더",
       "tip": "자막 포함 540p 확인용 렌더"
     },
-    "codecError": "브라우저가 원본 영상을 재생할 수 없습니다(주로 HEVC/H.265). 확인용 렌더로 재생 가능한 H.264 사본을 만드세요."
+    "codecError": "브라우저가 원본 영상을 재생할 수 없습니다(주로 HEVC/H.265). 확인용 렌더로 재생 가능한 H.264 사본을 만드세요.",
+    "shortcuts": "단축키",
+    "panel": {
+      "info": "정보",
+      "segment": "클립",
+      "subs": "자막",
+      "markers": "마커"
+    },
+    "seg": {
+      "none": "타임라인에서 클립을 선택해 In / Out을 조정하세요.",
+      "in": "In",
+      "out": "Out",
+      "len": "길이",
+      "cut": "재생 위치에서 자르기",
+      "insert": "클립 삽입",
+      "replaceHook": "훅 교체",
+      "remove": "클립 삭제",
+      "nudgeInMinus10": "In 10프레임 뒤로",
+      "nudgeInMinus1": "In 1프레임 뒤로",
+      "nudgeInPlus1": "In 1프레임 앞으로",
+      "nudgeInPlus10": "In 10프레임 앞으로",
+      "nudgeOutMinus10": "Out 10프레임 뒤로",
+      "nudgeOutMinus1": "Out 1프레임 뒤로",
+      "nudgeOutPlus1": "Out 1프레임 앞으로",
+      "nudgeOutPlus10": "Out 10프레임 앞으로"
+    },
+    "subs": {
+      "count": "{n}줄",
+      "empty": "이 타임라인에는 자막이 없어요.",
+      "long": "긴 줄, 3줄로 넘어갈 수 있음"
+    },
+    "markers": {
+      "hint": "다시 볼 곳을 표시하세요. 이 컴퓨터에만 저장되고 XML로 내보내지 않아요.",
+      "add": "마커",
+      "empty": "마커가 없어요. 보는 중에 M을 눌러 추가하세요.",
+      "untitled": "마커 {n}",
+      "remove": "마커 삭제"
+    },
+    "tool": {
+      "bar": "편집 도구",
+      "group": "도구",
+      "select": "선택 (V)",
+      "blade": "자르기 (C)",
+      "snap": "샷 스냅 + 대사 보호 (S)",
+      "marker": "마커 (M)",
+      "jump": "타임코드로 이동"
+    },
+    "pauseBoth": "모두 정지",
+    "cmp": {
+      "lock": "동기화 잠금",
+      "audio": "오디오",
+      "both": "둘 다",
+      "length": "길이",
+      "cuts": "클립",
+      "cues": "자막 줄",
+      "episodes": "에피소드"
+    }
   },
   "hooklab": {
     "search": "크리에이티브, 제목, 아이디어 검색",
@@ -989,7 +1100,6 @@
     "used": "사용함",
     "play": "원본 구간 재생",
     "pause": "정지",
-    "keys": "카드를 다른 열로 끌거나, 선택한 카드에서 ⌥← / ⌥→. ↑↓←→로 카드 간 이동.",
     "copiedPrompt": "프롬프트를 복사했습니다",
     "copiedNegative": "네거티브를 복사했습니다",
     "copyFailed": "복사하지 못했습니다. 상자 안 텍스트를 선택해 ⌘C를 누르세요.",
@@ -1038,7 +1148,24 @@
       "HOOK_NOT_FOUND": "hooks.json에 이 훅이 없습니다 (Claude가 다시 실행됨?). 화면을 새로 고치세요.",
       "HOOKS_CORRUPT": "이 작업의 hooks.json이 손상되었습니다."
     },
-    "codecError": "브라우저가 원본 회차를 재생할 수 없습니다(주로 HEVC/H.265). 스튜디오에서 확인용 렌더로 H.264 사본을 보세요."
+    "codecError": "브라우저가 원본 회차를 재생할 수 없습니다(주로 HEVC/H.265). 스튜디오에서 확인용 렌더로 H.264 사본을 보세요.",
+    "fold": "열 접기 / 펼치기",
+    "doneToast": "훅 {name} 완료",
+    "keyhint": {
+      "move": "열 이동",
+      "select": "카드 선택",
+      "open": "열기"
+    },
+    "cheer": {
+      "1": "훅 완료! 최고예요!",
+      "2": "이건 무조건 바이럴!",
+      "3": "또 하나 깔끔하게 끝!",
+      "4": "빠르고 완벽해요!",
+      "5": "팀 모두 자랑스러워요!",
+      "6": "좋은 훅, CPI 다운!",
+      "7": "다음 카드로 가요!",
+      "8": "완전 해냈어요!"
+    }
   },
   "reports": {
     "tabs": {
@@ -1293,7 +1420,40 @@
       "split": "플레이헤드에서 자르기",
       "remove": "선택 구간 삭제",
       "undo": "실행 취소",
-      "redo": "다시 실행"
+      "redo": "다시 실행",
+      "toolSelect": "선택 도구",
+      "toolBlade": "자르기 (클립을 클릭해 자르기)",
+      "snap": "샷 스냅 + 대사 보호 켜기/끄기",
+      "marker": "재생 위치에 마커 추가",
+      "alt": "⌥ 누른 채 트림: 스냅 없음"
+    }
+  },
+  "pet": {
+    "slogan": {
+      "1": "깔끔한 컷, 강한 훅, 조회수 폭발!",
+      "2": "박자에 맞는 컷 하나가 천 프레임보다 낫다.",
+      "3": "물 마셔요, 에디터님!",
+      "4": "첫 3초가 금이에요.",
+      "5": "오늘 목표 달성해요!",
+      "6": "외톨이 단어 없는 자막, 외롭지 않은 에디터.",
+      "7": "대사 중간에 자르지 않기, 약속!",
+      "8": "렌더링 느리면 커피 한 잔.",
+      "9": "탄탄한 바디가 끝까지 보게 해요.",
+      "10": "키스신은 훅, 대화신은 바디.",
+      "11": "자동 저장이 지켜줄게요.",
+      "12": "크리에이티브 하나하나가 조회수 복권.",
+      "13": "기지개 한 번 켜고 계속!",
+      "14": "클라이맥스는 맨 앞에.",
+      "15": "색감 좋고 숫자도 좋고.",
+      "16": "이번 배치는 무조건 성공!",
+      "17": "눈 쉬기: 20초, 6미터 멀리.",
+      "18": "깔끔한 타임라인, 맑은 머리.",
+      "19": "확실한 페이오프, 만족한 시청자.",
+      "20": "빠르게 자르고 단단하게 편집.",
+      "21": "오늘 완전 최고예요.",
+      "22": "강한 훅, 낮은 CPI.",
+      "23": "SRT 내보내기 잊지 마세요!",
+      "24": "이 배치 끝나면 간식 타임!"
     }
   }
 }

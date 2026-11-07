@@ -1,0 +1,433 @@
+// Hook Lab Kanban (F13, kiểu bảng quản lý dự án như Jira/Linear): mỗi cột là một làn nền --surface-2 bo nhẹ,
+// thẻ phẳng --surface viền mảnh, mép trái là dải màu loại hook (A xanh, B hồng, C sọc như timeline).
+// Kéo: thẻ nhấc lên nghiêng 2°, chỗ thả là khe gạch xanh, các thẻ khác dạt ra (FLIP + spring trong board-drag.js).
+.hl-body {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.hl-board {
+  display: flex;
+  align-items: stretch;
+  gap: var(--sp-3);
+
+  &.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+  }
+}
+
+.hl-lane {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-block-size: 480px;
+  padding: var(--sp-2) var(--sp-2) var(--sp-3);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  transition:
+    background-color var(--d-fast) var(--ease-out),
+    border-color var(--d-fast) var(--ease-out),
+    flex-basis var(--d-base) var(--ease-out);
+
+  &[data-drop] {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent-soft) 60%, var(--surface-2));
+  }
+
+  // Thu gọn: dải dọc 44px, tên xoay dọc + số thẻ; bấm để mở lại
+  &[data-collapsed] {
+    flex: 0 0 44px;
+    align-items: center;
+
+    .hl-lane__head {
+      flex-direction: column;
+      gap: var(--sp-2);
+      padding: var(--sp-1) 0;
+    }
+
+    .hl-lane__title {
+      writing-mode: vertical-rl;
+    }
+
+    .hl-lane__list {
+      display: none;
+    }
+  }
+}
+
+.hl-lane__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-1) var(--sp-2);
+}
+
+// Chấm trạng thái của cột: Ý tưởng xám, Đang gen xanh, Xong ok
+.hl-lane__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-full);
+  background: var(--text-2);
+
+  [data-status='gen'] & {
+    background: var(--accent);
+  }
+
+  [data-status='done'] & {
+    background: var(--ok);
+  }
+}
+
+.hl-lane__title {
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.hl-lane__count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-full);
+  background: var(--surface);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+  color: var(--text-2);
+}
+
+.hl-lane__fold {
+  margin-inline-start: auto;
+  opacity: 0;
+  transition: opacity var(--d-fast) var(--ease-out);
+
+  .hl-lane:hover &,
+  &:focus-visible,
+  [data-collapsed] & {
+    opacity: 1;
+  }
+
+  [data-collapsed] & {
+    margin: 0;
+    order: -1;
+  }
+}
+
+.hl-lane__list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.hl-lane__empty {
+  display: grid;
+  place-items: center;
+  min-block-size: 96px;
+  border: 1px dashed color-mix(in srgb, var(--text-2) 30%, transparent);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+// Khe thả: đúng cỡ thẻ đang kéo
+.hl-slot {
+  flex: none;
+  border: 1.5px dashed var(--accent);
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+}
+
+// Thẻ
+.hl-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) calc(var(--sp-3) + 3px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  cursor: grab;
+  touch-action: none;
+  transition:
+    border-color var(--d-fast) var(--ease-out),
+    box-shadow var(--d-fast) var(--ease-out),
+    translate var(--d-fast) var(--ease-out);
+
+  // Dải loại hook
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: var(--hatch-ink);
+  }
+
+  &[data-type='A']::before {
+    background: var(--hook-a);
+  }
+
+  &[data-type='B']::before {
+    background: var(--hook-b);
+  }
+
+  &[data-type='C']::before {
+    background: repeating-linear-gradient(135deg, var(--hatch-ink) 0 3px, transparent 3px 6px);
+  }
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--text-2) 30%, var(--line));
+    box-shadow: var(--shadow-2);
+    translate: 0 -1px;
+  }
+
+  &[aria-selected='true'] {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), var(--shadow-1);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  &[data-used='true'] {
+    .hl-card__title,
+    .hl-card__output {
+      color: var(--text-2);
+    }
+
+    .hl-thumb {
+      opacity: 0.55;
+    }
+  }
+
+  // Thẻ gốc khi đang kéo: khe thả thế chỗ
+  &.is-lifted {
+    display: none;
+  }
+}
+
+// Thẻ đang cầm: kính nổi nghiêng nhẹ theo con trỏ (lớp duy nhất trên tấm đặc)
+.hl-card--ghost {
+  position: fixed;
+  z-index: 1000;
+  margin: 0;
+  border-color: var(--glass-border);
+  background: var(--float-bg);
+  box-shadow: 0 16px 40px rgb(15 23 42 / 22%);
+  cursor: grabbing;
+  pointer-events: none;
+  rotate: 2deg;
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+}
+
+.hl-card__top {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.hl-card__output {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hl-card__title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-title);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.hl-card__thumbs {
+  display: flex;
+  gap: var(--sp-1);
+}
+
+.hl-thumb {
+  flex: none;
+  width: 28px;
+  aspect-ratio: 9 / 16;
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  object-fit: cover;
+
+  &.is-missing {
+    visibility: hidden;
+  }
+}
+
+.hl-thumb--more {
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+// Chân thẻ kiểu Jira: chip loại cảnh trái, số liệu mono phải
+.hl-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-2);
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.hl-card__scene {
+  padding: 1px 8px;
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 11px;
+}
+
+.hl-card__meta,
+.hl-card__used {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+
+  .lucide {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.hl-card__meta {
+  margin-inline-start: auto;
+}
+
+.hl-card__used {
+  color: var(--ok-text);
+}
+
+// Độ nóng: 3 vạch, vạch đầy = mức (romance 1 · hot 2 · very hot 3)
+.hl-heat {
+  display: inline-flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.hl-heat__bar {
+  width: 3px;
+  border-radius: 1px;
+  background: var(--line);
+
+  &:nth-child(1) { height: 6px; }
+  &:nth-child(2) { height: 9px; }
+  &:nth-child(3) { height: 12px; }
+
+  &.is-on {
+    background: var(--accent-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-card,
+  .hl-lane {
+    transition: none;
+  }
+
+  .hl-card:hover {
+    translate: none;
+  }
+}
+
+// Gợi ý phím trên thanh lọc: ngay sau "Mức độ", tách bằng khoảng + vạch dọc (F13 đợt 2)
+.hl-keyhint {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-inline-start: var(--sp-5);
+  padding-inline-start: var(--sp-5);
+  border-inline-start: 1px solid var(--line);
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.hl-keyhint__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+// Khung hẹp: chỉ còn nút mở bảng phím tắt
+@container (width < 1000px) {
+  .hl-keyhint {
+    margin-inline-start: var(--sp-2);
+    padding-inline-start: var(--sp-2);
+  }
+
+  .hl-keyhint__item {
+    display: none;
+  }
+}
+
+// Ăn mừng hook xong: lớp nổi đáy vùng làm việc, không chặn chuột
+.cheer {
+  position: fixed;
+  z-index: 900;
+  height: 120px;
+  overflow: hidden;
+  pointer-events: none;
+
+  .cheer__pet {
+    top: auto;
+    bottom: 8px;
+    width: 56px;
+    height: 52px;
+  }
+}
+
+.cheer__bubble {
+  position: absolute;
+  bottom: 70px;
+  max-width: 220px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm) var(--r-sm) var(--r-sm) 2px;
+  background: var(--surface);
+  box-shadow: var(--shadow-2), inset 0 -2px 0 var(--accent-2-soft);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+  color: var(--text);
+  opacity: 0;
+}
+
+.cheer__bit {
+  position: absolute;
+  bottom: 40px;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--accent);
+
+  &[data-tone='b'] {
+    background: var(--accent-2);
+  }
+}

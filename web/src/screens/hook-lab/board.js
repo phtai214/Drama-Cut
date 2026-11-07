@@ -1,28 +1,43 @@
-// Kanban 3 cột Ý tưởng → Đang gen → Xong. Kéo thẻ bằng pointer (chuột/bút/trackpad): thẻ đang cầm nổi lên thành
-// lớp kính đi theo con trỏ, cột dưới con trỏ sáng lên; thả xong thẻ bật (spring) từ chỗ thả về chỗ mới.
+// Kanban 3 cột Ý tưởng → Đang gen → Xong (F13 kiểu Jira): cột thu gọn được, thẻ vào so le 40ms.
+// Kéo thả ở board-drag.js (khe thả + thẻ khác dạt ra); thả xong thẻ bật (spring) từ chỗ thả về chỗ mới.
 // Bàn phím: ↑↓ đi trong cột, ←→ sang cột bên, ⌥←/⌥→ chuyển thẻ sang cột bên, ⌥↑/⌥↓ đổi thứ tự trong cột,
 // Enter mở chi tiết. Thả thẻ vào giữa các thẻ khác = đặt đúng chỗ đó (thứ tự lưu trong hooks.json, F12).
 import { animate } from 'motion';
 import { h } from '../../lib/dom.js';
 import { prefersReducedMotion } from '../../lib/motion.js';
+import { icon } from '../../lib/icons.js';
+import { button } from '../../components/ui/button.js';
 import { i18nText } from '../../components/ui/text.js';
 import { hookCard } from './hook-card.js';
+import { attachDrag } from './board-drag.js';
 import { COLUMNS, hookKey, neighborColumn } from './hook-model.js';
 
-const DRAG_START_PX = 4;
 const SPRING = { type: 'spring', stiffness: 300, damping: 26 };
+// Cột đang thu gọn (giữ khi quay lại màn)
+const folded = new Set();
 
 export function createBoard({ onSelect, onMove }) {
   const lanes = Object.fromEntries(COLUMNS.map((c) => {
     const count = h('span.hl-lane__count.mono');
     const list = h('div.hl-lane__list', { role: 'listbox', 'aria-label': c, dataset: { i18nAttr: `aria-label:hooklab.col.${c}` } });
+    const fold = button({ variant: 'ghost', size: 'sm', iconOnly: true, icon: 'ChevronsLeft', tooltipKey: 'hooklab.fold', class: 'hl-lane__fold', onClick: () => setFold(c, !folded.has(c)) });
     const el = h('section.hl-lane', { dataset: { status: c } }, [
-      h('header.hl-lane__head', {}, [i18nText(`hooklab.col.${c}`, 'h2', { class: 'hl-lane__title' }), count]),
+      h('header.hl-lane__head', {}, [h('span.hl-lane__dot', { 'aria-hidden': 'true' }), i18nText(`hooklab.col.${c}`, 'h2', { class: 'hl-lane__title' }), count, fold]),
       list,
     ]);
-    return [c, { el, list, count }];
+    return [c, { el, list, count, fold }];
   }));
   const el = h('div.hl-board', {}, COLUMNS.map((c) => lanes[c].el));
+  function setFold(c, on) {
+    if (on) folded.add(c);
+    else folded.delete(c);
+    const { el: lane, fold } = lanes[c];
+    lane.toggleAttribute('data-collapsed', on);
+    fold.setAttribute('aria-expanded', String(!on));
+    fold.querySelector('.lucide')?.replaceWith(icon(on ? 'ChevronsRight' : 'ChevronsLeft'));
+  }
+  COLUMNS.forEach((c) => setFold(c, folded.has(c)));
+  let entered = false;
 
   let cols = Object.fromEntries(COLUMNS.map((c) => [c, []]));
   let selected = null;
@@ -53,6 +68,11 @@ export function createBoard({ onSelect, onMove }) {
     if (!selected || !cardEl(selected)) el.querySelector('.hl-card')?.setAttribute('tabindex', '0');
     if (focused) cardEl(focused)?.focus({ preventScroll: true });
     if (landing) land();
+    // Lần đầu mở màn: thẻ hiện so le 40ms/thẻ (docs/03)
+    if (!entered && !prefersReducedMotion()) {
+      el.querySelectorAll('.hl-card').forEach((card, i) => animate(card, { opacity: [0, 1], y: [8, 0] }, { duration: 0.24, delay: Math.min(i, 12) * 0.04, ease: [0.2, 0.8, 0.2, 1] }));
+    }
+    entered = true;
   }
 
   function land() {
@@ -74,94 +94,21 @@ export function createBoard({ onSelect, onMove }) {
     onMove(key, status, to, cols[status]);
   }
 
-  // Vị trí thả trong cột: trước thẻ đầu tiên có tâm nằm dưới con trỏ
-  function dropIndex(col, y, key) {
-    const cards = [...lanes[col].list.querySelectorAll('.hl-card')].filter((c) => c.dataset.key !== key);
-    const i = cards.findIndex((c) => {
-      const r = c.getBoundingClientRect();
-      return y < r.top + r.height / 2;
-    });
-    return i < 0 ? cards.length : i;
-  }
-
-  // ——— Kéo thả ———
-  let drag = null;
-  // pointerup của lần kéo vẫn sinh click: bỏ đúng một click đó
-  let swallowClick = false;
-
-  function laneAt(x, y) {
-    return COLUMNS.find((c) => {
-      const r = lanes[c].el.getBoundingClientRect();
-      return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-    }) ?? null;
-  }
-
-  function startDrag(e) {
-    const card = drag.card;
-    const r = card.getBoundingClientRect();
-    const ghost = card.cloneNode(true);
-    ghost.classList.add('hl-card--ghost');
-    ghost.removeAttribute('tabindex');
-    ghost.setAttribute('aria-hidden', 'true');
-    Object.assign(ghost.style, { width: `${r.width}px`, left: `${r.left}px`, top: `${r.top}px` });
-    document.body.append(ghost);
-    card.classList.add('is-lifted');
-    el.classList.add('is-dragging');
-    Object.assign(drag, { ghost, dx: e.clientX - r.left, dy: e.clientY - r.top, active: true });
-    if (!prefersReducedMotion()) animate(ghost, { scale: [1, 1.03] }, SPRING);
-  }
-
-  function onPointerMove(e) {
-    if (!drag) return;
-    if (!drag.active) {
-      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < DRAG_START_PX) return;
-      startDrag(e);
-    }
-    drag.ghost.style.left = `${e.clientX - drag.dx}px`;
-    drag.ghost.style.top = `${e.clientY - drag.dy}px`;
-    const over = laneAt(e.clientX, e.clientY);
-    for (const c of COLUMNS) lanes[c].el.toggleAttribute('data-drop', c === over);
-  }
-
-  function endDrag(e) {
-    const d = drag;
-    drag = null;
-    removeEventListener('pointermove', onPointerMove);
-    removeEventListener('pointerup', endDrag);
-    removeEventListener('pointercancel', endDrag);
-    if (!d?.active) return;
-    swallowClick = true;
-    setTimeout(() => { swallowClick = false; }, 0);
-    const rect = d.ghost.getBoundingClientRect();
-    d.ghost.remove();
-    d.card.classList.remove('is-lifted');
-    el.classList.remove('is-dragging');
-    COLUMNS.forEach((c) => lanes[c].el.removeAttribute('data-drop'));
-    const to = e.type === 'pointerup' ? laneAt(e.clientX, e.clientY) : null;
-    const at = to ? dropIndex(to, e.clientY, d.key) : null;
-    const from = where(d.key);
-    if (to && !(to === from?.col && at === from?.i)) move(d.key, to, rect, at);
-    else {
-      // Thả ngoài cột / đúng chỗ cũ: thẻ bật về chỗ cũ
-      landing = { key: d.key, rect };
+  const drag = attachDrag(el, {
+    lanes,
+    columns: COLUMNS,
+    onDrop: (key, col, index, rect) => move(key, col, rect, index),
+    // Thả ngoài cột / đúng chỗ cũ: thẻ bật về chỗ cũ
+    onCancel: (key, rect) => {
+      landing = { key, rect };
       land();
-    }
-  }
-
-  el.addEventListener('pointerdown', (e) => {
-    const card = e.target.closest('.hl-card');
-    if (!card || e.button !== 0) return;
-    const key = card.dataset.key;
-    drag = { card, key, from: where(key)?.col, x: e.clientX, y: e.clientY, active: false };
-    addEventListener('pointermove', onPointerMove);
-    addEventListener('pointerup', endDrag);
-    addEventListener('pointercancel', endDrag);
+    },
   });
 
   // Bấm (không kéo) = chọn
   el.addEventListener('click', (e) => {
     const card = e.target.closest('.hl-card');
-    if (card && !swallowClick) onSelect(card.dataset.key);
+    if (card && !drag.swallowed()) onSelect(card.dataset.key);
   });
 
   el.addEventListener('keydown', (e) => {

@@ -1,88 +1,111 @@
-// #/wizard chưa chọn phim: danh sách phim để tạo output, phim mở gần đây nhất lên đầu (settings.recentSeries),
-// phim chưa mở lần nào xếp sau theo ngày quét. Bấm hoặc Enter mở bước 1 của phim đó.
+// #/wizard chưa chọn phim (F13 đợt 2): hai cột. Trái: danh sách phim giàu thông tin + tìm + lọc nhanh
+// (Còn thiếu chỉ tiêu · Có cảnh báo · Mở gần đây). Phải: panel xem trước phim đang chọn với gợi ý batch.
+// ↑↓ chọn, Enter / "Bắt đầu BatchNN" mở bước 1; "Dùng lại cài đặt" điền nháp từ job trước rồi mở bước Chọn tập.
 import { h } from '../../lib/dom.js';
-import { getLang } from '../../lib/i18n.js';
-import { icon } from '../../lib/icons.js';
+import { api } from '../../lib/api.js';
 import { watch } from '../../lib/watch.js';
-import { cacheUrl, formatDuration } from '../../lib/format.js';
-import { matchScore } from '../../lib/fuzzy.js';
 import { navigate } from '../../router.js';
-import { dataTable } from '../../components/ui/data-table.js';
+import { segmented } from '../../components/ui/segmented.js';
 import { searchInput } from '../../components/ui/table-toolbar.js';
 import { emptyState } from '../../components/ui/empty-state.js';
 import { skeleton } from '../../components/ui/skeleton.js';
 import { i18nText } from '../../components/ui/text.js';
-import { findQuota } from '../library/quota-model.js';
+import { setLoading } from '../../components/ui/button.js';
+import { saveDraft } from '../../state/drafts.js';
+import { failToast } from '../library/series-actions.js';
+import { initialDraft } from './wizard-model.js';
+import { draftFromRequest, filterPicker, flagCounts, pickerRows, PICK_FLAGS } from './picker-model.js';
+import { pickerList } from './picker-list.js';
+import { pickerPreview } from './picker-preview.js';
 
-// Phim đã quét (có folder) + lần mở gần nhất; mới nhất trước
-export function pickerRows(list, recent) {
-  const at = new Map(recent.map((r) => [r.id, r.at]));
-  return list
-    .filter((s) => s.id && !s.missing)
-    .map((s) => ({ ...s, openedAt: at.get(s.id) ?? null }))
-    .sort((a, b) => (b.openedAt ?? '').localeCompare(a.openedAt ?? '') || (b.scannedAt ?? '').localeCompare(a.scannedAt ?? ''));
-}
+const memory = { query: '', flag: null, selected: null };
 
-// "2 giờ trước", "hôm qua"… theo ngôn ngữ đang chọn
-function ago(iso) {
-  if (!iso) return '–';
-  // Đồng hồ lệch (mốc trong tương lai) thì coi như vừa xong
-  const sec = Math.min(0, Math.round((new Date(iso).getTime() - Date.now()) / 1000));
-  const rtf = new Intl.RelativeTimeFormat(getLang(), { numeric: 'auto' });
-  for (const [unit, size] of [['day', 86400], ['hour', 3600], ['minute', 60]]) {
-    if (Math.abs(sec) >= size) return rtf.format(Math.round(sec / size), unit);
+export function renderSeriesPicker({ series, prefs, reports, jobs }) {
+  const details = new Map();
+  let rows = [];
+
+  const start = (r) => navigate('wizard', { id: r.id });
+  async function reuse(r, btn) {
+    setLoading(btn, true);
+    try {
+      const [{ job }, detail] = await Promise.all([api(`/jobs/${encodeURIComponent(r.lastJob.jobId)}`), details.get(r.id) ?? series.detail(r.id)]);
+      const base = initialDraft(detail, { quota: r.quota, formats: prefs.get().exportFormats });
+      saveDraft(r.id, draftFromRequest(base, job.request));
+      start(r);
+    } catch (err) {
+      failToast(err);
+      if (btn.isConnected) setLoading(btn, false);
+    }
   }
-  return rtf.format(0, 'minute');
-}
 
-export function renderSeriesPicker({ series, prefs }) {
-  let query = '';
-  const name = (r) => h('div.lib-name', {}, [
-    r.poster ? h('img.lib-poster', { src: cacheUrl(r.videoDir, r.poster), alt: '', loading: 'lazy' }) : h('span.lib-poster.is-empty', {}, icon('Clapperboard')),
-    h('div.lib-name__text', {}, [h('span.lib-name__title', { title: r.title }, r.title), h('span.lib-name__sub', {}, [h('span.mono', {}, r.code), ' · ', i18nText(`series.kind.${r.kind}`)])]),
-  ]);
-  const table = dataTable({
-    labelKey: 'wizard.pick.tableLabel',
-    getKey: (r) => r.id,
-    // Enter mở phim; ↑↓ chỉ di chuyển (không mở), bấm chuột mở luôn (bắt ở dưới)
-    onOpen: (r) => navigate('wizard', { id: r.id }),
-    columns: [
-      { id: 'title', labelKey: 'library.col.series', class: 'is-grow', render: name },
-      { id: 'episodes', labelKey: 'wizard.pick.episodes', align: 'end', render: (r) => h('span.mono', {}, String(r.episodes)) },
-      { id: 'dur', labelKey: 'library.col.duration', align: 'end', class: 'is-opt', render: (r) => h('span.mono', {}, formatDuration(r.totalDur)) },
-      { id: 'quota', labelKey: 'library.insp.quota', align: 'end', render: (r) => { const q = findQuota(prefs.get().quotas, { seriesId: r.id, title: r.title }); return q ? h('span.mono', {}, `0/${q.target}`) : '–'; } },
-      { id: 'warn', labelKey: 'library.col.warnings', align: 'end', render: (r) => (r.warnings ? h('span.lib-warn', {}, [icon('TriangleAlert'), h('span.mono', {}, r.warnings)]) : h('span.map-status.is-ok', {}, icon('Check'))) },
-      { id: 'opened', labelKey: 'wizard.pick.opened', align: 'end', render: (r) => h('span.pick-ago', { title: r.openedAt ?? '' }, ago(r.openedAt)) },
-      { id: 'go', align: 'end', width: '40px', render: () => h('span.pick-go', {}, icon('ChevronRight')) },
-    ],
-  });
+  const preview = pickerPreview({ onStart: start, onReuse: reuse });
+  // Gõ tìm làm danh sách vẽ lại: phim đang xem không đổi thì giữ panel (không chạy lại hiệu ứng)
+  let shownKey = '';
+  async function show(r) {
+    memory.selected = r.id;
+    const key = JSON.stringify([r.id, r.made, r.quota, r.lastJob, details.has(r.id)]);
+    if (key === shownKey) return;
+    shownKey = key;
+    preview.show(r, details.get(r.id) ?? null);
+    if (details.has(r.id)) return;
+    try {
+      details.set(r.id, await series.detail(r.id));
+      if (memory.selected === r.id) {
+        shownKey = JSON.stringify([r.id, r.made, r.quota, r.lastJob, true]);
+        preview.show(r, details.get(r.id));
+      }
+    } catch (err) {
+      failToast(err);
+    }
+  }
+  const list = pickerList({ onSelect: show, onStart: start });
 
-  table.el.addEventListener('click', (e) => {
-    const key = e.target.closest('tr[data-key]')?.dataset.key;
-    if (key) navigate('wizard', { id: key });
+  const search = searchInput({ placeholderKey: 'library.search', onInput: (q) => { memory.query = q; render(); } });
+  search.input.value = memory.query;
+  // Lọc nhanh: một lựa chọn, bấm lại "Tất cả" để bỏ (ToggleGroup của shadcn)
+  const flags = segmented({
+    labelKey: 'wizard.pick.filter', size: 'sm', value: memory.flag ?? 'all',
+    options: [{ value: 'all', labelKey: 'wizard.pick.flag.all' }, ...PICK_FLAGS.map((f) => ({ value: f, labelKey: `wizard.pick.flag.${f}` }))],
+    onChange: (v) => { memory.flag = v === 'all' ? null : v; render(); },
   });
 
   const body = h('div.pick-body');
   function render() {
-    const { list } = series.get();
-    if (!list) return body.replaceChildren(skeleton({ rows: 4 }));
-    const rows = pickerRows(list, prefs.get().recentSeries).filter((r) => matchScore(query, r.title, r.code));
-    if (!list.some((s) => s.id && !s.missing)) {
+    const { list: all } = series.get();
+    if (!all) return body.replaceChildren(skeleton({ rows: 4 }));
+    rows = pickerRows(all, { recent: prefs.get().recentSeries, quotas: prefs.get().quotas, reportRows: reports?.get().rows ?? null, jobs: jobs?.get().list ?? [] });
+    if (!rows.length) {
       return body.replaceChildren(emptyState({ illustration: 'library', titleKey: 'wizard.pick.emptyTitle', bodyKey: 'wizard.pick.emptyBody', actionKey: 'wizard.backToLibrary', onAction: () => navigate('library') }));
     }
-    table.setRows(rows, { empty: i18nText('library.noMatch', 'p', { class: 'lib-insp__muted' }) });
-    if (!body.contains(table.el)) body.replaceChildren(h('div.lib-table', {}, table.el));
+    const counts = flagCounts(rows);
+    flags.querySelectorAll('.segmented__item').forEach((b) => { if (b.dataset.value !== 'all') b.dataset.count = String(counts[b.dataset.value] ?? 0); });
+    const shown = filterPicker(rows, memory);
+    list.setRows(shown, memory.selected);
+    if (!shown.length) {
+      shownKey = '';
+      preview.show(null);
+    }
+    if (!body.contains(list.el)) {
+      body.replaceChildren(h('div.pick-grid', {}, [
+        h('div.pick-col', {}, [h('div.pick-tools', {}, [search, flags]), list.el, i18nText('library.noMatch', 'p', { class: 'pick-none' })]),
+        preview.el,
+      ]));
+    }
+    body.querySelector('.pick-none').hidden = shown.length > 0;
   }
 
-  const search = searchInput({ placeholderKey: 'library.search', onInput: (q) => { query = q; render(); } });
-  const el = h('div.sheet.wizard', {}, [
+  const el = h('div.sheet.wizard.picker', {}, [
     h('header.sheet__head', {}, [i18nText('screens.wizard.title', 'h1', { class: 'sheet__title' })]),
     i18nText('wizard.pick.intro', 'p', { class: 'sheet__intro' }),
-    h('div.toolbar', {}, [h('div.toolbar__start', {}, [search])]),
     body,
   ]);
   watch(series, el, (n, p) => n.list !== p.list && render());
+  if (reports) watch(reports, el, (n, p) => n.rows !== p.rows && render());
+  if (jobs) watch(jobs, el, (n, p) => n.list !== p.list && render());
   render();
   series.load();
+  reports?.reloadSoon();
+  // Vào màn: danh sách nhận bàn phím ngay (↑↓ Enter)
+  requestAnimationFrame(() => list.el.isConnected && list.el.focus({ preventScroll: true }));
   return el;
 }

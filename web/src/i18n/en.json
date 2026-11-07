@@ -205,7 +205,9 @@
       "reduceMotion": "Reduce motion",
       "reduceMotionHint": "Short fades only, background stays still.",
       "notifyDone": "macOS notification when a job finishes",
-      "notifyDoneHint": "Show a system notification when analysis or the plan is done, even if the browser is hidden."
+      "notifyDoneHint": "Show a system notification when analysis or the plan is done, even if the browser is hidden.",
+      "sidebarPet": "Sidebar pets",
+      "sidebarPetHint": "12 zodiac pets stroll above Quotas. Off automatically with reduced motion."
     },
     "tools": {
       "title": "Tools",
@@ -221,7 +223,11 @@
       "turns": "turns",
       "whisperThreads": "Whisper threads",
       "whisperThreadsHint": "Whisper only runs when an episode has no SRT. 4 threads is fast but hot; use 2 if the machine gets hot.",
-      "threads": "threads"
+      "threads": "threads",
+      "claudeModel": "Claude model for jobs",
+      "claudeModelHint": "Sonnet uses far less usage and is good enough for most batches. Opus picks hooks more carefully but costs several times more.",
+      "model_sonnet": "Sonnet (efficient)",
+      "model_opus": "Opus (most thorough)"
     },
     "output": {
       "title": "Export",
@@ -437,7 +443,50 @@
     "clearCacheTitle": "Clear analysis cache?",
     "clearCacheBody": "Deletes measurements and contact sheets for {n} episodes of {title}.",
     "clearCacheKeep": "Videos, SRT, Whisper subtitles, jobs and the story bible stay. The next analysis measures these episodes again.",
-    "cacheCleared": "Analysis cache cleared"
+    "cacheCleared": "Analysis cache cleared",
+    "ov": {
+      "label": "Overview",
+      "delivered": "Creatives, 7 days",
+      "deliveredSub": "Quota {done}/{target} · {pct}%",
+      "jobs": "Running jobs",
+      "jobsSub": "Open Queue",
+      "jobsReview": "{n} jobs need review",
+      "warnings": "Episode warnings",
+      "warningsSub": "In {n} series · click to filter",
+      "analyzed": "Episodes analyzed",
+      "analyzedSub": "{pct}% measured + transcribed"
+    },
+    "continue": "Continue",
+    "openStudio": "Studio",
+    "view": {
+      "label": "View",
+      "table": "Table",
+      "grid": "Grid"
+    },
+    "dash": {
+      "all": "All series",
+      "quota": "Quota by series",
+      "quotaHint": "most behind first",
+      "activity": "Recent activity",
+      "noActivity": "No activity yet.",
+      "setQuota": "Set quotas",
+      "noQuota": "No quota set",
+      "lastBatch": "Last batch",
+      "trend_up": "+{n} vs last week",
+      "trend_down": "−{n} vs last week",
+      "trend_flat": "same as last week",
+      "kind": {
+        "job-done": "Plan ready",
+        "job-review": "Needs review",
+        "job-error": "Failed",
+        "job-running": "Running",
+        "job-paused": "Paused",
+        "delivered": "Delivered",
+        "hooks-delivered": "Hooks delivered",
+        "scanned": "Scanned"
+      },
+      "quotaTotal": "{pct}% of quota · {left} creatives to go"
+    }
   },
   "wizard": {
     "stepsLabel": "Create output steps",
@@ -499,7 +548,23 @@
       "opened": "Last opened",
       "intro": "Pick a series to create output. Most recently opened first.",
       "emptyTitle": "No series yet",
-      "emptyBody": "Add a series in the Library, then come back here to create output."
+      "emptyBody": "Add a series in the Library, then come back here to create output.",
+      "never": "never opened",
+      "suggest": "Suggested batch",
+      "suggestLeft": "{n} creatives to go",
+      "videos": "Videos",
+      "ratio": "A:B:C",
+      "bodyRange": "Body range",
+      "bodyOutputs": "{n} videos",
+      "start": "Start {batch}",
+      "reuse": "Reuse {batch} settings",
+      "filter": "Quick filter",
+      "flag": {
+        "all": "All",
+        "short": "Behind quota",
+        "warn": "Has warnings",
+        "recent": "Recently opened"
+      }
     },
     "nextRequest": "Next: request",
     "nextReview": "Next: review",
@@ -757,7 +822,10 @@
       "attemptsFix": "{n} runs (with fix)",
       "turns": "Turns",
       "claudeTime": "Time",
-      "claudeNone": "This job has no Claude step."
+      "claudeNone": "This job has no Claude step.",
+      "model": "Model",
+      "tokens": "Tokens (incl. cache)",
+      "cost": "List price"
     },
     "doneOk": "Analysis finished: {name}",
     "doneError": "Job has failed steps: {name}",
@@ -804,13 +872,6 @@
     "nextCut": "Next cut (↓)",
     "speed": "Playback speed",
     "liveCue": "Current line",
-    "key": {
-      "play": "Play / pause",
-      "jkl": "Back · stop · forward (press again for faster)",
-      "cut": "Previous / next cut",
-      "frame": "Step 1 frame",
-      "zoom": "Zoom timeline"
-    },
     "part": {
       "hook": "Hook",
       "body": "Body"
@@ -938,12 +999,6 @@
         "freeze-out": "Frozen at OUT"
       }
     },
-    "hint": {
-      "blade": "cut at playhead",
-      "delete": "delete clip",
-      "undo": "undo",
-      "alt": "drag edge without snapping"
-    },
     "render": {
       "title": "Check render",
       "desc": "540p with burned-in subtitles like the export, to review before editing in Premiere.",
@@ -953,7 +1008,63 @@
       "button": "Check render",
       "tip": "Render a 540p check copy with subtitles"
     },
-    "codecError": "The browser cannot play the source video (usually HEVC/H.265). Use Check render to make a playable H.264 copy."
+    "codecError": "The browser cannot play the source video (usually HEVC/H.265). Use Check render to make a playable H.264 copy.",
+    "shortcuts": "Shortcuts",
+    "panel": {
+      "info": "Info",
+      "segment": "Clip",
+      "subs": "Subs",
+      "markers": "Markers"
+    },
+    "seg": {
+      "none": "Select a clip on the timeline to adjust In / Out.",
+      "in": "In",
+      "out": "Out",
+      "len": "Length",
+      "cut": "Cut at playhead",
+      "insert": "Insert clip",
+      "replaceHook": "Replace hook",
+      "remove": "Delete clip",
+      "nudgeInMinus10": "In back 10 frames",
+      "nudgeInMinus1": "In back 1 frame",
+      "nudgeInPlus1": "In forward 1 frame",
+      "nudgeInPlus10": "In forward 10 frames",
+      "nudgeOutMinus10": "Out back 10 frames",
+      "nudgeOutMinus1": "Out back 1 frame",
+      "nudgeOutPlus1": "Out forward 1 frame",
+      "nudgeOutPlus10": "Out forward 10 frames"
+    },
+    "subs": {
+      "count": "{n} lines",
+      "empty": "This timeline has no subtitles.",
+      "long": "Long line, may wrap to 3 lines"
+    },
+    "markers": {
+      "hint": "Mark spots to review. Saved on this computer only, not exported to XML.",
+      "add": "Marker",
+      "empty": "No markers yet. Press M while watching to add one.",
+      "untitled": "Marker {n}",
+      "remove": "Remove marker"
+    },
+    "tool": {
+      "bar": "Editing tools",
+      "group": "Tools",
+      "select": "Select (V)",
+      "blade": "Blade (C)",
+      "snap": "Snap to shots + line guard (S)",
+      "marker": "Marker (M)",
+      "jump": "Go to timecode"
+    },
+    "pauseBoth": "Pause both",
+    "cmp": {
+      "lock": "Sync lock",
+      "audio": "Audio",
+      "both": "Both",
+      "length": "Length",
+      "cuts": "Clips",
+      "cues": "Sub lines",
+      "episodes": "Episodes"
+    }
   },
   "hooklab": {
     "search": "Search creative, title, idea",
@@ -989,7 +1100,6 @@
     "used": "Used",
     "play": "Play source clip",
     "pause": "Pause",
-    "keys": "Drag a card to another column, or press ⌥← / ⌥→ on the selected card. ↑↓←→ move between cards.",
     "copiedPrompt": "Prompt copied",
     "copiedNegative": "Negative copied",
     "copyFailed": "Couldn’t copy. Select the text in the box and press ⌘C.",
@@ -1038,7 +1148,24 @@
       "HOOK_NOT_FOUND": "Hook is no longer in hooks.json (Claude re-ran?). Reload the screen.",
       "HOOKS_CORRUPT": "This job’s hooks.json is corrupt."
     },
-    "codecError": "The browser cannot play this episode (usually HEVC/H.265). Open it in Studio and use Check render for an H.264 copy."
+    "codecError": "The browser cannot play this episode (usually HEVC/H.265). Open it in Studio and use Check render for an H.264 copy.",
+    "fold": "Collapse / expand column",
+    "doneToast": "Hook {name} done",
+    "keyhint": {
+      "move": "move column",
+      "select": "select card",
+      "open": "open"
+    },
+    "cheer": {
+      "1": "Hook done! Amazing!",
+      "2": "This one's going viral!",
+      "3": "Another clean finish!",
+      "4": "Fast and flawless!",
+      "5": "The team is proud!",
+      "6": "Great hook, lower CPI!",
+      "7": "On to the next card!",
+      "8": "Crushed it!"
+    }
   },
   "reports": {
     "tabs": {
@@ -1293,7 +1420,40 @@
       "split": "Split at playhead",
       "remove": "Delete selected segment",
       "undo": "Undo",
-      "redo": "Redo"
+      "redo": "Redo",
+      "toolSelect": "Select tool",
+      "toolBlade": "Blade (click a clip to cut)",
+      "snap": "Toggle shot snapping + line guard",
+      "marker": "Add marker at playhead",
+      "alt": "Hold ⌥ while trimming: no snapping"
+    }
+  },
+  "pet": {
+    "slogan": {
+      "1": "Tight cuts, loud hooks, flying views!",
+      "2": "One cut on the beat beats a thousand frames.",
+      "3": "Hydrate, editor!",
+      "4": "The first 3 seconds are gold.",
+      "5": "Let's hit the quota today!",
+      "6": "No orphan words, no lonely editors.",
+      "7": "Never cut mid-line. Promise.",
+      "8": "Slow render? Brew a coffee.",
+      "9": "A solid body keeps them watching.",
+      "10": "Kisses are hooks, talk is body.",
+      "11": "Autosave has your back.",
+      "12": "Every creative is a lottery ticket for views.",
+      "13": "Stretch, then keep cutting!",
+      "14": "Put the climax up front.",
+      "15": "Nice colors, nicer numbers.",
+      "16": "This batch is a winner!",
+      "17": "Rest your eyes: 20 seconds, 6 meters.",
+      "18": "Clean timeline, clear mind.",
+      "19": "Big payoff, happy viewers.",
+      "20": "Cut fast, build solid.",
+      "21": "You're on fire today.",
+      "22": "Strong hook, lower CPI.",
+      "23": "Don't forget to export the SRT!",
+      "24": "Finish this batch, then snacks!"
     }
   }
 }
