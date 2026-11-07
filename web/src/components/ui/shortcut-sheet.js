@@ -10,6 +10,8 @@ const GROUPS = ['general', 'navigate', 'library', 'studio', 'hooks'];
 let open = null;
 
 export function openShortcutSheet({ screen } = {}) {
+  // Esc vừa đóng: sự kiện close của <dialog> đến trễ một nhịp, `open` còn trỏ hộp đã đóng → coi như chưa mở
+  if (open && !open.el.open) open = null;
   if (open) return open.close();
   const all = listShortcuts();
   const order = [...GROUPS].sort((a, b) => (b === screen) - (a === screen));

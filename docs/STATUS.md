@@ -15,8 +15,8 @@
 | F10 Hook Lab | ✅ xong, đã merge vào main 04/11/2026 | Xem chi tiết bên dưới. |
 | F11 Báo cáo + đặt tên + quét ngược | ✅ xong, đã merge vào main 05/11/2026 | Kèm nợ kỹ thuật F11 (chỉ tiêu thật, cột Batch, dòng chỉ hook) + hoàn tác đổi tên, sửa tay quét ngược (Trace yêu cầu 05/11/2026). Xem chi tiết bên dưới. |
 | F12 Hoàn thiện + đóng gói | ✅ xong, đã merge vào main 05/11/2026 | Kèm trả nợ kỹ thuật F01–F11 (Trace yêu cầu 05/11/2026). Xem chi tiết bên dưới. |
-| F13 Làm mới giao diện | 🔍 xong (2 đợt) trên nhánh `feat/F13-ui-refresh`, chờ Trace duyệt (06/11/2026) | Brand #0297DE/#D83995, sidebar rail kính + pet, Studio dựng, So sánh, Thư viện dashboard, Hook Lab ăn mừng, trang chọn phim. Xem chi tiết bên dưới. |
-| F14 Giảm usage Claude | 🔍 xong trên nhánh `feat/F14-claude-usage` (tách từ F13), chờ Trace duyệt (06/11/2026) | Chạy thật bản sao JEM Batch02: 4,95 → 0,57 USD giá niêm yết, ~5,7M → ~0,36M token. Xem `docs/features/F14-claude-usage.md`. |
+| F13 Làm mới giao diện | ✅ xong (2 đợt), đã merge vào main 07/11/2026 | Brand #0297DE/#D83995, sidebar rail kính + pet, Studio dựng, So sánh, Thư viện dashboard, Hook Lab ăn mừng, trang chọn phim. Xem chi tiết bên dưới. |
+| F14 Giảm usage Claude | ✅ xong, đã merge vào main 07/11/2026 | Chạy thật bản sao JEM Batch02: 4,95 → 0,57 USD giá niêm yết, ~5,7M → ~0,36M token. Xem `docs/features/F14-claude-usage.md`. |
 
 ## F01 · đã làm
 - Hướng thể hiện đã chốt ghi ở cuối `docs/03-DESIGN-SYSTEM.md`, ảnh ở `docs/design-refs/`.
@@ -279,6 +279,9 @@
 ## F14 · đã làm / cách kiểm tra
 - Chi tiết + bảng số đo trước/sau ở `docs/features/F14-claude-usage.md`. File chính: `server/src/services/jobs/digest.js`, `jobs/episodes.js` (`padded`), `claude-runner.js` (`DISALLOWED`, `--model`, `--effort`, `--append-system-prompt`), `claude-stream.js` (`usageOf`), `pipeline/plan-step.js`, `.claude/skills/drama-ua-cut/JOB.md` (+ `skills-src/`), Cài đặt › Công cụ "Model cho job", Hàng đợi › Inspector Model/Token/Giá.
 - `npm test` (580: `digest.test.js`, `jobs.test.js` phạm vi đọc, `claude-runner.test.js` cờ mới, `queue-usage.test.js`), e2e settings/queue/a11y, `npm run golden:update` sạch. Chạy thật: script trong scratchpad dựng bản sao `.dramacut` (không đụng dữ liệu thật) rồi gọi `createPlanStep` với runner thật.
+
+## Sau merge F13 + F14 (07/11/2026)
+- Sửa: bấm `?` ngay sau khi Esc đóng bảng phím tắt thì bảng không mở (sự kiện `close` của `<dialog>` đến trễ, `shortcut-sheet.js` tưởng còn mở nên đóng lại). E2e `studio-tools` chập chờn vì lỗi này, chạy lặp 5/5 qua.
 
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
