@@ -17,7 +17,7 @@
 | F12 Hoàn thiện + đóng gói | ✅ xong, đã merge vào main 05/11/2026 | Kèm trả nợ kỹ thuật F01–F11 (Trace yêu cầu 05/11/2026). Xem chi tiết bên dưới. |
 | F13 Làm mới giao diện | ✅ xong (2 đợt), đã merge vào main 07/11/2026 | Brand #0297DE/#D83995, sidebar rail kính + pet, Studio dựng, So sánh, Thư viện dashboard, Hook Lab ăn mừng, trang chọn phim. Xem chi tiết bên dưới. |
 | F14 Giảm usage Claude | ✅ xong, đã merge vào main 07/11/2026 | Chạy thật bản sao JEM Batch02: 4,95 → 0,57 USD giá niêm yết, ~5,7M → ~0,36M token. Xem `docs/features/F14-claude-usage.md`. |
-| F15 Model + effort từng việc, chỉnh giao diện | 🟡 xong trên nhánh `feat/F15-model-effort-ui`, chờ Trace duyệt | Xem `docs/features/F15-model-effort-ui.md`. Chưa chạy thật Claude nhiều lượt. |
+| F15 Model + effort từng việc, chỉnh giao diện | ✅ xong (4 đợt + sửa), đã merge vào main 08/11/2026 | Xem `docs/features/F15-model-effort-ui.md`. Chưa chạy thật Claude nhiều lượt (nợ kỹ thuật). |
 
 ## F01 · đã làm
 - Hướng thể hiện đã chốt ghi ở cuối `docs/03-DESIGN-SYSTEM.md`, ảnh ở `docs/design-refs/`.
