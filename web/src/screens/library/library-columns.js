@@ -37,7 +37,7 @@ export function libraryColumns({ scanForQuota, open }) {
         return r.state === 'ready' ? progress({ value: r.analyzed, max: r.episodes, labelKey: 'library.col.analyzed' }) : dash();
       },
     },
-    { id: 'totalDur', labelKey: 'library.col.duration', sortable: true, align: 'end', render: (r) => (r.state === 'ready' ? mono(formatDuration(r.totalDur)) : dash()) },
+    { id: 'totalDur', labelKey: 'library.col.duration', sortable: true, align: 'end', class: 'is-opt', render: (r) => (r.state === 'ready' ? mono(formatDuration(r.totalDur)) : dash()) },
     {
       id: 'warnings', labelKey: 'library.col.warnings', sortable: true, align: 'end',
       render: (r) => (r.warnings ? h('span.lib-warn', {}, [icon('TriangleAlert'), h('span.mono', {}, r.warnings)]) : dash()),

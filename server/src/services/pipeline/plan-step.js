@@ -8,7 +8,8 @@ import { readJson, writeJsonAtomic } from '../../store.js';
 import { validatePlan, formatErrors } from '../plan-validate.js';
 import { buildPlan, writeBuild } from '../builder/index.js';
 import { ClaudeError, REPO_ROOT } from '../claude-runner.js';
-import { digestFile, mergeSummaries, writeDigest } from '../jobs/digest.js';
+import { mergeSummaries, writeDigest } from '../jobs/digest.js';
+import { aiHooksFile, clearPassFiles, fixBasePrompt, hasPicks, mergeAiHooks, needsSlimDigest, passKind, passPrompt, planPasses } from './plan-passes.js';
 import { jobDir } from './job-state.js';
 import { readJobSeries } from '../series-store.js';
 
@@ -50,13 +51,19 @@ export function createPlanStep({ runner, envCheck, settings }) {
     const planFile = path.join(dir, 'plan.json');
     const errorsFile = path.join(dir, 'errors.json');
     const jobFile = path.join(dir, 'job.json');
-    const { claudeTimeoutMin, claudeMaxTurns, claudeModel = 'sonnet' } = await settings.get();
+    const { claudeTimeoutMin, claudeMaxTurns, claudeTasks } = await settings.get();
     const request = job.request;
     const series = await readJobSeries(job);
     const systemPrompt = await readJobPrompt();
+    const hasJobPrompt = Boolean(systemPrompt);
+    // F15: model + effort theo từng việc (job chọn ở Wizard, thiếu thì lấy mặc định trong Cài đặt)
+    const passes = planPasses(request, claudeTasks, { hasJobPrompt });
+    const single = passes.length === 1;
     // Digest: dữ liệu đúng các tập của job trong một file (Claude không phải đọc từng episodes/*.json)
-    const digest = systemPrompt ? await writeDigest(job, dir, series) : null;
-    if (digest) onEvent({ kind: 'digest', ...digest });
+    const digest = hasJobPrompt ? await writeDigest(job, dir, series) : null;
+    if (digest) onEvent({ kind: 'digest', ...digest, passes: passes.map((p) => passKind(p, single)) });
+    if (hasJobPrompt && needsSlimDigest(passes)) await writeDigest(job, dir, series, { slim: true });
+    await clearPassFiles(dir);
 
     // Plan của lần chạy trước để sang bên: không bao giờ kiểm nhầm plan cũ khi Claude không ghi plan mới.
     // result.json cũ bỏ đi để lần này lỗi giữa chừng thì không hiện kết quả của lần trước
@@ -78,7 +85,7 @@ export function createPlanStep({ runner, envCheck, settings }) {
 
     async function attempt(prompt, kind, { model, effort }) {
       const { result } = await runner.run({ prompt, cacheDir: job.cacheDir, logFile: path.join(dir, 'claude.log.ndjson'), timeoutMs: claudeTimeoutMin * 60_000, maxTurns: claudeMaxTurns, model, effort, systemPrompt, signal, onEvent: relay });
-      attempts.push({ kind, model, subtype: result.subtype, ok: result.ok, turns: result.turns, costUsd: result.costUsd, usage: result.usage ?? null, ms: result.ms, marker: result.marker, denials: result.denials });
+      attempts.push({ kind, model, effort, subtype: result.subtype, ok: result.ok, turns: result.turns, costUsd: result.costUsd, usage: result.usage ?? null, ms: result.ms, marker: result.marker, denials: result.denials });
       if (result.auth) throw new ClaudeError('CLAUDE_LOGIN', 'Claude Code chưa đăng nhập (claude auth login)');
       return result;
     }
@@ -89,14 +96,27 @@ export function createPlanStep({ runner, envCheck, settings }) {
       return out;
     };
 
-    // Lần 1: JOB. Có JOB.md: prompt trỏ thẳng tới job.json + digest.md; không có thì gọi skill như trước F14
-    const jobPrompt = systemPrompt ? `JOB job=${jobFile} digest=${digestFile(dir)} jobDir=${dir}` : `/drama-ua-cut JOB ${jobFile}`;
-    let result = await attempt(jobPrompt, 'job', { model: claudeModel, effort: 'medium' });
-    if (systemPrompt) await mergeSummaries(job, dir);
-    if (result.marker?.ok === false) {
-      const reason = result.marker.reason || 'PLAN_FAIL';
-      await finish('review', { reason, errors: [] });
-      return { cached: false, outcome: 'review', note: `PLAN_FAIL ${reason}` };
+    // Lần 1: JOB, một hoặc nhiều lượt (hooks → body → ai). Có JOB.md: prompt trỏ thẳng tới job.json + digest.md
+    let result;
+    let hooksBefore = false;
+    for (const pass of passes) {
+      const prompt = passPrompt({ pass, single, jobFile, dir, hasJobPrompt, hooksBefore });
+      result = await attempt(prompt, passKind(pass, single), pass);
+      if (hasJobPrompt) await mergeSummaries(job, dir);
+      if (result.marker?.ok === false) {
+        const reason = result.marker.reason || 'PLAN_FAIL';
+        await finish('review', { reason, errors: [] });
+        return { cached: false, outcome: 'review', note: `PLAN_FAIL ${reason}` };
+      }
+      if (!single && pass.tasks.length === 1 && pass.tasks[0] === 'hooks' && !(await hasPicks(dir))) {
+        throw new ClaudeError('CLAUDE_NO_PLAN', `Claude không ghi hooks.pick.json (${result.subtype ?? 'không rõ'})`);
+      }
+      if (!single && pass.tasks.includes('ai') && !pass.tasks.includes('body')) {
+        const n = await mergeAiHooks(dir, planFile);
+        if (!n) throw new ClaudeError('CLAUDE_NO_PLAN', `Claude không ghi ${path.basename(aiHooksFile(dir))} (${result.subtype ?? 'không rõ'})`);
+        onEvent({ kind: 'ai-hooks', count: n });
+      }
+      hooksBefore ||= pass.tasks.includes('hooks');
     }
     let { plan, errors } = await readPlan(planFile);
     if (!plan && !errors) throw new ClaudeError('CLAUDE_NO_PLAN', `Claude không ghi plan.json (${result.subtype ?? 'không rõ'})`);
@@ -107,7 +127,7 @@ export function createPlanStep({ runner, envCheck, settings }) {
       const blocking = errors.filter(isBlocking);
       await writeJsonAtomic(errorsFile, { errors: blocking, text: formatErrors(blocking) });
       onEvent({ kind: 'fix', count: blocking.length });
-      result = await attempt(`${jobPrompt} FIX ${errorsFile}`, 'fix', { model: FIX_MODEL, effort: 'low' });
+      result = await attempt(`${fixBasePrompt({ jobFile, dir, hasJobPrompt })} FIX ${errorsFile}`, 'fix', { model: FIX_MODEL, effort: 'low' });
       ({ plan, errors } = await readPlan(planFile));
       if (!plan && !errors) throw new ClaudeError('CLAUDE_NO_PLAN', `Claude không ghi plan.json khi sửa (${result.subtype ?? 'không rõ'})`);
       errors ??= validatePlan(plan, { request, series });

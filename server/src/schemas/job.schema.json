@@ -55,7 +55,13 @@
         },
         "intensityMax": { "enum": ["romance", "hot", "very hot"] },
         "formats": { "type": "array", "minItems": 1, "items": { "enum": ["xml", "edl", "srt"] } },
-        "notes": { "type": "string" }
+        "notes": { "type": "string" },
+        "claude": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["hooks", "body", "ai"],
+          "properties": { "hooks": { "$ref": "#/$defs/claudeTask" }, "body": { "$ref": "#/$defs/claudeTask" }, "ai": { "$ref": "#/$defs/claudeTask" } }
+        }
       }
     },
     "episodesToRead": { "$ref": "#/$defs/labels" },
@@ -81,6 +87,12 @@
   },
   "$defs": {
     "n": { "type": "integer", "minimum": 0 },
+    "claudeTask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "effort"],
+      "properties": { "model": { "enum": ["fable", "opus", "sonnet", "haiku"] }, "effort": { "enum": ["low", "medium", "high", "xhigh", "max"] } }
+    },
     "label": { "type": "string", "pattern": "^E\\d{1,4}(\\.\\d{1,2})?$" },
     "labels": { "type": "array", "items": { "$ref": "#/$defs/label" } },
     "range": { "type": "array", "items": { "$ref": "#/$defs/label" }, "minItems": 2, "maxItems": 2 }

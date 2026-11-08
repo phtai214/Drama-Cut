@@ -51,7 +51,7 @@ export function suggestBatch(row, series = row) {
 }
 
 // Nháp từ yêu cầu của job trước ("Dùng lại cài đặt BatchNN"): giữ khoảng tập, tỉ lệ, sub…; bắt đầu ở bước Chọn tập
-const REUSE = ['mode', 'bodyRange', 'hookRange', 'count', 'ratio', 'bodies', 'aiHookLen', 'timer', 'sub', 'intensityMax', 'formats', 'notes'];
+const REUSE = ['mode', 'bodyRange', 'hookRange', 'count', 'ratio', 'bodies', 'aiHookLen', 'timer', 'sub', 'intensityMax', 'formats', 'notes', 'claude'];
 export function draftFromRequest(base, request) {
   const next = { ...base, step: 'episodes' };
   for (const k of REUSE) if (request?.[k] !== undefined) next[k] = structuredClone(request[k]);

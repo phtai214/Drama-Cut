@@ -1,14 +1,13 @@
 // Settings của user (docs/02). validatePatch dùng cho PUT (báo lỗi từng trường),
 // sanitizeSettings dùng khi đọc file (giá trị lạ → mặc định, không làm app vỡ).
 import { FORMATS } from '../services/builder/index.js';
+import { DEFAULT_TASKS, isValidTasks, normalizeTasks } from '../services/jobs/claude-tasks.js';
 
 export const SETTINGS_OPTIONS = {
   lang: ['vi', 'ko', 'en'],
   theme: ['light', 'dark', 'system'],
   display: ['glass', 'clean', 'solid'],
   density: ['comfy', 'compact'],
-  // Model Claude cho job (F14): Sonnet mặc định, rẻ hơn Opus nhiều lần usage; Opus khi cần chất lượng chọn hook cao nhất
-  claudeModel: ['sonnet', 'opus'],
 };
 
 export const CLAUDE_TIMEOUT = { min: 5, max: 60 };
@@ -35,7 +34,8 @@ export const defaultSettings = (whisperModel = '', outputRoot = '') => ({
   whisperModel,
   claudeTimeoutMin: 15,
   claudeMaxTurns: 120,
-  claudeModel: 'sonnet',
+  // F15: model + effort mặc định cho từng việc (Wizard lấy làm giá trị đầu, mỗi job chọn lại được)
+  claudeTasks: DEFAULT_TASKS,
   whisperThreads: 4,
   // Thông báo macOS khi job xong (F06); tắt được trong Cài đặt › Giao diện (F12)
   notifyDone: true,
@@ -62,7 +62,7 @@ const FIELDS = {
   theme: (v) => (SETTINGS_OPTIONS.theme.includes(v) ? v : undefined),
   display: (v) => (SETTINGS_OPTIONS.display.includes(v) ? v : undefined),
   density: (v) => (SETTINGS_OPTIONS.density.includes(v) ? v : undefined),
-  claudeModel: (v) => (SETTINGS_OPTIONS.claudeModel.includes(v) ? v : undefined),
+  claudeTasks: (v) => (isValidTasks(v) ? normalizeTasks(v) : undefined),
   transparency: (v) => (isInt(v, 0, 100) ? v : undefined),
   reduceTransparency: (v) => (typeof v === 'boolean' ? v : undefined),
   reduceMotion: (v) => (typeof v === 'boolean' ? v : undefined),
@@ -103,6 +103,10 @@ export function validatePatch(patch) {
 export function sanitizeSettings(raw, defaults) {
   const out = { ...defaults };
   if (!raw || typeof raw !== 'object') return out;
+  // Settings trước F15 chỉ có claudeModel (sonnet | opus) cho cả job: giữ đúng lựa chọn đó cho cả 3 việc
+  if (!raw.claudeTasks && (raw.claudeModel === 'opus' || raw.claudeModel === 'sonnet')) {
+    raw = { ...raw, claudeTasks: normalizeTasks({ hooks: { model: raw.claudeModel, effort: 'medium' }, body: { model: raw.claudeModel, effort: 'medium' }, ai: { model: raw.claudeModel, effort: 'medium' } }) };
+  }
   for (const [key, check] of Object.entries(FIELDS)) {
     if (!(key in raw)) continue;
     const v = check(raw[key]);

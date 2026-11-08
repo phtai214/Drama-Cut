@@ -56,7 +56,7 @@ export function createStudioEdit(host) {
     const m = host.model();
     toolbar.setHistory(session.canUndo(), session.canRedo());
     const blocking = blockingErrors(m.errors).length;
-    toolbar.setErrors(blocking, (m.errors?.length ?? 0) - blocking);
+    toolbar.setErrors(blocking, (m.errors?.length ?? 0) - blocking, m.errors ?? []);
     toolbar.setSingleLine(Boolean(session.edit.sub?.single_line));
     toolbar.setRestorable(Boolean(m.edit?.hasOriginal));
   }

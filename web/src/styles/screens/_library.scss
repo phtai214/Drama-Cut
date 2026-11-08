@@ -9,6 +9,18 @@
   container-type: inline-size;
 }
 
+// Bảng Thư viện có 8 cột: vùng làm việc hẹp (1440 có Chi tiết ≈ 790px) thì ẩn cột phụ (Thời lượng, Cập nhật) để cột
+// tên phim không bị ép mất chữ (F15)
+.lib-table .dt th.is-grow {
+  min-width: 160px;
+}
+
+@container (width < 900px) {
+  .lib-table .dt .is-opt {
+    display: none;
+  }
+}
+
 @container (width < 720px) {
   .dt .is-opt {
     display: none;

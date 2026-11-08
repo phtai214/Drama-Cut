@@ -1,6 +1,7 @@
 // Lựa chọn của user. Nguồn thật là /api/settings (state/settings-sync.js); localStorage chỉ là bản cache
 // để lần mở sau áp đúng theme ngay khung hình đầu, không nháy màu trong lúc chờ server.
 import { createStore } from './store.js';
+import { DEFAULT_TASKS, isValidTasks } from '../../../server/src/services/jobs/claude-tasks.js';
 
 const KEY = 'dramacut.prefs';
 
@@ -9,7 +10,6 @@ const OPTIONS = {
   lang: ['vi', 'ko', 'en'],
   display: ['glass', 'clean', 'solid'],
   density: ['comfy', 'compact'],
-  claudeModel: ['sonnet', 'opus'],
 };
 
 export const CLAUDE_TIMEOUT = { min: 5, max: 60 };
@@ -33,7 +33,8 @@ export const DEFAULT_PREFS = {
   whisperModel: '',
   claudeTimeoutMin: 15,
   claudeMaxTurns: 120,
-  claudeModel: 'sonnet',
+  // F15: model + effort mặc định cho chọn hook · body · hook AI (Wizard lấy làm giá trị đầu)
+  claudeTasks: DEFAULT_TASKS,
   whisperThreads: 4,
   notifyDone: true,
   // Server điền đường dẫn thật (~/Downloads/claude_output)
@@ -44,9 +45,13 @@ export const DEFAULT_PREFS = {
   inspectorOpen: true,
   // Pet 12 cung hoàng đạo chạy trên mục Chỉ tiêu (F13); sở thích riêng máy này
   sidebarPet: true,
+  // Intro khi mở app (F15); sở thích riêng máy này
+  intro: true,
+  // Nền sao lấp lánh (F15); sở thích riêng máy này
+  sparkles: true,
 };
 
-export const LOCAL_KEYS = ['sidebarCollapsed', 'inspectorOpen', 'sidebarPet'];
+export const LOCAL_KEYS = ['sidebarCollapsed', 'inspectorOpen', 'sidebarPet', 'intro', 'sparkles'];
 export const SYNC_KEYS = Object.keys(DEFAULT_PREFS).filter((k) => !LOCAL_KEYS.includes(k));
 
 const isInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
@@ -62,6 +67,7 @@ const CHECKS = {
   exportFormats: (v) => Array.isArray(v) && v.every((f) => FORMATS.includes(f)) && v.some((f) => f !== 'srt'),
   recentSeries: (v) => Array.isArray(v) && v.every((r) => r && typeof r.id === 'string' && typeof r.at === 'string'),
   recentTitles: (v) => Array.isArray(v) && v.every((s) => typeof s === 'string'),
+  claudeTasks: isValidTasks,
   quotas: (v) => Array.isArray(v) && v.every((q) => q && typeof q.title === 'string' && Number.isInteger(q.target)),
 };
 
@@ -72,7 +78,7 @@ export function sanitizePrefs(raw) {
   for (const [key, allowed] of Object.entries(OPTIONS)) {
     if (allowed.includes(raw[key])) out[key] = raw[key];
   }
-  for (const key of ['sidebarCollapsed', 'inspectorOpen', 'sidebarPet', 'reduceTransparency', 'reduceMotion', 'notifyDone']) {
+  for (const key of ['sidebarCollapsed', 'inspectorOpen', 'sidebarPet', 'intro', 'sparkles', 'reduceTransparency', 'reduceMotion', 'notifyDone']) {
     if (typeof raw[key] === 'boolean') out[key] = raw[key];
   }
   for (const [key, ok] of Object.entries(CHECKS)) {

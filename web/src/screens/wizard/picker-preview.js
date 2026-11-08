@@ -34,7 +34,8 @@ function suggestion(row, detail) {
 }
 
 export function pickerPreview({ onStart, onReuse }) {
-  const el = h('aside.pick-pv', { 'aria-live': 'polite' });
+  // Viền chạy + quầng sáng quanh cả card phim đang chọn (F15, Trace 07/11/2026: chạy trong ảnh chưa đủ hút mắt)
+  const el = h('aside.pick-pv', { 'aria-live': 'polite', dataset: { trail: 'glow' } });
   return {
     el,
     show(row, detail) {

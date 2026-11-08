@@ -12,7 +12,9 @@ function card(row, { jobs, onSelect, onOpen }) {
   const url = cacheUrl(row.videoDir, row.poster);
   const job = latestDoneJob(jobs, row.id);
   const pct = row.quota ? Math.min(100, Math.round(((row.made ?? 0) / row.quota) * 100)) : null;
-  return h('article.dash-card', { dataset: { key: row.key } }, [
+  // Phim đang có job chạy: viền chạy (F15) để thấy ngay phim nào máy đang làm
+  const live = (jobs ?? []).some((j) => j.seriesId === row.id && (j.status === 'running' || j.status === 'queued'));
+  return h('article.dash-card', { dataset: { key: row.key, ...(live ? { trail: 'live' } : {}) } }, [
     h('button.dash-card__poster', { type: 'button', 'aria-label': row.title, onclick: () => onSelect(row.key), ondblclick: () => onOpen(row) },
       url ? h('img', { src: url, alt: '', loading: 'lazy' }) : icon('Clapperboard', { size: 20 })),
     h('div.dash-card__body', {}, [

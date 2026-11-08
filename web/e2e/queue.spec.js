@@ -10,16 +10,25 @@ import { queueScene, withError, claudeRunning, claudeDone, claudeReview, claudeL
 const WIDTHS = [1280, 1440, 1920];
 const HEIGHT = { 1280: 800, 1440: 900, 1920: 1080 };
 const detail = (page) => page.locator('.qd');
+// F15: tập mặc định là Lưới; các kiểm tra theo hàng (4 chấm) chuyển sang Bảng
+const asTable = (page) => detail(page).getByRole('radio', { name: 'Bảng' }).click();
 
 test('đang chạy: job mới trên cùng, chấm tiến độ, ETA, log lọc theo tập', async ({ page }) => {
   await withPrefs(page, { quotas: QUOTAS }, { series: [GD_SERIES], jobs: queueScene() });
   await gotoReady(page, '#/queue');
-  await expect(page.locator('.ql-table tbody tr')).toHaveCount(2);
-  await expect(page.locator('.ql-table tbody tr').first()).toContainText('Batch04');
+  await expect(page.locator('.qjob')).toHaveCount(2);
+  await expect(page.locator('.qjob').first()).toContainText('Batch04');
+  await expect(page.locator('.qjob').first()).toHaveAttribute('data-trail', 'live');
   await expect(page).toHaveURL(/#\/queue\/2026-11-03_GD_b04$/);
   await expect(detail(page).locator('.qd__batch')).toHaveText('Batch04');
   await expect(detail(page).locator('.badge')).toContainText('Đang chạy');
-  await expect(detail(page).locator('.qd__eta')).toHaveText('còn ~2 phút');
+  await expect(detail(page).locator('.qtime')).toContainText('còn ~2 phút');
+  // Lưới: ô E3 đang chạy 42%, bảng chặng có Frame đang chạy, dòng "Đang làm"
+  await expect(detail(page).locator('.qtile[data-key="E3"]')).toHaveAttribute('data-status', 'running');
+  await expect(detail(page).locator('.qtile[data-key="E3"] .qtile__pct')).toHaveText('42%');
+  await expect(detail(page).locator('.qstage[data-step="frame"]')).toHaveAttribute('data-status', 'running');
+  await expect(detail(page).locator('.qlive')).toContainText('E3');
+  await asTable(page);
   // E3 đang cắt frame 42%; tập chỉ đọc chữ không có Đo/Frame; Claude chờ máy xong
   const e3 = detail(page).locator('tr[data-key="E3"]');
   await expect(e3.locator('.step-dot.is-running')).toContainText('42%');
@@ -27,10 +36,10 @@ test('đang chạy: job mới trên cùng, chấm tiến độ, ETA, log lọc t
   await expect(detail(page).locator('tr[data-key="E5"] .step-dot.is-na')).toHaveCount(2);
   await expect(detail(page).locator('tr[data-key="E5"]')).toContainText('chỉ đọc chữ');
   await expect(detail(page).locator('tr[data-key="E5"] .step-dot').last()).toHaveClass(/is-pending/);
-  await expect(detail(page).locator('.qd__claude')).toBeEmpty();
+  await expect(detail(page).locator('.qlive')).not.toContainText('Claude');
   await expect(page.locator('.top__dot')).toHaveAttribute('data-state', 'running');
 
-  await page.getByRole('button', { name: 'Hiện log' }).click();
+  // Log mở sẵn (F15)
   await expect(page.locator('.qlog__line').last()).toContainText('E3');
   await detail(page).locator('tr[data-key="E1"]').click();
   await expect(page.locator('.qlog__filter')).toContainText('E1');
@@ -41,7 +50,7 @@ test('đang chạy: job mới trên cùng, chấm tiến độ, ETA, log lọc t
   expect(await page.locator('.qlog__ep').allTextContents()).toContain('·');
 
   // Chọn job cũ: chi tiết + Inspector + địa chỉ đổi theo
-  await page.locator('.ql-table tbody tr').nth(1).click();
+  await page.locator('.qjob').nth(1).click();
   await expect(detail(page).locator('.qd__batch')).toHaveText('Batch03');
   await expect(page).toHaveURL(/#\/queue\/2026-11-03_GD_b03$/);
   await expect(page.locator('#inspector')).toContainText('Đọc SRT');
@@ -72,6 +81,8 @@ test('tạm dừng → tiếp tục; hủy cần xác nhận', async ({ page }) 
 test('bước lỗi: Inspector ghi lý do, nút chạy lại bước lỗi', async ({ page }) => {
   const { jobActions } = await withPrefs(page, {}, { series: [GD_SERIES], jobs: [withError()] });
   await gotoReady(page, '#/queue');
+  await expect(detail(page).locator('.qtile[data-key="E4"]')).toHaveAttribute('data-status', 'error');
+  await asTable(page);
   await expect(detail(page).locator('tr[data-key="E4"] .step-dot.is-error')).toHaveCount(1);
   await expect(detail(page).locator('.qd__errs')).toContainText('1 lỗi');
   await expect(page.locator('#inspector .item.is-err')).toContainText('moov atom not found');
@@ -83,12 +94,13 @@ test('bước lỗi: Inspector ghi lý do, nút chạy lại bước lỗi', asy
 test('F07 Claude đang chạy: tập đang xem, chấm không có %, log của Claude', async ({ page }) => {
   await withPrefs(page, {}, { series: [GD_SERIES], jobs: [claudeRunning()] });
   await gotoReady(page, '#/queue');
-  await expect(detail(page).locator('.qd__claude')).toHaveText('Claude đang xem E3…');
+  await expect(detail(page).locator('.qlive')).toHaveText('Claude đang xem E3…');
+  await expect(detail(page).locator('.qstage[data-step="claude"]')).toHaveAttribute('data-status', 'running');
+  await asTable(page);
   const e3 = detail(page).locator('tr[data-key="E3"] .step-dot').last();
   await expect(e3).toHaveClass(/is-running/);
   await expect(e3.locator('.step-dot__pct')).toBeEmpty();
   await expect(detail(page).locator('tr[data-key="E1"] .step-dot').last()).toHaveClass(/is-done/);
-  await page.getByRole('button', { name: 'Hiện log' }).click();
   await expect(page.locator('.qlog__line').last()).toContainText('Claude xem sheet');
   await expect(page.locator('.qlog__line').last()).toContainText('E3_1.jpg');
 });
@@ -154,6 +166,8 @@ test('Thư viện: Xóa cache phân tích khi phim đã có kết quả đo', as
   const posts = [];
   page.on('request', (r) => r.method() === 'POST' && r.url().includes('clear-cache') && posts.push(r.url()));
   await gotoReady(page, '#/library');
+  // Inspector vẽ lại khi chi tiết phim tải xong (thước tập): chờ xong rồi mới mở menu, không thì menu bị thay giữa chừng
+  await page.locator('.lib-insp .ruler__seg').first().waitFor();
   await page.locator('.lib-insp').getByRole('button', { name: 'Thao tác khác' }).click();
   await page.getByRole('menuitem', { name: 'Xóa cache phân tích' }).click();
   const dialog = page.getByRole('dialog');
@@ -168,11 +182,9 @@ async function shoot(page, { width, theme, lang, jobs, name, log = true }) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await withPrefs(page, { theme, lang, quotas: QUOTAS }, { series: [GD_SERIES], jobs });
   await gotoReady(page, '#/queue');
-  await page.locator(jobs.length ? '.qd__table tbody tr' : '.empty__title').first().waitFor();
-  if (log && jobs.length) {
-    await page.locator('.qlog__head .btn').click();
-    await page.locator('.qlog__body').waitFor();
-  }
+  await page.locator(jobs.length ? '.qtile' : '.empty__title').first().waitFor();
+  // Log mở sẵn (F15); log=false: thu gọn để ảnh thấy hết lưới tập
+  if (!log && jobs.length) await page.locator('.qlog__head .btn[aria-expanded="true"]').click();
   expect(await overflowReport(page)).toEqual([]);
   await page.screenshot({ path: `web/test-results/shots/${name}.png` });
 }

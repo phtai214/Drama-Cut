@@ -71,7 +71,7 @@ test('thiếu ffmpeg/whisper/model, Claude chưa đăng nhập: hiện lệnh c�
   await expect(cmds).toHaveText(['brew install ffmpeg', 'brew install ffmpeg', 'brew install whisper-cpp', 'bash scripts/setup.sh --model', 'claude auth login']);
   await expect(page.locator('tr[data-tool="claude"] .badge')).toHaveText('Cần đăng nhập');
   await expect(page.locator('tr[data-tool="ffmpeg"] .badge')).toHaveText('Chưa cài');
-  await expect(page.locator('.top__claude')).toHaveAttribute('data-state', 'login');
+  await expect(page.locator('.cls-trigger')).toHaveAttribute('data-state', 'login');
 
   // Sao chép lệnh → clipboard + toast; bấm nút không chọn hàng
   await page.locator('tr[data-tool="whisper"] .set-cmd button').click();
@@ -97,7 +97,7 @@ test('server tắt: màn vẫn mở, báo không kết nối, badge đỏ', asyn
   await page.route('**/api/**', (route) => route.fulfill({ status: 502, body: '' }));
   await gotoReady(page, '#/settings');
   await expect(page.locator('.set-save')).toHaveAttribute('data-state', 'error');
-  await expect(page.locator('.top__claude')).toHaveAttribute('data-state', 'offline');
+  await expect(page.locator('.cls-trigger')).toHaveAttribute('data-state', 'offline');
   await expect(page.locator('.set-tools .set-error')).toBeVisible();
   await expect(page.locator('.toast')).toContainText('Không kết nối được server');
 });

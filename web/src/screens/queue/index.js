@@ -1,67 +1,35 @@
-// S3 · Hàng đợi (#/queue): danh sách job (mới nhất trên) + chi tiết job đang chọn (4 chấm mỗi tập, log),
+// S3 · Hàng đợi (#/queue): thẻ job (mới nhất trước, job-list.js) + chi tiết job đang chọn (theo dõi trực tiếp, lưới tập,
+// log; F15 thiết kế lại),
 // Inspector là yêu cầu của job. Dữ liệu từ state/jobs.js (SSE); tiến độ chỉ sửa ô đang chạy.
 import { h } from '../../lib/dom.js';
-import { getLang } from '../../lib/i18n.js';
-import { formatDate } from '../../lib/format.js';
 import { watch } from '../../lib/watch.js';
 import { navigate, toHash } from '../../router.js';
-import { badge } from '../../components/ui/badge.js';
-import { dataTable } from '../../components/ui/data-table.js';
-import { progress } from '../../components/ui/progress.js';
 import { emptyState } from '../../components/ui/empty-state.js';
 import { skeleton } from '../../components/ui/skeleton.js';
 import { loadError } from '../../components/ui/alert.js';
 import { i18nText } from '../../components/ui/text.js';
 import { failToast } from '../library/series-actions.js';
-import { STATUS_TONE, jobProgress, etaLabel } from './queue-model.js';
 import { jobDetail } from './job-detail.js';
+import { jobList } from './job-list.js';
+import { cacheUrl } from '../../lib/format.js';
 import { jobInspector } from './job-inspector.js';
 
 // Giữ job đang chọn khi quay lại màn
 const memory = { selected: null };
 
-function jobColumns() {
-  return [
-    {
-      id: 'job',
-      labelKey: 'queue.col.job',
-      render: (s) => h('div.ql-name', {}, [
-        h('span.ql-name__title', { title: s.title }, s.title),
-        h('span.ql-name__sub', {}, [h('span.mono', {}, s.batch), ' · ', i18nText(s.mode === 'hooks' ? 'wizard.req.modeHooks' : 'wizard.req.modeFull')]),
-      ]),
-    },
-    { id: 'status', labelKey: 'queue.col.status', render: (s) => badge({ tone: STATUS_TONE[s.status], labelKey: `queue.status.${s.status}` }) },
-    {
-      id: 'progress',
-      labelKey: 'queue.col.progress',
-      class: 'ql-progress',
-      render: (s) => {
-        const p = jobProgress(s);
-        return progress({ value: p.done, max: p.total, labelKey: 'queue.col.progress' });
-      },
-    },
-    {
-      id: 'eta',
-      labelKey: 'queue.col.eta',
-      align: 'end',
-      class: 'is-opt',
-      render: (s) => {
-        const e = etaLabel(s);
-        return e ? i18nText(e.key, 'span', { class: 'ql-eta' }, e.vars) : h('span.lib-dash', {}, '–');
-      },
-    },
-    { id: 'created', labelKey: 'queue.col.created', align: 'end', class: 'is-opt', render: (s) => h('span.mono', {}, `${formatDate(s.createdAt, getLang())} ${new Date(s.createdAt).toTimeString().slice(0, 5)}`) },
-  ];
-}
-
 export function renderQueue(ctx, { id } = {}) {
-  const { jobs, inspector } = ctx;
+  const { jobs, inspector, series } = ctx;
+  // Poster phim của job (thẻ job); danh sách phim có thể về sau
+  const posterOf = (seriesId) => {
+    const sr = series?.get().list?.find((x) => x.id === seriesId);
+    return sr?.poster ? cacheUrl(sr.videoDir, sr.poster) : null;
+  };
   // #/queue/<jobId> (Wizard vừa tạo job, toast xong): mở đúng job đó
   if (id) memory.selected = id;
   let current = null;
 
   const detail = jobDetail({ jobs, onFilter: () => detail.showLogs(jobs.get().logs[current] ?? []) });
-  const list = dataTable({ columns: jobColumns(), getKey: (s) => s.jobId, labelKey: 'queue.tableLabel', class: 'ql-table', onSelect: (s) => pick(s.jobId) });
+  const list = jobList({ posterOf, onSelect: (jobId) => { list.select(jobId); pick(jobId); } });
 
   const count = h('span.sheet__count.mono');
   const body = h('div.q-body');
@@ -92,10 +60,11 @@ export function renderQueue(ctx, { id } = {}) {
       inspector.setContent(null);
       return body.replaceChildren(emptyState({ illustration: 'queue', titleKey: 'screens.queue.emptyTitle', bodyKey: 'screens.queue.emptyBody', actionKey: 'screens.queue.emptyAction', actionIcon: 'CirclePlus', onAction: () => navigate('wizard') }));
     }
+    list.select(memory.selected);
     list.setRows(all);
-    if (!body.contains(list.el)) body.replaceChildren(h('div.ql-wrap', {}, list.el), detail.el);
+    if (!body.contains(list.el)) body.replaceChildren(list.el, detail.el);
     const keep = all.find((s) => s.jobId === memory.selected) ?? all[0];
-    list.select(keep.jobId, { notify: false });
+    list.select(keep.jobId);
     if (keep.jobId !== current) pick(keep.jobId);
     else {
       detail.show(keep, jobs.get().logs[current], jobs.get().results[current]);
@@ -112,8 +81,8 @@ export function renderQueue(ctx, { id } = {}) {
     if (next.list !== prev.list || next.error !== prev.error || next.loading !== prev.loading) return render();
     if (next.tick !== prev.tick) {
       detail.progress();
-      // Cột tiến độ + ETA của danh sách theo % mới (vẽ lại cả bảng job, ít hàng)
-      list.setRows(next.list);
+      // Thanh tiến độ + còn lại trên thẻ job
+      list.progress(next.list);
       return;
     }
     if (current && next.logs[current] !== prev.logs[current]) detail.showLogs(next.logs[current]);

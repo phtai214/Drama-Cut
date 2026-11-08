@@ -73,6 +73,8 @@ export function appearanceSection(prefs) {
     choiceRow(prefs, 'density', 'settings.appearance.density', (v) => `settings.appearance.density_${v}`, 'settings.appearance.densityHint'),
     toggleRow(prefs, 'reduceMotion', 'settings.appearance.reduceMotion', 'settings.appearance.reduceMotionHint'),
     toggleRow(prefs, 'sidebarPet', 'settings.appearance.sidebarPet', 'settings.appearance.sidebarPetHint'),
+    toggleRow(prefs, 'intro', 'settings.appearance.intro', 'settings.appearance.introHint'),
+    toggleRow(prefs, 'sparkles', 'settings.appearance.sparkles', 'settings.appearance.sparklesHint'),
     toggleRow(prefs, 'notifyDone', 'settings.appearance.notifyDone', 'settings.appearance.notifyDoneHint'),
   ]);
 }

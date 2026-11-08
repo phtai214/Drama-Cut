@@ -152,7 +152,7 @@ test('tooltip trên thanh trên và sidebar thu gọn không bị vùng làm vi�
     return hit === el;
   });
   expect(await topmostIsOwner('.top__dot')).toBe(true);
-  expect(await topmostIsOwner('.top__claude')).toBe(true);
+  expect(await topmostIsOwner('.cls-trigger')).toBe(true);
 });
 
 test('rail thu gọn: rê mục thì nhãn chảy ra thành viên ngang, nằm trên vùng làm việc', async ({ page }) => {
@@ -162,9 +162,11 @@ test('rail thu gọn: rê mục thì nhãn chảy ra thành viên ngang, nằm t
   // Sidebar co lại có chuyển động ~240ms, rê khi đã đứng yên
   await page.waitForTimeout(400);
   await item.hover();
+  // F15: thân viên (.side__pill, lọc goo) và chữ (.side__pill-label) tách lớp
   const pill = page.locator('.side__pill');
-  await expect(pill).toHaveText('Hàng đợi');
+  await expect(page.locator('.side__pill-label')).toHaveText('Hàng đợi');
   await expect.poll(() => pill.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.9);
+  await expect.poll(() => page.locator('.side__pill-label').evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.9);
   // Rail nằm giữa theo chiều dọc
   const rail = await page.locator('.shell__side').boundingBox();
   const vh = page.viewportSize().height;

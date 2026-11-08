@@ -17,6 +17,14 @@ $light: (
   accent-2: #D83995,
   accent-2-soft: rgb(216 57 149 / 10%),
   on-accent: #FFF,
+  // Màu nhận diện của Claude (logo gốc của Anthropic), chỉ dùng cho logo Claude
+  claude: #D97757,
+  // Nền sao lấp lánh (F15): nền sáng dùng xanh brand đậm, độ đậm thấp để không lấn chữ
+  spark-dust: #0268A0,
+  spark-glow: #0297DE,
+  spark-pink: #D83995,
+  spark-glint: #0297DE,
+  spark-alpha: 0.85,
   ok: #16A34A,
   ok-text: #15803D, // #16A34A làm chữ trên --surface-2 chỉ 3:1
   warn: #D97706,
@@ -49,6 +57,12 @@ $dark: (
   accent-2: #F06AB4,
   accent-2-soft: rgb(240 106 180 / 14%),
   on-accent: #FFF,
+  claude: #E08A6D,
+  spark-dust: #CFEFFF,
+  spark-glow: #8BD7F8,
+  spark-pink: #F06AB4,
+  spark-glint: #FFF,
+  spark-alpha: 0.95,
   ok: #22C55E,
   ok-text: #4ADE80,
   warn: #F59E0B,

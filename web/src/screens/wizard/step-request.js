@@ -10,6 +10,7 @@ import { toggle } from '../../components/ui/toggle.js';
 import { i18nText } from '../../components/ui/text.js';
 import { bodyTable, typeSwatch } from './body-table.js';
 import { subPreview } from './sub-preview.js';
+import { claudeTasksPanel } from '../../components/claude/claude-tasks-panel.js';
 import { TYPES, typesPerBody, withCount, withMode, withRatio } from './wizard-model.js';
 import { INTENSITY, LIMITS } from '../../../../server/src/services/jobs/request.js';
 import { FORMATS } from '../../../../server/src/services/builder/formats.js';
@@ -82,6 +83,8 @@ export function stepRequest(series, draft, update) {
     const parts = [
       h('div.req-mode', {}, [mode, i18nText(hooks ? 'wizard.req.modeHooksHint' : 'wizard.req.modeFullHint', 'p', { class: 'req-block__hint' })]),
       block('wizard.req.videos', [h('div.req-ratio', {}, [count, ring, legend])], hooks ? 'wizard.req.ratioHooksHint' : 'wizard.req.ratioHint'),
+      // F15: ngay sau số video / tỉ lệ vì hàng nào hiện phụ thuộc vào chế độ + A:B:C vừa chọn
+      block('wizard.req.claude', [claudeTasksPanel({ value: draft.claude, request: draft, onChange: (claude) => update({ claude }) })], 'wizard.req.claudeHint'),
     ];
     if (!hooks) {
       parts.push(block('wizard.req.bodies', [bodyTable(draft, typesPerBody(draft), (bodies) => update({ bodies }))], 'wizard.req.bodiesHint'));

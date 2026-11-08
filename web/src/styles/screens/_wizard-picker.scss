@@ -193,6 +193,12 @@
   position: sticky;
   top: 0;
   min-width: 0;
+  border-radius: var(--r-md);
+
+  &:empty::before,
+  &:empty::after {
+    display: none;
+  }
 }
 
 .pick-pv__inner {

@@ -50,7 +50,7 @@
 
 .st-list-wrap {
   // Cao bằng khoảng player để timeline luôn ngay dưới; 10 video trở lên cuộn trong
-  max-height: clamp(340px, calc(44vh + 48px), 568px);
+  max-height: clamp(400px, calc(56vh + 48px), 728px);
   overflow: auto;
   border-bottom: 1px solid var(--line);
 }
@@ -116,6 +116,12 @@
   display: flex;
   gap: var(--sp-5);
   min-width: 0;
+
+  // Player Studio to hơn (Trace góp ý 07/11/2026: khung xem chỉnh còn nhỏ): ~56% chiều cao cửa sổ, tối đa 680px;
+  // timeline vẫn nằm ngay dưới ở 1280×800. So sánh B1 | B2 (is-compact) giữ cỡ riêng.
+  .pl:not(.is-compact) {
+    --pl-h: clamp(350px, 50vh, 650px);
+  }
 }
 
 .deck {

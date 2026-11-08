@@ -1,5 +1,20 @@
 # Changelog
 
+## F15 · Chọn model cho từng việc, chỉnh giao diện (07/11/2026)
+- **Chọn model + effort riêng** cho chọn hook, dựng body và brief hook AI ngay ở bước Yêu cầu khi tạo output (Fable, Opus, Sonnet, Haiku kèm logo Claude; effort kéo 5 nấc). Có sẵn 3 kiểu Tiết kiệm / Cân bằng / Chất lượng; giống nhau thì vẫn chạy 1 lượt như cũ, khác nhau mới tách lượt. Mặc định đặt ở Cài đặt › Công cụ.
+- **Logo mới** sáng/tối và icon tab trình duyệt mới.
+- **Nút Claude** trên thanh trên dùng logo Claude: sáng màu khi đã kết nối, xám khi chưa; bấm xem phiên bản, gói, model mặc định, lệnh cần chạy.
+- **Thanh bên**: mục đang chọn có vạch xanh gọn; thu gọn thì rê chuột thấy giọt kính xanh nhạt trượt mượt.
+- **Thư viện**: bảng Tất cả phim lên ngay dưới các thẻ số; mọi thẻ bấm được và có chú thích; số "Tập đã phân tích" giờ đúng (trước luôn 0) và tự cập nhật khi job xong.
+- **Viền chạy** nhẹ cho phim đang có job chạy và poster phim đang chọn.
+- **Studio**: Home / End về đầu / tới cuối timeline, khung xem to hơn, nút "nhắc" bấm ra danh sách ngay.
+- **Intro khi mở app**: logo DramaCut vẽ nét và ghép chữ, rồi bay về và gắn gọn vào góc thanh bên, thanh nạp phát sáng; Thư viện hiện ra với số liệu nhảy số và biểu đồ mọc lên. Bấm phím bất kỳ để bỏ qua, tắt được ở Cài đặt › Giao diện.
+- **Nền sao lấp lánh** sau lớp kính: sáng lên khi rê chuột, bấm vào khoảng trống để bung tia sáng; chữ và thẻ vẫn rõ. Tắt được ở Cài đặt › Giao diện. Icon tab trình duyệt to hơn.
+- **Hàng đợi mới**: thẻ job có poster, bảng theo dõi trực tiếp với vòng % và 4 chặng Đo → Frame → Thoại → Claude, lưới tập nhìn là biết tập nào xong / đang chạy / lỗi, log mở sẵn có lọc nhanh và tự theo dòng mới.
+- **Báo cáo**: tab Creative có dải tóm tắt (tỉ lệ A/B/C bấm để lọc, trạng thái giao, tổng thời lượng); tab Thống kê có KPI tuần này / chỉ tiêu và biểu đồ dạng thẻ có số trên cột.
+- **Cài đặt**: menu bên trái đứng yên khi cuộn. Bong bóng chữ của pet sáng, dễ đọc hơn.
+- **Thanh bên thu gọn**: giọt kính và nhãn hòa vào nhau như giọt nước, không còn che nhau. **Viền chạy** sáng quanh cả card phim đang chọn.
+
 ## F14 · Tiết kiệm usage Claude (06/11/2026)
 - Một job tốn khoảng **1/8 usage so với trước**: chạy thử JEM Batch02 từ 4,95 USD xuống 0,57 USD (giá niêm yết), từ ~5,7 triệu xuống ~0,36 triệu token, plan đạt ngay lần đầu trong ~2 phút.
 - Mặc định dùng **Sonnet**; đổi sang Opus ở Cài đặt › Công cụ khi cần chọn hook kỹ nhất.

@@ -29,7 +29,7 @@ export function renderSeriesPicker({ series, prefs, reports, jobs }) {
     setLoading(btn, true);
     try {
       const [{ job }, detail] = await Promise.all([api(`/jobs/${encodeURIComponent(r.lastJob.jobId)}`), details.get(r.id) ?? series.detail(r.id)]);
-      const base = initialDraft(detail, { quota: r.quota, formats: prefs.get().exportFormats });
+      const base = initialDraft(detail, { quota: r.quota, formats: prefs.get().exportFormats, claude: prefs.get().claudeTasks });
       saveDraft(r.id, draftFromRequest(base, job.request));
       start(r);
     } catch (err) {

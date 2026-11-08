@@ -1,0 +1,283 @@
+// F15: logo Claude + khối chọn model/effort từng việc (ctp = claude tasks panel)
+.claude-mark {
+  display: inline-flex;
+  flex: none;
+  color: var(--claude);
+  transition: color var(--d-base) var(--ease-out), opacity var(--d-base) var(--ease-out), filter var(--d-base) var(--ease-out);
+
+  svg {
+    inline-size: 100%;
+    block-size: 100%;
+    fill: currentcolor;
+  }
+
+  &[data-off] {
+    color: var(--text-2);
+    opacity: 0.55;
+  }
+}
+
+.claude-mark--xs { inline-size: 12px; block-size: 12px; }
+.claude-mark--sm { inline-size: 16px; block-size: 16px; }
+.claude-mark--md { inline-size: 18px; block-size: 18px; }
+.claude-mark--lg { inline-size: 24px; block-size: 24px; }
+
+.ctp {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.ctp-head {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-3);
+}
+
+.ctp-custom {
+  padding-block-end: 6px;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.ctp-rows {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+
+// Lưới thẳng cột: việc · model · effort · mức tốn
+.ctp-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.1fr) minmax(160px, 1fr) minmax(200px, 1.4fr) 96px;
+  gap: var(--sp-4);
+  align-items: center;
+  padding: var(--sp-3) var(--sp-4);
+
+  & + .ctp-row:not([hidden]) {
+    border-block-start: 1px solid var(--line);
+  }
+
+  &[hidden] {
+    display: none;
+  }
+
+  .menu-select.is-field,
+  .menu-select__trigger.is-field {
+    inline-size: 100%;
+  }
+}
+
+// Khung hẹp (1280 có Inspector, Cài đặt): hai hàng: việc + mức tốn ở trên, model + effort ở dưới
+@container (width < 760px) {
+  .ctp-row {
+    grid-template-areas: 'head cost' 'model effort';
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: var(--sp-2) var(--sp-4);
+  }
+
+  .ctp-row__head { grid-area: head; }
+  .ctp-row__model { grid-area: model; }
+  .ctp-row__effort { grid-area: effort; }
+
+  .ctp-row__cost {
+    grid-area: cost;
+    justify-self: end;
+  }
+}
+
+.ctp-row__title {
+  margin: 0;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-medium);
+}
+
+.ctp-row__hint {
+  margin: 2px 0 0;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.ctp-cost {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.ctp-cost__bars {
+  display: flex;
+  gap: 3px;
+
+  i {
+    inline-size: 14px;
+    block-size: 4px;
+    border-radius: 2px;
+    background: var(--line);
+    transition: background-color var(--d-base) var(--ease-out);
+
+    &[data-on='true'] { background: var(--accent); }
+  }
+}
+
+.ctp-cost[data-level='5'] .ctp-cost__bars i[data-on='true'] { background: var(--accent-2); }
+
+.ctp-cost__text {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.ctp-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  margin: 0;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.ctp-pass {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 2px var(--sp-2);
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.ctp-pass__cfg {
+  margin-inline-start: var(--sp-1);
+  color: var(--text-2);
+}
+
+// Effort: nhãn + giá trị, thanh kéo có 5 chấm nấc nằm trên track
+.effort {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.effort__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: var(--fs-12);
+}
+
+.effort__label {
+  color: var(--text-2);
+}
+
+.effort__value {
+  font-weight: var(--fw-medium);
+  color: var(--accent-text);
+}
+
+.effort__track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  block-size: 20px;
+}
+
+.effort__input {
+  --pct: 0%;
+
+  position: relative;
+  z-index: 1;
+  inline-size: 100%;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+
+  &::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(to right, var(--accent) var(--pct), var(--line) var(--pct));
+  }
+
+  &::-webkit-slider-thumb {
+    width: 18px;
+    height: 18px;
+    margin-top: -6px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+    appearance: none;
+    transition: transform var(--d-fast) var(--ease-out);
+  }
+
+  &:active::-webkit-slider-thumb { transform: scale(1.12); }
+
+  &:focus-visible {
+    outline: none;
+
+    &::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--accent-soft); }
+  }
+}
+
+// Chấm nấc canh đúng tâm nút kéo (nút 18px: tâm chạy từ 9px tới 100% − 9px; chấm 6px nên lề 6px)
+.effort__ticks {
+  position: absolute;
+  inset: 0 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+
+.effort__tick {
+  position: relative;
+  z-index: 2;
+  inline-size: 6px;
+  block-size: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text-2);
+  opacity: 0.45;
+  pointer-events: auto;
+  cursor: pointer;
+
+  &[data-on='true'] { background: var(--on-accent); opacity: 0.9; }
+  &[aria-current='true'] { opacity: 0; }
+}
+
+.review-claude {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+// Hàng đợi: token/giá từng lượt
+.qi-passes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qi-pass {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: var(--sp-3);
+  align-items: center;
+  font-size: var(--fs-12);
+
+  .ctp-pass { justify-self: start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .claude-mark,
+  .ctp-cost__bars i,
+  .effort__input::-webkit-slider-thumb { transition: none; }
+}

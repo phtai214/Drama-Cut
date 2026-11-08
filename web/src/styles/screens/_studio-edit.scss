@@ -52,6 +52,67 @@
   }
 }
 
+// Popover danh sách lỗi/nhắc dưới nút (F15)
+.st-errpanel {
+  flex-direction: column;
+  gap: var(--sp-3);
+  inline-size: 380px;
+  max-block-size: min(60vh, 480px);
+  padding: var(--sp-4);
+
+  &:popover-open {
+    display: flex;
+  }
+}
+
+.st-errpanel__title {
+  margin: 0;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semibold);
+}
+
+.st-errpanel__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.st-errpanel__item {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  gap: var(--sp-2);
+  align-items: start;
+  padding: var(--sp-2);
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  font-size: var(--fs-13);
+
+  > .lucide { margin-block-start: 2px; }
+  &[data-tone='err'] > .lucide { color: var(--err); }
+  &[data-tone='warn'] > .lucide { color: var(--warn-text); }
+}
+
+.st-errpanel__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.st-errpanel__path {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.st-errpanel__foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
 // Inspector: một hàng nhãn + điều khiển, hàng nút nhỏ
 .st-edit-row {
   display: flex;

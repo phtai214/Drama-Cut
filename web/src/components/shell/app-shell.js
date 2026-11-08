@@ -3,6 +3,7 @@ import { i18nText } from '../ui/text.js';
 import { createSidebar } from './sidebar.js';
 import { createTopbar } from './topbar.js';
 import { createInspector } from './inspector.js';
+import { createSparkles } from './sparkles-bg.js';
 
 // Lưới 3 cột: sidebar kính | (top bar kính + tấm nền đặc) | inspector kính. Phía sau là mesh chuyển động.
 export function createShell(prefs, { env, jobs, reports }) {
@@ -11,6 +12,8 @@ export function createShell(prefs, { env, jobs, reports }) {
   const inspector = createInspector(prefs);
   const main = h('main.shell__main', { id: 'main', tabindex: '-1' });
   const backdrop = createBackdrop();
+  // Nền sao lấp lánh có tương tác (F15), nằm trên nền poster, dưới khung kính
+  const sparkles = createSparkles(prefs);
 
   // Bàn phím: Tab đầu tiên cho phép nhảy thẳng vào vùng làm việc, bỏ qua sidebar + thanh trên
   const skip = h('a.skip-link', { href: '#main', onclick: (e) => { e.preventDefault(); main.focus(); } }, i18nText('shell.skip'));
@@ -19,6 +22,7 @@ export function createShell(prefs, { env, jobs, reports }) {
     skip,
     h('div.mesh', { 'aria-hidden': 'true' }, [h('i'), h('i'), h('i')]),
     backdrop.el,
+    sparkles.el,
     sidebar.el,
     h('div.shell__center', {}, [topbar.el, main]),
     inspector.el,

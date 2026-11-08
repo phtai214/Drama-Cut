@@ -136,7 +136,10 @@ export function renderWizard(ctx, { id } = {}) {
     if (first) {
       rememberOpen(prefs, series.id);
       const quota = findQuota(prefs.get().quotas, { seriesId: series.id, title: series.title })?.target;
-      draft = loadDraft(id) ?? { ...initialDraft(series, { quota, formats: prefs.get().exportFormats }), step: hasAttention(series) ? 'source' : 'episodes' };
+      const claude = prefs.get().claudeTasks;
+      draft = loadDraft(id) ?? { ...initialDraft(series, { quota, formats: prefs.get().exportFormats, claude }), step: hasAttention(series) ? 'source' : 'episodes' };
+      // Nháp trước F15 chưa có lựa chọn Claude: lấy mặc định trong Cài đặt
+      draft.claude ??= structuredClone(claude);
       // Nháp cũ không còn hợp lệ (phim quét lại, đổi map): lùi về bước mở được gần nhất
       while (!reachable(draft, series, draft.step)) draft.step = STEPS[STEPS.indexOf(draft.step) - 1];
     }

@@ -1,5 +1,6 @@
-// Chi tiết một job: tiêu đề + nút (tạm dừng, tiếp tục, hủy, chạy lại), thanh tổng có dải sáng, bảng tập với
-// 4 chấm Đo → Frame → Thoại → Claude, khối thông báo của bước Claude (chưa đăng nhập, plan cần xem), log.
+// Chi tiết một job: tiêu đề + nút (tạm dừng, tiếp tục, hủy, chạy lại), bảng theo dõi trực tiếp (vòng %, 4 chặng,
+// đang làm gì, thời gian; job-stages.js), khối thông báo của bước Claude, các tập dạng Lưới (episode-grid.js) hoặc
+// Bảng (4 chấm Đo → Frame → Thoại → Claude), log. F15: thiết kế lại cho dễ theo dõi realtime.
 // Tiến độ SSE chỉ sửa ô đang chạy, không dựng lại bảng.
 import { h } from '../../lib/dom.js';
 import { formatDuration } from '../../lib/format.js';
@@ -10,11 +11,16 @@ import { stepDot } from '../../components/ui/step-dot.js';
 import { openModal } from '../../components/ui/modal.js';
 import { alert } from '../../components/ui/alert.js';
 import { navigate } from '../../router.js';
-import { t } from '../../lib/i18n.js';
 import { i18nText } from '../../components/ui/text.js';
 import { failToast } from '../library/series-actions.js';
-import { STEPS, STATUS_TONE, jobProgress, jobActions, etaLabel, episodeSeconds, formatSeconds, errorCount, claudeEpisode, claudeNotice } from './queue-model.js';
+import { STEPS, STATUS_TONE, jobActions, episodeSeconds, formatSeconds, claudeNotice } from './queue-model.js';
 import { jobLog } from './job-log.js';
+import { jobStages } from './job-stages.js';
+import { episodeGrid } from './episode-grid.js';
+import { segmented } from '../../components/ui/segmented.js';
+
+const VIEW_KEY = 'dramacut.queueEpView';
+const readView = () => { try { return localStorage.getItem(VIEW_KEY) === 'table' ? 'table' : 'grid'; } catch { return 'grid'; } };
 
 const ACTION = {
   pause: { icon: 'Pause', labelKey: 'queue.action.pause' },
@@ -59,12 +65,9 @@ export function jobDetail({ jobs, onFilter }) {
   const title = h('h2.qd__title');
   const status = h('span.qd__status');
   const actions = h('div.qd__actions');
-  const fill = h('span.qbar__fill');
-  const bar = h('div.qbar', { role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': t('queue.progress'), dataset: { i18nAttr: 'aria-label:queue.progress' } }, fill);
-  const count = h('span.qd__count.mono');
-  const eta = h('span.qd__eta');
-  const claudeNow = h('span.qd__claude');
   const notice = h('div.qd__notice');
+  const stages = jobStages();
+  let view = readView();
 
   const stepColumn = (step) => ({
     id: step,
@@ -86,20 +89,48 @@ export function jobDetail({ jobs, onFilter }) {
       ...STEPS.map(stepColumn),
       { id: 'time', labelKey: 'queue.col.time', align: 'end', render: (ep) => h('span.mono.qd__time', {}, formatSeconds(episodeSeconds(ep))) },
     ],
-    onSelect: (ep) => {
-      filter = ep.label;
-      onFilter?.(filter);
+    onSelect: (ep) => setFilter(ep.label),
+  });
+  const grid = episodeGrid({ onPick: (label) => setFilter(filter === label ? null : label) });
+  const log = jobLog({ open: true, onClearFilter: () => setFilter(null) });
+
+  // Lọc log theo tập (bấm ô / hàng); null = tất cả
+  function setFilter(label) {
+    filter = label;
+    grid.select(label);
+    if (label) table.select(label, { notify: false });
+    else table.select(null, { notify: false });
+    onFilter?.(filter);
+  }
+
+  const epsBox = h('div.qd__eps');
+  const viewSeg = segmented({
+    size: 'sm', value: view,
+    options: [{ value: 'grid', labelKey: 'queue.view.grid' }, { value: 'table', labelKey: 'queue.view.table' }],
+    onChange: (v) => {
+      view = v;
+      try { localStorage.setItem(VIEW_KEY, v); } catch { /* chỉ là tiện lợi */ }
+      showEpisodes();
     },
   });
-  const log = jobLog({ onClearFilter: () => { filter = null; table.select(null, { notify: false }); onFilter?.(null); } });
+  const legend = h('ul.qlegend', { 'aria-hidden': 'true' }, ['done', 'running', 'pending', 'error'].map((k) => h('li', { dataset: { k } }, i18nText(`queue.legend.${k}`))));
+  const epCount = h('span.qd__ep-count.mono');
+
+  function showEpisodes() {
+    epsBox.replaceChildren(view === 'grid' ? grid.el : h('div.qd__table-wrap', {}, table.el));
+  }
 
   const el = h('section.qd', {}, [
     h('header.qd__head', {}, [h('div.qd__heading', {}, [title, status]), actions]),
-    h('div.qd__progress', {}, [bar, h('div.qd__meta', {}, [count, claudeNow, eta])]),
+    stages.el,
     notice,
-    h('div.qd__table-wrap', {}, table.el),
+    h('section.qd__episodes', {}, [
+      h('header.qd__sec-head', {}, [i18nText('queue.episodesTitle', 'h3', { class: 'qd__sec-title' }), epCount, legend, h('span.qd__spacer'), viewSeg]),
+      epsBox,
+    ]),
     log.el,
   ]);
+  showEpisodes();
 
   async function run(btn, action) {
     if (btn) setLoading(btn, true);
@@ -126,16 +157,8 @@ export function jobDetail({ jobs, onFilter }) {
 
   // Phần đổi theo % (gọi mỗi lần SSE báo tiến độ)
   function syncProgress() {
-    const p = jobProgress(state);
-    fill.style.width = `${Math.round(p.ratio * 1000) / 10}%`;
-    bar.setAttribute('aria-valuenow', String(Math.round(p.ratio * 100)));
-    bar.classList.toggle('is-running', state.status === 'running');
-    const errs = errorCount(state);
-    count.replaceChildren(i18nText('queue.stepsDone', 'span', {}, { done: p.done, total: p.total }), errs ? i18nText('queue.errors', 'span', { class: 'qd__errs' }, { n: errs }) : '');
-    const e = etaLabel(state);
-    eta.replaceChildren(e ? i18nText(e.key, 'span', {}, e.vars) : '');
-    const cur = state.claude?.status === 'running' ? claudeEpisode(state) : null;
-    claudeNow.replaceChildren(state.claude?.status === 'running' ? i18nText(cur ? 'queue.claude.viewing' : 'queue.claude.working', 'span', {}, { ep: cur }) : '');
+    stages.update(state);
+    grid.progress(state.episodes);
     for (const ep of state.episodes) {
       for (const step of STEPS) {
         const s = ep.steps[step];
@@ -157,7 +180,12 @@ export function jobDetail({ jobs, onFilter }) {
       notice.replaceChildren(noticeEl(claudeNotice(next, result)));
       dots.clear();
       table.setRows(next.episodes);
-      if (filter) table.select(filter, { notify: false });
+      grid.setEpisodes(next.episodes);
+      epCount.textContent = String(next.episodes.length);
+      if (filter) {
+        table.select(filter, { notify: false });
+        grid.select(filter);
+      }
       syncProgress();
       log.show(logs, filter);
     },

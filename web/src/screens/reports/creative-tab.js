@@ -11,7 +11,8 @@ import { skeleton } from '../../components/ui/skeleton.js';
 import { toast } from '../../components/ui/toast.js';
 import { i18nText } from '../../components/ui/text.js';
 import { facetedFilter, searchInput, tableToolbar } from '../../components/ui/table-toolbar.js';
-import { CSV_COLUMNS, STATES, TYPES, dateText, facetCounts, filmOptions, filterRows, isFiltering, rowState, scenarioColumn, sortRows, toCsv, weekOptions } from './creative-model.js';
+import { creativeSummary } from './creative-summary.js';
+import { CSV_COLUMNS, STATES, TYPES, typeOf, dateText, facetCounts, filmOptions, filterRows, isFiltering, rowState, scenarioColumn, sortRows, toCsv, weekOptions } from './creative-model.js';
 
 const memory = { selected: null, sort: {}, filters: { q: '', films: new Set(), weeks: new Set(), types: new Set(), states: new Set() } };
 
@@ -19,7 +20,8 @@ const sub = (main, second) => h('span.rp-cell', {}, [h('span.rp-cell__main', { t
 
 const COLUMNS = [
   { id: 'output', labelKey: 'reports.col.output', sortable: true, class: 'rp-col-output', render: (r) => sub(r.output, r.title) },
-  { id: 'type', labelKey: 'reports.col.type', sortable: true, width: '64px', render: (r) => (TYPES.includes(r.type) ? badge({ tone: r.type }) : '–') },
+  // Dòng chỉ hook (F15): loại A/B lấy từ tên file, kèm chữ "hook" nhỏ
+  { id: 'type', labelKey: 'reports.col.type', sortable: true, width: '72px', render: (r) => (typeOf(r) ? h('span.rp-type', {}, [badge({ tone: typeOf(r) }), r.hooksOnly ? i18nText('reports.state.hooksShort', 'span', { class: 'rp-type__tag' }) : null]) : '–') },
   { id: 'scenario', labelKey: 'reports.col.scenario', sortable: true, class: 'rp-col-scenario', render: (r) => h('span.rp-scenario', { title: r.scenario }, r.scenario || '–') },
   { id: 'body', labelKey: 'reports.col.body', class: 'is-opt', render: (r) => sub(r.body || '–', r.bodyEps.replace(/\s*\(.*\)$/, '')) },
   { id: 'hookEp', labelKey: 'reports.col.hookEp', class: 'is-opt', render: (r) => h('span.mono', {}, r.hookEp || '–') },
@@ -73,6 +75,15 @@ export function creativeTab({ reports, onInspect }) {
   });
   table.setSort(memory.sort);
   const issues = h('div.rp-issues');
+  // Bấm một loại trên thanh A/B/C: bật / tắt lọc loại đó
+  const summary = creativeSummary({
+    onType: (k) => {
+      const next = new Set(f.types);
+      if (next.has(k)) next.delete(k);
+      else next.add(k);
+      filters.types.setValue([...next]);
+    },
+  });
   const body = h('div.rp-tab__body', {}, skeleton({ rows: 6 }));
   const el = h('div.rp-tab.rp-creative', {}, [body]);
 
@@ -111,7 +122,8 @@ export function creativeTab({ reports, onInspect }) {
     copyBtn.disabled = !shown.length;
     csvBtn.disabled = !shown.length;
     issues.replaceChildren(...(problems ?? []).map((p) => alert({ tone: 'warn', titleKey: `reports.issue.${p.code}`, titleVars: { batch: p.batch ?? '', title: p.title ?? '' } })));
-    if (!body.contains(table.el)) body.replaceChildren(issues, toolbar, h('div.rp-scroll', {}, table.el));
+    summary.update(shown, rows.length, f.types);
+    if (!body.contains(table.el)) body.replaceChildren(issues, summary.el, toolbar, h('div.rp-scroll', {}, table.el));
     table.setRows(shown, { empty: h('div.rp-empty-row', {}, [i18nText('reports.noMatch'), button({ labelKey: 'table.reset', variant: 'ghost', size: 'sm', onClick: resetAll })]) });
     const keep = shown.find((r) => r.id === memory.selected) ?? shown[0];
     if (keep) table.select(keep.id);

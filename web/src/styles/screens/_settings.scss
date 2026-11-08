@@ -364,15 +364,32 @@
 
 // Bố cục: thanh mục dính bên trái + các mục (một cột căn trái).
 // Vùng làm việc hẹp (1280 + Inspector mở): thanh mục thành hàng tab ngang dính trên đầu.
+// F15 (Trace góp ý 07/11/2026): tiêu đề + thanh mục đứng yên, chỉ cột nội dung bên phải cuộn
 .settings {
   container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-bottom: 0;
+  overflow: hidden;
 }
 
 .settings__layout {
   display: grid;
+  flex: 1;
   grid-template-columns: 168px minmax(0, 760px);
   align-items: start;
   gap: var(--sp-6);
+  min-height: 0;
+}
+
+.settings__body {
+  // relative: phần tử absolute bên trong (menu, ô ẩn) lấy cột này làm khung, không tràn ra làm vùng ngoài cuộn
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  padding-bottom: var(--sp-7);
+  padding-inline-end: var(--sp-2);
 }
 
 .settings .sheet__head {
@@ -418,6 +435,8 @@
 @container (width < 960px) {
   .settings__layout {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: stretch;
     gap: var(--sp-4);
   }
 
@@ -430,9 +449,8 @@
     background: var(--surface);
   }
 
-  // Chừa chỗ cho hàng tab dính (luật gốc bên dưới có cùng độ ưu tiên nên thêm .settings)
   .settings .settings__body > .set-section {
-    scroll-margin-top: calc(var(--control-h) + var(--sp-6));
+    scroll-margin-top: var(--sp-3);
   }
 }
 

@@ -13,11 +13,13 @@ const fps = (pair) => (pair ? (pair[0] / pair[1]).toFixed(3).replace(/\.?0+$/, '
 const range = (r) => (r ? `${r[0]}–${r[1]}` : '–');
 
 export const digestFile = (dir) => path.join(dir, 'digest.md');
+// F15: lượt chỉ viết brief hook AI không cần shot/cue/cửa sổ lặng, chỉ cần mạch truyện → bản gọn, ít token hơn
+export const slimDigestFile = (dir) => path.join(dir, 'digest.slim.md');
 export const summariesFile = (dir) => path.join(dir, 'summaries.json');
 
 // Một tập: dòng đầu đủ để điền plan.clips (file, srt tuyệt đối, frames, fps, realtime), rồi tóm tắt, điểm đổi shot,
 // cửa sổ đứng hình/đen/lặng, câu thoại một dòng "s–e text" (giây nguồn, 2 số lẻ).
-export function episodeBlock(ep, meta = {}) {
+export function episodeBlock(ep, meta = {}, { slim = false } = {}) {
   const e = ep.edges ?? {};
   const head = [
     `## ${ep.label} · file=${ep.file} · ${r2(ep.dur ?? 0)}s · ${fps(ep.fps)}fps · frames=${ep.frames ?? '?'}`,
@@ -27,6 +29,7 @@ export function episodeBlock(ep, meta = {}) {
   const lines = [head, `srt=${ep.srtFile ?? '–'}`];
   lines.push(`summary: ${ep.summary || 'CHƯA CÓ (ghi vào summaries.json)'}`);
   if (ep.beats?.length) lines.push(`beats: ${ep.beats.map((b) => `${b.kind}@${r1(b.t)}–${r1(b.end ?? b.t)} (${b.score}) ${b.desc}`).join(' | ')}`);
+  if (slim) return lines.join('\n');
   // Làm tròn 0,1s rồi bỏ trùng (scene detect hay ra nhiều điểm sát nhau ở đoạn chớp sáng)
   if (ep.scenes?.length) lines.push(`shots: ${[...new Set(ep.scenes.map(r1))].join(' ')}`);
   for (const k of ['freeze', 'black', 'silence']) {
@@ -39,7 +42,7 @@ export function episodeBlock(ep, meta = {}) {
   return lines.join('\n');
 }
 
-export function digestText(job, episodes, { realtime = new Set() } = {}) {
+export function digestText(job, episodes, { realtime = new Set(), slim = false } = {}) {
   const q = job.request;
   const bodies = (q.bodies ?? []).map((b) => `${b.name} ${b.min}–${b.max}s (${b.outputs} video)`).join(', ');
   const missing = episodes.filter((ep) => !ep.summary).map((ep) => ep.label);
@@ -54,17 +57,17 @@ export function digestText(job, episodes, { realtime = new Set() } = {}) {
     `cần tóm tắt (summaries.json): ${missing.join(' ') || 'không'}`,
     q.notes ? `notes: ${q.notes}` : '',
     '',
-    ...episodes.map((ep) => episodeBlock(ep, { realtime: realtime.has(ep.label) })),
+    ...episodes.map((ep) => episodeBlock(ep, { realtime: realtime.has(ep.label) }, { slim })),
     '',
   ].filter((l) => l !== null).join('\n');
 }
 
 // Ghi digest.md cho job; trả về số tập + số tập cần tóm tắt (để log)
-export async function writeDigest(job, dir, series) {
+export async function writeDigest(job, dir, series, { slim = false } = {}) {
   const eps = (await Promise.all(job.episodesToRead.map((l) => readEpisode(job.cacheDir, l)))).filter(Boolean);
   const realtime = new Set((series?.episodes ?? []).filter((e) => e.realtime).map((e) => e.label));
-  const text = digestText(job, eps, { realtime });
-  await fs.writeFile(digestFile(dir), text, 'utf8');
+  const text = digestText(job, eps, { realtime, slim });
+  await fs.writeFile(slim ? slimDigestFile(dir) : digestFile(dir), text, 'utf8');
   return { episodes: eps.length, missing: eps.filter((e) => !e.summary).length, chars: text.length };
 }
 

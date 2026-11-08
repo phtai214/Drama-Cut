@@ -17,6 +17,7 @@
 | F12 Hoàn thiện + đóng gói | ✅ xong, đã merge vào main 05/11/2026 | Kèm trả nợ kỹ thuật F01–F11 (Trace yêu cầu 05/11/2026). Xem chi tiết bên dưới. |
 | F13 Làm mới giao diện | ✅ xong (2 đợt), đã merge vào main 07/11/2026 | Brand #0297DE/#D83995, sidebar rail kính + pet, Studio dựng, So sánh, Thư viện dashboard, Hook Lab ăn mừng, trang chọn phim. Xem chi tiết bên dưới. |
 | F14 Giảm usage Claude | ✅ xong, đã merge vào main 07/11/2026 | Chạy thật bản sao JEM Batch02: 4,95 → 0,57 USD giá niêm yết, ~5,7M → ~0,36M token. Xem `docs/features/F14-claude-usage.md`. |
+| F15 Model + effort từng việc, chỉnh giao diện | ✅ xong (4 đợt + sửa), đã merge vào main 08/11/2026 | Xem `docs/features/F15-model-effort-ui.md`. Chưa chạy thật Claude nhiều lượt (nợ kỹ thuật). |
 
 ## F01 · đã làm
 - Hướng thể hiện đã chốt ghi ở cuối `docs/03-DESIGN-SYSTEM.md`, ảnh ở `docs/design-refs/`.
@@ -283,8 +284,32 @@
 ## Sau merge F13 + F14 (07/11/2026)
 - Sửa: bấm `?` ngay sau khi Esc đóng bảng phím tắt thì bảng không mở (sự kiện `close` của `<dialog>` đến trễ, `shortcut-sheet.js` tưởng còn mở nên đóng lại). E2e `studio-tools` chập chờn vì lỗi này, chạy lặp 5/5 qua.
 
+## F15 · đã làm (Trace yêu cầu 07/11/2026, spec `docs/features/F15-model-effort-ui.md`)
+- Chọn model (Fable/Opus/Sonnet/Haiku, logo Claude gốc) + effort (5 nấc) cho Chọn hook A/B · Dựng body · Brief hook AI ở Tạo output › Yêu cầu; mặc định ở Cài đặt › Công cụ; đặt sẵn Tiết kiệm / Cân bằng / Chất lượng. Cùng cấu hình = 1 lượt như F14; khác nhau thì tách lượt (`plan-passes.js`, JOB.md mục "Lượt tách"), lượt hook AI đọc digest gọn.
+- Logo chữ sáng/tối + favicon mới; nút Claude ở thanh trên (logo màu/xám + bảng chi tiết); sidebar vạch xanh kiểu GitHub; rail giọt kính xanh nhạt; Thư viện: bảng lên dưới KPI, thẻ KPI bấm được + tooltip, sửa "Tập đã phân tích" luôn 0, realtime khi job xong; viền chạy cho phim đang chạy job / poster đang chọn; Studio Home/End, player to hơn, popover nhắc/lỗi.
+
+## F15 đợt 2 · đã làm (Trace góp ý 07/11/2026)
+- Rail: giọt + viên nhãn hòa nhau bằng lọc metaball (`#dc-goo`), không còn che giọt. Viền chạy + quầng sáng quanh cả card xem trước phim. Intro mở app (logo vẽ nét + chữ ghép + thanh %, logo bay về sidebar, app hiện từ mờ), tắt được ở Cài đặt › Giao diện. Thư viện chờ intro rồi mới cho số "giải mã", cột/thanh chạy.
+- Sửa test chập chờn "Xóa cache phân tích": Inspector vẽ lại khi chi tiết phim tải xong, test chờ thước tập trước khi mở menu.
+
+## F15 đợt 3 · đã làm (Trace góp ý 07/11/2026)
+- Intro chậm + to hơn, thanh nạp phát sáng, logo đáp vào sidebar không dư ảnh; favicon to hơn; nền sao lấp lánh có tương tác (tắt được ở Cài đặt › Giao diện); sửa bảng Thư viện mất tên phim khi vùng làm việc hẹp.
+
+## F15 đợt 4 · đã làm (Trace góp ý 07/11/2026)
+- Ẩn đốm hồng của mesh khi bật nền sao (tưởng intro sót); bong bóng pet kính sáng; Cài đặt chỉ cột nội dung cuộn; thiết kế lại Hàng đợi (thẻ job, theo dõi trực tiếp 4 chặng + vòng %, lưới tập, log lọc nhanh) và Báo cáo (tóm tắt Creative theo bộ lọc, KPI + thẻ biểu đồ Thống kê).
+
+## F15 · cách kiểm tra
+- `npm test` (594: `f15-views.test.js` (chặng, ô tập, lọc log, tóm tắt Báo cáo), `claude-tasks.test.js`, `series-summary.test.js`, `plan-step.test.js` thêm 1 lượt / 3 lượt / 2 lượt / thiếu hooks.pick.json), `npm run lint`.
+- `npm run e2e` (696, `queue.spec` theo thẻ job + lưới tập, chuyển Bảng khi kiểm 4 chấm): `f15.spec.js` (nền sao bật/tắt + chế độ Đặc, intro `?intro` + Esc bỏ qua, tắt intro ở Cài đặt, khối Claude, chỉ xuất hook, Cài đặt lưu server, nút Claude sẵn sàng / chưa đăng nhập, Thư viện thứ tự + KPI, Studio Home/End + popover nhắc mở lại Inspector), ma trận ảnh + axe chạy lại. `npm run golden:update` sạch.
+- Tự kiểm: `npm run dev` → Tạo output › JEM › Yêu cầu: bấm Tiết kiệm → "Chạy 3 lượt"; Thư viện bấm 4 thẻ KPI; `[` rồi rê rail; Studio JEM Batch02: `End`, `Home`, bấm "4 nhắc"; tải lại trang xem intro (cả sáng/tối).
+
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
+
+**Còn mở (F15, 07/11/2026)**:
+- Chưa chạy thật Claude ở chế độ nhiều lượt (chỉ test bằng Claude giả): cần một lần chạy bản sao `.dramacut` như F14 để đo usage 3 lượt so với 1 lượt và xem Claude có theo đúng `TASKS=` / `picks=`.
+- Mức tốn ở UI là ước lượng tương đối theo model × effort, chưa dựa trên số đo thật từng model.
+- Viền chạy chưa gắn ở lưới Thư viện (lưới chưa biết job đang chạy).
 
 **Còn mở (F13, 06/11/2026)**:
 - Sửa chữ từng câu sub ngay trong Studio: plan chưa có chỗ lưu sửa chữ (sub lấy từ SRT gốc), cần đổi plan + builder + golden nên để feature riêng. Tab Sub hiện chỉ xem / tua / đánh dấu câu dài.

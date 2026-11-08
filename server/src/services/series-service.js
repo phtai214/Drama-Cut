@@ -35,7 +35,9 @@ export function summarize({ videoDir, missing, series }) {
     missing,
     poster: series.poster ?? null,
     episodes: eps.length,
-    analyzed: eps.filter((ep) => ep.status?.understood).length,
+    // Tập đã phân tích = đã đo (shot + đầu/đuôi) và có thoại (SRT hoặc Whisper). Cờ `understood` chưa bước nào ghi
+    // (F15: thẻ Thư viện vì thế luôn 0/85), giữ lại để không lệch nếu sau này có
+    analyzed: eps.filter((ep) => ep.status?.understood || (ep.status?.scenes && ep.status?.edges && ep.status?.transcript)).length,
     totalDur: Math.round(eps.reduce((s, ep) => s + (ep.dur ?? 0), 0) * 1000) / 1000,
     warnings: eps.filter((ep) => ep.warn.length).length,
     // Số tập đã có kết quả đo/contact sheet (Thư viện hiện "Xóa cache phân tích")
