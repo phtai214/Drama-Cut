@@ -7,3 +7,5 @@ web/test-results/
 web/playwright-report/
 .env
 server/tools/.bin/
+.history/
+test-results/

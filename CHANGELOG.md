@@ -1,5 +1,9 @@
 # Changelog
 
+## Phát hành GitHub (08/11/2026)
+- README mới: banner, quy trình, hướng dẫn cài, ảnh demo sáng/tối và GIF cho từng tính năng chính (`docs/media/`).
+- Bỏ khỏi repo thư mục rác `.history/` và `test-results/` (thêm vào `.gitignore`).
+
 ## F15 · Chọn model cho từng việc, chỉnh giao diện (07/11/2026)
 - **Chọn model + effort riêng** cho chọn hook, dựng body và brief hook AI ngay ở bước Yêu cầu khi tạo output (Fable, Opus, Sonnet, Haiku kèm logo Claude; effort kéo 5 nấc). Có sẵn 3 kiểu Tiết kiệm / Cân bằng / Chất lượng; giống nhau thì vẫn chạy 1 lượt như cũ, khác nhau mới tách lượt. Mặc định đặt ở Cài đặt › Công cụ.
 - **Logo mới** sáng/tối và icon tab trình duyệt mới.
