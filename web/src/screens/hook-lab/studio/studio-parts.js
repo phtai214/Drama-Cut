@@ -7,6 +7,7 @@ import { anchorBelow } from '../../../lib/popover.js';
 import { button } from '../../../components/ui/button.js';
 import { menuSelect } from '../../../components/ui/menu-select.js';
 import { claudeMark } from '../../../components/ui/claude-mark.js';
+import { higgsfieldMark } from '../../../components/ui/higgsfield-mark.js';
 import { effortSlider } from '../../../components/claude/effort-slider.js';
 import { i18nText } from '../../../components/ui/text.js';
 import { MODELS, costLevel } from '../../../../../server/src/services/jobs/claude-tasks.js';
@@ -15,10 +16,15 @@ import { clock, elapsedSec, jobStatuses, runPhase, stepKey } from './studio-mode
 export function higgsfieldBadge(conn, { onRefresh }) {
   const id = nextId('hf');
   const state = conn?.checking ? 'checking' : conn?.connected ? 'on' : 'off';
+  // Logo gốc + tên; đèn trạng thái đứng trước chữ: sáng xanh khi đã kết nối, tắt khi chưa (kèm lời mời Kết nối)
   const trigger = h('button.hf-badge', { type: 'button', popovertarget: id, 'aria-haspopup': 'dialog', 'aria-expanded': 'false', dataset: { state } }, [
-    h('i.hf-badge__dot', { 'aria-hidden': 'true' }),
+    higgsfieldMark({ off: state === 'off', size: 'md' }),
     h('span.hf-badge__name', {}, 'Higgsfield'),
-    i18nText(`hookstudio.hf.${state}`, 'span', { class: 'hf-badge__state' }),
+    h('span.hf-badge__status', {}, [
+      h('i.hf-badge__dot', { 'aria-hidden': 'true' }),
+      i18nText(`hookstudio.hf.${state}`, 'span', { class: 'hf-badge__state' }),
+      state === 'off' ? i18nText('hookstudio.hf.connect', 'span', { class: 'hf-badge__cta' }) : null,
+    ]),
   ]);
   const panel = h('div.hf-pop.popover-glass', { id, popover: 'auto', role: 'dialog', 'aria-label': 'Higgsfield' }, [
     i18nText(conn?.connected ? 'hookstudio.hf.onTitle' : 'hookstudio.hf.offTitle', 'p', { class: 'hf-pop__title' }),

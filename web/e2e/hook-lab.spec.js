@@ -33,6 +33,7 @@ test('danh sách theo phim › batch, hook C đầu tiên mở Xưởng 5 chặn
   await expect(page.locator('.hs-steps .steps__item')).toHaveCount(5);
   await expect(page.locator('.hs-steps .steps__item.is-current')).toContainText('Ý tưởng');
   await expect(page.locator('.hf-badge')).toHaveAttribute('data-state', 'on');
+  await expect(page.locator('.hf-badge .hf-mark:not([data-off])')).toHaveCount(1);
   // Chặng Ý tưởng có nhịp + bảng nhân vật (3 ảnh/người, bối cảnh 1 ảnh); Inspector không lặp lại nhịp
   await expect(page.locator('.stage-idea .hl-beats__row')).toHaveCount(5);
   await expect(page.locator('.cast').first().locator('.cast__shot')).toHaveCount(3);
@@ -106,7 +107,9 @@ test('Higgsfield chưa kết nối: nút gen khóa có lý do, huy hiệu mở c
   await expect(page.locator('.hf-badge')).toHaveAttribute('data-state', 'off');
   await expect(page.getByRole('button', { name: 'Gen ảnh' })).toBeDisabled();
   await expect(page.locator('.gen-reason')).toContainText('Higgsfield chưa kết nối');
+  await expect(page.locator('.hf-badge .hf-mark[data-off]')).toHaveCount(1);
   await page.locator('.hf-badge').click();
+  await expect(page.locator('.hf-badge__cta')).toHaveText('Kết nối');
   await expect(page.locator('.hf-pop:popover-open li')).toHaveCount(3);
   await page.locator('.hf-pop:popover-open').getByRole('button', { name: 'Kiểm tra lại' }).click();
   await expect.poll(() => studio.calls.some((c) => c.path === 'connectors' && c.method === 'GET')).toBe(true);

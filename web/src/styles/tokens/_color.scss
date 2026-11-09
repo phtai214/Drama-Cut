@@ -19,6 +19,9 @@ $light: (
   on-accent: #FFF,
   // Màu nhận diện của Claude (logo gốc của Anthropic), chỉ dùng cho logo Claude
   claude: #D97757,
+  // Màu nhận diện của Higgsfield (icon gốc: chữ ký đen trên nền chanh), chỉ dùng cho logo Higgsfield (F16)
+  higgsfield: #D1FE17,
+  higgsfield-ink: #0B0B0B,
   // Nền sao lấp lánh (F15): nền sáng dùng xanh brand đậm, độ đậm thấp để không lấn chữ
   spark-dust: #0268A0,
   spark-glow: #0297DE,
@@ -58,6 +61,8 @@ $dark: (
   accent-2-soft: rgb(240 106 180 / 14%),
   on-accent: #FFF,
   claude: #E08A6D,
+  higgsfield: #D1FE17,
+  higgsfield-ink: #0B0B0B,
   spark-dust: #CFEFFF,
   spark-glow: #8BD7F8,
   spark-pink: #F06AB4,

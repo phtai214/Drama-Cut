@@ -35,6 +35,32 @@
   }
 }
 
+// Lựa chọn đang dùng (tỉ lệ, độ phân giải, số ảnh, thời lượng) tô xanh brand cho dễ thấy; nhóm ôm vừa nội dung
+.gen-sets .segmented {
+  justify-self: start;
+
+  .segmented__item {
+    min-inline-size: 44px;
+    font-variant-numeric: tabular-nums;
+
+    &:hover:not([aria-checked='true']) {
+      background: color-mix(in srgb, var(--accent) 8%, transparent);
+    }
+
+    &[aria-checked='true'] {
+      background: var(--accent-fill);
+      color: var(--on-accent);
+      font-weight: var(--fw-semibold);
+      box-shadow: 0 1px 2px color-mix(in srgb, var(--accent) 45%, transparent), 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+  }
+}
+
 .gen-set__label {
   font-size: var(--fs-12);
   color: var(--text-2);

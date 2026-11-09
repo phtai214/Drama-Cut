@@ -1683,7 +1683,8 @@
       "s1": "Mở claude.ai › Settings › Connectors.",
       "s2": "Tìm Higgsfield, bấm Connect và đăng nhập Higgsfield.",
       "s3": "Quay lại đây bấm Kiểm tra lại (có thể chờ vài phút).",
-      "recheck": "Kiểm tra lại"
+      "recheck": "Kiểm tra lại",
+      "connect": "Kết nối"
     },
     "gen": {
       "model": "Model",

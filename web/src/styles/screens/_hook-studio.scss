@@ -79,21 +79,22 @@
   text-align: end;
 }
 
-// Huy hiệu Higgsfield: chấm xanh lá khi đã kết nối, xám khi chưa (kèm chữ)
+// Huy hiệu Higgsfield: logo gốc + tên + đèn trạng thái trước chữ (sáng xanh = đã kết nối, tắt = chưa, kèm Kết nối)
 .hf-badge {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
-  block-size: var(--control-h-sm);
-  padding: 0 var(--sp-3);
+  block-size: var(--control-h);
+  padding: 0 var(--sp-3) 0 var(--sp-2);
   border: 1px solid var(--line);
   border-radius: var(--r-full);
   background: var(--surface-2);
   color: var(--text);
   font: inherit;
-  font-size: var(--fs-12);
+  font-size: var(--fs-13);
   white-space: nowrap;
   cursor: pointer;
+  transition: border-color var(--d-fast) var(--ease-out);
 
   &:hover {
     border-color: color-mix(in srgb, var(--text-2) 35%, var(--line));
@@ -103,22 +104,9 @@
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
-}
 
-.hf-badge__dot {
-  inline-size: 8px;
-  block-size: 8px;
-  border-radius: var(--r-full);
-  background: var(--text-2);
-
-  [data-state='on'] > & {
-    background: var(--ok);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent);
-  }
-
-  [data-state='checking'] > & {
-    background: var(--accent);
-    animation: hl-pulse 1.4s var(--ease-out) infinite;
+  &[data-state='off'] {
+    border-style: dashed;
   }
 }
 
@@ -126,8 +114,49 @@
   font-weight: var(--fw-semibold);
 }
 
+.hf-badge__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline-start: var(--sp-2);
+  border-inline-start: 1px solid var(--line);
+}
+
+// Đèn: tắt = vòng xám rỗng; sáng = xanh có quầng; đang kiểm = xanh brand nhấp nháy
+.hf-badge__dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border: 1.5px solid var(--text-2);
+  border-radius: var(--r-full);
+  background: transparent;
+  opacity: 0.7;
+
+  [data-state='on'] & {
+    border-color: var(--ok);
+    background: var(--ok);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent), 0 0 10px 1px color-mix(in srgb, var(--ok) 70%, transparent);
+    opacity: 1;
+  }
+
+  [data-state='checking'] & {
+    border-color: var(--accent);
+    background: var(--accent);
+    opacity: 1;
+    animation: hl-pulse 1.4s var(--ease-out) infinite;
+  }
+}
+
 .hf-badge__state {
   color: var(--text-2);
+
+  [data-state='on'] & {
+    color: var(--ok-text);
+  }
+}
+
+.hf-badge__cta {
+  font-weight: var(--fw-medium);
+  color: var(--accent-text);
 }
 
 .hf-pop {
