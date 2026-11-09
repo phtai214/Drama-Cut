@@ -8,7 +8,7 @@ Editor nhận chỉ tiêu theo phim (ví dụ: Gold Digger 4 video, Jared's Estr
 |---|---|
 | Tập miễn phí | Nửa đầu bộ phim (user chọn khoảng, ví dụ E1–E15). Chỉ các tập này được làm **body**. |
 | Tập trả phí | Nửa sau. **Chỉ dùng làm hook loại B**, không vào body (tránh spoil). User chỉ định khoảng, ví dụ E20–E25. |
-| Body | Chuỗi các đoạn cắt từ tập miễn phí, tập chỉ đi tới, mở bằng cảnh hấp dẫn, kết bằng cliffhanger. Số body theo số video: ≤4 video: **1 body** (B1, ~4:00) cho tất cả; từ 5 video: **2 body**, B1 ngắn (3:00–3:30) và B2 dài (~6:30), mỗi body một nửa số video, loại A/B/C chia đều giữa hai body (lệch tối đa 1). Hai body khác điểm bắt đầu và cliffhanger). Thời lượng user nhập (min–max) là **của body**. |
+| Body | Chuỗi các đoạn cắt từ tập miễn phí, tập chỉ đi tới, mở bằng cảnh hấp dẫn, kết bằng cliffhanger. Số body theo số video: ≤4 video: **1 body** (B1, ~4:00) cho tất cả; từ 5 video: **2 body**, B1 ngắn (3:00–3:30) và B2 dài (~6:30), mỗi body một nửa số video, loại A/B/C chia đều giữa các body (lệch tối đa 1). Đây là mặc định; Editor có thể thêm body (B3, B4…, Trace chốt 09/11/2026): mỗi body có độ dài và số video riêng, các body khác nhau điểm bắt đầu và cliffhanger.) Thời lượng user nhập (min–max) là **của body**. |
 | Loại A | Hook = đoạn payoff/cao trào trong **tập miễn phí**, đặt trước body. |
 | Loại B | Hook = đoạn cao trào trong **tập trả phí**. |
 | Loại C | Hook do AI tạo (không có trong phim, đúng nhân vật và bối cảnh). Timeline chừa trống `aiHookLen` giây đầu (mặc định 10s). Tool xuất brief + prompt + ảnh tham chiếu. |

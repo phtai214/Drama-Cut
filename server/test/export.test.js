@@ -7,6 +7,7 @@ import { createResults } from '../src/services/results/index.js';
 import { createExporter } from '../src/services/export.js';
 import { DELIVERED_HEADING, insertDelivered } from '../src/services/export-bible.js';
 import { hooksOnlyPlan, slugDesc } from '../src/services/export-hooks.js';
+import { partErrors, planParts } from '../src/services/export-parts.js';
 import { buildPlan, writeBuild } from '../src/services/builder/index.js';
 import { createQa, frozenTail, frameDiff, FREEZE_DIFF } from '../src/services/qa.js';
 import sharp from 'sharp';
@@ -56,6 +57,36 @@ describe('export', () => {
     for (const f of want) expect(noUuid(await read(path.join(res.dir, f.rel)))).toBe(noUuid(f.data));
     expect(res.files).toContain('GD_All.xml');
     expect(res.files).toContain('_Docs/GD_CutPlan.md');
+  });
+
+  it('xuất từng phần: chỉ file của phần đã chọn, đúng từng byte bản dựng đầy đủ, không ghi đè (_2), không đổi bộ đếm / story bible', async () => {
+    const { exporter, plan, outRoot, stored, cacheDir } = await fixture();
+    const pick = path.join(outRoot, 'Chon');
+    const check = await exporter.check('j1', { parts: ['GD_V7_E9-9'], outRoot: pick });
+    expect(check).toMatchObject({ dir: pick, parts: [{ name: 'GD_V7_E9-9', target: path.join(pick, 'GD_V7_E9-9') }], errors: [] });
+    expect(check.all.map((p) => p.name)).toEqual(['GD_B1', 'GD_V7_E9-9', 'GD_V8_E9-9']);
+    const before = { ...stored };
+    const res = await exporter.run('j1', { parts: ['GD_V7_E9-9'], outRoot: pick });
+    expect(await fs.readdir(pick)).toEqual(['GD_V7_E9-9']);
+    const want = buildPlan(plan, { formats: ['xml', 'srt'] }).files.filter((f) => f.rel.startsWith('GD_V7_E9-9/'));
+    for (const f of want) expect(noUuid(await read(path.join(pick, f.rel)))).toBe(noUuid(f.data));
+    expect(res.files.sort()).toEqual(want.map((f) => f.rel).sort());
+    // Lần hai: thư mục phần đã có → _2, bản cũ giữ nguyên
+    const again = await exporter.run('j1', { parts: ['GD_V7_E9-9', 'GD_B1'], outRoot: pick });
+    expect(again.done.map((d) => path.basename(d.dir))).toEqual(['GD_B1', 'GD_V7_E9-9_2']);
+    expect(stored).toEqual(before);
+    expect(await read(path.join(cacheDir, 'story-bible.md'))).toBe(BIBLE);
+    // Mặc định (không chọn folder): ghi vào thư mục batch
+    expect((await exporter.check('j1', { parts: ['GD_B1'] })).dir).toBe(path.join(outRoot, 'GD_Batch03'));
+  });
+
+  it('lỗi chặn của phần khác không chặn phần đang xuất; tên phần lạ → 400', async () => {
+    const plan = { show: 'S', bodies: { B1: [], B2: [] }, outputs: [{ name: 'S_V1', body: 'B1' }, { name: 'S_V2', body: 'B2' }] };
+    const errs = [{ rule: 'x', path: 'bodies.B2[0]' }, { rule: 'y', path: 'outputs[1].hook.segments[0]' }, { rule: 'z', path: 'bodies.B1[2]' }, { rule: 'm', path: '/bodies' }, { rule: 'schema', path: '/' }];
+    const v1 = planParts(plan).filter((p) => p.name === 'S_V1');
+    expect(partErrors(errs, v1).map((e) => e.rule)).toEqual(['z', 'schema']);
+    const { exporter } = await fixture();
+    await expect(exporter.check('j1', { parts: ['nope'] })).rejects.toMatchObject({ status: 400 });
   });
 
   it('folder đã có → 409 kèm gợi ý _2; chọn folder mới thì ghi _2, folder cũ nguyên vẹn', async () => {

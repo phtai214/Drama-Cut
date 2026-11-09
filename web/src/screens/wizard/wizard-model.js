@@ -1,6 +1,6 @@
 // Dữ liệu Wizard bước 2–4 (hàm thuần, test được không cần DOM). Luật nghiệp vụ lấy thẳng từ server
 // (body-plan, jobs/request, jobs/episodes) để web và POST /api/jobs kiểm cùng một chỗ.
-import { defaultBodies, defaultRatio, spreadTypes } from '../../../../server/src/services/body-plan.js';
+import { BODY_PRESETS, defaultBodies, defaultRatio, spreadTypes } from '../../../../server/src/services/body-plan.js';
 import { defaultRanges, episodesIn, rangesOverlap, usableEpisodes } from '../../../../server/src/services/jobs/episodes.js';
 import { requestErrors } from '../../../../server/src/services/jobs/request.js';
 import { DEFAULT_TASKS } from '../../../../server/src/services/jobs/claude-tasks.js';
@@ -51,6 +51,25 @@ export function withMode(draft, mode) {
 
 export function withRatio(draft, ratio) {
   return { ...draft, ratio, count: TYPES.reduce((s, t) => s + ratio[t], 0) };
+}
+
+// Nhiều body (Trace 09/11/2026): mặc định vẫn 1 / 2 body theo số video, user thêm/bớt tùy ý. Tên luôn B1…Bn theo thứ tự;
+// tổng số video giữ nguyên (body mới lấy 1 video từ body đông nhất, body bị xóa trả video cho body liền trước).
+const renumber = (bodies) => bodies.map((b, i) => ({ ...b, name: `B${i + 1}` }));
+export const canAddBody = (draft) => draft.bodies.length < draft.count && draft.bodies.some((b) => b.outputs > 1);
+
+export function addBody(draft) {
+  if (!canAddBody(draft)) return draft.bodies;
+  const most = draft.bodies.reduce((m, b, i, all) => (b.outputs > all[m].outputs ? i : m), 0);
+  const next = draft.bodies.map((b, i) => (i === most ? { ...b, outputs: b.outputs - 1 } : { ...b }));
+  return renumber([...next, { name: '', ...BODY_PRESETS.single, outputs: 1 }]);
+}
+
+export function removeBody(draft, index) {
+  if (draft.bodies.length <= 1) return draft.bodies;
+  const heir = index > 0 ? index - 1 : 1;
+  const next = draft.bodies.map((b, i) => (i === heir ? { ...b, outputs: b.outputs + draft.bodies[index].outputs } : { ...b }));
+  return renumber(next.filter((_, i) => i !== index));
 }
 
 // Số A/B/C mỗi body (luật "chia đều giữa các body")

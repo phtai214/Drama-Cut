@@ -637,7 +637,8 @@
         "body": "Body",
         "outputs": "Số video",
         "types": "Loại",
-        "length": "Độ dài body (min–max)"
+        "length": "Độ dài body (min–max)",
+        "actions": "Thao tác"
       },
       "bodyOutputs": "Số video",
       "bodyMin": "Body ngắn nhất",
@@ -666,7 +667,11 @@
       "notesHint": "Ví dụ: cảnh nên tránh, nhân vật cần nổi bật, feedback của lead.",
       "notesPlaceholder": "Tránh cảnh biển E3; ưu tiên Victoria…",
       "claude": "Claude",
-      "claudeHint": "Chọn model và effort cho từng việc. Model mạnh + effort cao chọn kỹ hơn nhưng tốn usage và thời gian hơn."
+      "claudeHint": "Chọn model và effort cho từng việc. Model mạnh + effort cao chọn kỹ hơn nhưng tốn usage và thời gian hơn.",
+      "bodyAdd": "Thêm body",
+      "bodyRemove": "Xóa body",
+      "bodyAddMax": "Mỗi body cần ít nhất 1 video: tăng số video để thêm body.",
+      "bodySum": "Đã chia {n}/{total} video"
     },
     "review": {
       "request": "Yêu cầu",
@@ -1032,7 +1037,16 @@
       "clipped": "{n} câu đang bị cắt ngang (khối đỏ trên track Sub). Vẫn xuất được.",
       "failed": "Xuất không thành công",
       "done": "Đã xuất {n} file vào {name}",
-      "reveal": "Mở trong Finder"
+      "reveal": "Mở trong Finder",
+      "scope": "Phạm vi xuất",
+      "scopeAll": "Cả batch",
+      "scopeParts": "Chọn phần",
+      "partsTo": "Xuất phần vào",
+      "partsHint": "Mỗi phần ra một thư mục riêng (XML + SRT). Đã có thì tạo thư mục _2, không ghi đè. Không đổi số V/Batch kế tiếp.",
+      "goParts": "Xuất {n} phần",
+      "doneParts": "Đã xuất {n} phần vào {name}",
+      "partsAll": "Chọn tất cả",
+      "partsCount": "{n} phần"
     },
     "qa": {
       "title": "QA điểm cắt",
@@ -1828,7 +1842,9 @@
       "SCORE_TOO_MANY": "Chấm tối đa 4 video một lần.",
       "SCORE_FAILED": "Higgsfield không chấm được video này.",
       "SCORE_EMPTY": "Higgsfield không trả điểm.",
-      "NOT_WRITABLE": "Không ghi được vào thư mục này (ổ rời đã rút hoặc chỉ đọc). Chọn thư mục khác."
+      "NOT_WRITABLE": "Không ghi được vào thư mục này (ổ rời đã rút hoặc chỉ đọc). Chọn thư mục khác.",
+      "GEN_REFUSED": "Claude không gửi prompt này lên Higgsfield (vượt luật an toàn hook C). Sửa prompt theo lý do bên dưới rồi thử lại.",
+      "QUOTE_EMPTY": "Higgsfield không trả giá cho cài đặt này."
     },
     "xp": {
       "image": "Ảnh khởi đầu",
@@ -1881,13 +1897,13 @@
       "peak": "Hook mạnh nhất",
       "hookStrength": "Độ mạnh hook",
       "brain": "Phản ứng não",
-      "brainHint": "mức kích hoạt từng vùng, 0–100",
+      "brainHint": "mức kích hoạt từng vùng, 0–100 · Mặc định (DMN): thấp là tốt",
       "region": {
         "vision": "Hình ảnh",
         "sound": "Âm thanh",
-        "memory": "Trí nhớ",
         "attention": "Chú ý",
-        "language": "Ngôn ngữ"
+        "language": "Ngôn ngữ",
+        "idle": "Mặc định"
       },
       "best": "Higgsfield gợi ý",
       "picked": "Đang dùng để xuất",
@@ -1925,6 +1941,18 @@
       "std": "Chuẩn",
       "quality": "Chất lượng cao",
       "very_low": "Rất thấp"
+    },
+    "sp": {
+      "brief": "Theo brief",
+      "messages": "Chat · {n}",
+      "options": "Có {n}",
+      "picked": "Đã chọn · {n}",
+      "results": "Kết quả · {n}",
+      "none": "Chưa có",
+      "top": "Cao nhất {n}",
+      "unscored": "Chưa chấm",
+      "exported": "Đã xuất",
+      "notExported": "Chưa xuất"
     }
   }
 }

@@ -13,7 +13,7 @@ import { priceKey } from '../../../../../server/src/services/hookgen/pricing-mod
 import { runTimeline } from './studio-parts.js';
 import { genSettings } from './gen-settings.js';
 import { promptEditor } from './prompt-editor.js';
-import { assetUrl, assetsOf, castUrl, defaultImageInputs, genRuns, isLive, lastQuote, liveRun } from './studio-model.js';
+import { assetUrl, assetsOf, castUrl, clock, defaultImageInputs, elapsedSec, genRuns, isLive, jobStatuses, lastQuote, liveRun } from './studio-model.js';
 
 const sameParams = (a, b) => ['model', 'ratio', 'res', 'quality', 'count', 'duration'].every((k) => (a?.[k] ?? null) === (b?.[k] ?? null));
 // Bảng giá dùng chung mọi hook trong phiên (server cũng cache 24h)
@@ -32,12 +32,33 @@ function tile(a, { kind, picked, jobId, hookId, onPick, onZoom }) {
   ]);
 }
 
+// Ô giữ chỗ trong lưới khi lượt gen đang chạy: thấy ngay nó còn chạy (đồng hồ, trạng thái job Higgsfield)
+function pendingTile(run) {
+  const time = h('span.mono', {}, clock(elapsedSec(run)));
+  const job = jobStatuses(run)[0]?.status;
+  const el = h('figure.gen-tile.is-pending', { 'aria-busy': 'true' }, [
+    h('div.gen-tile__media.gen-tile__wait', {}, [
+      h('span.run__spin', { 'aria-hidden': 'true' }, icon('LoaderCircle')),
+      i18nText(`hookstudio.run.${run.status}`, 'span'),
+      job ? i18nText(`hookstudio.job.${String(job).toLowerCase()}`, 'span', { class: 'gen-tile__job' }) : null,
+    ]),
+    h('figcaption.gen-tile__foot', {}, [h('span.mono', {}, run.params.model), time]),
+  ]);
+  const tick = setInterval(() => {
+    if (!el.isConnected) return clearInterval(tick);
+    time.textContent = clock(elapsedSec(run));
+  }, 1000);
+  return el;
+}
+
 const zoom = (kind, url) => openModal({ titleKey: kind === 'image' ? 'hookstudio.gen.zoomImage' : 'hookstudio.gen.zoomVideo', width: 'lg', body: h('div.gen-zoom', {}, kind === 'image' ? h('img', { src: url, alt: '' }) : h('video', { src: url, controls: true, autoplay: true, playsInline: true })) });
 
 export function stageGen({ kind, session: first, cast, jobId, hookId, connected, onPatch, onGenerate, onCancel, onBack, onPrice }) {
   let session = first;
   let refs = kind === 'image' ? defaultImageInputs(cast) : [];
   let waitingQuote = false;
+  // Lượt đã có lúc bấm Gen: lỗi cũ không được tính là lỗi của lượt báo giá đang chờ
+  let seenRuns = new Set();
   let pending = false;
   let price = null;
   let sets = null;
@@ -111,6 +132,7 @@ export function stageGen({ kind, session: first, cast, jobId, hookId, connected,
     const q = quoteFresh();
     if (q) return confirm(q);
     waitingQuote = true;
+    seenRuns = new Set(session.runs.map((r) => r.id));
     send({ ...body(), quote: true }, genBtn);
   }
 
@@ -153,13 +175,17 @@ export function stageGen({ kind, session: first, cast, jobId, hookId, connected,
     editor.refresh();
     startSlot.replaceChildren(paintStart() ?? '');
     const live = liveRun(next);
-    const last = live?.kind === kind ? live : [...next.runs].reverse().find((r) => r.kind === kind && r.status !== 'quoted') ?? null;
+    // Lượt mới nhất của loại này; vừa báo giá xong thì ẩn khung (giá hiện cạnh nút), không để lỗi cũ đứng đó
+    const latest = [...next.runs].reverse().find((r) => r.kind === kind) ?? null;
+    const last = live?.kind === kind ? live : latest?.status === 'quoted' ? null : latest;
     runSlot.replaceChildren(runTimeline(last, { onCancel, onRetry: () => start() }) ?? '');
     const q = lastQuote(next, kind);
     quoteText.replaceChildren(q?.cost != null && sameParams(q.params, next.gen[kind]) ? i18nText('hookstudio.gen.cost', 'span', {}, { n: q.cost }) : '');
     const assets = assetsOf(next, kind).reverse();
-    grid.replaceChildren(...(assets.length
-      ? assets.map((a) => tile(a, { kind, jobId, hookId, picked: next.picks[kind] === a.file, onPick: (file) => onPatch({ picks: { [kind]: file } }), onZoom: (x) => zoom(kind, assetUrl(jobId, hookId, x.file)) }))
+    const making = live?.kind === kind && live.status !== 'quoting' ? pendingTile(live) : null;
+    const tiles = assets.map((a) => tile(a, { kind, jobId, hookId, picked: next.picks[kind] === a.file, onPick: (file) => onPatch({ picks: { [kind]: file } }), onZoom: (x) => zoom(kind, assetUrl(jobId, hookId, x.file)) }));
+    grid.replaceChildren(...(making || tiles.length
+      ? [making, ...tiles].filter(Boolean)
       : [h('div.gen-empty', {}, [icon(kind === 'image' ? 'Image' : 'Clapperboard'), i18nText(`hookstudio.gen.empty_${kind}`, 'p')])]));
     const busy = isLive(live) || pending;
     const lock = !connected ? 'hfOff' : kind === 'video' && !next.picks.image ? 'noStartImage' : !prompt() ? 'noPrompt' : busy ? 'busy' : null;
@@ -170,13 +196,15 @@ export function stageGen({ kind, session: first, cast, jobId, hookId, connected,
     // Bấm Gen khi chưa có giá: chờ lượt báo giá xong thì mở hộp xác nhận
     const fresh = quoteFresh();
     if (waitingQuote && fresh && !busy) { waitingQuote = false; confirm(fresh); }
-    if (waitingQuote && q?.status === 'error') waitingQuote = false;
+    // Báo giá lỗi (Claude từ chối prompt, không có giá): thôi chờ, lỗi đã hiện ở khung tiến độ
+    if (waitingQuote && !busy && last?.status === 'error' && !seenRuns.has(last.id)) waitingQuote = false;
     genBtn.querySelector('.btn__label').textContent = t(genRuns(next, kind).length ? 'hookstudio.gen.again' : kind === 'image' ? 'hookstudio.gen.goImage' : 'hookstudio.gen.goVideo');
   }
 
   const el = h(`div.stage-gen.is-${kind}`, {}, [
-    h('section.gen-panel', {}, [setsSlot, startSlot, editor, h('div.gen-actions', {}, [quoteText, reason, quoteBtn, genBtn]), runSlot]),
-    h('section.gen-results', {}, [h('header.gen-results__head', {}, [i18nText(`hookstudio.gen.results_${kind}`, 'h3'), h('span.mono', {}, '')]), grid]),
+    h('section.gen-panel', {}, [setsSlot, startSlot, editor, h('div.gen-actions', {}, [quoteText, reason, quoteBtn, genBtn])]),
+    // Tiến độ nằm ngay trên lưới kết quả: bấm Gen là thấy lượt chạy ở đây, xong thì kết quả hiện ngay bên dưới
+    h('section.gen-results', {}, [h('header.gen-results__head', {}, [i18nText(`hookstudio.gen.results_${kind}`, 'h3'), h('span.mono', {}, '')]), runSlot, grid]),
   ]);
   update(first);
   return { el, update };

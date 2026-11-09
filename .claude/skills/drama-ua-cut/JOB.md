@@ -40,7 +40,7 @@ Bạn là editor UA phim ngắn của HypeReels, chạy ngầm trong DramaCut St
   ],
   "assumptions": ["…"], "edgeTrims": {"E2": {"headIn": 3.1, "why": "recap"}, "E7": {"tailOut": 92.4, "why": "freeze 92.4–92.46"}} }
 ```
-   - Tên body `<SHOW>_B1`… trong scenario; creative `<SHOW>_V<n>_E<từ>-<đến>`, `n` bắt đầu từ `nextV`, `<từ>-<đến>` = tập đầu/cuối của body. `fps` = seqFps; clip lệch fps có `fps` riêng; `realtime` theo digest. `sub` từ request (`maxChars` → `max_chars`, `singleLine` → `single_line`). Chỉ 1 body: `body_min/body_max` = của body đó; 2 body: bỏ hai trường này.
+   - Tên body `<SHOW>_B1`… trong scenario; creative `<SHOW>_V<n>_E<từ>-<đến>`, `n` bắt đầu từ `nextV`, `<từ>-<đến>` = tập đầu/cuối của body. `fps` = seqFps; clip lệch fps có `fps` riêng; `realtime` theo digest. `sub` từ request (`maxChars` → `max_chars`, `singleLine` → `single_line`). Chỉ 1 body: `body_min/body_max` = của body đó; từ 2 body trở lên: bỏ hai trường này. Làm đúng số body trong `request.bodies` (có thể 3, 4… body), mỗi body đúng `min`–`max` và số video của nó.
    - Chế độ `mode: "hooks"`: `bodies: {}`, mỗi output `"segments": [[file, in, out]]` + `hook.desc`, tên `<SHOW>_Hook<A|B><n>_E<tập>_<Mo_ta_khong_dau>`, xuất dư hơn chỉ tiêu.
 2. `<jobDir>/hooks.json`: mảng, mỗi creative một mục.
    - A/B: `{"hookId": "a1", "output": "…", "type": "A", "source": {"ep": "E9", "t": 79.85, "end": 106.86}, "scene": "kiss", "why": "hành động/visual cụ thể, vì sao đỉnh"}`

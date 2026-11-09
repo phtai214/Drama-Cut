@@ -13,6 +13,7 @@ import { jobDir } from './pipeline/job-state.js';
 import { hooksOnlyPlan } from './export-hooks.js';
 import { deliveredSection, insertDelivered } from './export-bible.js';
 import { hookExtras } from './hooks/index.js';
+import { filesOf, partErrors, pickParts, planParts } from './export-parts.js';
 
 const EDITABLE_STATUS = ['done', 'review'];
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -53,21 +54,38 @@ export function createExporter({ results, settings, series, now = () => new Date
     const { job, state, plan } = await results.source(jobId);
     if (!EDITABLE_STATUS.includes(state.status)) throw new HttpError(409, 'JOB_STATE', `Job is ${state.status}`);
     if (!plan) throw new HttpError(404, 'PLAN_NOT_FOUND', 'Plan missing or corrupt');
+    const all = validatePlan(plan, { request: job.request, series: await readJobSeries(job) }).filter((e) => e.level !== 'warning');
+    // Định dạng chọn ở Wizard cho job này, không có thì mặc định ở Cài đặt
+    const formats = job.request?.formats ?? (await settings.get()).exportFormats ?? ['xml', 'srt'];
+    if (Array.isArray(body.parts) && body.parts.length) return preparePart({ job, plan, all, formats }, body);
     const hooksOnly = Boolean(body.hooksOnly) && job.request?.mode !== 'hooks';
-    let errors = validatePlan(plan, { request: job.request, series: await readJobSeries(job) }).filter((e) => e.level !== 'warning');
+    let errors = all;
     // Chỉ xuất hook: lỗi body không liên quan
     if (hooksOnly) errors = errors.filter((e) => e.rule === 'schema' || /^outputs\[\d+\]\.hook/.test(e.path ?? ''));
     const out = hooksOnly ? hooksOnlyPlan(plan) : plan;
     if (hooksOnly && !out.outputs.length) throw new HttpError(422, 'NO_HOOKS', 'No A/B hooks to export');
     const { dir, counter } = await target(job, plan, body);
-    // Định dạng chọn ở Wizard cho job này, không có thì mặc định ở Cài đặt
-    const formats = job.request?.formats ?? (await settings.get()).exportFormats ?? ['xml', 'srt'];
     return { job, plan: out, hooksOnly, errors, dir, counter, formats, exists: await exists(dir) };
+  }
+
+  // Xuất từng phần: mỗi phần một thư mục <gốc>/<tên phần>/ (có rồi thì _2, _3…). Gốc mặc định = thư mục batch
+  async function preparePart({ job, plan, all, formats }, body) {
+    if (body.outRoot && !path.isAbsolute(body.outRoot)) throw new HttpError(400, 'VALIDATION', 'outRoot must be absolute');
+    const parts = pickParts(plan, body.parts);
+    if (!parts.length) throw new HttpError(400, 'VALIDATION', 'Unknown parts');
+    const dir = body.outRoot || job.outDir;
+    const targets = await Promise.all(parts.map(async (p) => {
+      const want = path.join(dir, p.name);
+      return { ...p, target: (await exists(want)) ? await freeDir(want) : want };
+    }));
+    return { job, plan, parts: targets, errors: partErrors(all, parts), dir, formats, exists: false };
   }
 
   async function check(jobId, body) {
     const p = await prepare(jobId, body);
-    return { dir: p.dir, exists: p.exists, suggestion: p.exists ? await freeDir(p.dir) : null, errors: p.errors, formats: p.formats, hooksOnly: p.hooksOnly, warnings: hasNonAscii(p.dir) ? ['non-ascii-path'] : [] };
+    const listed = planParts(p.plan).map(({ name, kind, type }) => ({ name, kind, type }));
+    if (p.parts) return { dir: p.dir, parts: p.parts.map(({ name, target }) => ({ name, target })), all: listed, errors: p.errors, formats: p.formats, warnings: hasNonAscii(p.dir) ? ['non-ascii-path'] : [] };
+    return { all: listed, dir: p.dir, exists: p.exists, suggestion: p.exists ? await freeDir(p.dir) : null, errors: p.errors, formats: p.formats, hooksOnly: p.hooksOnly, warnings: hasNonAscii(p.dir) ? ['non-ascii-path'] : [] };
   }
 
   // Giữ chỗ thư mục: mkdir không recursive là thao tác nguyên tử, hai lần xuất cùng lúc không bao giờ ghi chung một folder
@@ -95,6 +113,7 @@ export function createExporter({ results, settings, series, now = () => new Date
   async function runOnce(jobId, body) {
     const p = await prepare(jobId, body);
     if (p.errors.length) throw new HttpError(422, 'EXPORT_BLOCKED', 'Plan has blocking errors', { errors: p.errors });
+    if (p.parts) return runParts(p);
     const built = buildPlan(p.plan, { formats: p.formats });
     // F10: batch đầy đủ kèm tài liệu hook (<V>_Hook.md, _Docs/<SHOW>_Hook_Ideas.md) + ảnh ref đã xuất ở Hook Lab
     const extras = p.hooksOnly ? { docs: [], refs: [] } : await hookExtras(p.job, { show: p.plan.show, batch: p.job.batch });
@@ -121,6 +140,23 @@ export function createExporter({ results, settings, series, now = () => new Date
     await writeJsonAtomic(exportsFile(p.job), [...(Array.isArray(list) ? list : []), entry]);
     const clipped = built.summary.reduce((n, s) => n + s.warnings.filter((w) => w.startsWith('CLIPPED')).length, 0);
     return { ...entry, clipped, warnings: [...built.warnings, ...(hasNonAscii(dir) ? ['non-ascii-path'] : [])] };
+  }
+
+  // Từng phần: không đổi bộ đếm V/Batch, không ghi story bible (xuất lại thứ đã có), chỉ ghi lịch sử xuất
+  async function runParts(p) {
+    const built = buildPlan(p.plan, { formats: p.formats });
+    await fs.mkdir(p.dir, { recursive: true });
+    const done = [];
+    for (const part of p.parts) {
+      const dir = await claim(path.join(p.dir, part.name), true);
+      const files = filesOf(built.files, part.name);
+      await writeBuild(dir, files);
+      done.push({ name: part.name, dir, files: files.map((f) => path.relative(p.dir, path.join(dir, f.rel))) });
+    }
+    const { data: list } = await readJson(exportsFile(p.job));
+    const entry = { dir: p.dir, at: now().toISOString(), parts: done.map((d) => d.name), files: done.flatMap((d) => d.files) };
+    await writeJsonAtomic(exportsFile(p.job), [...(Array.isArray(list) ? list : []), entry]);
+    return { ...entry, done, warnings: hasNonAscii(p.dir) ? ['non-ascii-path'] : [] };
   }
 
   // Chỉ mở đúng thư mục job này đã xuất

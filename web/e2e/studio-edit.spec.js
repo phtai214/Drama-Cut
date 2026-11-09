@@ -167,6 +167,27 @@ test('đổi hook loại A từ beats; thêm đoạn từ tập cho phép; Về 
   expect(s.plan().outputs[0].hook.segments[0]).toEqual(['8.mp4', 9.09, 24.74]);
 });
 
+test('Xuất từng phần: tick sẵn timeline đang mở, chỉ ghi thư mục phần đó; lần 2 → _2; không đụng thư mục batch', async ({ page }) => {
+  const s = await open(page);
+  await page.locator('.st-actions .btn--primary').click();
+  const dlg = page.locator('dialog[open]');
+  await dlg.getByRole('radio', { name: 'Chọn phần' }).click();
+  await expect(dlg.locator('.xp-part input:checked')).toHaveCount(1);
+  await expect(dlg.locator('.modal__foot .btn--primary')).toContainText('Xuất 1 phần');
+  const name = await dlg.locator('.xp-part:has(input:checked) .xp-part__name').textContent();
+  await dlg.locator('.modal__foot .btn--primary').click();
+  await expect(page.locator('.toast')).toContainText('1 phần');
+  const batch = path.join(s.outRoot, 'GD_Batch03');
+  expect(fs.readdirSync(batch)).toEqual([name]);
+  expect(fs.readdirSync(path.join(batch, name)).sort()).toEqual([`${name}.srt`, `${name}.xml`]);
+
+  await page.locator('.st-actions .btn--primary').click();
+  await dlg.getByRole('radio', { name: 'Chọn phần' }).click();
+  await expect(dlg.locator('.xp-part:has(input:checked) .xp-part__note')).toHaveText(`→ ${name}_2`);
+  await dlg.locator('.modal__foot .btn--primary').click();
+  await expect.poll(() => fs.readdirSync(batch).sort()).toEqual([name, `${name}_2`].sort());
+});
+
 test('Xuất: ghi XML + SRT; lần 2 folder đã có → xuất vào _2, không ghi đè; còn lỗi thì khóa nút', async ({ page }) => {
   const s = await open(page);
   await page.locator('.st-actions .btn--primary').click();

@@ -28,7 +28,7 @@ Tool local trên macOS giúp editor HypeReels cắt creative UA cho phim ngắn 
 
 ## Luật cứng về nghiệp vụ (đọc docs/00 để hiểu)
 - Body chỉ dùng tập trong khoảng body user chọn, **tập chỉ đi tới**. Hook loại B chỉ lấy từ khoảng tập trả phí user chọn.
-- Thời lượng user nhập là **của body**, nhập riêng cho từng body. ≤4 video: **1 body** (B1, ~4:00) cho tất cả; từ 5 video: **2 body**, B1 ngắn (3:00–3:30) và B2 dài (~6:30), mỗi body một nửa số video, loại A/B/C chia đều giữa hai body (lệch tối đa 1). Tỉ lệ A:B:C mặc định 4:3:3. Hook AI (loại C) mặc định chừa **10s** đầu.
+- Thời lượng user nhập là **của body**, nhập riêng cho từng body. ≤4 video: **1 body** (B1, ~4:00) cho tất cả; từ 5 video: **2 body**, B1 ngắn (3:00–3:30) và B2 dài (~6:30), mỗi body một nửa số video, loại A/B/C chia đều giữa các body (lệch tối đa 1). Đó là **mặc định**; editor thêm được body (B3, B4…) trong Wizard, mỗi body độ dài + số video riêng. Tỉ lệ A:B:C mặc định 4:3:3. Hook AI (loại C) mặc định chừa **10s** đầu.
 - **Luật hook A/B (mọi thể loại, Trace chốt 03/11/2026):** hook là đỉnh cao trào nhìn thấy được và visual đẹp: cảnh hôn/cảnh nóng, đánh nhau gắt/VFX, cứu người/đỡ đòn, vả mặt/trả thù, ghen/bị bắt quả tang. Chọn bằng contact sheet, không chọn bằng sub. Cảnh chỉ có thoại không được làm hook. **Mỗi hook nằm trong đúng 1 tập** (ưu tiên 1 đoạn liền), dài 15–30s. Chi tiết: mục "LUẬT HOOK A/B" trong skill `drama-ua-cut`.
 - Clip lệch fps lớn (50/60 so với 24) có `clips[*].realtime: true`: record = thời gian thật, SRT theo thời gian thật, user không Interpret. Lệch nhỏ (23.976) vẫn Interpret như cũ.
 - Không bao giờ cắt ngang câu thoại. Sub không chữ mồ côi. Cắt bỏ frame đứng hình/đen/lặng ở đầu đuôi tập.

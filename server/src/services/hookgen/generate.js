@@ -6,7 +6,7 @@ import { HttpError } from '../../http-error.js';
 import { modelOf, normalizeParams, toHiggsfield } from './catalog.js';
 import { MCP_ENV, HIGGSFIELD_PREFIX } from './connectors.js';
 import { createStreamTracker, isTerminal } from './higgsfield-stream.js';
-import { generatePrompt, uploadPrompt, GEN_TOOLS, SYSTEM_PROMPT } from './prompts.js';
+import { generatePrompt, uploadPrompt, GEN_TOOLS, RELAY_SYSTEM_PROMPT } from './prompts.js';
 import { parseGenReply } from './reply.js';
 import { assetsDir } from './session-store.js';
 import { download as downloadDefault, putUpload as putDefault, mimeOf } from './assets.js';
@@ -96,7 +96,7 @@ export function createGenerator({ runner, store, hub, connectors, castFile, cwdO
     return run;
   }
 
-  const claude = (job, extra) => runner.run({ cacheDir: cwdOf(job), systemPrompt: SYSTEM_PROMPT, useMcp: true, env: MCP_ENV, ...ORCHESTRATOR, ...extra });
+  const claude = (job, extra) => runner.run({ cacheDir: cwdOf(job), systemPrompt: RELAY_SYSTEM_PROMPT, useMcp: true, env: MCP_ENV, ...ORCHESTRATOR, ...extra });
 
   async function execute({ job, hook, id, kind, norm, text, local, medias, quote, signal }) {
     const onStep = (s) => { step(job, hook, id, s.code, s.jobs ? { jobs: s.jobs } : {}); };
@@ -125,6 +125,10 @@ export function createGenerator({ runner, store, hub, connectors, castFile, cwdO
       const reply = (() => { try { return parseGenReply(result.text); } catch { return { jobs: [], cost: null, error: result.ok ? 'BAD_REPLY' : result.text.slice(0, 200) }; } })();
       if (tracker.state.unlimChoice) throw new HttpError(409, 'UNLIM_CHOICE', 'Higgsfield asked whether to use unlimited generations');
       const cost = tracker.state.cost ?? reply.cost;
+      // Claude không gọi tool nào mà ghi lý do: báo rõ, không im lặng
+      const refused = !tracker.state.payloads.some((p) => p.tool.startsWith('generate_')) && reply.error;
+      if (refused) throw new HttpError(422, 'GEN_REFUSED', reply.error);
+      if (quote && cost == null) throw new HttpError(502, 'QUOTE_EMPTY', reply.error ?? 'No price returned');
       if (quote) {
         await patchRun(job, hook, id, (r) => Object.assign(r, { status: 'quoted', cost, finishedAt: new Date().toISOString() }));
         return;
@@ -155,7 +159,7 @@ export function createGenerator({ runner, store, hub, connectors, castFile, cwdO
       const canceled = err.name === 'AbortError';
       await patchRun(job, hook, id, (r) => {
         Object.assign(r, { status: canceled ? 'canceled' : 'error', error: canceled ? null : err.code ?? 'GEN_FAILED', finishedAt: new Date().toISOString() });
-        r.steps.push({ t: r.finishedAt, code: canceled ? 'canceled' : 'error', detail: canceled ? null : String(err.message ?? '').slice(0, 200) });
+        r.steps.push({ t: r.finishedAt, code: canceled ? 'canceled' : 'error', detail: canceled ? null : String(err.message ?? '').slice(0, 400) });
       }).catch(() => {});
     }
   }

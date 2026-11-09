@@ -22,7 +22,7 @@ async function open(page, { prefs = {}, scene, connected = true, seed = null } =
   return { ...mock, studio };
 }
 
-const stage = (page, label) => page.locator('.hs-steps .steps__btn', { hasText: label });
+const stage = (page, label) => page.locator('.hsp__btn', { hasText: label });
 
 test('danh sách theo phim › batch, hook C đầu tiên mở Xưởng 5 chặng, Higgsfield đã kết nối, Inspector gọn', async ({ page }) => {
   await open(page);
@@ -30,8 +30,8 @@ test('danh sách theo phim › batch, hook C đầu tiên mở Xưởng 5 chặn
   await expect(page.locator('.hl-row')).toHaveCount(8);
   await expect(page.locator('.sheet__count')).toHaveText('8');
   await expect(row(page, C1)).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('.hs-steps .steps__item')).toHaveCount(6);
-  await expect(page.locator('.hs-steps .steps__item.is-current')).toContainText('Ý tưởng');
+  await expect(page.locator('.hsp__step')).toHaveCount(6);
+  await expect(page.locator('.hsp__step[data-current="true"]')).toContainText('Ý tưởng');
   await expect(page.locator('.hf-badge')).toHaveAttribute('data-state', 'on');
   await expect(page.locator('.hf-badge .hf-mark:not([data-off])')).toHaveCount(1);
   // Chặng Ý tưởng có nhịp + bảng nhân vật (3 ảnh/người, bối cảnh 1 ảnh); Inspector không lặp lại nhịp
@@ -58,7 +58,7 @@ test('chat với Claude: chữ chạy dần, phương án mới thành thẻ, ch
   await expect(page.locator('.opt')).toHaveCount(3);
   expect(studio.calls.find((c) => c.path.endsWith('/chat')).body).toMatchObject({ model: 'opus', effort: 'medium' });
   await page.locator('.opt', { hasText: 'Ban công bão' }).getByRole('button', { name: 'Chọn phương án' }).click();
-  await expect(page.locator('.hs-steps .steps__item.is-current')).toContainText('Ảnh khởi đầu');
+  await expect(page.locator('.hsp__step[data-current="true"]')).toContainText('Ảnh khởi đầu');
   await expect(page.locator('.pe__input')).toHaveValue(/stone balcony in a storm/);
   await expect(page.locator('.pe__back .pe__token').first()).toHaveText('@Image1');
 });
@@ -86,7 +86,7 @@ test('gen ảnh: báo giá trước rồi xác nhận, tiến độ realtime, ch
   expect(gen[1].body.inputs[0]).toMatch(/^cast:Jared/);
 
   await page.getByRole('button', { name: 'Tiếp' }).click();
-  await expect(page.locator('.hs-steps .steps__item.is-current')).toContainText('Video');
+  await expect(page.locator('.hsp__step[data-current="true"]')).toContainText('Video');
   await expect(page.locator('.gen-start img')).toBeVisible();
   await page.locator('.mp__trigger').click();
   await page.locator('.mp__search').fill('kling 3');
@@ -109,8 +109,8 @@ test('gen ảnh: báo giá trước rồi xác nhận, tiến độ realtime, ch
 
 test('chấm điểm Virality Predictor: chọn clip, tiến độ realtime, bảng xếp hạng, Higgsfield gợi ý, dùng video để xuất', async ({ page }) => {
   const { studio } = await open(page, { seed: 'videos' });
-  await expect(page.locator('.hs-steps .steps__item')).toHaveCount(6);
-  await expect(page.locator('.hs-steps .steps__item.is-current')).toContainText('Chấm điểm');
+  await expect(page.locator('.hsp__step')).toHaveCount(6);
+  await expect(page.locator('.hsp__step[data-current="true"]')).toContainText('Chấm điểm');
   await expect(page.locator('.vp-step[data-state="now"]')).toContainText('Chọn clip');
   await expect(page.locator('.vp-clip[aria-pressed="true"]')).toHaveCount(2);
   await expect(page.locator('.vp-empty')).toBeVisible();
@@ -130,7 +130,7 @@ test('chấm điểm Virality Predictor: chọn clip, tiến độ realtime, b�
   await expect(first.locator('.vp-tl__peak')).toHaveAttribute('data-tip', /1\.4s/);
   expect(studio.calls.find((c) => c.path.endsWith('/score')).body).toEqual({ files: ['video_r2_2.mp4', 'video_r2_1.mp4'] });
   await first.getByRole('button', { name: 'Dùng video này để xuất' }).click();
-  await expect(page.locator('.hs-steps .steps__item.is-current')).toContainText('Xuất');
+  await expect(page.locator('.hsp__step[data-current="true"]')).toContainText('Xuất');
   await expect(page.locator('.xp__score')).toContainText('Engagement 83');
   await expect(page.locator('.xp__score')).toContainText('Higgsfield gợi ý');
 });
@@ -332,7 +332,7 @@ for (const theme of ['light', 'dark']) {
     test(`hooks-chat-1440-${theme}-${lang}`, ({ page }) => shoot(page, {
       width: 1440, theme, lang, name: `hooks-chat-1440-${theme}-${lang}`,
       after: async (p) => {
-        await p.locator('.hs-steps .steps__btn').nth(1).click();
+        await p.locator('.hsp__btn').nth(1).click();
         await p.locator('.chip').first().click();
         await p.locator('.chat__input').press('Meta+Enter');
         await p.locator('.msg.is-assistant:not(.is-live)').waitFor();
@@ -341,7 +341,7 @@ for (const theme of ['light', 'dark']) {
     test(`hooks-gen-1440-${theme}-${lang}`, ({ page }) => shoot(page, {
       width: 1440, theme, lang, name: `hooks-gen-1440-${theme}-${lang}`,
       after: async (p) => {
-        await p.locator('.hs-steps .steps__btn').nth(2).click();
+        await p.locator('.hsp__btn').nth(2).click();
         await p.locator('.gen-actions .btn').last().click();
         await p.locator('.modal__foot .btn').last().click();
         await p.locator('.run[data-status="done"]').waitFor();

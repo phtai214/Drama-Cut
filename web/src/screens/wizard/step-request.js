@@ -87,7 +87,7 @@ export function stepRequest(series, draft, update) {
       block('wizard.req.claude', [claudeTasksPanel({ value: draft.claude, request: draft, onChange: (claude) => update({ claude }) })], 'wizard.req.claudeHint'),
     ];
     if (!hooks) {
-      parts.push(block('wizard.req.bodies', [bodyTable(draft, typesPerBody(draft), (bodies) => update({ bodies }))], 'wizard.req.bodiesHint'));
+      parts.push(block('wizard.req.bodies', [bodyTable(draft, typesPerBody(draft), (bodies, rebuild) => { update({ bodies }); if (rebuild) render(); })], 'wizard.req.bodiesHint'));
       const hookBits = [toggle({ labelKey: 'wizard.req.timer', hintKey: 'wizard.req.timerHint', checked: draft.timer, onChange: (v) => update({ timer: v }) })];
       if (draft.ratio.C > 0) {
         hookBits.unshift(slider({

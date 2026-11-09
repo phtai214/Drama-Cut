@@ -173,6 +173,103 @@
   border-radius: var(--r-sm);
 }
 
+// Chọn phần để xuất: danh sách kẻ hàng như bảng, tên mono, độ dài căn phải thẳng cột; cuộn trong khung khi batch dài
+.export__hint {
+  margin: 0;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.xp-parts {
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+
+.xp-parts__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.xp-parts__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  cursor: pointer;
+}
+
+.xp-parts__count {
+  margin-inline-start: auto;
+}
+
+.xp-parts__list {
+  max-block-size: 280px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+
+  li + li {
+    border-top: 1px solid var(--line);
+  }
+}
+
+.xp-part {
+  display: grid;
+  grid-template-columns: auto 28px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-13);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-2);
+  }
+
+  &:has(input:checked) {
+    background: var(--accent-soft);
+  }
+}
+
+input[type='checkbox'] {
+  .xp-part &,
+  .xp-parts__toggle & {
+    accent-color: var(--accent);
+  }
+}
+
+.xp-part__body {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  font-size: var(--fs-12);
+}
+
+.xp-part__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xp-part__note {
+  font-size: var(--fs-12);
+  color: var(--accent-text);
+}
+
+.xp-part__len {
+  color: var(--text-2);
+  text-align: end;
+}
+
 // Bản kiểm: video 9:16 nền đen, cao tối đa 60vh
 .rc {
   display: flex;

@@ -257,6 +257,30 @@
   }
 }
 
+.gen-tile__wait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  border-style: dashed;
+  border-color: var(--accent);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-12);
+  text-align: center;
+  cursor: default;
+
+  .run__spin svg {
+    inline-size: 24px;
+    block-size: 24px;
+  }
+}
+
+.gen-tile__job {
+  color: var(--text-2);
+}
+
 .gen-tile__foot {
   display: flex;
   align-items: center;

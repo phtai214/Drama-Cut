@@ -637,7 +637,8 @@
         "body": "Body",
         "outputs": "Videos",
         "types": "Types",
-        "length": "Body length (min–max)"
+        "length": "Body length (min–max)",
+        "actions": "Actions"
       },
       "bodyOutputs": "Videos",
       "bodyMin": "Shortest body",
@@ -666,7 +667,11 @@
       "notesHint": "For example: scenes to avoid, characters to feature, lead feedback.",
       "notesPlaceholder": "Avoid the beach scene in E3; feature Victoria…",
       "claude": "Claude",
-      "claudeHint": "Pick a model and effort for each task. Stronger models and higher effort choose more carefully but use more usage and time."
+      "claudeHint": "Pick a model and effort for each task. Stronger models and higher effort choose more carefully but use more usage and time.",
+      "bodyAdd": "Add body",
+      "bodyRemove": "Remove body",
+      "bodyAddMax": "Each body needs at least 1 video: raise the video count to add a body.",
+      "bodySum": "Assigned {n}/{total} videos"
     },
     "review": {
       "request": "Request",
@@ -1032,7 +1037,16 @@
       "clipped": "{n} lines are cut mid-sentence (red blocks on the Sub track). You can still export.",
       "failed": "Export failed",
       "done": "Exported {n} files to {name}",
-      "reveal": "Show in Finder"
+      "reveal": "Show in Finder",
+      "scope": "Export scope",
+      "scopeAll": "Whole batch",
+      "scopeParts": "Pick parts",
+      "partsTo": "Export parts to",
+      "partsHint": "Each part gets its own folder (XML + SRT). Existing folders get a _2 copy, never overwritten. Next V/Batch numbers stay the same.",
+      "goParts": "Export {n} parts",
+      "doneParts": "Exported {n} parts to {name}",
+      "partsAll": "Select all",
+      "partsCount": "{n} parts"
     },
     "qa": {
       "title": "Cut point QA",
@@ -1828,7 +1842,9 @@
       "SCORE_TOO_MANY": "Score at most 4 videos at a time.",
       "SCORE_FAILED": "Higgsfield could not score this video.",
       "SCORE_EMPTY": "Higgsfield returned no score.",
-      "NOT_WRITABLE": "Can’t write to this folder (drive removed or read-only). Pick another folder."
+      "NOT_WRITABLE": "Can’t write to this folder (drive removed or read-only). Pick another folder.",
+      "GEN_REFUSED": "Claude did not send this prompt to Higgsfield (it breaks the hook C safety rule). Fix the prompt per the reason below and retry.",
+      "QUOTE_EMPTY": "Higgsfield returned no price for these settings."
     },
     "xp": {
       "image": "Start image",
@@ -1881,13 +1897,13 @@
       "peak": "Peak hook",
       "hookStrength": "Hook strength",
       "brain": "Brain response",
-      "brainHint": "activation per region, 0–100",
+      "brainHint": "activation per region, 0–100 · Default mode: lower is better",
       "region": {
         "vision": "Vision",
         "sound": "Sound",
-        "memory": "Memory",
         "attention": "Attention",
-        "language": "Language"
+        "language": "Language",
+        "idle": "Default mode"
       },
       "best": "Higgsfield pick",
       "picked": "Picked for export",
@@ -1925,6 +1941,18 @@
       "std": "Standard",
       "quality": "High quality",
       "very_low": "Very low"
+    },
+    "sp": {
+      "brief": "From brief",
+      "messages": "Chat · {n}",
+      "options": "Options · {n}",
+      "picked": "Picked · {n}",
+      "results": "Results · {n}",
+      "none": "None yet",
+      "top": "Top {n}",
+      "unscored": "Not scored",
+      "exported": "Exported",
+      "notExported": "Not exported"
     }
   }
 }

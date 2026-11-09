@@ -38,7 +38,7 @@ export function normalizeHook(hook) {
 // Batch đầy đủ xuất gần nhất của job (chỉ xuất hook không có loại C) còn trên đĩa
 export async function latestBatch(job) {
   const { data } = await readJson(exportsFile(job));
-  const list = Array.isArray(data) ? data.filter((e) => !e.hooksOnly) : [];
+  const list = Array.isArray(data) ? data.filter((e) => !e.hooksOnly && !e.parts) : [];
   for (const e of list.reverse()) if (await exists(e.dir)) return e.dir;
   return null;
 }

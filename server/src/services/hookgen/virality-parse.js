@@ -2,12 +2,13 @@
 // Dạng dữ liệu của tool chưa có tài liệu (chỉ mô tả "dashboard"): tìm theo tên trường ở mọi độ sâu, thang 0–1 đổi
 // sang 0–100. Trang Higgsfield nêu: Engagement score, virality, hold rate, giây hook mạnh nhất, não 5 vùng.
 export const MAX_SCORE_SEC = 15;
-export const BRAIN = ['vision', 'sound', 'memory', 'attention', 'language'];
+// idle = Default Mode Network (Higgsfield ghi "lower better": cao = khán giả lơ đãng)
+export const BRAIN = ['vision', 'sound', 'language', 'attention', 'idle'];
 const BRAIN_KEYS = {
   vision: /^(vision|visual)/i,
   sound: /^(sound|audio|auditory)/i,
-  memory: /^memor/i,
-  attention: /^attention/i,
+  idle: /^default_?mode/i,
+  attention: /^(frontoparietal_?)?attention/i,
   language: /^(language|speech|verbal)/i,
 };
 const FIELDS = {
@@ -46,9 +47,41 @@ function timelineIn(payload) {
   return best;
 }
 
+// Dạng thật của job_display (khảo sát 09/11/2026): analysis.scores { brain_engagement, viral_potential, sustain,
+// hook_score, peak_second }, regions [{ id, mean_score 0–1 }], global_scores_by_frame (1 giây / phần tử)
+function fromAnalysis(payload) {
+  let a = null;
+  walk(payload, (k, x) => { if (!a && k === 'analysis' && x?.scores && typeof x.scores === 'object') a = x; });
+  if (!a) return null;
+  const sc = a.scores;
+  const brain = {};
+  for (const r of a.regions ?? []) {
+    const b = Object.entries(BRAIN_KEYS).find(([, re]) => re.test(r.id ?? ''))?.[0];
+    if (b && num(r.mean_score) != null) brain[b] = pct(num(r.mean_score));
+  }
+  const times = a.timeline?.time_seconds ?? [];
+  const frames = Array.isArray(a.global_scores_by_frame) ? a.global_scores_by_frame : [];
+  const timeline = frames.length >= 3 ? frames.map((v, i) => ({ t: times[i] ?? i, v: pct(v) })) : null;
+  const out = {
+    engagement: pct(num(sc.brain_engagement ?? sc.overall_score)),
+    virality: pct(num(sc.viral_potential ?? sc.overall_score)),
+    holdRate: pct(num(sc.sustain)),
+    retentionRisk: null,
+    hookStrength: pct(num(sc.hook_score)),
+    peakSec: num(sc.peak_second),
+    brain,
+    timeline,
+  };
+  return out.engagement == null && out.virality == null ? null : out;
+}
+
 // payloads: các kết quả thô của tool (mới nhất sau cùng) → { engagement, virality, holdRate, retentionRisk, hookStrength,
 // peakSec, brain{…}, timeline } hoặc null khi không thấy điểm chính nào
 export function normalizeScore(payloads) {
+  for (const p of [].concat(payloads).filter(Boolean).reverse()) {
+    const real = fromAnalysis(p);
+    if (real) return real;
+  }
   const out = { engagement: null, virality: null, holdRate: null, retentionRisk: null, hookStrength: null, peakSec: null, brain: {}, timeline: null };
   for (const p of [].concat(payloads).filter(Boolean)) {
     walk(p, (k, x) => {

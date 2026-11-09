@@ -132,14 +132,24 @@ describe('bảng giá credit', () => {
 
 describe('Virality Predictor: đọc điểm', () => {
   it('tìm theo tên trường ở mọi độ sâu, 0–1 thành 0–100, "82%" đọc được, não 5 vùng', () => {
-    const s = normalizeScore({ result: { engagement_score: 0.82, virality: '67%', hold_rate: { value: 0.71 }, peak_hook_sec: 2.4, brain: { visual: 0.9, auditory: 0.4, memory: 55, attention: 0.88, language: 0.3 } } });
-    expect(s).toMatchObject({ engagement: 82, virality: 67, holdRate: 71, peakSec: 2.4, brain: { vision: 90, sound: 40, memory: 55, attention: 88, language: 30 } });
+    const s = normalizeScore({ result: { engagement_score: 0.82, virality: '67%', hold_rate: { value: 0.71 }, peak_hook_sec: 2.4, brain: { visual: 0.9, auditory: 0.4, default_mode: 55, attention: 0.88, language: 0.3 } } });
+    expect(s).toMatchObject({ engagement: 82, virality: 67, holdRate: 71, peakSec: 2.4, brain: { vision: 90, sound: 40, idle: 55, attention: 88, language: 30 } });
   });
   it('đường điểm theo giây → timeline; thiếu giây đỉnh thì lấy giây cao nhất; không có điểm chính → null', () => {
     const s = normalizeScore([{ engagement: 70 }, { attention_curve: [0.2, 0.9, 0.5, 0.4] }]);
     expect(s.timeline).toEqual([{ t: 0, v: 20 }, { t: 1, v: 90 }, { t: 2, v: 50 }, { t: 3, v: 40 }]);
     expect(s.peakSec).toBe(1);
     expect(normalizeScore({ foo: 1 })).toBeNull();
+  });
+  it('dạng thật của job_display (analysis): điểm chính, 5 vùng não theo id, đường điểm theo giây', () => {
+    const real = { results: [{ id: 'x', status: 'completed', analysis: {
+      scores: { sustain: 98, hook_score: 28, peak_second: 7, overall_score: 44, viral_potential: 44, brain_engagement: 33 },
+      regions: [{ id: 'visual_occipital', mean_score: 0.458749 }, { id: 'auditory_temporal', mean_score: 0.277 }, { id: 'language_frontotemporal', mean_score: 0.2637 }, { id: 'frontoparietal_attention', mean_score: 0.373 }, { id: 'default_mode', mean_score: 0.7125 }],
+      timeline: { time_seconds: [0, 1, 2, 3] }, global_scores_by_frame: [0.276, 0.282, 0.292, 0.3227],
+    } }] };
+    const s = normalizeScore([{ job_id: 'x', model: 'virality_predictor' }, real]);
+    expect(s).toMatchObject({ engagement: 33, virality: 44, holdRate: 98, hookStrength: 28, peakSec: 7, brain: { vision: 45.9, sound: 27.7, language: 26.4, attention: 37.3, idle: 71.3 } });
+    expect(s.timeline).toEqual([{ t: 0, v: 27.6 }, { t: 1, v: 28.2 }, { t: 2, v: 29.2 }, { t: 3, v: 32.3 }]);
   });
   it('video gợi ý: Engagement cao nhất, hòa thì Virality', () => {
     expect(pickBest([{ file: 'a', score: { engagement: 70, virality: 50 } }, { file: 'b', score: { engagement: 70, virality: 60 } }, { file: 'c', score: null }])).toBe('b');
@@ -422,6 +432,21 @@ describe('Xưởng hook AI (service)', () => {
     const { job } = await studio([]);
     const off = createHookGen({ queue: { get: () => ({ job }) }, hub: { broadcast() {} }, hookLab: { patch: async () => null }, cast: { list: async () => [] }, runner: {}, connectors: { higgsfield: async () => ({ connected: false }) } });
     await expect(off.generate('j1', 'c1', { kind: 'image', params: { model: 'nano_banana_pro' }, prompt: 'x' })).rejects.toThrow(/not connected/);
+  });
+
+  it('Claude từ chối gửi prompt (không gọi tool) → lỗi GEN_REFUSED kèm lý do; báo giá không có giá → QUOTE_EMPTY', async () => {
+    const { hookgen } = await studio([
+      { text: 'Không gửi.\n```json\n{"cost":null,"jobs":[],"error":"Prompt vượt luật an toàn hook C"}\n```' },
+      { messages: [toolUse('q', 'generate_image'), toolResult('q', { ok: true })], text: '```json\n{"cost":null,"jobs":[],"error":null}\n```' },
+    ]);
+    await hookgen.generate('j1', 'c1', { kind: 'image', params: { model: 'nano_banana_pro' }, prompt: 'x', quote: true });
+    await runsDone(hookgen, 1);
+    const [r1] = (await hookgen.get('j1', 'c1')).session.runs;
+    expect(r1).toMatchObject({ status: 'error', error: 'GEN_REFUSED' });
+    expect(r1.steps.at(-1).detail).toMatch(/luật an toàn/);
+    await hookgen.generate('j1', 'c1', { kind: 'image', params: { model: 'nano_banana_pro' }, prompt: 'x', quote: true });
+    await runsDone(hookgen, 2);
+    expect((await hookgen.get('j1', 'c1')).session.runs[1]).toMatchObject({ status: 'error', error: 'QUOTE_EMPTY' });
   });
 });
 

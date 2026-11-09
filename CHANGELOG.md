@@ -1,5 +1,12 @@
 # Changelog
 
+## Nhiều body, xuất từng phần (09/11/2026)
+- **Thêm body tùy ý** khi tạo output: ngoài B1/B2 mặc định, bấm **Thêm body** để có B3, B4…, mỗi body độ dài và số video riêng, A/B/C vẫn chia đều; xóa body thì video trả về body trước.
+- **Xuất từng phần** trong Studio: chọn **Chọn phần** rồi tick creative / body vừa sửa (phần đang mở đã tick sẵn) để chỉ xuất XML + SRT của phần đó, đã có thì tạo `_2`, không ghi đè. Chọn folder xuất tùy ý, tool nhớ folder cho lần sau.
+- **Ô chỉ tiêu** số nằm giữa ô.
+- **Thanh 6 chặng của Xưởng hook AI** mới: đường ray sáng dần theo việc đã làm, chặng đang chạy có vệt chạy + đồng hồ, mỗi chặng có dòng trạng thái.
+- **Sửa Xưởng hook AI**: gen video không còn tắt im lặng (lý do lỗi hiện ngay ở khu kết quả, ô "đang tạo" trong lưới); prompt gửi thẳng lên Higgsfield; chấm điểm đọc đúng số liệu Virality Predictor.
+
 ## F16 · Hook Lab thành xưởng làm hook AI (09/11/2026)
 - **Bỏ bảng Kanban**: bên trái là danh sách hook theo phim › batch có chip trạng thái; chọn hook phim (A/B) xem đoạn nguồn lớn, chọn hook AI (C) mở **Xưởng hook AI**.
 - **5 chặng như Tạo output**: Ý tưởng → Phương án → Ảnh khởi đầu → Video → Xuất. Chặng chưa mở được có ghi lý do.

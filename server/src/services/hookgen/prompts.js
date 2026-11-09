@@ -4,6 +4,13 @@ import fs from 'node:fs';
 import { HIGGSFIELD_PREFIX } from './connectors.js';
 
 export const SYSTEM_PROMPT = fs.readFileSync(new URL('./hookgen-prompt.md', import.meta.url), 'utf8');
+// Lượt gen / chấm điểm chỉ chuyển tiếp: không dùng system prompt sáng tác, không tự duyệt nội dung prompt
+// (Trace chốt 09/11/2026: Higgsfield tự kiểm duyệt, chặn thì trả nsfw và app báo GEN_NSFW)
+export const RELAY_SYSTEM_PROMPT = [
+  'Bạn là bộ chuyển tiếp lệnh tool Higgsfield cho DramaCut Studio. Prompt và tham số do editor đã chốt.',
+  'Gửi prompt nguyên văn, không sửa, không đánh giá hay từ chối vì nội dung: Higgsfield tự kiểm duyệt và trả lỗi nếu chặn.',
+  'Làm đúng các bước trong tin nhắn, kết thúc bằng đúng một khối ```json theo dạng được yêu cầu. Không bịa job id, URL hay số credit.',
+].join('\n');
 const T = (name) => `${HIGGSFIELD_PREFIX}${name}`;
 export const GEN_TOOLS = ['ToolSearch', ...['media_upload', 'media_confirm', 'generate_image', 'generate_video', 'jobs_wait'].map(T)];
 export const SCORE_TOOLS = ['ToolSearch', ...['media_confirm', 'virality_predictor', 'jobs_wait', 'job_display'].map(T)];
@@ -58,7 +65,7 @@ export function generatePrompt({ kind, params, confirmIds = [], quote = false })
     steps.push(`Lấy các job_id vừa trả về, gọi ${T('jobs_wait')} (jobs [{index, job_id}], timeout_seconds 15) lặp lại tới khi mọi job kết thúc (completed/failed/nsfw), tối đa ${MAX_POLLS} lần.`);
     steps.push('Kết thúc bằng khối ```json {"jobs": [{"job_id": "…", "status": "…", "urls": ["https://…"]}], "cost": <credit nếu tool trả về, không thì null>, "error": <lý do ngắn hoặc null>}. URL chép nguyên văn từ kết quả tool.');
   }
-  steps.push('Không giải thích dài, không hỏi lại editor, không gọi tool Higgsfield nào khác.');
+  steps.push('Gửi trường prompt nguyên văn như trên. Không giải thích dài, không hỏi lại editor, không gọi tool Higgsfield nào khác.');
   return steps.join('\n');
 }
 
@@ -70,8 +77,9 @@ export function viralityPrompt({ id, confirm = false }) {
     `Dùng ToolSearch với query "select:${tools.join(',')}".`,
     confirm ? `Gọi ${T('media_confirm')} với type "video" và media_id "${id}".` : null,
     `Gọi ${T('virality_predictor')} đúng một lần với action "create" và params ${JSON.stringify({ model: 'virality_predictor', medias: [{ role: 'video', id }] })}.`,
-    `Nếu kết quả chưa có điểm mà có job_id: gọi ${T('jobs_wait')} (jobs [{index: 0, job_id}], timeout_seconds 15) lặp lại tới khi xong (tối đa ${MAX_POLLS} lần); xong rồi gọi ${T('virality_predictor')} action "preview" với params {"model": "virality_predictor", "job_id": "<job_id>"} để lấy số liệu.`,
+    `Lấy job_id vừa trả về, gọi ${T('jobs_wait')} (jobs [{index: 0, job_id}], timeout_seconds 15) lặp lại tới khi job kết thúc (completed/failed, tối đa ${MAX_POLLS} lần).`,
+    `Job completed thì gọi ${T('job_display')} đúng một lần với id = job_id đó (số liệu nằm trong trường analysis của kết quả; preview chỉ trả link dashboard, không dùng).`,
     'Nếu báo lỗi (video quá dài, hết credit, định dạng sai) thì dừng, không thử lại.',
-    'Kết thúc bằng khối ```json {"job_id": "…", "status": "completed|failed", "metrics": <object số liệu nguyên văn từ kết quả tool: engagement, virality, hold rate, peak, brain regions, timeline…>, "error": <lý do ngắn hoặc null>}. Không bịa số.',
+    'Kết thúc bằng khối ```json {"job_id": "…", "status": "completed|failed", "metrics": null, "error": <lý do ngắn hoặc null>}. Không chép số liệu (server tự đọc kết quả tool), không bịa số.',
   ].filter(Boolean).join('\n');
 }

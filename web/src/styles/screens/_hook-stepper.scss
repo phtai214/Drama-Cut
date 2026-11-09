@@ -1,0 +1,209 @@
+// Thanh 6 chặng của Xưởng hook AI (F16): ray xám qua tâm các nút, phần đã xong tô --accent (chạy dài ra khi xong thêm
+// chặng), đoạn tới chặng đang có lượt chạy là vệt sọc trôi. Nút: xong = đặc + dấu tích, đang đứng = vòng sáng,
+// đang chạy = icon quay. Nền nút = nền khung (--surface) để che ray.
+$node: 28px;
+$cols: 6;
+
+.hsp {
+  --hsp-fill: 0;
+  --hsp-run-from: 0;
+  --hsp-run-to: 0;
+
+  position: relative;
+  padding-block: var(--sp-2) var(--sp-3);
+  border-bottom: 1px solid var(--line);
+}
+
+// Ray: từ tâm nút đầu tới tâm nút cuối (mỗi cột rộng 1/6 → tâm ở 1/12)
+.hsp__track {
+  position: absolute;
+  inset-block-start: calc(var(--sp-2) + var(--sp-1) + #{$node} / 2 - 1px);
+  inset-inline: calc(100% / #{$cols * 2});
+  block-size: 2px;
+  border-radius: var(--r-full);
+  background: var(--line);
+
+  i {
+    position: absolute;
+    inset-block: 0;
+    border-radius: inherit;
+  }
+}
+
+.hsp__fill {
+  inset-inline-start: 0;
+  inline-size: calc(var(--hsp-fill) * 100%);
+  background: var(--accent);
+  transition: inline-size var(--d-slow) var(--ease-out);
+}
+
+.hsp__run {
+  inset-inline-start: calc(var(--hsp-run-from) * 100%);
+  inline-size: calc((var(--hsp-run-to) - var(--hsp-run-from)) * 100%);
+  background: repeating-linear-gradient(90deg, var(--accent) 0 8px, transparent 8px 14px);
+  background-size: 14px 100%;
+  animation: hsp-flow 700ms linear infinite;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+@keyframes hsp-flow {
+  to {
+    background-position: 14px 0;
+  }
+}
+
+.hsp__list {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat($cols, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hsp__btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  inline-size: 100%;
+  padding: var(--sp-1) var(--sp-1) 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--text-2);
+  text-align: center;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    .hsp__node {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+  }
+
+  &:hover:not(:disabled) .hsp__node {
+    border-color: var(--text-2);
+  }
+
+  [data-current='true'] & {
+    cursor: default;
+  }
+}
+
+.hsp__node {
+  display: grid;
+  place-items: center;
+  inline-size: $node;
+  block-size: $node;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  transition: background var(--d-base) var(--ease-out), border-color var(--d-base) var(--ease-out), box-shadow var(--d-base) var(--ease-out);
+
+  svg.lucide {
+    inline-size: 14px;
+    block-size: 14px;
+  }
+
+  [data-state='done'] & {
+    border-color: var(--accent-fill);
+    background: var(--accent-fill);
+    color: var(--on-accent);
+  }
+
+  [data-state='running'] & {
+    border-color: var(--accent);
+    color: var(--accent);
+
+    svg {
+      animation: hs-spin var(--d-spin) linear infinite;
+    }
+  }
+
+  [data-current='true'] & {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+    color: var(--accent-text);
+  }
+
+  [data-current='true'][data-state='done'] & {
+    color: var(--on-accent);
+  }
+
+  .hsp__btn:disabled & {
+    opacity: 0.55;
+  }
+
+  .hsp__btn:hover:not(:disabled) [data-state='done'] & {
+    border-color: var(--accent-fill);
+  }
+}
+
+.hsp__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.hsp__label {
+  font-size: var(--fs-13);
+  white-space: nowrap;
+
+  [data-state='done'] &,
+  [data-state='running'] & {
+    color: var(--text);
+  }
+
+  [data-current='true'] & {
+    font-weight: var(--fw-semibold);
+    color: var(--text);
+  }
+
+  .hsp__btn:disabled & {
+    opacity: 0.6;
+  }
+}
+
+.hsp__meta {
+  overflow: hidden;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  [data-state='running'] & {
+    color: var(--accent-text);
+  }
+}
+
+// Khung hẹp: chỉ chặng đang đứng giữ dòng trạng thái
+@media (width < 1100px) {
+  .hsp__meta {
+    display: none;
+
+    [data-current='true'] & {
+      display: block;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hsp__run,
+  .hsp__node svg {
+    animation: none !important;
+  }
+}

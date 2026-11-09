@@ -213,6 +213,13 @@
   width: 72px;
 }
 
+// Ô chỉ tiêu: số ngắn (1–3 chữ số) nằm giữa ô cho dễ nhìn (Trace 09/11/2026)
+.field__input.is-numeric.lib-quota__input,
+.field__input.is-numeric.add-count__input {
+  padding-inline: var(--sp-2);
+  text-align: center;
+}
+
 .lib-quota__made {
   margin-left: auto;
   font-size: var(--fs-12);

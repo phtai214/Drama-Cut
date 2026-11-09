@@ -326,6 +326,12 @@
 - `npm run e2e`: `hook-lab.spec.js` (API + SSE giả theo kịch bản: danh sách, chat chữ chạy, chọn phương án, báo giá → xác nhận → gen ảnh có tiến độ → video → xuất, Higgsfield chưa nối, F10 giữ: copy prompt, lọc, chọn lại frame, A/B, tài liệu, trống) + ảnh `hooks-*`, `hooks-chat-*`, `hooks-gen-*`, `hooks-ab-*` 3 cỡ × sáng/tối × vi/ko/en, axe.
 - Chạy thật: Hook Lab › JEM_V3_E1-3: bảng nhân vật cắt từ video thật, chat Claude (3 phương án mới), báo giá Higgsfield 1 credit.
 
+## 09/11/2026 · nhiều body, ô chỉ tiêu, xuất từng phần (nhánh `feat/F16-hook-studio`)
+- **Nhiều body**: bảng body ở bước Yêu cầu có Thêm body (B3, B4…, lấy 1 video từ body đông nhất) và Xóa body (trả video cho body trước), tên luôn B1…Bn, dòng "Đã chia n/tổng video". Mặc định vẫn 1 / 2 body theo số video. Server, validator, builder vốn đã chạy N body; skill `drama-ua-cut` (SKILL.md, JOB.md), CLAUDE.md, docs/00 đã sửa luật "2 body" thành mặc định + thêm được.
+- **Ô chỉ tiêu** (Inspector Thư viện, bước Nguồn, hộp Thêm series): số căn giữa.
+- **Xuất từng phần** ở Studio: hộp Xuất có "Cả batch | Chọn phần" (tick sẵn timeline đang mở), mỗi phần ra `<folder>/<tên phần>/` XML + SRT, đã có thì `_2`, không đổi nextV/nextBatch, không ghi story bible, lỗi chặn chỉ tính phần đã chọn + body của nó. Folder chọn được nhớ theo batch. Lần xuất từng phần ghi vào `exports.json` với `parts`, không tính là lần giao (Báo cáo, Hook Lab bỏ qua).
+- **Cách test**: `npx vitest run` (wizard: thêm/xóa body; export: từng phần, lọc lỗi), `npx playwright test web/e2e/wizard-shots.spec.js -g bodies3` (3 body × 1280/1440/1920 × sáng/tối × vi/ko/en + bấm Thêm/Xóa), `web/e2e/studio-edit.spec.js -g "từng phần"`.
+
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
 
@@ -359,6 +365,8 @@
 - **Báo cáo bỏ trùng khác định dạng**: chữ ký theo dòng (tên output + độ dài timeline) thay cho hash nội dung file; CutPlan chỉ-hook đọc ra đúng như Report.csv (test).
 - **e2e chập chờn**: "preview tức thì" (video mẫu 6s hết giữa chừng khi máy bận → chờ trạng thái); "Xóa cache phân tích" (danh sách phim tải hai lần lúc mở app → `series.load` dùng chung lần tải đang chạy, cũng bớt một lần dựng lại Thư viện thật).
 - Rà bằng codegraph: bỏ code chết `onShortcut`, `isPaletteOpen`, `heavy.busy`; docs/01–02 cập nhật lệnh Claude, làn Claude, Whisper threads, cây file.
+
+- So sánh body ở Studio vẫn chỉ so B1 | B2 (hai body đầu); batch 3+ body chưa chọn được cặp khác (09/11/2026).
 
 **Đã trả ở F12 · đợt 1**: preview / quét ngược chạy chồng bước nặng (khe nặng chung) · route render preview không có nút (Bản kiểm) · HEVC không báo lỗi (Studio + Hook Lab) · e2e `settings-missing` chập chờn · `live()` Cài đặt (theo `lib/watch.js`) · ⌘K + `?` · component docs/03 (Command palette; RangeDual, Donut, Table, Modal, Progress, Timeline, Player đã có từ F04–F09) · ảnh chế độ Trong · Host/Origin · batch tay chỉ có CutPlan.md · bỏ trùng batch · chỉ tiêu id cũ · A/B quét ngược · `scene` do skill ghi · chọn frame theo fps gốc · thứ tự thẻ trong cột · Inspector Wizard bước 2–4 · validator tập nhánh + thứ tự theo map · hook trùng · QA đứng hình ngắn + hủy lần cũ + cache có trần · hai tab cùng sửa · thao tác lúc đang lưu · tooltip lật mép · `--max-turns` vào Cài đặt · thẻ rê chuột frame thật · Hàng đợi ẩn job.
 

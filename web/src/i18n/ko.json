@@ -637,7 +637,8 @@
         "body": "Body",
         "outputs": "영상 수",
         "types": "유형",
-        "length": "바디 길이 (최소–최대)"
+        "length": "바디 길이 (최소–최대)",
+        "actions": "작업"
       },
       "bodyOutputs": "영상 수",
       "bodyMin": "최소 바디 길이",
@@ -666,7 +667,11 @@
       "notesHint": "예: 피할 장면, 강조할 인물, 리드 피드백.",
       "notesPlaceholder": "E3 바다 장면 피하기; Victoria 우선…",
       "claude": "Claude",
-      "claudeHint": "작업마다 모델과 effort를 고르세요. 강한 모델과 높은 effort는 더 꼼꼼하지만 사용량과 시간이 더 들어요."
+      "claudeHint": "작업마다 모델과 effort를 고르세요. 강한 모델과 높은 effort는 더 꼼꼼하지만 사용량과 시간이 더 들어요.",
+      "bodyAdd": "바디 추가",
+      "bodyRemove": "바디 삭제",
+      "bodyAddMax": "바디마다 영상이 최소 1개 필요합니다. 영상 수를 늘린 뒤 추가하세요.",
+      "bodySum": "배분 {n}/{total} 영상"
     },
     "review": {
       "request": "요청",
@@ -1032,7 +1037,16 @@
       "clipped": "대사 {n}개가 중간에 잘려 있습니다 (Sub 트랙의 빨간 블록). 그래도 내보낼 수 있습니다.",
       "failed": "내보내기에 실패했습니다",
       "done": "{name}에 파일 {n}개를 내보냈습니다",
-      "reveal": "Finder에서 열기"
+      "reveal": "Finder에서 열기",
+      "scope": "내보내기 범위",
+      "scopeAll": "배치 전체",
+      "scopeParts": "부분 선택",
+      "partsTo": "부분 내보내기 위치",
+      "partsHint": "부분마다 별도 폴더(XML + SRT)로 저장합니다. 이미 있으면 _2 폴더를 만들고 덮어쓰지 않습니다. 다음 V/배치 번호는 바뀌지 않습니다.",
+      "goParts": "{n}개 부분 내보내기",
+      "doneParts": "{n}개 부분을 {name}에 내보냈습니다",
+      "partsAll": "전체 선택",
+      "partsCount": "{n}개"
     },
     "qa": {
       "title": "컷 지점 QA",
@@ -1828,7 +1842,9 @@
       "SCORE_TOO_MANY": "한 번에 최대 4개까지 채점할 수 있습니다.",
       "SCORE_FAILED": "Higgsfield가 이 영상을 채점하지 못했습니다.",
       "SCORE_EMPTY": "Higgsfield가 점수를 반환하지 않았습니다.",
-      "NOT_WRITABLE": "이 폴더에 쓸 수 없습니다(드라이브 분리 또는 읽기 전용). 다른 폴더를 선택하세요."
+      "NOT_WRITABLE": "이 폴더에 쓸 수 없습니다(드라이브 분리 또는 읽기 전용). 다른 폴더를 선택하세요.",
+      "GEN_REFUSED": "Claude가 이 프롬프트를 Higgsfield에 보내지 않았습니다(훅 C 안전 규칙 위반). 아래 이유대로 프롬프트를 고친 뒤 다시 시도하세요.",
+      "QUOTE_EMPTY": "Higgsfield가 이 설정의 가격을 반환하지 않았습니다."
     },
     "xp": {
       "image": "시작 이미지",
@@ -1881,13 +1897,13 @@
       "peak": "최고 훅 지점",
       "hookStrength": "훅 강도",
       "brain": "뇌 반응",
-      "brainHint": "영역별 활성도, 0–100",
+      "brainHint": "영역별 활성도, 0–100 · 디폴트 모드: 낮을수록 좋음",
       "region": {
         "vision": "시각",
         "sound": "소리",
-        "memory": "기억",
         "attention": "주의",
-        "language": "언어"
+        "language": "언어",
+        "idle": "디폴트 모드"
       },
       "best": "Higgsfield 추천",
       "picked": "내보내기용",
@@ -1925,6 +1941,18 @@
       "std": "표준",
       "quality": "고품질",
       "very_low": "매우 낮음"
+    },
+    "sp": {
+      "brief": "브리프 기준",
+      "messages": "대화 · {n}",
+      "options": "안 · {n}",
+      "picked": "선택됨 · {n}",
+      "results": "결과 · {n}",
+      "none": "없음",
+      "top": "최고 {n}",
+      "unscored": "미채점",
+      "exported": "내보냄",
+      "notExported": "미내보내기"
     }
   }
 }

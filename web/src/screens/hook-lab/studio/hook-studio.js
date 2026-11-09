@@ -3,7 +3,6 @@
 // SSE; chân có Quay lại / Tiếp + lý do khi Tiếp bị khóa. Chặng đang mở lưu vào session (mở lại đúng chỗ).
 import { h } from '../../../lib/dom.js';
 import { t } from '../../../lib/i18n.js';
-import { icon } from '../../../lib/icons.js';
 import { watch } from '../../../lib/watch.js';
 import { badge } from '../../../components/ui/badge.js';
 import { button, setLoading } from '../../../components/ui/button.js';
@@ -19,6 +18,7 @@ import { STAGES, nextStage, stageLock } from './studio-model.js';
 import { higgsfieldBadge } from './studio-parts.js';
 import { stageIdea } from './stage-idea.js';
 import { stageOptions } from './stage-options.js';
+import { stageStepper } from './stage-stepper.js';
 import { stageGen } from './stage-gen.js';
 import { stageExport } from './stage-export.js';
 import { stageScore } from './stage-score.js';
@@ -39,7 +39,7 @@ export function hookStudio({ hk, job, api, events, prefs, onCopy }) {
   let stage = null;
   let view = null;
   const badgeSlot = h('div.hl-ws__aside');
-  const bar = h('ol.steps.hs-steps', { 'aria-label': t('hookstudio.stagesLabel') });
+  const bar = stageStepper({ onGo: (id) => go(id) });
   const body = h('div.hs-body', {}, skeleton({ rows: 4 }));
   const reason = h('p.hs-foot__reason', { 'aria-live': 'polite' });
   const back = button({ labelKey: 'hookstudio.back', icon: 'ArrowLeft', onClick: () => go(STAGES[STAGES.indexOf(stage) - 1]) });
@@ -52,7 +52,7 @@ export function hookStudio({ hk, job, api, events, prefs, onCopy }) {
       ]),
       badgeSlot,
     ]),
-    bar,
+    bar.el,
     body,
     h('footer.hs-foot', {}, [back, reason, next]),
   ]);
@@ -132,26 +132,13 @@ export function hookStudio({ hk, job, api, events, prefs, onCopy }) {
     };
   }
 
-  function paintBar(session) {
-    const at = STAGES.indexOf(stage);
-    bar.replaceChildren(...STAGES.map((id, i) => {
-      const lock = stageLock(id, session);
-      const on = id === stage;
-      return h(`li.steps__item${on ? '.is-current' : ''}${i < at ? '.is-done' : ''}`, {}, h('button.steps__btn', {
-        type: 'button', 'aria-current': on ? 'step' : null, disabled: Boolean(lock) && !on,
-        dataset: lock && !on ? { tip: t(`hookstudio.lock.${lock}`) } : {},
-        onclick: () => !on && go(id),
-      }, [h('span.steps__num.mono', {}, i < at ? icon('Check') : String(i + 1)), i18nText(`hookstudio.stage.${id}`, 'span', { class: 'steps__label' })]));
-    }));
-  }
-
   function paint(rebuild = false) {
     const st = data.get();
     if (st.error && !st.session) return body.replaceChildren(loadError(() => data.load()));
     if (!st.session) return;
     stage ??= st.session.stage;
     badgeSlot.replaceChildren(higgsfieldBadge(st.connectors, { onRefresh: () => data.refreshConnectors() }));
-    paintBar(st.session);
+    bar.paint(st.session, stage);
     if (rebuild || !view || view.stage !== stage || !view.update) {
       view = { stage, ...build() };
       body.replaceChildren(view.el);

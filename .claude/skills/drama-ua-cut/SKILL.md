@@ -5,7 +5,7 @@ description: "Cut HypeReels short-drama UA ads from episode videos + SRT into N 
 
 # Drama UA Cut: XML + SRT cho Premiere
 
-Trace gửi (hoặc chỉ định folder) video tập + SRT (+ bảng phân cảnh md nếu có) và nói yêu cầu (ví dụ "Jared's Estranged Mate: 6 video, body tập 1–15, hook trả phí tập 20–25"). Mình trả về: **1–2 body chung** (theo số video, LUẬT CỨNG 4) + N creative theo tỉ lệ **A:B:C**. Mỗi creative có 1 file `.xml` (Premiere import thẳng, giữ đúng điểm cắt) + 1 file `.srt` khớp timecode (sub sạch, không chữ mồ côi), kèm báo cáo scenario và brief hook AI có ảnh tham chiếu. Giao tiếp tiếng Việt, giọng thoải mái.
+Trace gửi (hoặc chỉ định folder) video tập + SRT (+ bảng phân cảnh md nếu có) và nói yêu cầu (ví dụ "Jared's Estranged Mate: 6 video, body tập 1–15, hook trả phí tập 20–25"). Mình trả về: **1 hoặc nhiều body chung** (theo số video hoặc theo yêu cầu, LUẬT CỨNG 4) + N creative theo tỉ lệ **A:B:C**. Mỗi creative có 1 file `.xml` (Premiere import thẳng, giữ đúng điểm cắt) + 1 file `.srt` khớp timecode (sub sạch, không chữ mồ côi), kèm báo cáo scenario và brief hook AI có ảnh tham chiếu. Giao tiếp tiếng Việt, giọng thoải mái.
 
 ## Môi trường chạy (đọc trước): Cowork, Claude Code local, và JOB (mục riêng bên dưới)
 | | **Cowork** (cloud + máy user qua bridge) | **Claude Code local** (chạy thẳng trên Mac) |
@@ -45,7 +45,7 @@ Nhận diện: tham số bắt đầu bằng `JOB <đường dẫn job.json>` (c
 1. **Tập chỉ đi tới** trong body (1→2→2.1→3…). Trong một tập, thời gian nguồn cũng chỉ tăng. Hook đứng trước body là ngoại lệ duy nhất được lấy từ chỗ khác (payoff/tập trả phí/AI).
 2. **Miễn phí và trả phí:** body chỉ dùng các tập trong **khoảng body** user chỉ định (mặc định nửa đầu bộ phim). Các tập nửa sau **chỉ được dùng làm hook loại B**, không đưa vào body (tránh spoil nội dung trả phí).
 3. **Thời lượng do user nhập là của BODY** (không tính hook, không tính end card), nhập riêng cho từng body. Mỗi body nằm trong [min, max] của nó. Script cảnh báo nếu lệch.
-4. **Số body theo số video** (Trace chốt 02/11/2026): ≤4 video → **1 body** B1 ~4:00 cho tất cả; từ 5 video → **2 body**: B1 ngắn 3:00–3:30, B2 dài ~6:30 (6:15–6:45), mỗi body một nửa số video (lẻ thì B1 thêm 1). Hai body khác **điểm bắt đầu** và **cliffhanger**. Loại A/B/C chia đều giữa hai body, lệch tối đa 1: 10 video 4:3:3 → B1 A2 B2 C1, B2 A2 B1 C2; 6 video 2:2:2 → mỗi body A1 B1 C1. Creative cùng body chỉ khác hook.
+4. **Số body theo số video** (Trace chốt 02/11/2026): ≤4 video → **1 body** B1 ~4:00 cho tất cả; từ 5 video → **2 body**: B1 ngắn 3:00–3:30, B2 dài ~6:30 (6:15–6:45), mỗi body một nửa số video (lẻ thì B1 thêm 1). Hai body khác **điểm bắt đầu** và **cliffhanger**. Loại A/B/C chia đều giữa hai body, lệch tối đa 1: 10 video 4:3:3 → B1 A2 B2 C1, B2 A2 B1 C2; 6 video 2:2:2 → mỗi body A1 B1 C1. Đó là mặc định; nếu yêu cầu (hoặc `request.bodies` ở chế độ JOB) có 3+ body thì làm đúng số body đó, mỗi body độ dài + số video riêng, các body khác nhau điểm bắt đầu và cliffhanger, A/B/C vẫn chia đều vòng tròn (Trace chốt 09/11/2026). Creative cùng body chỉ khác hook.
 5. **Tỉ lệ A:B:C = 4:3:3** (theo lead). 10 → 4:3:3 · 6 → 2:2:2 · 4 → 2:1:1 · số khác: làm tròn theo 40/30/30, ưu tiên A. User sửa tay được.
    - **A:** hook = đoạn payoff/cao trào lấy từ **tập miễn phí** (trong khoảng body), đặt trước body.
    - **B:** hook = đoạn cao trào lấy từ **tập trả phí** (khoảng hook user chỉ định).

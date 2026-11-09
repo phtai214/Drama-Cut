@@ -1,5 +1,6 @@
 // Số body và độ dài body theo số video, chia creative A/B/C đều giữa các body (Trace chốt 02/11/2026):
 // ≤4 video: 1 body ~4:00 cho tất cả; từ 5 video: B1 ngắn 3:00–3:30 và B2 dài ~6:30, mỗi body một nửa số video.
+// Đây là mặc định: Wizard cho thêm B3, B4… (09/11/2026), spreadTypes chia A/B/C vòng tròn cho N body.
 export const BODY_PRESETS = {
   single: { min: 225, max: 255 },
   short: { min: 180, max: 210 },

@@ -5,7 +5,7 @@
 import { HttpError } from '../../http-error.js';
 import { MCP_ENV, HIGGSFIELD_PREFIX } from './connectors.js';
 import { createStreamTracker } from './higgsfield-stream.js';
-import { viralityPrompt, uploadPrompt, SCORE_TOOLS, SYSTEM_PROMPT } from './prompts.js';
+import { viralityPrompt, uploadPrompt, SCORE_TOOLS, RELAY_SYSTEM_PROMPT } from './prompts.js';
 import { extractJson } from './reply.js';
 import { MAX_SCORE_SEC, normalizeScore, pickBest } from './virality-parse.js';
 import { putUpload as putDefault, mimeOf } from './assets.js';
@@ -29,7 +29,7 @@ export function createScorer({ runner, store, hub, connectors, probe, cwdOf, ass
     if (out) emit(job, hook, out);
     return out;
   }
-  const claude = (job, extra) => runner.run({ cacheDir: cwdOf(job), systemPrompt: SYSTEM_PROMPT, useMcp: true, env: MCP_ENV, ...ORCHESTRATOR, ...extra });
+  const claude = (job, extra) => runner.run({ cacheDir: cwdOf(job), systemPrompt: RELAY_SYSTEM_PROMPT, useMcp: true, env: MCP_ENV, ...ORCHESTRATOR, ...extra });
 
   async function scoreOne({ job, hook, run, asset, signal }) {
     const onStep = (st) => patchRun(job, hook, run.id, (r) => r.steps.push({ t: new Date().toISOString(), code: st.code, ...(st.jobs ? { jobs: st.jobs } : {}) }));
@@ -49,8 +49,8 @@ export function createScorer({ runner, store, hub, connectors, probe, cwdOf, ass
       const tracker = createStreamTracker({ onStep });
       const { result } = await claude(job, { prompt: viralityPrompt({ id, confirm }), allowTools: SCORE_TOOLS, maxTurns: 60, timeoutMs: TIMEOUT_MS, signal, onMessage: tracker.onMessage });
       const reply = extractJson(result.text) ?? {};
-      // Số thô của tool trước (preview / jobs_wait / create), số Claude chép sau cùng chỉ để bù
-      const raws = tracker.state.payloads.filter((p) => p.tool === 'virality_predictor' || p.tool === 'jobs_wait').map((p) => p.payload);
+      // Số thô của tool trước (job_display có analysis thật; create / jobs_wait để bù), số Claude chép sau cùng chỉ để bù
+      const raws = tracker.state.payloads.filter((p) => ['virality_predictor', 'jobs_wait', 'job_display'].includes(p.tool)).map((p) => p.payload);
       const score = normalizeScore([reply.metrics, ...raws]);
       if (!score) throw new HttpError(502, reply.error ? 'SCORE_FAILED' : 'SCORE_EMPTY', reply.error ?? 'Virality Predictor returned no score');
       await patchRun(job, hook, run.id, (r) => {

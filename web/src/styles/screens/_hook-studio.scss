@@ -1,4 +1,4 @@
-// S5 · Xưởng hook AI (F16): khu làm việc, thanh 5 chặng (dùng .steps của Wizard), huy hiệu Higgsfield, chặng Ý tưởng
+// S5 · Xưởng hook AI (F16): khu làm việc, thanh chặng (stage-stepper, _hook-stepper.scss), huy hiệu Higgsfield, chặng Ý tưởng
 // + bảng nhân vật. Gen ảnh/video + tiến độ ở _hook-gen.scss, xuất + hook A/B ở _hook-export.scss, chat ở _hook-chat.scss.
 .hl-ws {
   container-type: inline-size;
@@ -53,10 +53,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
-}
-
-.hs-steps {
-  margin: 0;
 }
 
 .hs-body {

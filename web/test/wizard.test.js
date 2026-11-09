@@ -1,7 +1,7 @@
 // Logic Wizard bước 2–4 (không DOM): nháp mặc định, đổi số video/chế độ, khóa bước, cảnh báo bước 4, nháp localStorage.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { clock, initialDraft, parseClock, reachable, reviewWarnings, stepErrors, toRequest, typesPerBody, withCount, withMode, withRatio } from '../src/screens/wizard/wizard-model.js';
+import { addBody, canAddBody, clock, initialDraft, removeBody, parseClock, reachable, reviewWarnings, stepErrors, toRequest, typesPerBody, withCount, withMode, withRatio } from '../src/screens/wizard/wizard-model.js';
 import { clearDraft, loadDraft, saveDraft } from '../src/state/drafts.js';
 import { wrapLines } from '../src/screens/wizard/sub-preview.js';
 
@@ -9,6 +9,21 @@ const GD = JSON.parse(fs.readFileSync('fixtures/gd/series.json', 'utf8'));
 const base = () => ({ ...initialDraft(GD, { quota: 4, formats: ['xml', 'srt'] }), hookRange: ['E20', 'E25'] });
 
 describe('wizard-model', () => {
+  it('nhiều body: thêm lấy 1 video từ body đông nhất, xóa trả video cho body trước, tên luôn B1…Bn, A/B/C chia đều', () => {
+    const d = withCount(base(), 10);
+    const three = addBody(d);
+    expect(three.map((b) => [b.name, b.outputs])).toEqual([['B1', 4], ['B2', 5], ['B3', 1]]);
+    const d3 = { ...d, bodies: three };
+    expect(Object.values(typesPerBody(d3)).map((x) => x.A + x.B + x.C)).toEqual([4, 5, 1]);
+    expect(stepErrors(d3, GD, 'request')).toEqual([]);
+    const back = removeBody(d3, 1);
+    expect(back.map((b) => [b.name, b.outputs])).toEqual([['B1', 9], ['B2', 1]]);
+    expect(removeBody({ ...d, bodies: back }, 0).map((b) => [b.name, b.outputs])).toEqual([['B1', 10]]);
+    const one = withCount(base(), 1);
+    expect(canAddBody(one)).toBe(false);
+    expect(addBody(one)).toBe(one.bodies);
+    expect(removeBody(one, 0)).toBe(one.bodies);
+  });
   it('nháp mặc định: chỉ tiêu 4 → 1 body 2/1/1, body nửa đầu, hook AI 10s', () => {
     const d = initialDraft(GD, { quota: 4, formats: ['xml', 'srt'] });
     expect(d).toMatchObject({ mode: 'full', count: 4, ratio: { A: 2, B: 1, C: 1 }, bodyRange: ['E1', 'E16'], hookRange: null, aiHookLen: 10 });

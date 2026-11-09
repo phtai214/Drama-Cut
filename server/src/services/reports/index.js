@@ -78,7 +78,8 @@ export function createReports({ queue, series, settings, now = () => new Date() 
     // Mục exports.json thiếu dir (file sửa tay) bỏ qua, không làm hỏng cả bảng
     exportsList.filter((e) => typeof e?.dir === 'string' && e.dir).forEach((e) => covered.add(path.resolve(e.dir)));
     const hooksOnly = job.request?.mode === 'hooks';
-    const full = exportsList.filter((e) => typeof e?.dir === 'string' && (!e.hooksOnly || hooksOnly)).at(-1);
+    // Xuất từng phần không phải lần giao batch: không tính ngày giao
+    const full = exportsList.filter((e) => typeof e?.dir === 'string' && !e.parts && (!e.hooksOnly || hooksOnly)).at(-1);
     const date = full?.at ?? state.createdAt ?? new Date(0).toISOString();
     let rows;
     try {
