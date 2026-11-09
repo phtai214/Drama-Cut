@@ -18,7 +18,7 @@
 | F13 Làm mới giao diện | ✅ xong (2 đợt), đã merge vào main 07/11/2026 | Brand #0297DE/#D83995, sidebar rail kính + pet, Studio dựng, So sánh, Thư viện dashboard, Hook Lab ăn mừng, trang chọn phim. Xem chi tiết bên dưới. |
 | F14 Giảm usage Claude | ✅ xong, đã merge vào main 07/11/2026 | Chạy thật bản sao JEM Batch02: 4,95 → 0,57 USD giá niêm yết, ~5,7M → ~0,36M token. Xem `docs/features/F14-claude-usage.md`. |
 | F15 Model + effort từng việc, chỉnh giao diện | ✅ xong (4 đợt + sửa), đã merge vào main 08/11/2026 | Xem `docs/features/F15-model-effort-ui.md`. Chưa chạy thật Claude nhiều lượt (nợ kỹ thuật). |
-| F16 Hook Lab thành xưởng hook AI (Claude chat + Higgsfield) | 🟡 xong trên nhánh `feat/F16-hook-studio`, chờ Trace duyệt | Xem `docs/features/F16-hook-studio.md`. Chat Claude + báo giá Higgsfield đã chạy thật; gen ảnh/video thật chờ Trace đồng ý tốn credit. |
+| F16 Hook Lab thành xưởng hook AI (Claude chat + Higgsfield) | ✅ xong, đã merge vào main 09/11/2026 | Xem `docs/features/F16-hook-studio.md`. Chat, báo giá, gen ảnh/video, chấm điểm Virality Predictor đã chạy thật trên Higgsfield. Kèm nhiều body + xuất từng phần (mục 09/11/2026). |
 
 ## F01 · đã làm
 - Hướng thể hiện đã chốt ghi ở cuối `docs/03-DESIGN-SYSTEM.md`, ảnh ở `docs/design-refs/`.
@@ -326,7 +326,7 @@
 - `npm run e2e`: `hook-lab.spec.js` (API + SSE giả theo kịch bản: danh sách, chat chữ chạy, chọn phương án, báo giá → xác nhận → gen ảnh có tiến độ → video → xuất, Higgsfield chưa nối, F10 giữ: copy prompt, lọc, chọn lại frame, A/B, tài liệu, trống) + ảnh `hooks-*`, `hooks-chat-*`, `hooks-gen-*`, `hooks-ab-*` 3 cỡ × sáng/tối × vi/ko/en, axe.
 - Chạy thật: Hook Lab › JEM_V3_E1-3: bảng nhân vật cắt từ video thật, chat Claude (3 phương án mới), báo giá Higgsfield 1 credit.
 
-## 09/11/2026 · nhiều body, ô chỉ tiêu, xuất từng phần (nhánh `feat/F16-hook-studio`)
+## 09/11/2026 · nhiều body, ô chỉ tiêu, xuất từng phần (đã merge vào main)
 - **Nhiều body**: bảng body ở bước Yêu cầu có Thêm body (B3, B4…, lấy 1 video từ body đông nhất) và Xóa body (trả video cho body trước), tên luôn B1…Bn, dòng "Đã chia n/tổng video". Mặc định vẫn 1 / 2 body theo số video. Server, validator, builder vốn đã chạy N body; skill `drama-ua-cut` (SKILL.md, JOB.md), CLAUDE.md, docs/00 đã sửa luật "2 body" thành mặc định + thêm được.
 - **Ô chỉ tiêu** (Inspector Thư viện, bước Nguồn, hộp Thêm series): số căn giữa.
 - **Xuất từng phần** ở Studio: hộp Xuất có "Cả batch | Chọn phần" (tick sẵn timeline đang mở), mỗi phần ra `<folder>/<tên phần>/` XML + SRT, đã có thì `_2`, không đổi nextV/nextBatch, không ghi story bible, lỗi chặn chỉ tính phần đã chọn + body của nó. Folder chọn được nhớ theo batch. Lần xuất từng phần ghi vào `exports.json` với `parts`, không tính là lần giao (Báo cáo, Hook Lab bỏ qua).
