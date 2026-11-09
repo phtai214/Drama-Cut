@@ -209,7 +209,19 @@ async function studio(script) {
   });
   return { root, job, hookgen, calls, events, puts, jdir };
 }
-const settle = () => new Promise((r) => setTimeout(r, 30));
+// Chờ lượt chạy nền (chat / gen) xong thật thay vì đoán thời gian: máy bận vẫn ổn định
+async function until(fn, ms = 3000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    if (await fn()) return;
+    await new Promise((r) => setTimeout(r, 15));
+  }
+  throw new Error('timeout waiting for background run');
+}
+const runsDone = (hookgen, n) => until(async () => {
+  const runs = (await hookgen.get('j1', 'c1')).session.runs;
+  return runs.length >= n && runs.slice(0, n).every((r) => ['done', 'error', 'quoted', 'canceled'].includes(r.status));
+});
 
 describe('Xưởng hook AI (service)', () => {
   it('mở lần đầu: phương án brief từ hooks.json, chặng Ý tưởng', async () => {
@@ -229,7 +241,7 @@ describe('Xưởng hook AI (service)', () => {
       { text: 'không có json' },
     ]);
     await hookgen.chat('j1', 'c1', { text: 'Cho anh 2 hướng khác', model: 'opus', effort: 'high' });
-    await settle();
+    await until(() => events.some((e) => e.type === 'hookgen:chat' && e.data.state === 'done'));
     let s = (await hookgen.get('j1', 'c1')).session;
     expect(calls[0]).toMatchObject({ model: 'opus', effort: 'high', partial: true, resume: null });
     expect(calls[0].prompt).toContain('Ý tưởng brief');
@@ -237,7 +249,7 @@ describe('Xưởng hook AI (service)', () => {
     expect(s.options.map((o) => o.id)).toEqual(['brief', 'o1']);
     expect(s).toMatchObject({ stage: 'options', claude: { sessionId: 'S1', model: 'opus' } });
     await hookgen.chat('j1', 'c1', { text: 'Sửa', model: 'opus', effort: 'high' });
-    await settle();
+    await until(() => events.some((e) => e.type === 'hookgen:chat' && e.data.state === 'error'));
     expect(calls[1]).toMatchObject({ resume: 'S1' });
     expect(calls[1].prompt).not.toContain('Ý tưởng brief');
     s = (await hookgen.get('j1', 'c1')).session;
@@ -265,7 +277,7 @@ describe('Xưởng hook AI (service)', () => {
     try {
       const run = await hookgen.generate('j1', 'c1', { kind: 'image', params: { model: 'gpt_image_2_6', count: 1 }, prompt: 'start frame', inputs: ['cast:Jared_full.png'] });
       expect(run.status).toBe('uploading');
-      await settle();
+      await runsDone(hookgen, 1);
       let s = (await hookgen.get('j1', 'c1')).session;
       const r1 = s.runs[0];
       expect(r1).toMatchObject({ status: 'done', jobIds: [U2], cost: 4 });
@@ -278,7 +290,7 @@ describe('Xưởng hook AI (service)', () => {
       expect(JSON.parse(await fs.readFile(hooksFile(job), 'utf8')).find((h) => h.hookId === 'c1').status).toBe('gen');
 
       await hookgen.generate('j1', 'c1', { kind: 'video', params: { model: 'kling3_0', duration: 10 }, prompt: 'push in', inputs: [`asset:${r1.assets[0].file}`] });
-      await settle();
+      await runsDone(hookgen, 2);
       expect(calls[2].prompt).toContain(`"start_image","value":"${U2}"`);
       s = (await hookgen.get('j1', 'c1')).session;
       expect(s.runs[1]).toMatchObject({ status: 'done', kind: 'video' });
@@ -300,7 +312,7 @@ describe('Xưởng hook AI (service)', () => {
       { messages: [toolUse('g', 'generate_image'), toolResult('g', { job_id: U2, status: 'nsfw' })], text: '```json\n{"jobs":[],"error":"nsfw"}\n```' },
     ]);
     await hookgen.generate('j1', 'c1', { kind: 'image', params: { model: 'nano_banana_pro' }, prompt: 'x' });
-    await settle();
+    await runsDone(hookgen, 1);
     expect((await hookgen.get('j1', 'c1')).session.runs[0]).toMatchObject({ status: 'error', error: 'GEN_NSFW' });
     await expect(hookgen.generate('j1', 'c1', { kind: 'video', params: { model: 'kling3_0' }, prompt: 'x' })).rejects.toThrow(/start image/);
     const { job } = await studio([]);
