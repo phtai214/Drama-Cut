@@ -29,6 +29,9 @@ import { seriesRoutes } from './routes/series.js';
 import { jobRoutes } from './routes/jobs.js';
 import { hookRoutes } from './routes/hooks.js';
 import { createHookLab } from './services/hooks/index.js';
+import { hookgenRoutes } from './routes/hookgen.js';
+import { createHookGen } from './services/hookgen/index.js';
+import { createCast } from './services/hookgen/cast.js';
 import { createRefs } from './services/hooks/refs.js';
 import { createJobService } from './services/jobs/index.js';
 import { createPipeline } from './services/pipeline/index.js';
@@ -65,6 +68,7 @@ export function createApp({
   suggestFolders = createFolderSuggest({ root: seriesSearchRoot() }),
   pipeline,
   previews,
+  hookgenDeps = {},
   notifyDone = false,
   log = false,
   webDist = null,
@@ -102,7 +106,11 @@ export function createApp({
     peaks: createPeaks(),
     frames,
   }));
-  app.use('/api/hooks', hookRoutes({ hookLab: createHookLab({ queue, series, refs: createRefs({ frames }) }) }));
+  const hookLab = createHookLab({ queue, series, refs: createRefs({ frames }) });
+  app.use('/api/hooks', hookRoutes({ hookLab }));
+  // Xưởng hook AI (F16); test thay runner / connectors / cast bằng bản giả qua hookgenDeps
+  const cast = hookgenDeps.cast ?? createCast({ series });
+  app.use('/api/hookgen', hookgenRoutes({ hookgen: createHookGen({ queue, hub, hookLab, cast, ...hookgenDeps }) }));
   app.use('/api/reports', reportRoutes({ reports: createReports({ queue, series, settings }) }));
   app.use('/api/exports', exportRoutes({
     rename: createExportRename({ settings, series, probe, history: createRenameHistory({ dir: settingsDir, series }) }),

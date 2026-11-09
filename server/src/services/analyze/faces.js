@@ -18,7 +18,7 @@ const exec = (cmd, args, timeout) => new Promise((resolve, reject) => {
 });
 
 // SDK có số phiên bản, mới trước: "MacOSX26.5.sdk" > "MacOSX26.sdk"
-async function sdkCandidates() {
+export async function sdkCandidates() {
   const out = [];
   for (const dir of SDK_DIRS) {
     const names = (await fs.readdir(dir).catch(() => [])).filter((n) => /^MacOSX\d[\d.]*\.sdk$/.test(n));

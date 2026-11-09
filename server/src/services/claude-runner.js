@@ -36,7 +36,9 @@ export const escapeGlob = (p) => p.replace(/[[\]*?{}!]/g, '\\$&');
 export const DISALLOWED = ['Bash', 'WebFetch', 'WebSearch', 'Agent', 'Task', 'Glob', 'Grep', 'ScheduleWakeup', 'TodoWrite', 'NotebookEdit'];
 
 // model: 'sonnet' | 'opus' (alias của CLI); effort: low | medium | high; systemPrompt: nội dung JOB.md
-export function claudeArgs({ prompt, cacheDir, flags, maxTurns = MAX_TURNS, model = null, effort = null, systemPrompt = null }) {
+// F16 (Hook Lab): resume = session Claude để chat nhiều lượt; allowTools = tool thêm (ToolSearch, tool Higgsfield);
+// useMcp = nạp connector của user (bỏ --strict-mcp-config); partial = chữ chạy dần (stream_event).
+export function claudeArgs({ prompt, cacheDir, flags, maxTurns = MAX_TURNS, model = null, effort = null, systemPrompt = null, resume = null, allowTools = [], useMcp = false, partial = false }) {
   // "//<tuyệt đối>" trong luật quyền Claude Code = đường dẫn tính từ gốc ổ đĩa
   const scope = `/${escapeGlob(cacheDir)}/**`;
   const writeRules = [`Write(${scope})`, `Edit(${scope})`];
@@ -45,14 +47,16 @@ export function claudeArgs({ prompt, cacheDir, flags, maxTurns = MAX_TURNS, mode
   // Thiếu cờ (CLI cũ) thì vẫn truyền qua --allowedTools như trước.
   const viaSettings = flags.has('--settings');
   const args = ['-p', prompt, '--output-format', 'stream-json', '--verbose', '--add-dir', cacheDir, '--permission-mode', 'default',
-    '--allowedTools', 'Read', ...(viaSettings ? [] : writeRules)];
+    '--allowedTools', 'Read', ...allowTools, ...(viaSettings ? [] : writeRules)];
   if (viaSettings) args.push('--settings', JSON.stringify({ permissions: { allow: writeRules } }));
   if (flags.has('--disallowedTools')) args.push('--disallowedTools', ...DISALLOWED);
   if (model && flags.has('--model')) args.push('--model', model);
   if (effort && flags.has('--effort')) args.push('--effort', effort);
   if (systemPrompt && flags.has('--append-system-prompt')) args.push('--append-system-prompt', systemPrompt);
-  // Không nạp MCP server của user: nhanh hơn, ít token hơn, skill không cần
-  if (flags.has('--strict-mcp-config')) args.push('--strict-mcp-config');
+  if (resume && flags.has('--resume')) args.push('--resume', resume);
+  if (partial && flags.has('--include-partial-messages')) args.push('--include-partial-messages');
+  // Không nạp MCP server của user (job phân tích): nhanh hơn, ít token hơn, skill không cần
+  if (!useMcp && flags.has('--strict-mcp-config')) args.push('--strict-mcp-config');
   args.push('--max-turns', String(maxTurns));
   return args;
 }
@@ -86,9 +90,10 @@ export function createClaudeRunner({ bin = 'claude', cwd = REPO_ROOT, help = def
     return found;
   }
 
-  // → { result } (sự kiện result cuối, có thể ok:false), ném ClaudeError khi không có result
-  async function run({ prompt, cacheDir, logFile, timeoutMs, maxTurns, model, effort, systemPrompt, signal, onEvent = () => {} }) {
-    const args = claudeArgs({ prompt, cacheDir, flags: await flags(), maxTurns, model, effort, systemPrompt });
+  // → { result, sessionId } (sự kiện result cuối, có thể ok:false), ném ClaudeError khi không có result.
+  // onMessage nhận message thô (Hook Lab đọc tool_result của Higgsfield); env thêm biến môi trường cho lần chạy.
+  async function run({ prompt, cacheDir, logFile, timeoutMs, maxTurns, model, effort, systemPrompt, resume, allowTools, useMcp, partial, env = {}, signal, onEvent = () => {}, onMessage = () => {} }) {
+    const args = claudeArgs({ prompt, cacheDir, flags: await flags(), maxTurns, model, effort, systemPrompt, resume, allowTools, useMcp, partial });
     if (signal?.aborted) throw abortError();
     const log = logFile ? await fs.open(logFile, 'a') : null;
     // Ghi nối tiếp theo thứ tự dòng; đóng file sau khi dòng cuối đã ghi
@@ -98,13 +103,14 @@ export function createClaudeRunner({ bin = 'claude', cwd = REPO_ROOT, help = def
 
     try {
       return await new Promise((resolve, reject) => {
-        const child = spawn(bin, args, { cwd, env: toolEnv(), stdio: ['ignore', 'pipe', 'pipe'] });
+        const child = spawn(bin, args, { cwd, env: { ...toolEnv(), ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
         // Giải mã UTF-8 theo dòng chảy: ký tự Việt/Hàn/emoji nằm vắt hai chunk không bị vỡ
         child.stdout.setEncoding('utf8');
         child.stderr.setEncoding('utf8');
         let buf = '';
         let stderr = '';
         let result = null;
+        let sessionId = null;
         let timedOut = false;
         let killTimer = null;
 
@@ -121,7 +127,10 @@ export function createClaudeRunner({ bin = 'claude', cwd = REPO_ROOT, help = def
         const handle = (line) => {
           if (!line.trim()) return;
           write(line);
-          for (const ev of eventsOf(parseLine(line))) {
+          const msg = parseLine(line);
+          if (msg?.session_id) sessionId = msg.session_id;
+          if (msg) onMessage(msg);
+          for (const ev of eventsOf(msg)) {
             if (ev.kind === 'result') result = ev;
             onEvent(ev);
           }
@@ -148,7 +157,7 @@ export function createClaudeRunner({ bin = 'claude', cwd = REPO_ROOT, help = def
           handle(buf);
           if (signal?.aborted) return reject(abortError());
           if (timedOut) return reject(new ClaudeError('CLAUDE_TIMEOUT', `Claude chạy quá ${Math.round(timeoutMs / 60000)} phút`));
-          if (result) return resolve({ result });
+          if (result) return resolve({ result, sessionId });
           if (isAuthError(stderr)) return reject(new ClaudeError('CLAUDE_LOGIN', lastLines(stderr, 2)));
           reject(new ClaudeError('CLAUDE_FAILED', `claude thoát mã ${code}: ${lastLines(stderr, 3) || 'không có kết quả'}`));
         });

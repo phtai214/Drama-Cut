@@ -43,7 +43,7 @@ export async function latestBatch(job) {
   return null;
 }
 
-async function readHooks(job) {
+export async function readHooks(job) {
   const { data, corrupt } = await readJson(hooksFile(job));
   if (corrupt) throw new HttpError(422, 'HOOKS_CORRUPT', 'hooks.json is not valid JSON');
   return Array.isArray(data) ? data : [];
