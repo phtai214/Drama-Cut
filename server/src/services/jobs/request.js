@@ -2,7 +2,7 @@
 // Lỗi là mã i18n (wizard.err.<code>) kèm bước để web nhảy về đúng chỗ.
 import { FORMATS } from '../builder/formats.js';
 import { labelKey } from '../scan/labels.js';
-import { usableEpisodes } from './episodes.js';
+import { episodesIn, usableEpisodes } from './episodes.js';
 import { isValidTasks, normalizeTasks } from './claude-tasks.js';
 
 export const MODES = ['full', 'hooks'];
@@ -45,11 +45,22 @@ export function requestErrors(req, series) {
   if (!hooks) {
     const bodies = Array.isArray(req.bodies) ? req.bodies : [];
     if (!bodies.length) add('request', 'bodies', 'bodiesRequired');
+    // Body theo loại hook (09/11/2026): mỗi body một loại, khoảng tập riêng (nếu có) nằm trong dải miễn phí
+    const free = new Set(episodesIn(eps, req.bodyRange).map((e) => e.label));
     bodies.forEach((b, i) => {
       if (!isInt(b.min, LIMITS.body) || !isInt(b.max, LIMITS.body) || b.min >= b.max) add('request', `bodies.${i}`, 'bodyMinMax');
       if (!Number.isInteger(b.outputs) || b.outputs < 1) add('request', `bodies.${i}`, 'bodyOutputs');
+      if (!TYPES.includes(b.type)) add('request', `bodies.${i}`, 'bodyType');
+      if (b.range != null) {
+        const before = errors.length;
+        rangeErrors(b.range, eps, `bodies.${i}`, (_step, field, code) => add('request', field, code));
+        if (errors.length === before && !b.range.every((l) => free.has(l))) add('request', `bodies.${i}`, 'bodyEpsOutside');
+      }
     });
-    if (bodies.length && bodies.reduce((s, b) => s + (b.outputs ?? 0), 0) !== req.count) add('request', 'bodies', 'bodyOutputsSum');
+    const sumOk = bodies.reduce((s, b) => s + (b.outputs ?? 0), 0) === req.count;
+    if (bodies.length && !sumOk) add('request', 'bodies', 'bodyOutputsSum');
+    // Tỉ lệ = tổng video các body từng loại (tổng đã sai thì chỉ báo lỗi tổng)
+    if (bodies.length && sumOk && TYPES.some((t) => bodies.filter((b) => b.type === t).reduce((s, b) => s + (b.outputs ?? 0), 0) !== (ratio[t] ?? 0))) add('request', 'bodies', 'bodyTypeSum');
     if (ratio.C > 0 && !isInt(req.aiHookLen, LIMITS.aiHookLen)) add('request', 'aiHookLen', 'aiHookLen');
   }
   if (!isInt(req.sub?.maxChars, LIMITS.maxChars) || typeof req.sub?.singleLine !== 'boolean') add('request', 'sub', 'sub');
@@ -69,7 +80,7 @@ export function normalizeRequest(req) {
     mode: req.mode,
     count: req.count,
     ratio: { A: req.ratio.A, B: req.ratio.B, C: req.ratio.C },
-    bodies: hooks ? [] : req.bodies.map(({ name, min, max, outputs }) => ({ name, min, max, outputs })),
+    bodies: hooks ? [] : req.bodies.map(({ name, type, min, max, outputs, range }) => ({ name, type, min, max, outputs, range: range ?? null })),
     bodyRange: req.bodyRange,
     hookRange: req.hookRange ?? null,
     aiHookLen: hooks ? 0 : req.aiHookLen,

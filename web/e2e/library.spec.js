@@ -74,7 +74,7 @@ test('Thêm series: gõ "gd" → Enter chọn folder gợi ý → 6 video → th
   await expect(dialog.getByLabel('Mã')).toHaveValue('GD');
 
   await dialog.getByRole('radio', { name: '6' }).click();
-  await expect(dialog.locator('.add-count__rule')).toHaveText('2 body: B1 3:00–3:30 cho 3 video · B2 6:15–6:45 cho 3 video');
+  await expect(dialog.locator('.add-count__rule')).toHaveText('6 video · A2 B2 C2 · 3 body (mỗi loại một body, ~3:45–4:15)');
   await dialog.getByRole('button', { name: 'Thêm & quét' }).click();
 
   await expect(dialog).toBeHidden();
@@ -88,7 +88,7 @@ test('Thêm series: gõ "gd" → Enter chọn folder gợi ý → 6 video → th
   await page.locator('.toast').getByRole('button', { name: 'Tạo output' }).click();
   await expect(page).toHaveURL(/#\/wizard\/gd$/);
   await expect(page.locator('.wiz-quota .lib-quota__input')).toHaveValue('6');
-  await expect(page.locator('.wiz-quota')).toContainText('2 body: B1 3:00–3:30 cho 3 video');
+  await expect(page.locator('.wiz-quota')).toContainText('A2 B2 C2 · 3 body');
 });
 
 test('Tạo output ở thanh bên: danh sách phim + xem trước, lọc nhanh, ↑↓ Enter, nút Bắt đầu; nút trên hàng Thư viện', async ({ page }) => {
@@ -167,7 +167,7 @@ test('Inspector: sửa chỉ tiêu tại chỗ, menu … xóa chỉ tiêu', asyn
   const input = page.locator('.lib-insp .lib-quota__input');
   await expect(input).toHaveValue('4');
   await input.fill('5');
-  await expect(page.locator('.lib-insp__rule')).toContainText('2 body');
+  await expect(page.locator('.lib-insp__rule')).toContainText('3 body');
   await input.press('Enter');
   await expect.poll(() => puts.findLast((p) => p.quotas)?.quotas[0]).toEqual({ title: 'Mistaken for a Gold Digger', target: 5, seriesId: 'gd' });
   await page.locator('.lib-insp').getByRole('button', { name: 'Thao tác khác' }).click();

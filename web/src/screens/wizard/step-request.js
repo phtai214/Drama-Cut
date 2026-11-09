@@ -11,7 +11,7 @@ import { i18nText } from '../../components/ui/text.js';
 import { bodyTable, typeSwatch } from './body-table.js';
 import { subPreview } from './sub-preview.js';
 import { claudeTasksPanel } from '../../components/claude/claude-tasks-panel.js';
-import { TYPES, typesPerBody, withCount, withMode, withRatio } from './wizard-model.js';
+import { TYPES, withCount, withMode, withRatio } from './wizard-model.js';
 import { INTENSITY, LIMITS } from '../../../../server/src/services/jobs/request.js';
 import { FORMATS } from '../../../../server/src/services/builder/formats.js';
 
@@ -87,7 +87,7 @@ export function stepRequest(series, draft, update) {
       block('wizard.req.claude', [claudeTasksPanel({ value: draft.claude, request: draft, onChange: (claude) => update({ claude }) })], 'wizard.req.claudeHint'),
     ];
     if (!hooks) {
-      parts.push(block('wizard.req.bodies', [bodyTable(draft, typesPerBody(draft), (bodies, rebuild) => { update({ bodies }); if (rebuild) render(); })], 'wizard.req.bodiesHint'));
+      parts.push(block('wizard.req.bodies', [bodyTable(series, draft, (next, rebuild) => { update({ bodies: next.bodies, ratio: next.ratio, count: next.count }); if (rebuild) render(); })], 'wizard.req.bodiesHint'));
       const hookBits = [toggle({ labelKey: 'wizard.req.timer', hintKey: 'wizard.req.timerHint', checked: draft.timer, onChange: (v) => update({ timer: v }) })];
       if (draft.ratio.C > 0) {
         hookBits.unshift(slider({

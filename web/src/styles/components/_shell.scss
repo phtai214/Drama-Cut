@@ -250,3 +250,99 @@
 :root[data-sparkles] :is(.mesh, .backdrop) {
   display: none;
 }
+
+// ───── Thu / mở sidebar (lib/sidebar-motion.js, Trace 09/11/2026) ─────
+// View Transitions: các khung chính có tên riêng nên trình duyệt "biến hình" vị trí + kích thước từ trạng thái cũ sang
+// mới; ảnh cũ mờ đi nhanh, ảnh mới hiện lên muộn hơn một nhịp (không thấy hai lớp chồng nhau). Đường cong
+// cubic-bezier(0.32, 0.72, 0, 1): vào nhanh, giảm tốc dài như sheet của iOS / macOS. Ảnh giữ tỉ lệ thật (không bị kéo
+// méo), neo mép trái và bị cắt theo khung đang đổi cỡ.
+.shell__side {
+  view-transition-name: dc-side;
+}
+
+.shell__top {
+  view-transition-name: dc-top;
+}
+
+.shell__main {
+  view-transition-name: dc-main;
+}
+
+.shell__insp {
+  view-transition-name: dc-insp;
+}
+
+// Ảnh "sau" phải chụp đúng bố cục cuối: tắt transition lưới khi đang chuyển
+:root[data-vt] .shell {
+  transition: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--d-morph);
+  animation-timing-function: var(--ease-morph);
+}
+
+// Nền (sao, kính) đứng yên, không nhá
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(dc-side),
+::view-transition-group(dc-top),
+::view-transition-group(dc-main),
+::view-transition-group(dc-insp) {
+  overflow: clip;
+}
+
+::view-transition-group(dc-side) {
+  border-radius: 28px;
+}
+
+::view-transition-old(dc-side),
+::view-transition-new(dc-side),
+::view-transition-old(dc-top),
+::view-transition-new(dc-top),
+::view-transition-old(dc-main),
+::view-transition-new(dc-main),
+::view-transition-old(dc-insp),
+::view-transition-new(dc-insp) {
+  block-size: 100%;
+  inline-size: auto;
+  object-fit: none;
+  object-position: left top;
+}
+
+::view-transition-old(dc-side) {
+  object-position: left center;
+}
+
+::view-transition-new(dc-side) {
+  object-position: left center;
+}
+
+::view-transition-old(*) {
+  animation-name: dc-vt-out;
+  animation-duration: calc(var(--d-morph) * 0.45);
+  animation-timing-function: ease-out;
+}
+
+::view-transition-new(*) {
+  animation-name: dc-vt-in;
+  animation-delay: calc(var(--d-morph) * 0.2);
+  animation-duration: calc(var(--d-morph) * 0.8);
+  animation-timing-function: var(--ease-morph);
+  animation-fill-mode: both;
+}
+
+@keyframes dc-vt-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes dc-vt-in {
+  from {
+    opacity: 0;
+  }
+}

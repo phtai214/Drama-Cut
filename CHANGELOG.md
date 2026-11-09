@@ -1,9 +1,12 @@
 # Changelog
 
-## Nhiều body, xuất từng phần (09/11/2026)
-- **Thêm body tùy ý** khi tạo output: ngoài B1/B2 mặc định, bấm **Thêm body** để có B3, B4…, mỗi body độ dài và số video riêng, A/B/C vẫn chia đều; xóa body thì video trả về body trước.
+## Body theo loại hook, xuất từng phần (09/11/2026)
+- **Mỗi loại hook một body**: B1 cho video A, B2 cho B, B3 cho C (10 video 4:3:3 → 4/3/3, 6 → 2/2/2, 4 → 2/1/1); video cùng loại dùng chung body, chỉ khác hook. Mỗi body chọn được **tập từ…đến** (hoặc Tự động) trong dải miễn phí và độ dài riêng.
+- **Thêm body** khi tăng số video (đổi loại được), vòng tỉ lệ A:B:C tự cập nhật theo body; kéo vòng thì số video từng body đi theo. Sửa lỗi bảng body lưu sai số đã sửa.
 - **Xuất từng phần** trong Studio: chọn **Chọn phần** rồi tick creative / body vừa sửa (phần đang mở đã tick sẵn) để chỉ xuất XML + SRT của phần đó, đã có thì tạo `_2`, không ghi đè. Chọn folder xuất tùy ý, tool nhớ folder cho lần sau.
 - **Ô chỉ tiêu** số nằm giữa ô.
+- **Hook Lab dải thẻ ngang**: khi sidebar mở, danh sách hook thành dải thẻ ngang dưới ô tìm (phim › batch, số A/B/C mỗi batch, chip loại màu + vạch màu ở đáy thẻ, ←→ để chọn); thu sidebar thì về cột dọc. Thu / mở sidebar chuyển động mượt kiểu Apple: khung sidebar, vùng làm việc và từng thẻ hook cùng biến hình sang chỗ mới.
+- **Xuất hook riêng** trong Studio: nhóm "Hook riêng" ở Chọn phần để tick đúng hook A/B muốn xuất (chỉ đoạn hook, tên như chế độ Chỉ xuất hook), bên cạnh nhóm Body và Creative.
 - **Thanh 6 chặng của Xưởng hook AI** mới: đường ray sáng dần theo việc đã làm, chặng đang chạy có vệt chạy + đồng hồ, mỗi chặng có dòng trạng thái.
 - **Sửa Xưởng hook AI**: gen video không còn tắt im lặng (lý do lỗi hiện ngay ở khu kết quả, ô "đang tạo" trong lưới); prompt gửi thẳng lên Higgsfield; chấm điểm đọc đúng số liệu Virality Predictor.
 

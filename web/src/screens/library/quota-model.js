@@ -1,18 +1,17 @@
 // Chỉ tiêu (settings.quotas) và tên đã dùng: hàm thuần dùng chung cho hộp thoại Thêm series và Inspector.
 // Luật body lấy thẳng từ server (body-plan.js) để chỉ có một nơi giữ luật nghiệp vụ.
-import { defaultBodies } from '../../../../server/src/services/body-plan.js';
+import { BODY_DEFAULT, defaultRatio } from '../../../../server/src/services/body-plan.js';
 import { normalize } from '../../lib/fuzzy.js';
 
 const MAX_RECENT = 50;
 const clock = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 
-// Câu nhắc luật body theo số video (docs/00): ≤4 video 1 body, từ 5 video 2 body chia đôi
+// Câu nhắc luật body theo số video (09/11/2026): tỉ lệ A:B:C mặc định 4:3:3, mỗi loại một body ~4:00
 export function bodyRule(n) {
   if (!Number.isInteger(n) || n < 1 || n > 999) return null;
-  const bodies = defaultBodies(n);
-  if (bodies.length === 1) return { key: 'addSeries.ruleOne', vars: { n, len: `${clock(bodies[0].min)}–${clock(bodies[0].max)}` } };
-  const [b1, b2] = bodies;
-  return { key: 'addSeries.ruleTwo', vars: { a: b1.outputs, b: b2.outputs, len1: `${clock(b1.min)}–${clock(b1.max)}`, len2: `${clock(b2.min)}–${clock(b2.max)}` } };
+  const r = defaultRatio(n);
+  const bodies = ['A', 'B', 'C'].filter((t) => r[t] > 0).length;
+  return { key: 'addSeries.ruleTyped', vars: { n, a: r.A, b: r.B, c: r.C, bodies, len: `${clock(BODY_DEFAULT.min)}–${clock(BODY_DEFAULT.max)}` } };
 }
 
 const sameTitle = (a, b) => normalize(a) === normalize(b);

@@ -76,6 +76,8 @@ describe('requestErrors', () => {
     ['ratioSum', (r) => (r.ratio = { A: 3, B: 1, C: 1 })],
     ['bodyMinMax', (r) => (r.bodies[0].min = 300)],
     ['bodyOutputsSum', (r) => (r.bodies[0].outputs = 3)],
+    ['bodyTypeSum', (r) => (r.bodies[1].type = 'A')],
+    ['bodyType', (r) => { r.bodies.forEach((b) => delete b.type); }],
     ['aiHookLen', (r) => (r.aiHookLen = 0)],
     ['sub', (r) => (r.sub.maxChars = 8)],
     ['intensity', (r) => (r.intensityMax = 'nsfw')],
@@ -136,7 +138,12 @@ describe('/api/jobs', () => {
     expect(job.jobId).toMatch(/^\d{4}-\d{2}-\d{2}_GD_b04$/);
     const onDisk = JSON.parse(await fs.readFile(path.join(video, '.dramacut', 'jobs', job.jobId, 'job.json'), 'utf8'));
     expect(validateJob(onDisk), JSON.stringify(validateJob.errors)).toBe(true);
-    expect(onDisk.request).toMatchObject({ mode: 'full', count: 4, ratio: { A: 2, B: 1, C: 1 }, bodies: [{ name: 'B1', min: 225, max: 255, outputs: 4 }] });
+    expect(onDisk.request).toMatchObject({ mode: 'full', count: 4, ratio: { A: 2, B: 1, C: 1 } });
+    expect(onDisk.request.bodies).toEqual([
+      { name: 'B1', type: 'A', min: 225, max: 255, outputs: 2, range: null },
+      { name: 'B2', type: 'B', min: 225, max: 255, outputs: 1, range: null },
+      { name: 'B3', type: 'C', min: 225, max: 255, outputs: 1, range: null },
+    ]);
     expect(onDisk.hookScan.sheet).toEqual({ fps: 0.5, w: 108, h: 192, tile: [10, 8] });
 
     const second = await request(app).post('/api/jobs').send(REQ()).expect(201);

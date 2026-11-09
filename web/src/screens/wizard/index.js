@@ -23,7 +23,7 @@ import { hasAttention, stepSource } from './step-source.js';
 import { stepEpisodes } from './step-episodes.js';
 import { stepRequest } from './step-request.js';
 import { stepReview } from './step-review.js';
-import { initialDraft, reachable, STEPS, stepErrors, toRequest } from './wizard-model.js';
+import { initialDraft, migrateBodies, reachable, STEPS, stepErrors, toRequest } from './wizard-model.js';
 
 const MAX_RECENT = 50;
 const NEXT_KEY = { source: 'wizard.next', episodes: 'wizard.nextRequest', request: 'wizard.nextReview' };
@@ -137,7 +137,9 @@ export function renderWizard(ctx, { id } = {}) {
       rememberOpen(prefs, series.id);
       const quota = findQuota(prefs.get().quotas, { seriesId: series.id, title: series.title })?.target;
       const claude = prefs.get().claudeTasks;
-      draft = loadDraft(id) ?? { ...initialDraft(series, { quota, formats: prefs.get().exportFormats, claude }), step: hasAttention(series) ? 'source' : 'episodes' };
+      // Nháp lưu trước khi body gắn loại (09/11/2026) thì đổi sang body theo loại
+      const saved = loadDraft(id);
+      draft = saved ? migrateBodies(saved) : { ...initialDraft(series, { quota, formats: prefs.get().exportFormats, claude }), step: hasAttention(series) ? 'source' : 'episodes' };
       // Nháp trước F15 chưa có lựa chọn Claude: lấy mặc định trong Cài đặt
       draft.claude ??= structuredClone(claude);
       // Nháp cũ không còn hợp lệ (phim quét lại, đổi map): lùi về bước mở được gần nhất

@@ -35,6 +35,9 @@ describe('digest cho Claude', () => {
   it('đầu digest: request, hookScan, tập cần tóm tắt', () => {
     const t = digestText(JOB, [EP, { ...EP, label: 'E4', summary: 'Đã có.' }]);
     expect(t).toContain('count=6 · A:B:C=2:2:2 · bodies: B1 180–230s (3 video)');
+    // Body theo loại hook: loại + khoảng tập (hoặc tập tự chọn)
+    const typed = { ...JOB, request: { ...JOB.request, bodies: [{ name: 'B1', type: 'A', range: ['E1', 'E5'], min: 225, max: 255, outputs: 2 }, { name: 'B2', type: 'C', range: null, min: 360, max: 400, outputs: 2 }] } };
+    expect(digestText(typed, [EP])).toContain('bodies: B1 [A] E1–E5 225–255s (2 video), B2 [C] tập tự chọn 360–400s (2 video)');
     expect(t).toContain('bodyRange=E1–E9 · hookRange=E15–E26');
     expect(t).toContain('nextV=7');
     expect(t).toContain('hookScan (xem sheet chọn hook): E3');

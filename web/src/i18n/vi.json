@@ -614,7 +614,10 @@
       "notes": "Ghi chú tối đa 2000 ký tự.",
       "mode": "Chọn chế độ xuất.",
       "outRoot": "Thư mục xuất phải là đường dẫn đầy đủ.",
-      "claude": "Cấu hình Claude không hợp lệ, chọn lại model và effort."
+      "claude": "Cấu hình Claude không hợp lệ, chọn lại model và effort.",
+      "bodyType": "Mỗi body phải chọn một loại hook A, B hoặc C.",
+      "bodyEpsOutside": "Tập của body phải nằm trong dải tập miễn phí đã chọn.",
+      "bodyTypeSum": "Số video các body từng loại phải khớp tỉ lệ A:B:C."
     },
     "req": {
       "mode": "Chế độ",
@@ -632,13 +635,14 @@
       "typeB": "Cao trào tập trả phí",
       "typeC": "Hook AI (chừa trống đầu timeline)",
       "bodies": "Body",
-      "bodiesHint": "Độ dài là của body, nhập riêng từng body. A/B/C chia đều giữa các body.",
+      "bodiesHint": "Mỗi body gắn một loại hook: mọi video loại đó dùng chung body, chỉ khác hook (A tập miễn phí, B tập trả phí, C hook AI). Chọn tập riêng trong dải miễn phí hoặc để Tự động. Thêm body khi tăng số video, tỉ lệ A:B:C tự tính theo body.",
       "col": {
         "body": "Body",
         "outputs": "Số video",
-        "types": "Loại",
         "length": "Độ dài body (min–max)",
-        "actions": "Thao tác"
+        "actions": "Thao tác",
+        "type": "Loại hook",
+        "eps": "Tập dùng"
       },
       "bodyOutputs": "Số video",
       "bodyMin": "Body ngắn nhất",
@@ -670,8 +674,11 @@
       "claudeHint": "Chọn model và effort cho từng việc. Model mạnh + effort cao chọn kỹ hơn nhưng tốn usage và thời gian hơn.",
       "bodyAdd": "Thêm body",
       "bodyRemove": "Xóa body",
-      "bodyAddMax": "Mỗi body cần ít nhất 1 video: tăng số video để thêm body.",
-      "bodySum": "Đã chia {n}/{total} video"
+      "bodySum": "{n} body · {total} video",
+      "bodyFrom": "Từ tập",
+      "bodyTo": "Đến tập",
+      "bodyAuto": "Tự động",
+      "bodyType": "Loại hook của {name}"
     },
     "review": {
       "request": "Yêu cầu",
@@ -734,8 +741,6 @@
     "folderNoSrt": "Chưa thấy folder SRT",
     "count": "Số video",
     "videos": "video",
-    "ruleOne": "1 body {len} cho cả {n} video",
-    "ruleTwo": "2 body: B1 {len1} cho {a} video · B2 {len2} cho {b} video",
     "exists": "Phim này đã có chỉ tiêu {n} video. Lưu sẽ cập nhật số mới.",
     "cancel": "Hủy",
     "submitScan": "Thêm & quét",
@@ -743,7 +748,8 @@
     "submitUpdate": "Cập nhật chỉ tiêu",
     "doneScan": "Đã thêm {title}",
     "doneQuota": "Đã lưu chỉ tiêu",
-    "moreFolders": "Folder khác ({n})"
+    "moreFolders": "Folder khác ({n})",
+    "ruleTyped": "{n} video · A{a} B{b} C{c} · {bodies} body (mỗi loại một body, ~{len})"
   },
   "queue": {
     "tableLabel": "Danh sách job",
@@ -1042,11 +1048,15 @@
       "scopeAll": "Cả batch",
       "scopeParts": "Chọn phần",
       "partsTo": "Xuất phần vào",
-      "partsHint": "Mỗi phần ra một thư mục riêng (XML + SRT). Đã có thì tạo thư mục _2, không ghi đè. Không đổi số V/Batch kế tiếp.",
+      "partsHint": "Mỗi phần ra một thư mục riêng (XML + SRT). Hook riêng chỉ chứa đoạn hook của creative đó để ghép vào body khác. Đã có thì tạo thư mục _2, không ghi đè. Không đổi số V/Batch kế tiếp.",
       "goParts": "Xuất {n} phần",
       "doneParts": "Đã xuất {n} phần vào {name}",
       "partsAll": "Chọn tất cả",
-      "partsCount": "{n} phần"
+      "partsCount": "{n} phần",
+      "group_body": "Body",
+      "group_output": "Creative (hook + body)",
+      "group_hook": "Hook riêng",
+      "hookOf": "của {name}"
     },
     "qa": {
       "title": "QA điểm cắt",

@@ -208,10 +208,46 @@
 }
 
 .xp-parts__list {
-  max-block-size: 280px;
+  // Co theo chiều cao màn hình để chân hộp (nút Xuất) luôn nằm trong tầm nhìn
+  max-block-size: min(320px, 34vh);
   margin: 0;
   padding: 0;
   overflow-y: auto;
+  list-style: none;
+}
+
+// Nhóm Body / Creative / Hook riêng: đầu nhóm dính trên khi cuộn, hàng trong nhóm kẻ mảnh
+.xp-group + .xp-group {
+  border-top: 1px solid var(--line);
+}
+
+.xp-group__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--surface);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semibold);
+  color: var(--text-2);
+  cursor: pointer;
+
+  input {
+    accent-color: var(--accent);
+  }
+}
+
+.xp-group__count {
+  margin-inline-start: auto;
+  font-weight: var(--fw-regular);
+}
+
+.xp-group__list {
+  margin: 0;
+  padding: 0;
   list-style: none;
 
   li + li {
@@ -255,9 +291,21 @@ input[type='checkbox'] {
 }
 
 .xp-part__name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+
+  > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.xp-part__of {
+  font-size: var(--fs-12);
+  color: var(--text-2);
 }
 
 .xp-part__note {

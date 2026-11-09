@@ -32,6 +32,9 @@ function thumb(hk) {
     : icon(hk.type === 'C' ? 'Sparkles' : 'Film'));
 }
 
+// Dải ngang: tên creative bỏ mã phim ở đầu ("BID_V8_E7-9" → "V8_E7-9"), tên đầy đủ ở tooltip của thẻ
+const shortName = (output) => String(output ?? '').replace(/^[^_]+_/, '');
+
 // live: hook đang có lượt gen chạy (chấm sáng cạnh tên)
 export function hookRow(hk, { selected = false, live = false, onSelect }) {
   return h('button.hl-row', {
@@ -48,7 +51,7 @@ export function hookRow(hk, { selected = false, live = false, onSelect }) {
     thumb(hk),
     h('span.hl-row__main', {}, [
       h('span.hl-row__title', { title: hookTitle(hk) }, hookTitle(hk)),
-      h('span.hl-row__sub', {}, [badge({ tone: hk.type }), h('span.mono', { title: hk.output }, hk.output), live ? h('span.hl-row__live', { role: 'img', 'aria-label': t('hookstudio.live'), dataset: { tip: t('hookstudio.live'), i18nAttr: 'data-tip:hookstudio.live;aria-label:hookstudio.live' } }) : null]),
+      h('span.hl-row__sub', {}, [badge({ tone: hk.type }), h('span.mono.hl-row__output', { title: hk.output }, hk.output), h('span.mono.hl-row__short', {}, shortName(hk.output)), live ? h('span.hl-row__live', { role: 'img', 'aria-label': t('hookstudio.live'), dataset: { tip: t('hookstudio.live'), i18nAttr: 'data-tip:hookstudio.live;aria-label:hookstudio.live' } }) : null]),
     ]),
     statusChip(hk.status),
   ]);

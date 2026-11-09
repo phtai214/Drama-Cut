@@ -614,7 +614,10 @@
       "notes": "Notes are limited to 2000 characters.",
       "mode": "Pick an output mode.",
       "outRoot": "The output folder must be an absolute path.",
-      "claude": "Invalid Claude setup, pick the model and effort again."
+      "claude": "Invalid Claude setup, pick the model and effort again.",
+      "bodyType": "Each body needs a hook type: A, B or C.",
+      "bodyEpsOutside": "A body's episodes must be inside the chosen free range.",
+      "bodyTypeSum": "Videos per body type must match the A:B:C ratio."
     },
     "req": {
       "mode": "Mode",
@@ -632,13 +635,14 @@
       "typeB": "Climax from paid episodes",
       "typeC": "AI hook (blank lead-in)",
       "bodies": "Bodies",
-      "bodiesHint": "Length is per body. A/B/C are spread evenly across bodies.",
+      "bodiesHint": "Each body belongs to one hook type: every video of that type shares the body and only the hook changes (A free episodes, B paid episodes, C AI hook). Pick episodes inside the free range or leave Auto. Add a body when you add videos; the A:B:C ratio follows the bodies.",
       "col": {
         "body": "Body",
         "outputs": "Videos",
-        "types": "Types",
         "length": "Body length (min–max)",
-        "actions": "Actions"
+        "actions": "Actions",
+        "type": "Hook type",
+        "eps": "Episodes"
       },
       "bodyOutputs": "Videos",
       "bodyMin": "Shortest body",
@@ -670,8 +674,11 @@
       "claudeHint": "Pick a model and effort for each task. Stronger models and higher effort choose more carefully but use more usage and time.",
       "bodyAdd": "Add body",
       "bodyRemove": "Remove body",
-      "bodyAddMax": "Each body needs at least 1 video: raise the video count to add a body.",
-      "bodySum": "Assigned {n}/{total} videos"
+      "bodySum": "{n} bodies · {total} videos",
+      "bodyFrom": "From episode",
+      "bodyTo": "To episode",
+      "bodyAuto": "Auto",
+      "bodyType": "Hook type of {name}"
     },
     "review": {
       "request": "Request",
@@ -734,8 +741,6 @@
     "folderNoSrt": "No SRT folder found",
     "count": "Videos",
     "videos": "videos",
-    "ruleOne": "1 body {len} for all {n} videos",
-    "ruleTwo": "2 bodies: B1 {len1} for {a} videos · B2 {len2} for {b} videos",
     "exists": "This series already has a quota of {n} videos. Saving updates it.",
     "cancel": "Cancel",
     "submitScan": "Add & scan",
@@ -743,7 +748,8 @@
     "submitUpdate": "Update quota",
     "doneScan": "Added {title}",
     "doneQuota": "Quota saved",
-    "moreFolders": "Other folders ({n})"
+    "moreFolders": "Other folders ({n})",
+    "ruleTyped": "{n} videos · A{a} B{b} C{c} · {bodies} bodies (one per hook type, ~{len})"
   },
   "queue": {
     "tableLabel": "Jobs",
@@ -1042,11 +1048,15 @@
       "scopeAll": "Whole batch",
       "scopeParts": "Pick parts",
       "partsTo": "Export parts to",
-      "partsHint": "Each part gets its own folder (XML + SRT). Existing folders get a _2 copy, never overwritten. Next V/Batch numbers stay the same.",
+      "partsHint": "Each part gets its own folder (XML + SRT). Hooks only hold just that creative's hook, ready to pair with another body. Existing folders get a _2 copy, never overwritten. Next V/Batch numbers stay the same.",
       "goParts": "Export {n} parts",
       "doneParts": "Exported {n} parts to {name}",
       "partsAll": "Select all",
-      "partsCount": "{n} parts"
+      "partsCount": "{n} parts",
+      "group_body": "Bodies",
+      "group_output": "Creatives (hook + body)",
+      "group_hook": "Hooks only",
+      "hookOf": "from {name}"
     },
     "qa": {
       "title": "Cut point QA",

@@ -31,7 +31,10 @@ export function insertChoices(model, edit, tl, piecePath) {
   const lo = prev && labelOfClip(model, prev[0]);
   const hi = next && labelOfClip(model, next[0]);
   const eps = Object.values(model.episodes).filter((e) => e.file && e.dur && labelKey(e.label));
-  const inRange = edit.request?.bodyRange ? episodesIn(eps, edit.request.bodyRange) : eps;
+  // Body có khoảng tập riêng (09/11/2026) thì chỉ chèn tập trong khoảng đó, không thì cả dải miễn phí
+  const bodyName = piecePath?.[0] === 'bodies' ? piecePath[1] : tl.kind === 'body' ? tl.body : edit.outputs.find((o) => o.name === tl.name)?.body;
+  const range = edit.request?.bodies?.find((b) => b.name === bodyName)?.range ?? edit.request?.bodyRange;
+  const inRange = range ? episodesIn(eps, range) : eps;
   return [...inRange].sort(compareEpisodes).map((e) => ({
     label: e.label, file: e.file, dur: e.dur,
     allowed: (!lo || cmp(e.label, lo) >= 0) && (!hi || cmp(e.label, hi) <= 0),

@@ -35,19 +35,21 @@ test('đi hết 4 bước và tạo job', async ({ page }) => {
   await expect(page.locator('.ep-strip__cell.is-hook')).toHaveCount(5);
   await next(page).click();
 
-  // Bước 3: chỉ tiêu 4 → 1 body, 2/1/1; tăng lên 6 → 2 body, 2/2/2
+  // Bước 3: chỉ tiêu 4 → 2/1/1, mỗi loại một body (B1 A, B2 B, B3 C); tăng lên 6 → 2/2/2, vẫn 3 body
   await expect(page.locator('.req-legend')).toContainText('2');
-  await expect(page.locator('.body-table tbody tr')).toHaveCount(1);
+  await expect(page.locator('.body-table tbody tr')).toHaveCount(3);
   await page.getByRole('spinbutton', { name: 'Số video' }).first().fill('6');
   await page.getByRole('spinbutton', { name: 'Số video' }).first().press('Tab');
-  await expect(page.locator('.body-table tbody tr')).toHaveCount(2);
+  await expect(page.locator('.body-table tbody tr')).toHaveCount(3);
   await expect(page.locator('.donut__count')).toHaveText('6');
-  await expect(page.locator('.body-time').nth(0)).toHaveValue('3:00');
-  await expect(page.locator('.body-time').nth(3)).toHaveValue('6:45');
-  // Donut: mốc A|B sang phải một video → A3 B1 C2
+  await expect(page.locator('.body-time').nth(0)).toHaveValue('3:45');
+  await expect(page.locator('.body-time').nth(1)).toHaveValue('4:15');
+  // Donut: mốc A|B sang phải một video → A3 B1 C2, số video body A / B đi theo
   await page.locator('.donut__knob').first().press('ArrowRight');
   await expect(page.locator('.req-legend li').nth(0)).toContainText('3');
   await expect(page.locator('.req-legend li').nth(1)).toContainText('1');
+  await expect(page.locator('.body-table tbody tr').nth(0).locator('.stepper__input')).toHaveValue('3');
+  await expect(page.locator('.body-table tbody tr').nth(1).locator('.stepper__input')).toHaveValue('1');
   await page.locator('.donut__knob').first().press('ArrowLeft');
   // Sub một dòng 24 ký tự: xem trước tách thành nhiều cue, không dòng nào quá 24
   await page.getByRole('radio', { name: '1 dòng' }).click();
@@ -66,6 +68,7 @@ test('đi hết 4 bước và tạo job', async ({ page }) => {
   await expect(page).toHaveURL(/#\/queue\/2026-11-03_GD_b04$/);
   expect(jobPosts).toHaveLength(1);
   expect(jobPosts[0]).toMatchObject({ seriesId: 'gd', mode: 'full', count: 6, ratio: { A: 2, B: 2, C: 2 }, bodyRange: ['E1', 'E16'], hookRange: ['E20', 'E24'], sub: { maxChars: 24, singleLine: true } });
+  expect(jobPosts[0].bodies.map((b) => `${b.name}:${b.type}${b.outputs}`)).toEqual(['B1:A2', 'B2:B2', 'B3:C2']);
   expect(jobPosts[0].step).toBeUndefined();
   // Tạo xong thì xóa nháp
   expect(await page.evaluate(() => localStorage.getItem('dramacut.wizardDraft.gd'))).toBeNull();

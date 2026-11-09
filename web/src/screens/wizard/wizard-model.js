@@ -1,6 +1,6 @@
 // Dữ liệu Wizard bước 2–4 (hàm thuần, test được không cần DOM). Luật nghiệp vụ lấy thẳng từ server
 // (body-plan, jobs/request, jobs/episodes) để web và POST /api/jobs kiểm cùng một chỗ.
-import { BODY_PRESETS, defaultBodies, defaultRatio, spreadTypes } from '../../../../server/src/services/body-plan.js';
+import { BODY_DEFAULT, bodiesFor, defaultRatio, ratioOf, sortBodies } from '../../../../server/src/services/body-plan.js';
 import { defaultRanges, episodesIn, rangesOverlap, usableEpisodes } from '../../../../server/src/services/jobs/episodes.js';
 import { requestErrors } from '../../../../server/src/services/jobs/request.js';
 import { DEFAULT_TASKS } from '../../../../server/src/services/jobs/claude-tasks.js';
@@ -20,7 +20,7 @@ export function initialDraft(series, { quota, formats, claude = DEFAULT_TASKS })
     ...defaultRanges(series),
     count,
     ratio: defaultRatio(count),
-    bodies: defaultBodies(count),
+    bodies: bodiesFor(defaultRatio(count)),
     aiHookLen: AI_HOOK_DEFAULT,
     timer: true,
     sub: { maxChars: 32, singleLine: false },
@@ -33,12 +33,13 @@ export function initialDraft(series, { quota, formats, claude = DEFAULT_TASKS })
   };
 }
 
-// Đổi số video: chia lại tỉ lệ và body theo luật mặc định (user chỉnh tiếp trên donut / bảng body)
+// Đổi số video: tỉ lệ mặc định 4:3:3 cho số mới, body theo loại giữ độ dài / khoảng tập đã chỉnh
 export function withCount(draft, count) {
   if (draft.mode === 'hooks') {
     return { ...draft, count, ratio: { A: Math.ceil(count / 2), B: Math.floor(count / 2), C: 0 } };
   }
-  return { ...draft, count, ratio: defaultRatio(count), bodies: defaultBodies(count) };
+  const ratio = defaultRatio(count);
+  return { ...draft, count, ratio, bodies: bodiesFor(ratio, draft.bodies) };
 }
 
 // Chỉ xuất hook: không body, không loại C (hook AI); quay lại đầy đủ thì lấy mặc định theo số video
@@ -49,31 +50,33 @@ export function withMode(draft, mode) {
   return { ...draft, mode, ratio, bodies: [] };
 }
 
+// Kéo vòng tỉ lệ: body theo loại đi theo (loại về 0 thì body loại đó ẩn)
 export function withRatio(draft, ratio) {
-  return { ...draft, ratio, count: TYPES.reduce((s, t) => s + ratio[t], 0) };
+  const count = TYPES.reduce((s, t) => s + ratio[t], 0);
+  return { ...draft, ratio, count, ...(draft.mode === 'hooks' ? {} : { bodies: bodiesFor(ratio, draft.bodies) }) };
 }
 
-// Nhiều body (Trace 09/11/2026): mặc định vẫn 1 / 2 body theo số video, user thêm/bớt tùy ý. Tên luôn B1…Bn theo thứ tự;
-// tổng số video giữ nguyên (body mới lấy 1 video từ body đông nhất, body bị xóa trả video cho body liền trước).
-const renumber = (bodies) => bodies.map((b, i) => ({ ...b, name: `B${i + 1}` }));
-export const canAddBody = (draft) => draft.bodies.length < draft.count && draft.bodies.some((b) => b.outputs > 1);
+// Sửa trực tiếp danh sách body (số video, loại, thêm, xóa): tỉ lệ + tổng số video tính lại từ body
+export function withBodies(draft, bodies) {
+  const next = sortBodies(bodies);
+  const ratio = ratioOf(next);
+  return { ...draft, bodies: next, ratio, count: TYPES.reduce((s, t) => s + ratio[t], 0) };
+}
 
+// Body mới: loại đang ít body nhất so với số video (hay cần tách nhất), 1 video, độ dài mặc định, tập tự động
 export function addBody(draft) {
-  if (!canAddBody(draft)) return draft.bodies;
-  const most = draft.bodies.reduce((m, b, i, all) => (b.outputs > all[m].outputs ? i : m), 0);
-  const next = draft.bodies.map((b, i) => (i === most ? { ...b, outputs: b.outputs - 1 } : { ...b }));
-  return renumber([...next, { name: '', ...BODY_PRESETS.single, outputs: 1 }]);
+  const load = (t) => draft.ratio[t] / Math.max(1, draft.bodies.filter((b) => b.type === t).length);
+  const type = TYPES.reduce((best, t) => (load(t) > load(best) ? t : best), 'A');
+  return withBodies(draft, [...draft.bodies, { type, ...BODY_DEFAULT, range: null, outputs: 1 }]);
 }
 
 export function removeBody(draft, index) {
-  if (draft.bodies.length <= 1) return draft.bodies;
-  const heir = index > 0 ? index - 1 : 1;
-  const next = draft.bodies.map((b, i) => (i === heir ? { ...b, outputs: b.outputs + draft.bodies[index].outputs } : { ...b }));
-  return renumber(next.filter((_, i) => i !== index));
+  if (draft.bodies.length <= 1) return draft;
+  return withBodies(draft, draft.bodies.filter((_, i) => i !== index));
 }
 
-// Số A/B/C mỗi body (luật "chia đều giữa các body")
-export const typesPerBody = (draft) => (draft.mode === 'hooks' ? {} : spreadTypes(draft.ratio, draft.bodies));
+// Nháp / job trước 09/11/2026 (body không gắn loại): đổi sang body theo loại cho tỉ lệ đang có
+export const migrateBodies = (draft) => (draft.mode === 'hooks' || !draft.ratio || !Array.isArray(draft.bodies) || draft.bodies.every((b) => b.type) ? draft : { ...draft, bodies: bodiesFor(draft.ratio) });
 
 export function toRequest(draft, seriesId) {
   // step chỉ là chỗ đang đứng trong Wizard, không gửi server
@@ -101,10 +104,13 @@ export const overlap = (series, draft) => Boolean(draft.hookRange) && rangesOver
 // Cảnh báo bước 4 → [{ key, vars }]; tập đã chọn = tập sẽ xem ảnh (job.episodesToView)
 export function reviewWarnings(series, draft, { viewLabels, outDir }) {
   const out = [];
-  const { n, dur } = rangeStats(series, draft.bodyRange);
   if (draft.mode === 'full') {
-    const usable = dur - n * TRIM_PER_EP;
-    for (const b of draft.bodies) if (usable < b.min) out.push({ key: 'wizard.warn.bodyShort', vars: { body: b.name, min: b.min, usable: Math.max(0, Math.round(usable)) } });
+    // Body chọn khoảng tập riêng thì chỉ tính các tập đó
+    for (const b of draft.bodies) {
+      const { n, dur } = rangeStats(series, b.range ?? draft.bodyRange);
+      const usable = dur - n * TRIM_PER_EP;
+      if (usable < b.min) out.push({ key: 'wizard.warn.bodyShort', vars: { body: b.name, min: b.min, usable: Math.max(0, Math.round(usable)) } });
+    }
   }
   const picked = new Set(viewLabels);
   const eps = usableEpisodes(series).filter((e) => picked.has(e.label));

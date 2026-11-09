@@ -36,7 +36,9 @@
             "required": ["name", "min", "max", "outputs"],
             "additionalProperties": false,
             "properties": {
-              "name": { "type": "string", "pattern": "^B\\d$" },
+              "name": { "type": "string", "pattern": "^B\\d+$" },
+              "type": { "enum": ["A", "B", "C"] },
+              "range": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/range" }] },
               "min": { "type": "integer", "minimum": 1 },
               "max": { "type": "integer", "minimum": 1 },
               "outputs": { "type": "integer", "minimum": 1 }

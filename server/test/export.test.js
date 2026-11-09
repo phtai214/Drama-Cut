@@ -64,7 +64,9 @@ describe('export', () => {
     const pick = path.join(outRoot, 'Chon');
     const check = await exporter.check('j1', { parts: ['GD_V7_E9-9'], outRoot: pick });
     expect(check).toMatchObject({ dir: pick, parts: [{ name: 'GD_V7_E9-9', target: path.join(pick, 'GD_V7_E9-9') }], errors: [] });
-    expect(check.all.map((p) => p.name)).toEqual(['GD_B1', 'GD_V7_E9-9', 'GD_V8_E9-9']);
+    expect(check.all.map((p) => p.name)).toEqual(['GD_B1', 'GD_V7_E9-9', 'GD_V8_E9-9', 'GD_HookA1_E8_Alexander_nhay_xuong_ho']);
+    expect(check.all.at(-1)).toMatchObject({ kind: 'hook', type: 'A', of: 'GD_V7_E9-9' });
+    expect(check.all.at(-1).len).toBeCloseTo(24.74 - 9.09, 1);
     const before = { ...stored };
     const res = await exporter.run('j1', { parts: ['GD_V7_E9-9'], outRoot: pick });
     expect(await fs.readdir(pick)).toEqual(['GD_V7_E9-9']);
@@ -78,6 +80,21 @@ describe('export', () => {
     expect(await read(path.join(cacheDir, 'story-bible.md'))).toBe(BIBLE);
     // Mặc định (không chọn folder): ghi vào thư mục batch
     expect((await exporter.check('j1', { parts: ['GD_B1'] })).dir).toBe(path.join(outRoot, 'GD_Batch03'));
+  });
+
+  it('xuất hook riêng: chỉ thư mục hook đó, file giống hệt chế độ Chỉ xuất hook; lỗi body không chặn hook', async () => {
+    const { exporter, plan, outRoot } = await fixture({ bodyMax: 2 });
+    const pick = path.join(outRoot, 'Hooks');
+    const name = 'GD_HookA1_E8_Alexander_nhay_xuong_ho';
+    // bodyMax 2s → body quá dài là lỗi chặn của body, không phải của hook
+    expect((await exporter.check('j1', { parts: ['GD_V7_E9-9'] })).errors.length).toBeGreaterThan(0);
+    const check = await exporter.check('j1', { parts: [name], outRoot: pick });
+    expect(check.errors).toEqual([]);
+    await exporter.run('j1', { parts: [name], outRoot: pick });
+    expect(await fs.readdir(pick)).toEqual([name]);
+    const want = buildPlan(hooksOnlyPlan(plan), { formats: ['xml', 'srt'] }).files.filter((f) => f.rel.startsWith(`${name}/`));
+    expect(want.length).toBe(2);
+    for (const f of want) expect(noUuid(await read(path.join(pick, f.rel)))).toBe(noUuid(f.data));
   });
 
   it('lỗi chặn của phần khác không chặn phần đang xuất; tên phần lạ → 400', async () => {

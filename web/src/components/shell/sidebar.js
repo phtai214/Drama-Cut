@@ -6,6 +6,7 @@ import { i18nText } from '../ui/text.js';
 import { button } from '../ui/button.js';
 import { NAV_ICONS } from './nav-icons.js';
 import { attachRail } from './sidebar-rail.js';
+import { toggleSidebar } from '../../lib/sidebar-motion.js';
 import { createQuota } from './sidebar-quota.js';
 import { createPetLane } from './pet-lane.js';
 
@@ -27,7 +28,7 @@ export function createSidebar(prefs, reports) {
     icon: 'PanelLeft',
     tooltipKey: 'shell.toggleSidebar',
     class: 'side__toggle',
-    onClick: () => prefs.set({ sidebarCollapsed: !prefs.get().sidebarCollapsed }),
+    onClick: () => toggleSidebar(prefs),
   });
   toggle.dataset.tipSide = 'right';
   // Thu gọn: icon đổi thành "mở ra" để rõ việc nút sẽ làm

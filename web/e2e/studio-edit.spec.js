@@ -188,6 +188,26 @@ test('Xuất từng phần: tick sẵn timeline đang mở, chỉ ghi thư mục
   await expect.poll(() => fs.readdirSync(batch).sort()).toEqual([name, `${name}_2`].sort());
 });
 
+test('Xuất từng phần: nhóm Hook riêng xuất đúng một hook A/B (chỉ đoạn hook), tên như chế độ Chỉ xuất hook', async ({ page }) => {
+  const s = await open(page);
+  await page.locator('.st-actions .btn--primary').click();
+  const dlg = page.locator('dialog[open]');
+  await dlg.getByRole('radio', { name: 'Chọn phần' }).click();
+  const hooks = dlg.locator('.xp-group[data-kind="hook"] .xp-part');
+  await expect(hooks.first()).toBeVisible();
+  // Bỏ tick phần đang mở, chỉ tick hook đầu tiên
+  await dlg.locator('.xp-parts__all').check();
+  await dlg.locator('.xp-parts__all').uncheck();
+  await hooks.first().locator('input').check();
+  const name = (await hooks.first().locator('.xp-part__name .mono').first().textContent()).trim();
+  expect(name).toMatch(/^GD_Hook[AB]1_E/);
+  await expect(dlg.locator('.modal__foot .btn--primary')).toContainText('Xuất 1 phần');
+  await dlg.locator('.modal__foot .btn--primary').click();
+  const batch = path.join(s.outRoot, 'GD_Batch03');
+  await expect.poll(() => (fs.existsSync(batch) ? fs.readdirSync(batch) : [])).toEqual([name]);
+  expect(fs.readdirSync(path.join(batch, name)).sort()).toEqual([`${name}.srt`, `${name}.xml`]);
+});
+
 test('Xuất: ghi XML + SRT; lần 2 folder đã có → xuất vào _2, không ghi đè; còn lỗi thì khóa nút', async ({ page }) => {
   const s = await open(page);
   await page.locator('.st-actions .btn--primary').click();

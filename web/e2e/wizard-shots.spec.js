@@ -2,7 +2,7 @@
 // Nháp có sẵn (hook trả phí E20–E25, 6 video để thấy 2 body) → ảnh trong web/test-results/shots/wizard-<bước>-*.png
 import { test, expect } from '@playwright/test';
 import { withPrefs, gotoReady, overflowReport, QUOTAS, GD_SERIES, draftAt, seedDraft } from './helpers.js';
-import { addBody, withCount } from '../src/screens/wizard/wizard-model.js';
+import { withCount } from '../src/screens/wizard/wizard-model.js';
 
 const WIDTHS = [1280, 1440, 1920];
 const HEIGHT = { 1280: 800, 1440: 900, 1920: 1080 };
@@ -42,14 +42,14 @@ for (const step of ['request', 'review']) {
   }
 }
 
-// Nhiều body (09/11/2026): 10 video chia 3 body, bảng cuộn tới cho thấy cả 3 hàng + Thêm body; bấm Thêm → B4, Xóa → còn 3
+// Body theo loại hook (09/11/2026): 10 video → B1 A4 · B2 B3 · B3 C3; ảnh bảng body. Ở 1440 vi: Thêm body → 4 hàng,
+// tỉ lệ đi theo; chọn khoảng tập cho B1; xóa → còn 3; kéo số video loại C về 0 trên vòng không có trong test (canvas)
 for (const width of WIDTHS) {
   for (const theme of ['light', 'dark']) {
     for (const lang of ['vi', 'ko', 'en']) {
-      const name = `wizard-bodies3-${width}-${theme}-${lang}`;
+      const name = `wizard-bodies-${width}-${theme}-${lang}`;
       test(name, async ({ page }) => {
-        const base = withCount(draftAt('request'), 10);
-        const draft = { ...base, step: 'request', bodies: addBody(base) };
+        const draft = { ...withCount(draftAt('request'), 10), step: 'request' };
         await page.setViewportSize({ width, height: HEIGHT[width] });
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await withPrefs(page, { theme, lang, quotas: QUOTAS }, { series: [GD_SERIES] });
@@ -57,15 +57,20 @@ for (const width of WIDTHS) {
         await gotoReady(page, '#/wizard/gd');
         await page.locator('.body-wrap').scrollIntoViewIfNeeded();
         await expect(page.locator('.body-table tbody tr')).toHaveCount(3);
+        await expect(page.locator('.body-table tbody tr').nth(2)).toHaveAttribute('data-type', 'C');
         expect(await overflowReport(page)).toEqual([]);
         await page.locator('.body-wrap').screenshot({ path: `web/test-results/shots/${name}.png` });
         if (width === 1440 && lang === 'vi') {
           await page.locator('.body-foot .btn').click();
           await expect(page.locator('.body-table tbody tr')).toHaveCount(4);
-          await expect(page.locator('.body-table tbody th').last()).toHaveText('B4');
-          await page.locator('.body-act .btn').last().click();
+          await expect(page.locator('.req-legend')).toContainText('5');
+          // B1: chọn tập E2 → tự lấy đến tập cuối dải miễn phí
+          await page.locator('.body-table tbody tr').first().locator('.body-eps .menu-select__trigger').click();
+          await page.locator('.menu-select__option', { hasText: /^E2$/ }).first().click();
+          await expect(page.locator('.body-table tbody tr').first().locator('.body-eps .menu-select__trigger')).toHaveCount(2);
+          await page.locator('.body-wrap').screenshot({ path: `web/test-results/shots/${name}-added.png` });
+          await page.locator('.body-act .btn').nth(1).click();
           await expect(page.locator('.body-table tbody tr')).toHaveCount(3);
-          await expect(page.locator('.body-foot__sum')).toHaveAttribute('data-off', 'false');
         }
       });
     }

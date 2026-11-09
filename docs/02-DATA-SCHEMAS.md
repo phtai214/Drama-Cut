@@ -109,10 +109,12 @@ Mọi thời gian trong JSON là **giây nguồn** (float, 2–3 số lẻ) tr�
   "request": {
     "mode": "full",                         // full | hooks (chỉ xuất hook: không body, không loại C)
     "count": 4, "ratio": { "A": 2, "B": 1, "C": 1 },
-    "bodies": [                             // mặc định theo số video (server/src/services/body-plan.js), sửa được; mode hooks: []
-      { "name": "B1", "min": 180, "max": 210, "outputs": 2 },
-      { "name": "B2", "min": 375, "max": 405, "outputs": 2 }
-    ],                                      // ≤4 video: chỉ B1 225–255 (~4:00)
+    "bodies": [                             // body theo loại hook (09/11/2026, body-plan.js): mỗi body một loại A/B/C,
+      { "name": "B1", "type": "A", "min": 225, "max": 255, "outputs": 2, "range": ["E1", "E6"] },
+      { "name": "B2", "type": "B", "min": 225, "max": 255, "outputs": 1, "range": null },
+      { "name": "B3", "type": "C", "min": 225, "max": 255, "outputs": 1, "range": null }
+    ],                                      // mặc định mỗi loại một body; range null = Claude tự chọn trong bodyRange; mode hooks: []
+                                            // tổng outputs các body loại t = ratio[t]; job cũ không có type/range
     "bodyRange": ["E1", "E10"], "hookRange": ["E12", "E15"],   // hookRange null khi không có loại B
     "aiHookLen": 10, "timer": true,         // mode hooks: aiHookLen 0
     "sub": { "maxChars": 32, "singleLine": false },

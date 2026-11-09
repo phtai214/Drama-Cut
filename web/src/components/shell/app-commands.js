@@ -1,5 +1,6 @@
 // Lệnh và phím tắt toàn app (F12): điều hướng, giao diện, phim (Tạo output), batch, creative (mở / copy scenario).
 // Lệnh riêng của màn (Studio: render bản kiểm, xuất…) do màn tự đăng ký bằng registerCommands('screen', …).
+import { toggleSidebar } from '../../lib/sidebar-motion.js';
 import { t } from '../../lib/i18n.js';
 import { registerCommands } from '../../lib/commands.js';
 import { defineShortcut } from '../../lib/shortcuts.js';
@@ -32,7 +33,7 @@ export function setupAppCommands({ prefs, series, jobs, reports, currentScreen }
   const noDialog = () => !document.querySelector('dialog[open]');
   defineShortcut({ id: 'palette', combo: 'mod+k', group: 'general', labelKey: 'shortcuts.palette', anywhere: true, when: () => !document.querySelector('dialog[open]:not(.cmd)'), run: togglePalette });
   defineShortcut({ id: 'help', combo: 'shift+/', group: 'general', labelKey: 'shortcuts.help', when: noDialog, run: () => openShortcutSheet({ screen: currentScreen() }) });
-  defineShortcut({ id: 'sidebar', combo: '[', group: 'general', labelKey: 'shortcuts.sidebar', run: () => prefs.set({ sidebarCollapsed: !prefs.get().sidebarCollapsed }) });
+  defineShortcut({ id: 'sidebar', combo: '[', group: 'general', labelKey: 'shortcuts.sidebar', run: () => toggleSidebar(prefs) });
   defineShortcut({ id: 'inspector', combo: ']', group: 'general', labelKey: 'shortcuts.inspector', run: () => prefs.set({ inspectorOpen: !prefs.get().inspectorOpen }) });
   SCREENS.forEach((name, i) => defineShortcut({ id: `nav-${name}`, combo: `mod+${i + 1}`, group: 'navigate', labelKey: `nav.${name}`, run: () => navigate(name) }));
 

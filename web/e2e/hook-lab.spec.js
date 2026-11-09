@@ -24,6 +24,25 @@ async function open(page, { prefs = {}, scene, connected = true, seed = null } =
 
 const stage = (page, label) => page.locator('.hsp__btn', { hasText: label });
 
+test('sidebar mở: danh sách thành dải thẻ ngang dưới ô tìm (chip + số loại); thu sidebar: về cột dọc; ←→ đi giữa thẻ', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page);
+  const strip = page.locator('.hl-rail__list');
+  await expect(strip).toHaveCSS('flex-direction', 'row');
+  await expect(page.locator('.hl-rail__types').first()).toBeVisible();
+  // Dải nằm trên khu làm việc, không chen bên cạnh
+  const [r, w] = await Promise.all([page.locator('.hl-rail').boundingBox(), page.locator('.hl-ws, .hl-detail').first().boundingBox()]);
+  expect(r.y + r.height).toBeLessThanOrEqual(w.y + 1);
+  await page.screenshot({ path: 'web/test-results/shots/hooks-strip-1440-light-vi.png' });
+  await row(page, C1).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(row(page, C1)).toHaveAttribute('aria-selected', 'false');
+  await page.locator('.side__toggle').click();
+  await expect(page.locator('.shell')).toHaveAttribute('data-sidebar', 'collapsed');
+  await expect(strip).toHaveCSS('flex-direction', 'column');
+  await expect(page.locator('html')).not.toHaveAttribute('data-vt', /.+/);
+});
+
 test('danh sách theo phim › batch, hook C đầu tiên mở Xưởng 5 chặng, Higgsfield đã kết nối, Inspector gọn', async ({ page }) => {
   await open(page);
   await expect(page.locator('.hl-rail__film-title')).toHaveCount(2);

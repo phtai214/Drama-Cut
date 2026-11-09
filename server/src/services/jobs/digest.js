@@ -44,7 +44,8 @@ export function episodeBlock(ep, meta = {}, { slim = false } = {}) {
 
 export function digestText(job, episodes, { realtime = new Set(), slim = false } = {}) {
   const q = job.request;
-  const bodies = (q.bodies ?? []).map((b) => `${b.name} ${b.min}–${b.max}s (${b.outputs} video)`).join(', ');
+  // Body theo loại: "B1 [A] E1–E5 225–255s (4 video)"; tập tự động thì ghi "tập tự chọn trong bodyRange"
+  const bodies = (q.bodies ?? []).map((b) => `${b.name}${b.type ? ` [${b.type}]` : ''}${b.type ? ` ${b.range ? range(b.range) : 'tập tự chọn'}` : ''} ${b.min}–${b.max}s (${b.outputs} video)`).join(', ');
   const missing = episodes.filter((ep) => !ep.summary).map((ep) => ep.label);
   return [
     `# DIGEST ${job.show} ${job.batch} · jobId ${job.jobId}`,

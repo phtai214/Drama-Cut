@@ -133,12 +133,21 @@ export function validatePlan(plan, { request, series } = {}) {
     }));
   }
 
-  // Mỗi body đúng số video đã chia; mỗi loại A/B/C lệch giữa các body tối đa 1 (đều đầu ra)
+  // Mỗi body đúng số video đã chia. Body gắn loại (09/11/2026): video loại nào dùng body loại đó.
+  // Job cũ (body không gắn loại): mỗi loại A/B/C lệch giữa các body tối đa 1
   function checkSpread(want, perBody) {
     for (const b of want) {
       if (b.outputs != null && perBody[b.name].all !== b.outputs) {
         add('body-outputs', `bodies.${b.name}`, `Body ${b.name} cần ${b.outputs} video, đang có ${perBody[b.name].all}`, { body: b.name, want: b.outputs, got: perBody[b.name].all });
       }
+    }
+    if (want.every((b) => b.type)) {
+      const typeOf = new Map(want.map((b) => [b.name, b.type]));
+      plan.outputs.forEach((o, i) => {
+        const bt = typeOf.get(o.body);
+        if (bt && o.type && bt !== o.type) add('body-type', `outputs[${i}]`, `outputs[${i}]: ${o.name} loại ${o.type} phải dùng body loại ${o.type}, đang dùng ${o.body} (loại ${bt})`, { name: o.name, type: o.type, body: o.body, bodyType: bt });
+      });
+      return;
     }
     if (want.length < 2 || !request?.ratio) return;
     for (const t of ['A', 'B', 'C']) {
@@ -167,6 +176,9 @@ export function validatePlan(plan, { request, series } = {}) {
     checkForward(segs, path);
     checkBranch(segs, path, `body ${bn}`);
     checkRange(segs, path, request?.bodyRange, 'body-range', `body ${bn}`);
+    // Body chọn khoảng tập riêng: chỉ dùng tập trong khoảng đó
+    const own = wantBodies?.find((x) => x.name === bn)?.range;
+    if (own) checkRange(segs, path, own, 'body-eps', `body ${bn} (tập đã chọn)`);
     const len = segmentsLength(plan, segs);
     const [bodyMin, bodyMax] = limits(bn);
     if ((bodyMin && len < bodyMin) || (bodyMax && len > bodyMax)) {

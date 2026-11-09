@@ -1,5 +1,6 @@
 // Trang chọn phim của Tạo output (F13 đợt 2): hàng giàu thông tin, lọc nhanh, gợi ý batch kế tiếp. Hàm thuần.
-import { defaultBodies, defaultRatio } from '../../../../server/src/services/body-plan.js';
+import { bodiesFor, defaultRatio } from '../../../../server/src/services/body-plan.js';
+import { migrateBodies } from './wizard-model.js';
 import { defaultRanges } from '../../../../server/src/services/jobs/episodes.js';
 import { quotaDone } from '../../state/reports.js';
 import { findQuota } from '../library/quota-model.js';
@@ -47,7 +48,8 @@ export function suggestBatch(row, series = row) {
   const count = Math.min(20, row.left > 0 ? row.left : row.quota ?? 4);
   // Chưa tải chi tiết phim (danh sách chỉ có số tập) thì chưa có khoảng body
   const ranges = Array.isArray(series.episodes) ? defaultRanges(series) : { bodyRange: null, hookRange: null };
-  return { count, bodies: defaultBodies(count), ratio: defaultRatio(count), ...ranges };
+  const ratio = defaultRatio(count);
+  return { count, bodies: bodiesFor(ratio), ratio, ...ranges };
 }
 
 // Nháp từ yêu cầu của job trước ("Dùng lại cài đặt BatchNN"): giữ khoảng tập, tỉ lệ, sub…; bắt đầu ở bước Chọn tập
@@ -55,5 +57,5 @@ const REUSE = ['mode', 'bodyRange', 'hookRange', 'count', 'ratio', 'bodies', 'ai
 export function draftFromRequest(base, request) {
   const next = { ...base, step: 'episodes' };
   for (const k of REUSE) if (request?.[k] !== undefined) next[k] = structuredClone(request[k]);
-  return next;
+  return migrateBodies(next);
 }

@@ -52,8 +52,9 @@ describe('suggestions', () => {
 
 describe('quota-model', () => {
   it('luật body theo số video (body-plan.js của server)', () => {
-    expect(bodyRule(4)).toEqual({ key: 'addSeries.ruleOne', vars: { n: 4, len: '3:45–4:15' } });
-    expect(bodyRule(5)).toEqual({ key: 'addSeries.ruleTwo', vars: { a: 3, b: 2, len1: '3:00–3:30', len2: '6:15–6:45' } });
+    expect(bodyRule(4)).toEqual({ key: 'addSeries.ruleTyped', vars: { n: 4, a: 2, b: 1, c: 1, bodies: 3, len: '3:45–4:15' } });
+    expect(bodyRule(10)).toMatchObject({ vars: { a: 4, b: 3, c: 3, bodies: 3 } });
+    expect(bodyRule(1)).toMatchObject({ vars: { a: 1, b: 0, c: 0, bodies: 1 } });
     expect(bodyRule(0)).toBeNull();
   });
 

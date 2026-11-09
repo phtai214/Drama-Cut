@@ -5,7 +5,7 @@ description: "Cut HypeReels short-drama UA ads from episode videos + SRT into N 
 
 # Drama UA Cut: XML + SRT cho Premiere
 
-Trace gửi (hoặc chỉ định folder) video tập + SRT (+ bảng phân cảnh md nếu có) và nói yêu cầu (ví dụ "Jared's Estranged Mate: 6 video, body tập 1–15, hook trả phí tập 20–25"). Mình trả về: **1 hoặc nhiều body chung** (theo số video hoặc theo yêu cầu, LUẬT CỨNG 4) + N creative theo tỉ lệ **A:B:C**. Mỗi creative có 1 file `.xml` (Premiere import thẳng, giữ đúng điểm cắt) + 1 file `.srt` khớp timecode (sub sạch, không chữ mồ côi), kèm báo cáo scenario và brief hook AI có ảnh tham chiếu. Giao tiếp tiếng Việt, giọng thoải mái.
+Trace gửi (hoặc chỉ định folder) video tập + SRT (+ bảng phân cảnh md nếu có) và nói yêu cầu (ví dụ "Jared's Estranged Mate: 6 video, body tập 1–15, hook trả phí tập 20–25"). Mình trả về: **mỗi loại hook một body** (mặc định B1 cho A, B2 cho B, B3 cho C; thêm body được, LUẬT CỨNG 4) + N creative theo tỉ lệ **A:B:C**. Mỗi creative có 1 file `.xml` (Premiere import thẳng, giữ đúng điểm cắt) + 1 file `.srt` khớp timecode (sub sạch, không chữ mồ côi), kèm báo cáo scenario và brief hook AI có ảnh tham chiếu. Giao tiếp tiếng Việt, giọng thoải mái.
 
 ## Môi trường chạy (đọc trước): Cowork, Claude Code local, và JOB (mục riêng bên dưới)
 | | **Cowork** (cloud + máy user qua bridge) | **Claude Code local** (chạy thẳng trên Mac) |
@@ -27,13 +27,13 @@ Mẹo Cowork: chưa có folder video → nhờ user bấm "Add folder". Tên fol
 Nhận diện: tham số bắt đầu bằng `JOB <đường dẫn job.json>` (có thể kèm `FIX <errors.json>`). Ví dụ server chạy: `claude -p "/drama-ua-cut JOB /…/.dramacut/jobs/<id>/job.json"`.
 - **Không tương tác:** không hỏi user, không chờ. Gì chưa rõ thì tự quyết hợp lý và ghi vào `plan.assumptions`.
 - **Không chạy máy móc:** tool đã đo sẵn (scene, đầu/đuôi tập, contact sheet, transcript) và sẽ tự build XML/SRT. Không chạy ffmpeg, Whisper, `build_cuts.py`, không ghi `claude_output/`. Chỉ ghi trong `cacheDir` (`.dramacut/`).
-- **Đầu vào:** `job.json` (request: count, ratio A/B/C, bodies [{name, min, max, outputs}], bodyRange, hookRange, aiHookLen, timer, sub, intensityMax, notes; episodesToRead, episodesToView, show, batch, nextV, seqFps, outDir), `series.json`, `episodes/<E>.json` (cues, scenes, edges.headIn/tailOut/freeze/black/silence, sheets), `story-bible.md`. Định dạng chuẩn: `docs/02-DATA-SCHEMAS.md` của repo DramaCut Studio.
+- **Đầu vào:** `job.json` (request: count, ratio A/B/C, bodies [{name, type, min, max, outputs, range}], bodyRange, hookRange, aiHookLen, timer, sub, intensityMax, notes; episodesToRead, episodesToView, show, batch, nextV, seqFps, outDir), `series.json`, `episodes/<E>.json` (cues, scenes, edges.headIn/tailOut/freeze/black/silence, sheets), `story-bible.md`. Định dạng chuẩn: `docs/02-DATA-SCHEMAS.md` của repo DramaCut Studio.
 - **Các bước:**
   1. Đọc `story-bible.md` + `series.json` (tránh trùng hook/creative đã giao, lấy nhân vật, trang phục).
   2. Đọc `cues` mọi tập trong `episodesToRead` → ghi `summary` (1–2 câu) vào từng `episodes/<E>.json` và mục tóm tắt trong story bible.
   3. Xem contact sheet các tập trong `episodesToView` (Read ảnh). Tập body: ghi `beats` (`payoff`/`cliff`/`hook`/`dead`/`recap`, điểm 1–10, mô tả). Tập hook (cả A trong bodyRange lẫn B trong hookRange): chọn theo **LUẬT HOOK A/B** bên dưới, ghi 2–4 beat `hook` là đỉnh cao trào nhìn thấy được (hôn/cảnh nóng, đánh nhau gắt, cứu người/đỡ đòn, vả mặt, bị bắt quả tang, VFX biến hình…), mỗi beat 15–30s, nằm gọn trong 1 tập. Không ghi beat `hook` cho cảnh chỉ có thoại.
-  4. Lên đúng các body trong `request.bodies` theo LUẬT CỨNG (chỉ trong bodyRange, tập đi tới, mỗi body trong [min, max] của nó), dùng `edges.headIn/tailOut` để cắt đầu/đuôi tập, bám `scenes` (OUT sớm ≥0.1s, IN muộn ≥0.05s), không cắt ngang câu trong `cues`.
-  5. Chia creative đúng `ratio`, mỗi body đúng `outputs` video, loại A/B/C chia đều giữa các body (lệch tối đa 1), tên `<show>_V<nextV…>_E<từ>-<đến>`. A: đỉnh cao trào trong bodyRange. B: đỉnh cao trào trong hookRange. Hook A/B lấy trong **đúng 1 tập** (`hook.segments` chỉ 1 file, ưu tiên 1 đoạn liền). C: `ai_len = aiHookLen`, mức gợi cảm ≤ `intensityMax`.
+  4. Lên đúng các body trong `request.bodies` theo LUẬT CỨNG (chỉ trong bodyRange; body có `range` thì chỉ dùng tập trong `range` đó, `range: null` thì tự chọn đoạn tập trong bodyRange; tập đi tới, mỗi body trong [min, max] của nó), dùng `edges.headIn/tailOut` để cắt đầu/đuôi tập, bám `scenes` (OUT sớm ≥0.1s, IN muộn ≥0.05s), không cắt ngang câu trong `cues`.
+  5. Chia creative đúng `ratio`, mỗi body đúng `outputs` video, **video loại nào gắn vào body có `type` đó** (body `type: "A"` chỉ nhận creative A…). Job cũ không có `type`: A/B/C chia đều giữa các body (lệch tối đa 1). Tên `<show>_V<nextV…>_E<từ>-<đến>`. A: đỉnh cao trào trong bodyRange. B: đỉnh cao trào trong hookRange. Hook A/B lấy trong **đúng 1 tập** (`hook.segments` chỉ 1 file, ưu tiên 1 đoạn liền). C: `ai_len = aiHookLen`, mức gợi cảm ≤ `intensityMax`.
   6. Ghi `<jobDir>/plan.json` (schema của `build_cuts.py` + `assumptions`, `edgeTrims`; `outdir` = `outDir`; `srcdir` = folder video tuyệt đối (`series.json`); `clips[*].frames` từ `episodes/<E>.json`; `clips[*].srt` = đường dẫn tuyệt đối; label tập dạng `E3`; `fps` = seqFps, clip lệch fps có `fps` riêng; `timer`, `sub` từ request; có 1 body thì `body_min`/`body_max` = min/max của body đó).
   7. Ghi `<jobDir>/hooks.json`: A/B (`source` 1 tập @ giây bắt đầu–kết thúc, `why` nêu rõ hành động/visual: hôn, đánh, cứu…, `scene` = loại cảnh đúng luật hook: `kiss` hôn/cảnh nóng · `fight` đánh nhau/VFX · `rescue` cứu người/đỡ đòn · `slap` vả mặt/trả thù · `caught` ghen/bị bắt quả tang · `other`), C (brief đủ mục ở Bước 6, `refs` = nhân vật/bối cảnh + tập @ giây, chưa xuất ảnh).
   8. Cập nhật `story-bible.md` (tóm tắt tập, beats chính, kế hoạch batch).
@@ -45,7 +45,7 @@ Nhận diện: tham số bắt đầu bằng `JOB <đường dẫn job.json>` (c
 1. **Tập chỉ đi tới** trong body (1→2→2.1→3…). Trong một tập, thời gian nguồn cũng chỉ tăng. Hook đứng trước body là ngoại lệ duy nhất được lấy từ chỗ khác (payoff/tập trả phí/AI).
 2. **Miễn phí và trả phí:** body chỉ dùng các tập trong **khoảng body** user chỉ định (mặc định nửa đầu bộ phim). Các tập nửa sau **chỉ được dùng làm hook loại B**, không đưa vào body (tránh spoil nội dung trả phí).
 3. **Thời lượng do user nhập là của BODY** (không tính hook, không tính end card), nhập riêng cho từng body. Mỗi body nằm trong [min, max] của nó. Script cảnh báo nếu lệch.
-4. **Số body theo số video** (Trace chốt 02/11/2026): ≤4 video → **1 body** B1 ~4:00 cho tất cả; từ 5 video → **2 body**: B1 ngắn 3:00–3:30, B2 dài ~6:30 (6:15–6:45), mỗi body một nửa số video (lẻ thì B1 thêm 1). Hai body khác **điểm bắt đầu** và **cliffhanger**. Loại A/B/C chia đều giữa hai body, lệch tối đa 1: 10 video 4:3:3 → B1 A2 B2 C1, B2 A2 B1 C2; 6 video 2:2:2 → mỗi body A1 B1 C1. Đó là mặc định; nếu yêu cầu (hoặc `request.bodies` ở chế độ JOB) có 3+ body thì làm đúng số body đó, mỗi body độ dài + số video riêng, các body khác nhau điểm bắt đầu và cliffhanger, A/B/C vẫn chia đều vòng tròn (Trace chốt 09/11/2026). Creative cùng body chỉ khác hook.
+4. **Body theo loại hook** (Trace chốt 09/11/2026, thay luật 1/2 body ngày 02/11): mỗi body gắn **một loại** A, B hoặc C; mọi creative cùng loại dùng chung body đó, **chỉ khác hook** (A = hook từ tập miễn phí, B = hook từ tập trả phí, C = hook AI). Mặc định mỗi loại một body theo tỉ lệ A:B:C 4:3:3: 10 video → B1 (A) 4 video, B2 (B) 3, B3 (C) 3; 6 video → 2/2/2; 4 video → 2/1/1; loại 0 video thì không có body. Editor có thể thêm body (vd. 2 body cho A khi tăng số video): làm đúng danh sách body + `type` + số video của yêu cầu. Mỗi body có thể có khoảng tập riêng (`range`, nằm trong khoảng body) và độ dài riêng; không ghi khoảng thì tự chọn đoạn tập hợp với độ dài trong khoảng body. Các body khác nhau **điểm bắt đầu** và **cliffhanger**.
 5. **Tỉ lệ A:B:C = 4:3:3** (theo lead). 10 → 4:3:3 · 6 → 2:2:2 · 4 → 2:1:1 · số khác: làm tròn theo 40/30/30, ưu tiên A. User sửa tay được.
    - **A:** hook = đoạn payoff/cao trào lấy từ **tập miễn phí** (trong khoảng body), đặt trước body.
    - **B:** hook = đoạn cao trào lấy từ **tập trả phí** (khoảng hook user chỉ định).
@@ -113,15 +113,15 @@ Tập hook: quét bằng contact sheet 0.5 fps theo LUẬT HOOK A/B mục 6 (1 t
 Đuôi tập: OUT đặt trước `freeze_start` (giữ tối đa ~0.5s hình đứng nếu đó là frame cliff cố ý). Đầu tập: IN sau màn đen/flash và sau đoạn recap.
 
 ## Bước 3: Lên plan
-- **Body:** số body và độ dài theo LUẬT CỨNG 4 (hoặc theo yêu cầu riêng của user). B1 và B2 khác điểm bắt đầu và cliffhanger. Mỗi body trong [min, max] của nó (chỉ tính body).
-- **Creative:** chia A:B:C, chia đều video và loại giữa các body (LUẬT CỨNG 4), mỗi creative 1 hook khác nhau. A lấy đỉnh cao trào trong khoảng body (khác cảnh mở body). B lấy từ khoảng hook. Cả A và B theo LUẬT HOOK A/B (1 tập, cảnh hôn/nóng/đánh nhau/cứu/vả mặt, visual đẹp). C để `ai_len`.
+- **Body:** mỗi loại hook một body theo LUẬT CỨNG 4 (hoặc đúng danh sách body user yêu cầu, kèm loại + khoảng tập). Các body khác điểm bắt đầu và cliffhanger. Mỗi body trong [min, max] của nó (chỉ tính body).
+- **Creative:** chia A:B:C, creative loại nào dùng body của loại đó (LUẬT CỨNG 4), mỗi creative 1 hook khác nhau. A lấy đỉnh cao trào trong khoảng body (khác cảnh mở body). B lấy từ khoảng hook. Cả A và B theo LUẬT HOOK A/B (1 tập, cảnh hôn/nóng/đánh nhau/cứu/vả mặt, visual đẹp). C để `ai_len`.
 - **Nối tập:** OUT tập trước ngay sau beat cuối có ý nghĩa, IN tập sau ở shot mới đầu tiên (bỏ recap). Ưu tiên nối qua thoại/âm thanh (ví dụ giọng off "Sir! Where are you?" → "Not here either").
 - **Lệch 1 frame của scene detect:** OUT sớm hơn ≥0.1s, IN muộn hơn ≥0.05s so với giá trị đo.
-- **Tên:** body `<SHOW>_B1`, `<SHOW>_B2`. Creative `<SHOW>_V<n>_E<từ>-<đến>`, số V nối tiếp qua các batch (xem story bible). Label tập trong plan dạng `"E3"`, `"E2.1"` để scenario in đúng.
+- **Tên:** body `<SHOW>_B1`, `<SHOW>_B2`, `<SHOW>_B3`… (thứ tự A → B → C). Creative `<SHOW>_V<n>_E<từ>-<đến>`, số V nối tiếp qua các batch (xem story bible). Label tập trong plan dạng `"E3"`, `"E2.1"` để scenario in đúng.
 - Viết `plan.json` theo schema ở đầu script.
 
 ## Bước 4: Build
-Lưu script dưới đây thành `build_cuts.py`, chạy `python3 build_cuts.py plan.json`. Plan cần thêm `srcdir` (đường dẫn tuyệt đối folder video trên Mac) và `frames` mỗi clip (`ffprobe -count_packets`). Script tạo: `<SHOW>_All.xml` (cả batch, mỗi body một bin), `<SHOW>_B1/` (và `<SHOW>_B2/`) (XML + SRT body chung) và mỗi creative 1 thư mục (XML + SRT có sẵn hook A/B; loại C có khoảng trống đầu), `_Docs/<SHOW>_CutPlan.md`, `_Docs/<SHOW>_Report.csv`. In ra: scenario, độ dài body/timeline, warnings. Có `CLIPPED` hay `BODY ... < min / > max` thì sửa plan rồi chạy lại.
+Lưu script dưới đây thành `build_cuts.py`, chạy `python3 build_cuts.py plan.json`. Plan cần thêm `srcdir` (đường dẫn tuyệt đối folder video trên Mac) và `frames` mỗi clip (`ffprobe -count_packets`). Script tạo: `<SHOW>_All.xml` (cả batch, mỗi body một bin), `<SHOW>_B1/`, `<SHOW>_B2/`… (XML + SRT body chung, mỗi body một thư mục) và mỗi creative 1 thư mục (XML + SRT có sẵn hook A/B; loại C có khoảng trống đầu), `_Docs/<SHOW>_CutPlan.md`, `_Docs/<SHOW>_Report.csv`. In ra: scenario, độ dài body/timeline, warnings. Có `CLIPPED` hay `BODY ... < min / > max` thì sửa plan rồi chạy lại.
 ```python
 #!/usr/bin/env python3
 """drama-ua-cut builder: plan.json -> per-output Premiere XML (FCP7 xmeml v4) + re-timed, re-wrapped SRT + CutPlan.md + Report.csv
@@ -133,12 +133,12 @@ plan.json = {
  "sub": {"max_chars": 32, "single_line": false},      # optional; no-orphan wrapping is always on
  "timer": true,                                       # adds "+ Time" to scenario strings
  "clips": {"1.mp4": {"srt": "subs/1.srt", "dur": 87.40, "frames": 2096, "label": "E1", "fps": [24000,1001]}, ...},  # frames = ffprobe -count_packets; add "realtime": true for 50/60fps clips (no interpret)
- "bodies": {"B1": [["1.mp4", 12.90, 23.48], ...], "B2": [...]},
+ "bodies": {"B1": [["1.mp4", 12.90, 23.48], ...], "B2": [...], "B3": [...]},  # one body per hook type: B1=A, B2=B, B3=C
  "outputs": [
    {"name": "GD_V7_E1-5", "type": "A", "body": "B1",
     "hook": {"segments": [["3.mp4", 112.8, 126.3]], "desc": "Payoff E3: Victoria xé áo"},  # A/B: hook cut from episodes
     "cliff": "...", "notes": ["..."]},
-   {"name": "GD_V8_E1-5", "type": "C", "body": "B1",
+   {"name": "GD_V8_E2-6", "type": "C", "body": "B3",
     "hook": {"ai_len": 8, "desc": "AI hook: ..."}}                                           # C: leaves an empty lead-in gap
  ]}
 Times are source seconds. Per-clip "fps" for mixed-fps footage (source frames use clip fps; record uses sequence

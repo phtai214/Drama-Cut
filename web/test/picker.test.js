@@ -26,9 +26,9 @@ describe('trang chọn phim', () => {
 
   it('gợi ý batch: số video = chỉ tiêu còn thiếu (đã đủ thì theo chỉ tiêu), luật body', () => {
     expect(suggestBatch(rows[0])).toMatchObject({ count: 10, ratio: { A: 4, B: 3, C: 3 } });
-    expect(suggestBatch(rows[0]).bodies.map((b) => b.name)).toEqual(['B1', 'B2']);
+    expect(suggestBatch(rows[0]).bodies.map((b) => `${b.name}:${b.type}${b.outputs}`)).toEqual(['B1:A4', 'B2:B3', 'B3:C3']);
     expect(suggestBatch(rows[1]).count).toBe(6);
-    expect(suggestBatch({ quota: null, left: null }).bodies).toHaveLength(1);
+    expect(suggestBatch({ quota: null, left: null }).bodies).toHaveLength(3);
   });
 
   it('dùng lại cài đặt job trước: giữ khoảng tập / tỉ lệ / sub, mở bước Chọn tập, không đụng đường xuất', () => {

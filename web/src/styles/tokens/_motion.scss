@@ -5,6 +5,10 @@
   --d-mesh: 48s;
   --d-spin: 900ms; // một vòng icon đang chạy (đang lưu)
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  // Biến hình khung khi thu / mở sidebar: đường cong giảm tốc dài kiểu iOS / macOS
+  --d-morph: 520ms;
+  --ease-morph: cubic-bezier(0.32, 0.72, 0, 1);
   --press-scale: 0.98;
 }
 

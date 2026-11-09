@@ -81,6 +81,18 @@ describe('validatePlan', () => {
     ]);
   });
 
+  it('body theo loại hook (09/11/2026): video phải dùng body đúng loại, body có khoảng tập riêng chỉ dùng tập đó', () => {
+    // Plan mẫu: B1 có A + C, B2 có A + B → gắn B1 = A thì video C trên B1 sai loại, B2 = B thì video A trên B2 sai loại
+    const typed = (b1, b2) => ({ ...REQUEST, bodies: [{ name: 'B1', type: 'A', min: 300, max: 340, outputs: 2, range: b1 }, { name: 'B2', type: 'B', min: 300, max: 340, outputs: 2, range: b2 }] });
+    const errs = blocking(valid(), { request: typed(null, null) });
+    expect(errs.filter((e) => e.rule === 'body-type').map((e) => e.params.name).sort()).toEqual(['GD_V10_E6-9', 'GD_V13_E5-8']);
+    expect(errs.map((e) => e.rule)).not.toContain('body-types');
+    // B1 đi E5–E8: khoảng E6–E9 thì E5 ở ngoài; B2 (E6–E9) nằm trong E6–E9
+    const range = blocking(valid(), { request: typed(['E6', 'E9'], ['E6', 'E9']) }).filter((e) => e.rule === 'body-eps');
+    expect(range.length).toBeGreaterThan(0);
+    expect(range.every((e) => e.path.startsWith('bodies.B1') && e.params.ep === 'E5')).toBe(true);
+  });
+
   it('skips request-only rules when no request is given', () => {
     const plan = valid();
     delete plan.bodies.B2;

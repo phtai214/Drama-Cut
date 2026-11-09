@@ -38,7 +38,9 @@ export function timelineErrorSection(tl, ed) {
 export function timelineEditSection(model, tl, ed) {
   const edit = ed.edit;
   const out = edit.outputs.find((o) => o.name === tl.name);
-  const bodies = Object.keys(edit.bodies);
+  // Body theo loại hook (09/11/2026): creative chỉ đổi sang body cùng loại; job cũ (body không có loại) đổi tự do
+  const typeOf = new Map((edit.request?.bodies ?? []).filter((b) => b.type).map((b) => [b.name, b.type]));
+  const bodies = Object.keys(edit.bodies).filter((b) => !out || !typeOf.size || typeOf.get(b) === out.type);
   const rows = [];
   if (out && bodies.length > 1) {
     rows.push(h('div.st-edit-row', {}, [

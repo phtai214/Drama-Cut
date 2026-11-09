@@ -83,7 +83,7 @@ export function createExporter({ results, settings, series, now = () => new Date
 
   async function check(jobId, body) {
     const p = await prepare(jobId, body);
-    const listed = planParts(p.plan).map(({ name, kind, type }) => ({ name, kind, type }));
+    const listed = planParts(p.plan).map(({ name, kind, type, of, len }) => ({ name, kind, type, of, len }));
     if (p.parts) return { dir: p.dir, parts: p.parts.map(({ name, target }) => ({ name, target })), all: listed, errors: p.errors, formats: p.formats, warnings: hasNonAscii(p.dir) ? ['non-ascii-path'] : [] };
     return { all: listed, dir: p.dir, exists: p.exists, suggestion: p.exists ? await freeDir(p.dir) : null, errors: p.errors, formats: p.formats, hooksOnly: p.hooksOnly, warnings: hasNonAscii(p.dir) ? ['non-ascii-path'] : [] };
   }
@@ -144,7 +144,9 @@ export function createExporter({ results, settings, series, now = () => new Date
 
   // Từng phần: không đổi bộ đếm V/Batch, không ghi story bible (xuất lại thứ đã có), chỉ ghi lịch sử xuất
   async function runParts(p) {
-    const built = buildPlan(p.plan, { formats: p.formats });
+    // Hook riêng dựng từ plan chỉ-hook (cùng builder) rồi gộp file với bản đầy đủ: tên timeline không trùng nhau
+    const full = buildPlan(p.plan, { formats: p.formats });
+    const built = p.parts.some((x) => x.kind === 'hook') ? { files: [...full.files, ...buildPlan(hooksOnlyPlan(p.plan), { formats: p.formats }).files] } : full;
     await fs.mkdir(p.dir, { recursive: true });
     const done = [];
     for (const part of p.parts) {

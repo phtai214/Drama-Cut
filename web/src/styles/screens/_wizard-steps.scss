@@ -310,8 +310,44 @@
   }
 }
 
-.body-types {
+// Loại hook của body: chữ mono, mục đang chọn tô đúng màu loại (A xanh, B hồng, C sọc) như huy hiệu
+.body-type .segmented__item {
+  min-inline-size: 28px;
+  font-family: var(--font-mono);
+
+  &[aria-checked='true'][data-value='A'] {
+    background: var(--hook-a-fill);
+    color: var(--on-accent);
+  }
+
+  &[aria-checked='true'][data-value='B'] {
+    background: var(--hook-b);
+    color: var(--on-accent);
+  }
+
+  &[aria-checked='true'][data-value='C'] {
+    background: repeating-linear-gradient(135deg, var(--hatch-ink) 0 2px, var(--surface-2) 2px 5px);
+    color: var(--text);
+    text-shadow: 0 0 2px var(--surface), 0 0 2px var(--surface);
+  }
+}
+
+.body-eps {
   display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  white-space: nowrap;
+
+  // Ô chọn tập gọn: đủ "Tự động" / "E12.1", chữ mono cho tập
+  .menu-select__trigger {
+    min-inline-size: 72px;
+    font-family: var(--font-mono);
+  }
+}
+
+.body-foot__sum {
+  display: inline-flex;
+  align-items: center;
   gap: var(--sp-3);
 }
 

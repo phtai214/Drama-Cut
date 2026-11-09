@@ -74,7 +74,12 @@ export function openExport({ model, flush, current = null }) {
     const none = partial && !parts.length;
     const blocked = s.errors.length > 0;
     if (partial) {
-      picker ??= exportParts({ timelines, picked: parts, onChange: (names) => { parts = names; load(); } });
+      // Body + creative theo danh sách Studio (độ dài đã dựng), hook riêng theo server (tên như chế độ Chỉ xuất hook)
+      const list = [
+        ...timelines.map((tl) => ({ name: tl.name, kind: tl.kind === 'body' ? 'body' : 'output', type: tl.type, body: tl.body, len: tl.len })),
+        ...(s.all ?? []).filter((p) => p.kind === 'hook'),
+      ];
+      picker ??= exportParts({ parts: list, picked: parts, onChange: (names) => { parts = names; load(); } });
       picker.setTargets(s.parts);
     }
     body.replaceChildren(...[

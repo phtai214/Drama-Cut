@@ -163,6 +163,7 @@ export function renderHookLab(ctx) {
   function select(key) {
     memory.selected = key;
     render();
+    rail.revealSelected();
     showWorkspace();
     showInspector();
   }
