@@ -8,7 +8,8 @@ export function h(tagSpec, props = {}, children = []) {
     if (value == null || value === false) continue;
     if (key === 'class') el.classList.add(...String(value).split(' ').filter(Boolean));
     else if (key === 'dataset') Object.assign(el.dataset, value);
-    else if (key === 'style') Object.assign(el.style, value);
+    // Biến CSS (--v…) không gán được qua Object.assign: dùng setProperty
+    else if (key === 'style') for (const [k, v] of Object.entries(value)) { if (k.startsWith('--')) el.style.setProperty(k, v); else el.style[k] = v; }
     else if (key.startsWith('on')) el.addEventListener(key.slice(2), value);
     else if (key in el && typeof value !== 'string') el[key] = value;
     else el.setAttribute(key, value === true ? '' : value);

@@ -21,8 +21,9 @@ import { stageIdea } from './stage-idea.js';
 import { stageOptions } from './stage-options.js';
 import { stageGen } from './stage-gen.js';
 import { stageExport } from './stage-export.js';
+import { stageScore } from './stage-score.js';
 
-const KNOWN = ['HIGGSFIELD_OFF', 'GEN_BUSY', 'GEN_LIMIT', 'NO_START_IMAGE', 'CHAT_BUSY', 'NOTHING_TO_EXPORT', 'NAME_TAKEN', 'CAST_FAILED', 'NOT_FOUND'];
+const KNOWN = ['HIGGSFIELD_OFF', 'GEN_BUSY', 'GEN_LIMIT', 'NO_START_IMAGE', 'CHAT_BUSY', 'NOTHING_TO_EXPORT', 'NAME_TAKEN', 'CAST_FAILED', 'NOT_FOUND', 'SCORE_TOO_LONG', 'SCORE_TOO_MANY'];
 const fail = (err) => (KNOWN.includes(err?.code) ? toast({ messageKey: `hookstudio.err.${err.code}`, tone: 'err' }) : failToast(err));
 
 export function hookStudio({ hk, job, api, events, prefs, onCopy }) {
@@ -89,6 +90,14 @@ export function hookStudio({ hk, job, api, events, prefs, onCopy }) {
         onClaude: (c) => act(() => data.patch({ claude: c })),
       });
     }
+    if (stage === 'score') {
+      return stageScore({
+        ...common, session, connected: Boolean(connectors?.connected),
+        onScore: (files) => act(() => data.score(files)),
+        onCancel: () => act(() => data.cancelScore()),
+        onUse: (file) => act(async () => { await data.patch({ picks: { video: file } }); go('export'); }),
+      });
+    }
     if (stage === 'image' || stage === 'video') {
       return stageGen({
         ...common, kind: stage, session, cast, connected: Boolean(connectors?.connected),
@@ -153,7 +162,7 @@ export function hookStudio({ hk, job, api, events, prefs, onCopy }) {
   watch(data, el, (n, p) => {
     // Chặng ý tưởng/xuất không có update tại chỗ: dựng lại khi dữ liệu của nó đổi
     const changed = n.session !== p.session || n.cast !== p.cast || n.castBusy !== p.castBusy || n.connectors !== p.connectors || n.chat !== p.chat;
-    if (changed) paint(n.connectors !== p.connectors && (stage === 'image' || stage === 'video'));
+    if (changed) paint(n.connectors !== p.connectors && ['image', 'video', 'score'].includes(stage));
   });
   data.load();
   data.loadShared();

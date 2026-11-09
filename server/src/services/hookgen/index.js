@@ -10,14 +10,16 @@ import { createConnectors } from './connectors.js';
 import { createSessionStore } from './session-store.js';
 import { createChat } from './chat.js';
 import { createGenerator } from './generate.js';
+import { createScorer } from './virality.js';
+import { createProbe } from '../probe.js';
 import { exportFiles } from './assets.js';
 import { CATALOG, KINDS, normalizeParams } from './catalog.js';
 import { MODELS, EFFORTS } from '../jobs/claude-tasks.js';
 
-const STAGES = ['idea', 'options', 'image', 'video', 'export'];
+const STAGES = ['idea', 'options', 'image', 'video', 'score', 'export'];
 const MAX_PROMPT = 6000;
 
-export function createHookGen({ queue, hub, hookLab, cast, reveal = async () => {}, runner = createClaudeRunner(), connectors = createConnectors(), store = createSessionStore(), prewarm = false }) {
+export function createHookGen({ queue, hub, hookLab, cast, reveal = async () => {}, runner = createClaudeRunner(), connectors = createConnectors(), store = createSessionStore(), probe = createProbe(), prewarm = false }) {
   // Kiểm Higgsfield sẵn lúc server chạy (`claude mcp list` mất 10–40s): bấm Gen lần đầu không phải chờ
   if (prewarm) connectors.higgsfield().catch(() => {});
   async function ctx(jobId, hookId) {
@@ -32,6 +34,7 @@ export function createHookGen({ queue, hub, hookLab, cast, reveal = async () => 
   const castOf = async (job, hook) => (await cast.list(job, hook)).map((c) => ({ who: c.who, files: c.shots.filter((s) => s.file).map((s) => cast.filePath(job, s.file)) }));
   const chat = createChat({ runner, store, hub, castOf, cwdOf });
   const gen = createGenerator({ runner, store, hub, connectors, cwdOf, castFile: async (job, name) => cast.filePath(job, name) });
+  const scorer = createScorer({ runner, store, hub, connectors, probe, cwdOf, assetPath: gen.assetPath });
 
   async function exportDir(job, hook) {
     return path.join((await latestBatch(job)) ?? job.outDir, hook.output, 'AI_Hook');
@@ -48,7 +51,7 @@ export function createHookGen({ queue, hub, hookLab, cast, reveal = async () => 
         if (st.messages.at(-1)?.role === 'user') st.messages.push({ id: `m${Date.now().toString(36)}`, role: 'assistant', text: '', error: 'interrupted', at: new Date().toISOString() });
       });
     }
-    return { session, hook, cast: await cast.list(job, hook), chatBusy: chat.busy(job, hook), exportDir: await exportDir(job, hook) };
+    return { session, hook, cast: await cast.list(job, hook), chatBusy: chat.busy(job, hook), scoreBusy: scorer.busy(job, hook), exportDir: await exportDir(job, hook) };
   }
 
   return {
@@ -109,6 +112,14 @@ export function createHookGen({ queue, hub, hookLab, cast, reveal = async () => 
     },
     async cancelRun(jobId, hookId) {
       return gen.cancel(await ctx(jobId, hookId));
+    },
+
+    // Chấm điểm video bằng Virality Predictor (F16 đợt 2)
+    async score(jobId, hookId, body = {}) {
+      return scorer.start(await ctx(jobId, hookId), body);
+    },
+    async cancelScore(jobId, hookId) {
+      return scorer.cancel(await ctx(jobId, hookId));
     },
 
     // Ảnh nhân vật (chọn lại frame, dựng lại 3 ảnh)

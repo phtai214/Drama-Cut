@@ -57,6 +57,19 @@ Kế hoạch đã duyệt 09/11/2026. Trace chốt:
 - Báo giá Higgsfield qua UI: GPT Image 2.6 ×2 = 1 credit; Kling v3.0 10s = 25 credit.
 - Gen thật (tốn credit): chờ Trace đồng ý.
 
+## Đợt 2 (Trace yêu cầu 09/11/2026): Grok Image 2.0 + chặng Chấm điểm (Virality Predictor)
+- **Grok Image 2.0** (`grok_image_2_0`, mới nhất trên Higgsfield): tỉ lệ 9:16/3:4/2:3/1:1/16:9, `resolution` 1k/2k, gửi kèm `quality: medium` (trường `fixed` trong catalog).
+- **Chặng Chấm điểm** giữa Video và Xuất (Xưởng thành 6 chặng, chặng này không bắt buộc):
+  - Chọn tối đa 4 video ≤15s (server đo bằng ffprobe; UI khóa video dài kèm lý do).
+  - Video gen trên Higgsfield chấm bằng **job_id** (không tải lại); video khác tải lên như ảnh ref.
+  - Mỗi video một lượt có tiến độ realtime (tải lên · gửi · phân tích · xong).
+  - Thẻ kết quả gồm: vòng Engagement, Virality, Hold rate, Hook mạnh nhất @ giây, đường điểm theo giây (bấm vạch đỉnh để tua), bản đồ não 5 vùng.
+  - Bảng xếp hạng có huy hiệu "Higgsfield gợi ý" (Engagement cao nhất, hòa thì Virality); "Dùng video này để xuất" sang chặng Xuất, nơi hiện lại điểm.
+- **Tool**: `virality_predictor` (`action: create`, `params: { model: "virality_predictor", medias: [{ role: "video", id }] }`; `preview` + `job_id` mở lại). Dạng số liệu trả về chưa có tài liệu:
+  - `virality-parse.js` tìm theo tên trường ở mọi độ sâu, thang 0–1 đổi sang 0–100.
+  - Giữ kết quả thô (`runs[*].raw`) để chỉnh sau lần chấm thật đầu tiên.
+- **Chấm thật chưa chạy**: lệnh tải clip thử lên Higgsfield bị hệ thống quyền của Claude Code chặn. Lần chấm thật đầu tiên Trace bấm "Chấm điểm" trong tool, sau đó xem `runs[*].raw` để soát cách đọc điểm.
+
 ## Nghiệm thu
 - [ ] Hook C đi hết 5 chặng trong tool, file về đúng `AI_Hook/`, tên ASCII, không ghi đè.
 - [ ] Trạng thái Higgsfield đúng (đã/chưa kết nối). Không gen khi chưa xác nhận credit.

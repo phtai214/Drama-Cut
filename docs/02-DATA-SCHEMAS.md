@@ -191,6 +191,7 @@ Trùng schema của `engine-reference/build_cuts.py`, thêm vài trường mô t
   "picks": { "image": "image_r…_1.png", "video": null }, "uploads": { "Jared_mat_na_bac_face.png": "<media_id Higgsfield>" },
   "exports": [ { "at": "…", "dir": "…/JEM_Batch02/JEM_V3_E1-3/AI_Hook", "files": ["JEM_V3_E1_3_AI_Hook_start.png", "JEM_V3_E1_3_AI_Hook.mp4"] } ] }
 ```
+- Đợt 2: `stage` thêm `score`; `runs[*].kind` thêm `score` (`params: { file, dur }`, `score: { engagement, virality, holdRate, retentionRisk, hookStrength, peakSec, brain{vision,sound,memory,attention,language}, timeline[{t,v}] }` thang 0–100, `raw` = kết quả thô cắt ≤20KB); `scoreBest` = video Higgsfield gợi ý.
 - Schema `server/src/schemas/hookgen.schema.json`. `runs[*].status`: `quoting` | `quoted` (chỉ báo giá) | `uploading` | `generating` | `downloading` | `done` | `error` | `canceled` | `interrupted` (server khởi động lại giữa lượt). Kết quả tải về `hookgen/<hookId>/assets/`. Tham số theo `services/hookgen/catalog.js` (số liệu `models_explore` thật).
 - Ảnh nhân vật: `.dramacut/jobs/<jobId>/refs/cast/<who ≤4 từ>_{full,outfit,face}.png` + `cast.json` `{ <slug>: { who, ep, t, vision, shots: { full, outfit, face } } }`; ref bối cảnh (`location: …`) chỉ có `full` = khung gốc.
 

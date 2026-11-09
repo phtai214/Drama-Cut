@@ -64,7 +64,8 @@ export function costIn(payload) {
 // Theo dõi một lượt: ghép tool_use ↔ tool_result theo id; onStep nhận bước gọn cho dòng thời gian
 export function createStreamTracker({ onStep = () => {} } = {}) {
   const calls = new Map();
-  const state = { uploads: [], jobs: new Map(), cost: null, unlimChoice: false };
+  // payloads: kết quả thô từng tool (Virality Predictor đọc điểm từ đây)
+  const state = { uploads: [], jobs: new Map(), cost: null, unlimChoice: false, payloads: [] };
 
   function onMessage(msg) {
     if (msg?.type === 'assistant') {
@@ -85,6 +86,7 @@ export function createStreamTracker({ onStep = () => {} } = {}) {
           onStep({ code: 'tool.error', tool, detail: typeof c.content === 'string' ? c.content.slice(0, 200) : null });
           continue;
         }
+        state.payloads.push({ tool, payload });
         if (tool === 'media_upload') state.uploads.push(...uploadsIn(payload));
         if (JSON.stringify(payload).includes('unlim_choice')) state.unlimChoice = true;
         const cost = costIn(payload);

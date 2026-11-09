@@ -1,0 +1,437 @@
+// S5 · Thẻ điểm Virality Predictor (F16 đợt 2): video 9:16 + vòng Engagement, số liệu, đường điểm theo giây có vạch
+// giây đỉnh, bản đồ não 5 vùng (ô nhiệt thang xanh + thanh), trạng thái đang phân tích 4 pha, lỗi.
+.vp-card {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: var(--sp-4);
+  padding: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  transition: border-color var(--d-base) var(--ease-out), box-shadow var(--d-base) var(--ease-out);
+
+  &[data-best='true'] {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), 0 12px 32px -18px color-mix(in srgb, var(--accent) 80%, transparent);
+  }
+
+  &[data-status='error'] {
+    border-color: color-mix(in srgb, var(--err) 40%, var(--line));
+  }
+}
+
+.vp-card__media {
+  align-self: start;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  background: #000;
+}
+
+.vp-card__video {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.vp-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-inline-size: 0;
+}
+
+.vp-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.vp-card__rank {
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+}
+
+.vp-card__file {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Huy hiệu "Higgsfield gợi ý": màu nhận diện Higgsfield (chi tiết thương hiệu nhỏ)
+.vp-best {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 2px var(--sp-2) 2px 2px;
+  border-radius: var(--r-full);
+  background: var(--higgsfield);
+  color: var(--higgsfield-ink);
+  font-weight: var(--fw-semibold);
+
+  .hf-mark {
+    background: var(--higgsfield-ink);
+    color: var(--higgsfield);
+  }
+}
+
+.vp-picked {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--accent-text);
+
+  .lucide {
+    inline-size: 12px;
+    block-size: 12px;
+  }
+}
+
+.vp-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.vp-ring {
+  position: relative;
+  flex: none;
+  inline-size: 104px;
+  block-size: 104px;
+}
+
+.vp-ring__svg {
+  inline-size: 100%;
+  block-size: 100%;
+  rotate: -90deg;
+}
+
+.vp-ring__track,
+.vp-ring__arc {
+  fill: none;
+  stroke-width: 8;
+}
+
+.vp-ring__track {
+  stroke: var(--surface-2);
+}
+
+.vp-ring__arc {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  transition: stroke-dashoffset calc(var(--d-slow) * 2.5) var(--ease-out);
+}
+
+.vp-ring__label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  span:last-child {
+    font-size: 11px;
+    color: var(--text-2);
+  }
+}
+
+.vp-ring__num {
+  font-size: var(--fs-32);
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+}
+
+.vp-stats {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2) var(--sp-4);
+  min-inline-size: 180px;
+  margin: 0;
+
+  dt {
+    font-size: var(--fs-12);
+    color: var(--text-2);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--fs-20);
+    font-weight: var(--fw-semibold);
+  }
+}
+
+.vp-tl {
+  position: relative;
+  padding-block-end: var(--sp-4);
+}
+
+.vp-tl__svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 40px;
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+}
+
+.vp-tl__area {
+  fill: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.vp-tl__line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+// Vạch giây hook mạnh nhất (hồng: chi tiết nhấn nhỏ theo docs/03)
+.vp-tl__peak {
+  position: absolute;
+  inset: -4px auto auto 0;
+  inline-size: 16px;
+  block-size: 48px;
+  margin-inline-start: -8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  i {
+    position: absolute;
+    inset: 4px auto 4px 50%;
+    inline-size: 2px;
+    background: var(--accent-2);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -4px auto auto -3px;
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: var(--r-full);
+      background: var(--accent-2);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+}
+
+.vp-tl__axis {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.vp-brain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.vp-brain__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+
+  h4 {
+    margin: 0;
+    font-size: var(--fs-13);
+    font-weight: var(--fw-semibold);
+  }
+
+  span {
+    font-size: 11px;
+    color: var(--text-2);
+  }
+}
+
+.vp-brain__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vp-brain__row {
+  display: grid;
+  grid-template-columns: 12px 84px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-12);
+}
+
+// Ô nhiệt: đậm theo mức kích hoạt (thang xanh brand trên nền bề mặt)
+.vp-brain__cell {
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) var(--v), var(--surface-2));
+}
+
+.vp-brain__bar {
+  block-size: 6px;
+  overflow: hidden;
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+
+  i {
+    display: block;
+    inline-size: var(--v);
+    block-size: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+    transition: inline-size calc(var(--d-slow) * 2) var(--ease-out);
+  }
+}
+
+.vp-brain__val {
+  text-align: end;
+}
+
+.vp-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.vp-card__hint {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.vp-live {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+
+.vp-live__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  inline-size: 100%;
+  font-size: var(--fs-13);
+
+  .mono {
+    margin-inline-start: auto;
+    color: var(--text-2);
+  }
+}
+
+.vp-live__spin {
+  display: inline-grid;
+  color: var(--accent);
+  animation: hs-spin var(--d-spin) linear infinite;
+}
+
+.vp-live__phases {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-1);
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    font-size: 11px;
+    color: var(--text-2);
+  }
+
+  i {
+    block-size: 3px;
+    border-radius: var(--r-full);
+    background: var(--line);
+  }
+
+  [data-state='done'] i {
+    background: var(--accent);
+  }
+
+  [data-state='live'] {
+    color: var(--text);
+
+    i {
+      background: linear-gradient(90deg, var(--accent) 0 40%, var(--line) 40% 100%);
+      background-size: 250% 100%;
+      animation: hs-shimmer 1.2s linear infinite;
+    }
+  }
+}
+
+.vp-live__job {
+  margin: 0;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.vp-card__error {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  font-size: var(--fs-13);
+  color: var(--err);
+}
+
+.xp__score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-13);
+
+  strong {
+    padding: 0 var(--sp-2);
+    border-radius: var(--r-full);
+    background: var(--higgsfield);
+    color: var(--higgsfield-ink);
+    font-family: var(--font-ui);
+    font-size: var(--fs-12);
+  }
+}
+
+@container (width < 560px) {
+  .vp-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vp-card__media {
+    max-inline-size: 140px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vp-step__bar i,
+  .vp-live__spin,
+  .vp-live__phases [data-state='live'] i {
+    animation: none;
+  }
+
+  .vp-ring__arc,
+  .vp-brain__bar i {
+    transition: none;
+  }
+}

@@ -6,6 +6,7 @@ import { HIGGSFIELD_PREFIX } from './connectors.js';
 export const SYSTEM_PROMPT = fs.readFileSync(new URL('./hookgen-prompt.md', import.meta.url), 'utf8');
 const T = (name) => `${HIGGSFIELD_PREFIX}${name}`;
 export const GEN_TOOLS = ['ToolSearch', ...['media_upload', 'media_confirm', 'generate_image', 'generate_video', 'jobs_wait'].map(T)];
+export const SCORE_TOOLS = ['ToolSearch', ...['media_confirm', 'virality_predictor', 'jobs_wait', 'job_display'].map(T)];
 const MAX_POLLS = 40;
 
 const CHAT_CONTRACT = 'Trả lời ngắn (tối đa ~120 chữ) bằng văn bản thường, không tiêu đề markdown. Kết thúc bằng khối ```json {"reply": "<trả lời editor, tiếng Việt>", "options": [{"title": "…", "idea": "<tiếng Việt>", "beats": ["0–2s …"], "imagePrompt": "<EN, start frame, dùng @Image1…>", "videoPrompt": "<EN, chuyển động cho image-to-video>"}]}. "options" chỉ có khi bạn đề xuất hoặc sửa phương án (tối đa 4), không thì để [].';
@@ -59,4 +60,18 @@ export function generatePrompt({ kind, params, confirmIds = [], quote = false })
   }
   steps.push('Không giải thích dài, không hỏi lại editor, không gọi tool Higgsfield nào khác.');
   return steps.join('\n');
+}
+
+// Chấm điểm một video bằng Virality Predictor (F16 đợt 2): id = job_id video đã gen trên Higgsfield, hoặc media_id
+// video vừa tải lên (confirm trước). Chờ tới khi có điểm, báo kết quả thô nguyên văn để server tự đọc số.
+export function viralityPrompt({ id, confirm = false }) {
+  const tools = [confirm ? T('media_confirm') : null, T('virality_predictor'), T('jobs_wait'), T('job_display')].filter(Boolean);
+  return [
+    `Dùng ToolSearch với query "select:${tools.join(',')}".`,
+    confirm ? `Gọi ${T('media_confirm')} với type "video" và media_id "${id}".` : null,
+    `Gọi ${T('virality_predictor')} đúng một lần với action "create" và params ${JSON.stringify({ model: 'virality_predictor', medias: [{ role: 'video', id }] })}.`,
+    `Nếu kết quả chưa có điểm mà có job_id: gọi ${T('jobs_wait')} (jobs [{index: 0, job_id}], timeout_seconds 15) lặp lại tới khi xong (tối đa ${MAX_POLLS} lần); xong rồi gọi ${T('virality_predictor')} action "preview" với params {"model": "virality_predictor", "job_id": "<job_id>"} để lấy số liệu.`,
+    'Nếu báo lỗi (video quá dài, hết credit, định dạng sai) thì dừng, không thử lại.',
+    'Kết thúc bằng khối ```json {"job_id": "…", "status": "completed|failed", "metrics": <object số liệu nguyên văn từ kết quả tool: engagement, virality, hold rate, peak, brain regions, timeline…>, "error": <lý do ngắn hoặc null>}. Không bịa số.',
+  ].filter(Boolean).join('\n');
 }

@@ -19,6 +19,8 @@ export function hookgenRoutes({ hookgen }) {
     res.sendFile(file, { dotfiles: 'allow', maxAge: 0 }, (err) => err && !res.headersSent && next(err));
   });
   r.post(`${base}/generate`, async (req, res) => res.status(202).json(await hookgen.generate(req.params.jobId, req.params.hookId, req.body)));
+  r.post(`${base}/score`, async (req, res) => res.status(202).json(await hookgen.score(req.params.jobId, req.params.hookId, req.body)));
+  r.post(`${base}/score/cancel`, async (req, res) => res.json(await hookgen.cancelScore(req.params.jobId, req.params.hookId)));
   r.post(`${base}/generate/cancel`, async (req, res) => res.json(await hookgen.cancelRun(req.params.jobId, req.params.hookId)));
   // sendFile có Range: video phát và tua được
   r.get(`${base}/assets/:file`, async (req, res, next) => {

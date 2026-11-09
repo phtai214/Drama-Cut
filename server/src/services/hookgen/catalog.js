@@ -1,11 +1,14 @@
 // Danh mục model Higgsfield cho Hook Lab (F16). Số liệu chép từ models_explore thật ngày 09/11/2026
 // (docs/features/F16-hook-studio.md). Hàm thuần: web dùng để dựng menu, server dùng để kiểm tham số trước khi gen.
 // res = tham số độ phân giải của model (tên khác nhau theo model: resolution / quality / mode).
-const img = (id, name, ratios, res, refRole) => ({ id, name, kind: 'image', ratios, res, refRole });
-const vid = (id, name, ratios, durations, res, startRole = 'start_image') => ({ id, name, kind: 'video', ratios, durations, res, startRole });
+// fixed: tham số model cần nhưng không hiện trên UI (gửi kèm mọi lượt)
+const img = (id, name, ratios, res, refRole, fixed = {}) => ({ id, name, kind: 'image', ratios, res, refRole, fixed });
+const vid = (id, name, ratios, durations, res, startRole = 'start_image') => ({ id, name, kind: 'video', ratios, durations, res, startRole, fixed: {} });
 
 export const CATALOG = [
   img('gpt_image_2_6', 'GPT Image 2.6', ['9:16', '3:4', '4:5', '1:1', '16:9'], { key: 'resolution', options: ['1k', '2k', '4k'], default: '2k' }, 'image_references'),
+  // Grok Image 2.0 (xAI, mới nhất trên Higgsfield 09/11/2026): quality medium = mức cao nhất model cho
+  img('grok_image_2_0', 'Grok Image 2.0', ['9:16', '3:4', '2:3', '1:1', '16:9'], { key: 'resolution', options: ['1k', '2k'], default: '2k' }, 'image_references', { quality: 'medium' }),
   img('nano_banana_pro', 'Nano Banana Pro', ['9:16', '3:4', '4:5', '1:1', '16:9'], { key: 'resolution', options: ['1k', '2k', '4k'], default: '2k' }, 'image_references'),
   img('soul_2', 'Higgsfield Soul 2.0', ['9:16', '3:4', '1:1', '16:9'], { key: 'quality', options: ['1.5k', '2k'], default: '2k' }, 'image'),
   img('seedream_v4_5', 'Seedream 4.5', ['9:16', '3:4', '1:1', '16:9'], { key: 'quality', options: ['basic', 'high'], default: 'high' }, 'image_references'),
@@ -59,6 +62,7 @@ export function normalizeParams(kind, modelId, raw = {}) {
 export function toHiggsfield(norm, { prompt, medias = [] }) {
   const model = modelOf(norm.model);
   return {
+    ...model.fixed,
     model: norm.model,
     prompt,
     aspect_ratio: norm.ratio,

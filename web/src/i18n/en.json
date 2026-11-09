@@ -1604,7 +1604,8 @@
       "options": "Options",
       "image": "Start image",
       "video": "Video",
-      "export": "Export"
+      "export": "Export",
+      "score": "Score"
     },
     "ab": {
       "episode": "Episode",
@@ -1725,7 +1726,8 @@
       "noStartImage": "Generate and pick a start image first.",
       "nothingToExport": "No image or video picked to export yet.",
       "hfOff": "Higgsfield is not connected (click the Higgsfield badge to see how).",
-      "busy": "A run is in progress; wait or cancel."
+      "busy": "A run is in progress; wait or cancel.",
+      "noVideo": "Generate at least one video first."
     },
     "run": {
       "quoting": "Getting price",
@@ -1774,7 +1776,13 @@
       "call_generate_video": "Sending video request",
       "done_generate_video": "Video request accepted",
       "call_jobs_wait": "Waiting for Higgsfield",
-      "done_jobs_wait": "Status updated"
+      "done_jobs_wait": "Status updated",
+      "score_analyzing": "Higgsfield started analyzing",
+      "score_done": "Score ready",
+      "call_virality_predictor": "Sending video to Virality Predictor",
+      "done_virality_predictor": "Virality Predictor replied",
+      "call_job_display": "Fetching result",
+      "done_job_display": "Result fetched"
     },
     "err": {
       "HIGGSFIELD_OFF": "Higgsfield is not connected in Claude.",
@@ -1802,7 +1810,11 @@
       "CLAUDE_TIMEOUT": "Timed out.",
       "CLAUDE_LOGIN": "Claude is not signed in.",
       "CLAUDE_MISSING": "Claude Code is not installed.",
-      "VALIDATION": "Invalid parameters."
+      "VALIDATION": "Invalid parameters.",
+      "SCORE_TOO_LONG": "Video is longer than 15 s: Virality Predictor accepts clips up to 15 s.",
+      "SCORE_TOO_MANY": "Score at most 4 videos at a time.",
+      "SCORE_FAILED": "Higgsfield could not score this video.",
+      "SCORE_EMPTY": "Higgsfield returned no score."
     },
     "xp": {
       "image": "Start image",
@@ -1812,7 +1824,57 @@
       "go": "Export to batch",
       "reveal": "Show in Finder",
       "done": "Wrote {n} files",
-      "toast": "AI hook exported ({n} files)"
+      "toast": "AI hook exported ({n} files)",
+      "score": "Engagement {e} · Virality {v}"
+    },
+    "vp": {
+      "title": "Virality Predictor",
+      "subtitle": "Higgsfield models viewers’ brain response to predict which hook holds attention best.",
+      "step": {
+        "pick": "Pick clips",
+        "pickHint": "Up to 4 videos, each ≤15 s",
+        "analyze": "Higgsfield analyzes",
+        "analyzeHint": "Vision, sound, memory, attention, language",
+        "results": "See results",
+        "resultsHint": "Ranking + the video to export"
+      },
+      "pickTitle": "Generated hook videos",
+      "pickLimit": "Pick up to {n} · each ≤{s}s",
+      "pickHint": "Pick at least 1 video (up to {n}).",
+      "ready": "{n} videos ready to score.",
+      "tooLong": "Longer than {n} s: Virality Predictor won’t accept it.",
+      "inUse": "In use",
+      "go": "Score videos",
+      "confirmTitle": "Send to Higgsfield for scoring",
+      "confirmBody": "Score {n} videos with Virality Predictor.",
+      "confirmHint": "Each video takes a few minutes. Higgsfield may charge credits per your plan.",
+      "boardTitle": "Scoreboard",
+      "empty": "No videos scored yet. Pick clips and press Score videos to get Higgsfield’s pick.",
+      "engagement": "Engagement",
+      "virality": "Virality",
+      "hold": "Hold rate",
+      "peak": "Peak hook",
+      "hookStrength": "Hook strength",
+      "brain": "Brain response",
+      "brainHint": "activation per region, 0–100",
+      "region": {
+        "vision": "Vision",
+        "sound": "Sound",
+        "memory": "Memory",
+        "attention": "Attention",
+        "language": "Language"
+      },
+      "best": "Higgsfield pick",
+      "picked": "Picked for export",
+      "pickedHint": "This video will be exported in the next stage.",
+      "use": "Use this video",
+      "wait": "Waiting for Higgsfield to accept the video…",
+      "phase": {
+        "upload": "Upload",
+        "send": "Send",
+        "analyze": "Analyzing",
+        "done": "Done"
+      }
     }
   }
 }

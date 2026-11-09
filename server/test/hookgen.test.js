@@ -10,9 +10,11 @@ import { createStreamTracker, jobsIn, uploadsIn, resultPayload } from '../src/se
 import { cropBoxes, pickFrame, clampBox } from '../src/services/hookgen/cast-crop.js';
 import { download, exportFiles, freeName } from '../src/services/hookgen/assets.js';
 import { deltaOf } from '../src/services/hookgen/chat.js';
+import { normalizeScore, pickBest } from '../src/services/hookgen/virality-parse.js';
 import { claudeArgs } from '../src/services/claude-runner.js';
 import { createHookGen } from '../src/services/hookgen/index.js';
 import { createHookLab, hooksFile } from '../src/services/hooks/index.js';
+import { sessionFile } from '../src/services/hookgen/session-store.js';
 import sharp from 'sharp';
 import { createCast } from '../src/services/hookgen/cast.js';
 import { tempDir, hasFfmpeg, makeClip } from './helpers.js';
@@ -29,6 +31,11 @@ describe('catalog', () => {
     expect(clampDuration(modelOf('veo3_1'), 7)).toBe(6);
     expect(normalizeParams('image', 'seedance_2_5', {})).toBeNull();
     expect(normalizeParams('image', 'nope', {})).toBeNull();
+  });
+  it('Grok Image 2.0: 9:16 2k mặc định, gửi kèm quality cố định', () => {
+    const n = normalizeParams('image', 'grok_image_2_0', { res: '4k' });
+    expect(n).toMatchObject({ model: 'grok_image_2_0', ratio: '9:16', res: '2k' });
+    expect(toHiggsfield(n, { prompt: 'x' })).toMatchObject({ model: 'grok_image_2_0', resolution: '2k', quality: 'medium', aspect_ratio: '9:16' });
   });
   it('đổi sang params Higgsfield đúng tên tham số độ phân giải của từng model', () => {
     const p = toHiggsfield(normalizeParams('image', 'soul_2', { res: '1.5k' }), { prompt: 'x', medias: [{ role: 'image', value: U1 }] });
@@ -77,6 +84,23 @@ describe('reply', () => {
   it('kết quả gen: chỉ URL https, cost null khi không có', () => {
     const r = parseGenReply('```json\n{"jobs":[{"job_id":"j","status":"completed","urls":["https://a/x.png","http://b/y.png"]}],"cost":null}\n```');
     expect(r).toEqual({ jobs: [{ jobId: 'j', status: 'completed', urls: ['https://a/x.png'] }], cost: null, error: null, uploads: [] });
+  });
+});
+
+describe('Virality Predictor: đọc điểm', () => {
+  it('tìm theo tên trường ở mọi độ sâu, 0–1 thành 0–100, "82%" đọc được, não 5 vùng', () => {
+    const s = normalizeScore({ result: { engagement_score: 0.82, virality: '67%', hold_rate: { value: 0.71 }, peak_hook_sec: 2.4, brain: { visual: 0.9, auditory: 0.4, memory: 55, attention: 0.88, language: 0.3 } } });
+    expect(s).toMatchObject({ engagement: 82, virality: 67, holdRate: 71, peakSec: 2.4, brain: { vision: 90, sound: 40, memory: 55, attention: 88, language: 30 } });
+  });
+  it('đường điểm theo giây → timeline; thiếu giây đỉnh thì lấy giây cao nhất; không có điểm chính → null', () => {
+    const s = normalizeScore([{ engagement: 70 }, { attention_curve: [0.2, 0.9, 0.5, 0.4] }]);
+    expect(s.timeline).toEqual([{ t: 0, v: 20 }, { t: 1, v: 90 }, { t: 2, v: 50 }, { t: 3, v: 40 }]);
+    expect(s.peakSec).toBe(1);
+    expect(normalizeScore({ foo: 1 })).toBeNull();
+  });
+  it('video gợi ý: Engagement cao nhất, hòa thì Virality', () => {
+    expect(pickBest([{ file: 'a', score: { engagement: 70, virality: 50 } }, { file: 'b', score: { engagement: 70, virality: 60 } }, { file: 'c', score: null }])).toBe('b');
+    expect(pickBest([])).toBeNull();
   });
 });
 
@@ -177,7 +201,7 @@ describe('claudeArgs (F16)', () => {
 });
 
 // Dịch vụ đầy đủ với runner giả: mỗi lần gọi trả theo kịch bản (message stream + câu trả lời cuối)
-async function studio(script) {
+async function studio(script, deps = {}) {
   const root = await tempDir();
   const cacheDir = path.join(root, 'video', '.dramacut');
   const jdir = path.join(cacheDir, 'jobs', 'j1');
@@ -206,6 +230,7 @@ async function studio(script) {
   const hookgen = createHookGen({
     queue, hub, hookLab, cast, runner,
     connectors: { higgsfield: async () => ({ connected: true }) },
+    ...deps,
   });
   return { root, job, hookgen, calls, events, puts, jdir };
 }
@@ -305,6 +330,33 @@ describe('Xưởng hook AI (service)', () => {
     } finally {
       globalThis.fetch = realFetch;
     }
+  });
+
+  it('chấm điểm: chấm bằng job_id video Higgsfield, điểm lấy từ kết quả thô, gợi ý video tốt nhất; >15s bị chặn', async () => {
+    const durs = { 'video_r1_1.mp4': 10, 'video_r1_2.mp4': 9.8, 'video_r2_1.mp4': 22 };
+    const { hookgen, calls, job } = await studio([
+      { messages: [toolUse('a', 'virality_predictor'), toolResult('a', { job_id: U1, status: 'completed', metrics: { engagement_score: 0.64, virality: 0.5 } })], text: '```json\n{"job_id":"x","metrics":{}}\n```' },
+      { messages: [toolUse('b', 'virality_predictor'), toolResult('b', { job_id: U2, status: 'completed', metrics: { engagement_score: 0.81, virality: 0.7, peak_sec: 1.5 } })], text: '```json\n{"job_id":"y","metrics":{}}\n```' },
+    ], { probe: async (f) => ({ dur: durs[path.basename(f)] ?? null }) });
+    // Hai video đã gen (có job_id Higgsfield) + một video 22s
+    const s0 = (await hookgen.get('j1', 'c1')).session;
+    const video = (id, files) => ({ id, kind: 'video', status: 'done', params: {}, prompt: 'x', inputs: [], jobIds: [], assets: files.map(([file, jobId]) => ({ file, kind: 'video', jobId })), cost: null, error: null, steps: [], startedAt: 't', finishedAt: 't' });
+    await fs.mkdir(path.dirname(sessionFile(job, 'c1')), { recursive: true });
+    await fs.writeFile(sessionFile(job, 'c1'), JSON.stringify({ ...s0, runs: [video('r1', [['video_r1_1.mp4', U1], ['video_r1_2.mp4', U2]]), video('r2', [['video_r2_1.mp4', U1]])] }));
+
+    await expect(hookgen.score('j1', 'c1', { files: ['video_r2_1.mp4'] })).rejects.toThrow(/longer than 15s/);
+    await expect(hookgen.score('j1', 'c1', { files: ['nope.mp4'] })).rejects.toThrow(/Unknown video/);
+    const runs = await hookgen.score('j1', 'c1', { files: ['video_r1_1.mp4', 'video_r1_2.mp4'] });
+    expect(runs.map((r) => [r.kind, r.status])).toEqual([['score', 'generating'], ['score', 'generating']]);
+    await until(async () => (await hookgen.get('j1', 'c1')).session.scoreBest != null);
+    const s = (await hookgen.get('j1', 'c1')).session;
+    const scored = s.runs.filter((r) => r.kind === 'score');
+    expect(scored.map((r) => r.score.engagement)).toEqual([64, 81]);
+    expect(scored[1].score.peakSec).toBe(1.5);
+    expect(s.scoreBest).toBe('video_r1_2.mp4');
+    expect(calls[0].prompt).toContain(`"medias":[{"role":"video","id":"${U1}"}]`);
+    expect(calls[0].allowTools).toContain(`${HF}virality_predictor`);
+    expect(calls).toHaveLength(2);
   });
 
   it('gen lỗi nsfw → lượt lỗi có mã; video thiếu ảnh khởi đầu → 400; Higgsfield chưa nối → 409', async () => {

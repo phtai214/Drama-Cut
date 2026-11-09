@@ -1604,7 +1604,8 @@
       "options": "Phương án",
       "image": "Ảnh khởi đầu",
       "video": "Video",
-      "export": "Xuất"
+      "export": "Xuất",
+      "score": "Chấm điểm"
     },
     "ab": {
       "episode": "Tập",
@@ -1725,7 +1726,8 @@
       "noStartImage": "Gen và chọn một ảnh khởi đầu trước.",
       "nothingToExport": "Chưa có ảnh/video nào được chọn để xuất.",
       "hfOff": "Higgsfield chưa kết nối (bấm huy hiệu Higgsfield để xem cách nối).",
-      "busy": "Đang có lượt chạy, đợi xong hoặc bấm Hủy."
+      "busy": "Đang có lượt chạy, đợi xong hoặc bấm Hủy.",
+      "noVideo": "Gen ít nhất một video trước."
     },
     "run": {
       "quoting": "Đang báo giá",
@@ -1774,7 +1776,13 @@
       "call_generate_video": "Gửi lệnh tạo video",
       "done_generate_video": "Higgsfield đã nhận lệnh video",
       "call_jobs_wait": "Chờ Higgsfield tạo",
-      "done_jobs_wait": "Cập nhật trạng thái"
+      "done_jobs_wait": "Cập nhật trạng thái",
+      "score_analyzing": "Higgsfield bắt đầu phân tích",
+      "score_done": "Đã có điểm",
+      "call_virality_predictor": "Gửi video cho Virality Predictor",
+      "done_virality_predictor": "Virality Predictor trả kết quả",
+      "call_job_display": "Lấy kết quả",
+      "done_job_display": "Đã lấy kết quả"
     },
     "err": {
       "HIGGSFIELD_OFF": "Higgsfield chưa kết nối trong Claude.",
@@ -1802,7 +1810,11 @@
       "CLAUDE_TIMEOUT": "Quá thời gian chờ.",
       "CLAUDE_LOGIN": "Claude chưa đăng nhập.",
       "CLAUDE_MISSING": "Chưa cài Claude Code.",
-      "VALIDATION": "Tham số không hợp lệ."
+      "VALIDATION": "Tham số không hợp lệ.",
+      "SCORE_TOO_LONG": "Video dài hơn 15 giây: Virality Predictor chỉ nhận clip tối đa 15 giây.",
+      "SCORE_TOO_MANY": "Chấm tối đa 4 video một lần.",
+      "SCORE_FAILED": "Higgsfield không chấm được video này.",
+      "SCORE_EMPTY": "Higgsfield không trả điểm."
     },
     "xp": {
       "image": "Ảnh khởi đầu",
@@ -1812,7 +1824,57 @@
       "go": "Xuất vào batch",
       "reveal": "Mở trong Finder",
       "done": "Đã ghi {n} file",
-      "toast": "Đã xuất hook AI ({n} file)"
+      "toast": "Đã xuất hook AI ({n} file)",
+      "score": "Engagement {e} · Virality {v}"
+    },
+    "vp": {
+      "title": "Virality Predictor",
+      "subtitle": "Higgsfield mô phỏng phản ứng não của người xem để đoán hook nào giữ chân tốt nhất.",
+      "step": {
+        "pick": "Chọn clip",
+        "pickHint": "Tối đa 4 video, mỗi video ≤15 giây",
+        "analyze": "Higgsfield phân tích",
+        "analyzeHint": "Hình, âm thanh, trí nhớ, chú ý, ngôn ngữ",
+        "results": "Xem kết quả",
+        "resultsHint": "Xếp hạng + gợi ý video để xuất"
+      },
+      "pickTitle": "Video hook đã gen",
+      "pickLimit": "Chọn tối đa {n} · mỗi video ≤{s}s",
+      "pickHint": "Chọn ít nhất 1 video (tối đa {n}).",
+      "ready": "{n} video sẵn sàng chấm.",
+      "tooLong": "Dài hơn {n} giây: Virality Predictor không nhận.",
+      "inUse": "Đang dùng",
+      "go": "Chấm điểm",
+      "confirmTitle": "Gửi cho Higgsfield chấm điểm",
+      "confirmBody": "Chấm {n} video bằng Virality Predictor.",
+      "confirmHint": "Mỗi video mất vài phút. Higgsfield có thể trừ credit theo gói của anh.",
+      "boardTitle": "Bảng điểm",
+      "empty": "Chưa chấm video nào. Chọn clip rồi bấm Chấm điểm để Higgsfield gợi ý hook hay nhất.",
+      "engagement": "Engagement",
+      "virality": "Virality",
+      "hold": "Hold rate",
+      "peak": "Hook mạnh nhất",
+      "hookStrength": "Độ mạnh hook",
+      "brain": "Phản ứng não",
+      "brainHint": "mức kích hoạt từng vùng, 0–100",
+      "region": {
+        "vision": "Hình ảnh",
+        "sound": "Âm thanh",
+        "memory": "Trí nhớ",
+        "attention": "Chú ý",
+        "language": "Ngôn ngữ"
+      },
+      "best": "Higgsfield gợi ý",
+      "picked": "Đang dùng để xuất",
+      "pickedHint": "Video này sẽ được xuất ở chặng sau.",
+      "use": "Dùng video này để xuất",
+      "wait": "Đang chờ Higgsfield nhận video…",
+      "phase": {
+        "upload": "Tải lên",
+        "send": "Gửi Higgsfield",
+        "analyze": "Đang phân tích",
+        "done": "Xong"
+      }
     }
   }
 }

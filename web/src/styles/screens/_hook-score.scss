@@ -1,0 +1,305 @@
+// S5 · Xưởng hook AI, chặng Chấm điểm (F16 đợt 2): dải 3 bước kiểu trang Virality Predictor của Higgsfield, chọn
+// clip, bảng điểm (vòng Engagement, số lớn mono, đường điểm theo giây, bản đồ não). Màu theo docs/03: xanh brand cho
+// điểm + thang nhiệt; chanh Higgsfield chỉ ở huy hiệu "Higgsfield gợi ý" (như cam Claude chỉ ở logo Claude).
+.stage-score {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.vp-hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 55%),
+    var(--surface-2);
+}
+
+.vp-hero__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+
+  h3 {
+    margin: 0;
+    font-size: var(--fs-16);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--ls-title);
+  }
+
+  p {
+    margin: 2px 0 0;
+    font-size: var(--fs-13);
+    color: var(--text-2);
+  }
+
+  .hf-mark {
+    inline-size: 32px;
+    block-size: 32px;
+  }
+}
+
+.vp-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container (width < 720px) {
+  .vp-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.vp-step {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  overflow: hidden;
+  padding: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  transition: border-color var(--d-base) var(--ease-out), box-shadow var(--d-base) var(--ease-out);
+
+  &[data-state='now'] {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), 0 8px 24px -12px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+
+  &[data-state='wait'] {
+    opacity: 0.6;
+  }
+}
+
+.vp-step__num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-full);
+  font-size: var(--fs-12);
+
+  [data-state='now'] > & {
+    border-color: var(--accent-fill);
+    background: var(--accent-fill);
+    color: var(--on-accent);
+  }
+
+  [data-state='done'] > & {
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+
+  .lucide {
+    inline-size: 14px;
+    block-size: 14px;
+  }
+}
+
+.vp-step__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+  font-size: var(--fs-13);
+
+  span {
+    font-size: var(--fs-12);
+    color: var(--text-2);
+  }
+}
+
+.vp-step__bar {
+  position: absolute;
+  inset: auto 0 0;
+  block-size: 2px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+
+  i {
+    display: block;
+    inline-size: 40%;
+    block-size: 100%;
+    background: var(--accent);
+    animation: vp-slide 1.4s var(--ease-out) infinite;
+  }
+}
+
+@keyframes vp-slide {
+  from { translate: -100% 0; }
+  to { translate: 250% 0; }
+}
+
+// Chọn clip
+.vp-pick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.vp-pick__head,
+.vp-board > h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin: 0;
+
+  h3 {
+    margin: 0;
+  }
+
+  h3,
+  &:is(h3) {
+    font-size: var(--fs-14);
+    font-weight: var(--fw-semibold);
+  }
+
+  span {
+    font-size: var(--fs-12);
+    color: var(--text-2);
+  }
+}
+
+.vp-pick__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--sp-3);
+}
+
+.vp-clip {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: #000;
+  cursor: pointer;
+  transition: border-color var(--d-fast) var(--ease-out), box-shadow var(--d-fast) var(--ease-out);
+
+  video {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  &[aria-pressed='true'] {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.vp-clip__check {
+  position: absolute;
+  inset: var(--sp-1) var(--sp-1) auto auto;
+  display: grid;
+  place-items: center;
+  inline-size: 20px;
+  block-size: 20px;
+  border: 1.5px solid #fff;
+  border-radius: var(--r-full);
+  background: color-mix(in srgb, #000 35%, transparent);
+  color: #fff;
+
+  [aria-pressed='true'] > & {
+    border-color: var(--accent-fill);
+    background: var(--accent-fill);
+  }
+
+  .lucide {
+    inline-size: 12px;
+    block-size: 12px;
+  }
+}
+
+.vp-clip__dur,
+.vp-clip__use {
+  position: absolute;
+  inset: auto auto var(--sp-1) var(--sp-1);
+  padding: 1px 6px;
+  border-radius: var(--r-full);
+  background: color-mix(in srgb, #000 60%, transparent);
+  color: #fff;
+  font-size: 11px;
+}
+
+.vp-clip__use {
+  inset: var(--sp-1) auto auto var(--sp-1);
+}
+
+.vp-pick__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+}
+
+.vp-pick__reason {
+  margin: 0 auto 0 0;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.vp-confirm__line {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  font-size: var(--fs-14);
+}
+
+// Bảng điểm
+.vp-board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.vp-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+  gap: var(--sp-3);
+}
+
+.vp-empty {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-6) var(--sp-4);
+  border: 1px dashed var(--line);
+  border-radius: var(--r-sm);
+  color: var(--text-2);
+  text-align: center;
+
+  p {
+    max-inline-size: 44ch;
+    margin: 0;
+    font-size: var(--fs-13);
+  }
+}

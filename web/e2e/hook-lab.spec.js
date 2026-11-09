@@ -13,10 +13,10 @@ const row = (page, key) => page.locator(`.hl-row[data-key="${key}"]`);
 const C1 = `${JEM_JOB.jobId}/c1`;
 const A1 = `${JEM_JOB.jobId}/a1`;
 
-async function open(page, { prefs = {}, scene, connected = true } = {}) {
+async function open(page, { prefs = {}, scene, connected = true, seed = null } = {}) {
   await withPrefs(page, { quotas: QUOTAS, ...prefs }, { series: [GD_SERIES, JEM_SERIES] });
   const mock = await mockHooks(page, scene);
-  const studio = await mockHookgen(page, { connected });
+  const studio = await mockHookgen(page, { connected, seed });
   await gotoReady(page, '#/hooks');
   await page.locator('.hl-row').first().waitFor();
   return { ...mock, studio };
@@ -30,7 +30,7 @@ test('danh sách theo phim › batch, hook C đầu tiên mở Xưởng 5 chặn
   await expect(page.locator('.hl-row')).toHaveCount(8);
   await expect(page.locator('.sheet__count')).toHaveText('8');
   await expect(row(page, C1)).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('.hs-steps .steps__item')).toHaveCount(5);
+  await expect(page.locator('.hs-steps .steps__item')).toHaveCount(6);
   await expect(page.locator('.hs-steps .steps__item.is-current')).toContainText('Ý tưởng');
   await expect(page.locator('.hf-badge')).toHaveAttribute('data-state', 'on');
   await expect(page.locator('.hf-badge .hf-mark:not([data-off])')).toHaveCount(1);
@@ -93,12 +93,50 @@ test('gen ảnh: báo giá trước rồi xác nhận, tiến độ realtime, ch
   await expect(page.locator('.gen-tile video')).toHaveCount(1);
   expect(studio.calls.filter((c) => c.path.endsWith('/generate')).at(-1).body).toMatchObject({ kind: 'video', params: { model: 'kling3_0' }, inputs: [expect.stringMatching(/^asset:image_/)] });
 
-  await page.getByRole('button', { name: 'Tiếp' }).click();
+  // Chấm điểm không bắt buộc: nhảy thẳng sang Xuất
+  await stage(page, 'Xuất').click();
   await expect(page.locator('.xp__item')).toHaveCount(2);
   await expect(page.locator('.xp__item code').last()).toHaveText('JEM_V3_E1_3_AI_Hook.mp4');
   await page.getByRole('button', { name: 'Xuất vào batch' }).click();
   await expect(page.locator('.toast', { hasText: 'Đã xuất hook AI' })).toContainText('(2 file)');
   await expect(page.locator('.xp__done')).toContainText('Đã ghi 2 file');
+});
+
+test('chấm điểm Virality Predictor: chọn clip, tiến độ realtime, bảng xếp hạng, Higgsfield gợi ý, dùng video để xuất', async ({ page }) => {
+  const { studio } = await open(page, { seed: 'videos' });
+  await expect(page.locator('.hs-steps .steps__item')).toHaveCount(6);
+  await expect(page.locator('.hs-steps .steps__item.is-current')).toContainText('Chấm điểm');
+  await expect(page.locator('.vp-step[data-state="now"]')).toContainText('Chọn clip');
+  await expect(page.locator('.vp-clip[aria-pressed="true"]')).toHaveCount(2);
+  await expect(page.locator('.vp-empty')).toBeVisible();
+  await page.locator('.vp-pick__actions').getByRole('button', { name: 'Chấm điểm' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Chấm điểm' }).click();
+  await expect(page.locator('.vp-step[data-state="now"]')).toContainText('Higgsfield phân tích');
+  await expect(page.locator('.vp-card[data-status="generating"]')).toHaveCount(2);
+  await expect(page.locator('.vp-live__phases li[data-state="live"]').first()).toContainText('Đang phân tích');
+  await expect(page.locator('.vp-card[data-status="done"]')).toHaveCount(2);
+  await expect(page.locator('.vp-step[data-state="now"]')).toContainText('Xem kết quả');
+  // Xếp hạng: video điểm cao nhất lên đầu, có huy hiệu Higgsfield gợi ý
+  const first = page.locator('.vp-card').first();
+  await expect(first.locator('.vp-best')).toContainText('Higgsfield gợi ý');
+  await expect(first.locator('.vp-card__rank')).toHaveText('#1');
+  await expect(first.locator('.vp-ring__num')).toHaveText('83');
+  await expect(first.locator('.vp-brain__row')).toHaveCount(5);
+  await expect(first.locator('.vp-tl__peak')).toHaveAttribute('data-tip', /1\.4s/);
+  expect(studio.calls.find((c) => c.path.endsWith('/score')).body).toEqual({ files: ['video_r2_2.mp4', 'video_r2_1.mp4'] });
+  await first.getByRole('button', { name: 'Dùng video này để xuất' }).click();
+  await expect(page.locator('.hs-steps .steps__item.is-current')).toContainText('Xuất');
+  await expect(page.locator('.xp__score')).toContainText('Engagement 83');
+  await expect(page.locator('.xp__score')).toContainText('Higgsfield gợi ý');
+});
+
+test('Grok Image 2.0 có trong danh sách model ảnh', async ({ page }) => {
+  await open(page);
+  await stage(page, 'Ảnh khởi đầu').click();
+  await page.locator('.gen-set', { hasText: 'Model' }).locator('.menu-select__trigger').click();
+  await expect(page.locator('.menu-select__option', { hasText: 'Grok Image 2.0' })).toBeVisible();
+  await page.locator('.menu-select__option', { hasText: 'Grok Image 2.0' }).click();
+  await expect(page.locator('.gen-set', { hasText: 'Độ phân giải' }).locator('.segmented__item')).toHaveText(['1k', '2k']);
 });
 
 test('Higgsfield chưa kết nối: nút gen khóa có lý do, huy hiệu mở cách nối + Kiểm tra lại', async ({ page }) => {
@@ -251,6 +289,18 @@ for (const theme of ['light', 'dark']) {
         await p.locator('.run[data-status="done"]').waitFor();
       },
     }));
+    test(`hooks-score-1440-${theme}-${lang}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await open(page, { prefs: { theme, lang }, seed: 'videos' });
+      await page.locator('.vp-pick__actions .btn').click();
+      await page.locator('.modal__foot .btn').last().click();
+      await page.locator('.vp-card[data-status="done"]').nth(1).waitFor();
+      await page.locator('.vp-board').scrollIntoViewIfNeeded();
+      await imagesReady(page);
+      expect(await overflowReport(page)).toEqual([]);
+      await page.screenshot({ path: `web/test-results/shots/hooks-score-1440-${theme}-${lang}.png` });
+    });
     test(`hooks-ab-1440-${theme}-${lang}`, ({ page }) => shoot(page, {
       width: 1440, theme, lang, name: `hooks-ab-1440-${theme}-${lang}`,
       after: async (p) => { await p.locator(`.hl-row[data-key="${A1}"]`).click(); },

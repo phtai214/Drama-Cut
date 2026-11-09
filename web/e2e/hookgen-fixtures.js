@@ -32,10 +32,15 @@ function castList(hook) {
   });
 }
 
-export async function mockHookgen(page, { connected = true } = {}) {
+export async function mockHookgen(page, { connected = true, seed = null } = {}) {
   const hook = { ...JEM.find((h) => h.hookId === 'c1'), status: 'gen', used: false, jobId: JEM_JOB.jobId };
   const job = { jobId: JEM_JOB.jobId };
   let session = initialSession(job, hook);
+  // seed 'videos': đã có ảnh khởi đầu + 2 video gen xong (vào thẳng chặng Chấm điểm)
+  if (seed === 'videos') {
+    const done = (id, kind, files) => ({ id, kind, status: 'done', params: normalizeParams(kind, session.gen[kind].model, session.gen[kind]), prompt: 'x', inputs: [], jobIds: [], assets: files.map((file, i) => ({ file, kind, jobId: `cccccccc-0000-4000-8000-00000000000${i}` })), cost: 2, error: null, steps: [], startedAt: '2026-11-09T03:00:00.000Z', finishedAt: '2026-11-09T03:01:00.000Z' });
+    session = { ...session, stage: 'score', runs: [done('r1', 'image', ['image_r1_1.png']), done('r2', 'video', ['video_r2_1.mp4', 'video_r2_2.mp4'])], picks: { image: 'image_r1_1.png', video: 'video_r2_1.mp4' } };
+  }
   const cast = castList(hook);
   let chatBusy = false;
   const calls = [];
@@ -121,7 +126,25 @@ export async function mockHookgen(page, { connected = true } = {}) {
       }
       return undefined;
     }
-    if (sub === 'generate/cancel' || sub === 'chat/cancel') return route.fulfill({ json: { ok: true } });
+    if (sub === 'score') {
+      const runs = body.files.map((file, i) => ({ id: `s${i + 1}`, kind: 'score', status: 'generating', params: { file, dur: 6 }, prompt: '', inputs: [`asset:${file}`], jobIds: [], assets: [], cost: null, error: null, steps: [{ t: new Date().toISOString(), code: 'start' }], startedAt: new Date().toISOString(), finishedAt: null }));
+      session.runs.push(...runs);
+      session.scoreBest = null;
+      await route.fulfill({ status: 202, json: runs });
+      const SCORES = [
+        { engagement: 64, virality: 52, holdRate: 58, peakSec: 3.2, hookStrength: 61, brain: { vision: 72, sound: 41, memory: 48, attention: 66, language: 35 }, timeline: [0, 1, 2, 3, 4, 5].map((t) => ({ t, v: [40, 55, 62, 70, 58, 50][t] })) },
+        { engagement: 83, virality: 71, holdRate: 76, peakSec: 1.4, hookStrength: 80, brain: { vision: 88, sound: 63, memory: 57, attention: 91, language: 44 }, timeline: [0, 1, 2, 3, 4, 5].map((t) => ({ t, v: [62, 88, 80, 74, 69, 65][t] })) },
+      ];
+      setTimeout(() => { runs.forEach((r) => r.steps.push({ t: new Date().toISOString(), code: 'call.virality_predictor' }, { t: new Date().toISOString(), code: 'call.jobs_wait', jobs: [{ jobId: 'dddddddd-0000-4000-8000-000000000001', status: 'in_progress' }] })); push(...runs.map((r) => ['hookgen:run', { run: { ...r } }])); }, 200);
+      setTimeout(() => {
+        // Video đầu (mới nhất, chưa dùng) điểm cao nhất → Higgsfield gợi ý
+        runs.forEach((r, i) => Object.assign(r, { status: 'done', score: SCORES[(i + 1) % 2], finishedAt: new Date().toISOString() }));
+        session.scoreBest = runs[0].params.file;
+        push(...runs.map((r) => ['hookgen:run', { run: { ...r } }]), ['hookgen:scored', { best: session.scoreBest }]);
+      }, 1500);
+      return undefined;
+    }
+    if (sub === 'generate/cancel' || sub === 'chat/cancel' || sub === 'score/cancel') return route.fulfill({ json: { ok: true } });
     if (sub === 'export') {
       const files = ['JEM_V3_E1_3_AI_Hook_start.png', 'JEM_V3_E1_3_AI_Hook.mp4'];
       session = { ...session, stage: 'export', exports: [...session.exports, { at: new Date().toISOString(), dir: '/Users/trace/Downloads/claude_output/JEM_Batch02/JEM_V3_E1-3/AI_Hook', files }] };

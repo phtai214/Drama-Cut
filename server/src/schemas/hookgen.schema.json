@@ -2,86 +2,409 @@
   "$id": "hookgen",
   "title": "session.json của Xưởng hook AI (F16): jobs/<id>/hookgen/<hookId>/session.json",
   "definitions": {
-    "stage": { "enum": ["idea", "options", "image", "video", "export"] },
-    "kind": { "enum": ["image", "video"] },
-    "runStatus": { "enum": ["quoting", "quoted", "uploading", "generating", "downloading", "done", "error", "canceled", "interrupted"] },
+    "stage": {
+      "enum": [
+        "idea",
+        "options",
+        "image",
+        "video",
+        "score",
+        "export"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "image",
+        "video",
+        "score"
+      ]
+    },
+    "runStatus": {
+      "enum": [
+        "quoting",
+        "quoted",
+        "uploading",
+        "generating",
+        "downloading",
+        "done",
+        "error",
+        "canceled",
+        "interrupted"
+      ]
+    },
     "option": {
       "type": "object",
-      "required": ["id", "title", "imagePrompt", "videoPrompt"],
+      "required": [
+        "id",
+        "title",
+        "imagePrompt",
+        "videoPrompt"
+      ],
       "properties": {
-        "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,40}$" },
-        "title": { "type": "string" },
-        "idea": { "type": "string" },
-        "beats": { "type": "array", "items": { "type": "string" } },
-        "imagePrompt": { "type": "string" },
-        "videoPrompt": { "type": "string" },
-        "from": { "enum": ["brief", "claude"] }
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,40}$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "idea": {
+          "type": "string"
+        },
+        "beats": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "imagePrompt": {
+          "type": "string"
+        },
+        "videoPrompt": {
+          "type": "string"
+        },
+        "from": {
+          "enum": [
+            "brief",
+            "claude"
+          ]
+        }
       }
     },
     "message": {
       "type": "object",
-      "required": ["id", "role", "text", "at"],
+      "required": [
+        "id",
+        "role",
+        "text",
+        "at"
+      ],
       "properties": {
-        "id": { "type": "string" },
-        "role": { "enum": ["user", "assistant"] },
-        "text": { "type": "string" },
-        "at": { "type": "string" },
-        "options": { "type": "array", "items": { "type": "string" } },
-        "model": { "type": "string" },
-        "effort": { "type": "string" },
-        "error": { "type": "string" }
+        "id": {
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "user",
+            "assistant"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "model": {
+          "type": "string"
+        },
+        "effort": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        }
       }
     },
     "asset": {
       "type": "object",
-      "required": ["file", "kind"],
+      "required": [
+        "file",
+        "kind"
+      ],
       "properties": {
-        "file": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+$" },
-        "kind": { "$ref": "#/definitions/kind" },
-        "jobId": { "type": "string" },
-        "url": { "type": "string" }
+        "file": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+$"
+        },
+        "kind": {
+          "$ref": "#/definitions/kind"
+        },
+        "jobId": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
       }
     },
     "run": {
       "type": "object",
-      "required": ["id", "kind", "status", "params", "prompt", "startedAt"],
+      "required": [
+        "id",
+        "kind",
+        "status",
+        "params",
+        "prompt",
+        "startedAt"
+      ],
       "properties": {
-        "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,40}$" },
-        "kind": { "$ref": "#/definitions/kind" },
-        "status": { "$ref": "#/definitions/runStatus" },
-        "params": { "type": "object" },
-        "prompt": { "type": "string" },
-        "inputs": { "type": "array", "items": { "type": "string" } },
-        "jobIds": { "type": "array", "items": { "type": "string" } },
-        "assets": { "type": "array", "items": { "$ref": "#/definitions/asset" } },
-        "cost": { "type": ["number", "null"] },
-        "error": { "type": ["string", "null"] },
-        "steps": { "type": "array", "items": { "type": "object", "required": ["t", "code"] } },
-        "startedAt": { "type": "string" },
-        "finishedAt": { "type": ["string", "null"] }
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,40}$"
+        },
+        "kind": {
+          "$ref": "#/definitions/kind"
+        },
+        "status": {
+          "$ref": "#/definitions/runStatus"
+        },
+        "params": {
+          "type": "object"
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "jobIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/asset"
+          }
+        },
+        "cost": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "t",
+              "code"
+            ]
+          }
+        },
+        "startedAt": {
+          "type": "string"
+        },
+        "finishedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "score": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "engagement": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "virality": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "holdRate": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "retentionRisk": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "hookStrength": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "peakSec": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "brain": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "timeline": {
+              "type": [
+                "array",
+                "null"
+              ]
+            }
+          }
+        },
+        "raw": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       }
     }
   },
   "type": "object",
-  "required": ["version", "jobId", "hookId", "stage", "claude", "messages", "options", "prompts", "gen", "runs", "picks", "uploads", "exports"],
+  "required": [
+    "version",
+    "jobId",
+    "hookId",
+    "stage",
+    "claude",
+    "messages",
+    "options",
+    "prompts",
+    "gen",
+    "runs",
+    "picks",
+    "uploads",
+    "exports"
+  ],
   "properties": {
-    "version": { "const": 1 },
-    "jobId": { "type": "string" },
-    "hookId": { "type": "string" },
-    "stage": { "$ref": "#/definitions/stage" },
+    "version": {
+      "const": 1
+    },
+    "jobId": {
+      "type": "string"
+    },
+    "hookId": {
+      "type": "string"
+    },
+    "stage": {
+      "$ref": "#/definitions/stage"
+    },
     "claude": {
       "type": "object",
-      "required": ["model", "effort"],
-      "properties": { "sessionId": { "type": ["string", "null"] }, "model": { "type": "string" }, "effort": { "type": "string" } }
+      "required": [
+        "model",
+        "effort"
+      ],
+      "properties": {
+        "sessionId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "type": "string"
+        },
+        "effort": {
+          "type": "string"
+        }
+      }
     },
-    "messages": { "type": "array", "items": { "$ref": "#/definitions/message" } },
-    "options": { "type": "array", "items": { "$ref": "#/definitions/option" } },
-    "chosen": { "type": ["string", "null"] },
-    "prompts": { "type": "object", "required": ["image", "video"], "properties": { "image": { "type": "string" }, "video": { "type": "string" } } },
-    "gen": { "type": "object", "required": ["image", "video"] },
-    "runs": { "type": "array", "items": { "$ref": "#/definitions/run" } },
-    "picks": { "type": "object", "properties": { "image": { "type": ["string", "null"] }, "video": { "type": ["string", "null"] } } },
-    "uploads": { "type": "object", "additionalProperties": { "type": "string" } },
-    "exports": { "type": "array" }
+    "messages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/message"
+      }
+    },
+    "options": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/option"
+      }
+    },
+    "chosen": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prompts": {
+      "type": "object",
+      "required": [
+        "image",
+        "video"
+      ],
+      "properties": {
+        "image": {
+          "type": "string"
+        },
+        "video": {
+          "type": "string"
+        }
+      }
+    },
+    "gen": {
+      "type": "object",
+      "required": [
+        "image",
+        "video"
+      ]
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/run"
+      }
+    },
+    "picks": {
+      "type": "object",
+      "properties": {
+        "image": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "video": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "uploads": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "exports": {
+      "type": "array"
+    },
+    "scoreBest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
   }
 }

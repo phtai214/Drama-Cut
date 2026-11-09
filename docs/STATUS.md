@@ -309,6 +309,12 @@
 - BE `server/src/services/hookgen/`: session (`session-store.js` + schema), chat Claude (`chat.js`: `--resume`, chữ chạy qua `--include-partial-messages`, JSON phương án), gen qua connector Higgsfield của claude.ai (`generate.js`: server tự PUT ảnh ref lên URL ký sẵn của `media_upload`, `generate_*` + `jobs_wait`, báo giá `get_cost`, tải kết quả https có kiểm loại/dung lượng, hủy, tối đa 2 lượt), trạng thái connector (`connectors.js`, `claude mcp list` cache 60s, kiểm sẵn lúc server chạy), ảnh nhân vật (`cast.js` + `server/tools/person.swift` Vision người + mặt), xuất (`assets.js`, không ghi đè). `claude-runner.js` thêm `resume` / `allowTools` / `useMcp` / `partial` / `env` / `onMessage` (job phân tích không đổi).
 - Khảo sát Higgsfield thật (không tốn credit): tên tool, schema, danh mục model, đường tải ảnh ref (`media_upload` → PUT 200 → `media_confirm` uploaded), báo giá ảnh 1 credit / Kling 10s 25 credit. Connector claude.ai ở `-p` cần `MCP_CONNECTION_NONBLOCKING=false`.
 
+## F16 đợt 2 · đã làm (09/11/2026)
+- Grok Image 2.0 trong danh mục model ảnh. Chặng **Chấm điểm** (Virality Predictor của Higgsfield) giữa Video và Xuất:
+  - Chọn ≤4 video ≤15s, tiến độ realtime từng video, thẻ điểm (vòng Engagement, số liệu, đường điểm theo giây, não 5 vùng), xếp hạng + "Higgsfield gợi ý", dùng video để xuất.
+  - BE `virality.js` + `virality-parse.js`, route `/score`.
+  - Sửa chung `lib/dom.js`: `style` nhận biến CSS (`--v`).
+
 ## F16 · cách kiểm tra
 - `npm test` (611): `server/test/hookgen.test.js` (catalog, connector, JSON Claude, stream tool Higgsfield, khung cắt + cast với ffmpeg thật, tải/xuất an toàn, cờ CLI mới, dịch vụ chat → gen ảnh → gen video → xuất với runner giả), `web/test/hook-lab.test.js` (nhóm phim › batch, chặng khóa, ảnh ref mặc định, tiến độ, chữ đậm an toàn).
 - `npm run e2e`: `hook-lab.spec.js` (API + SSE giả theo kịch bản: danh sách, chat chữ chạy, chọn phương án, báo giá → xác nhận → gen ảnh có tiến độ → video → xuất, Higgsfield chưa nối, F10 giữ: copy prompt, lọc, chọn lại frame, A/B, tài liệu, trống) + ảnh `hooks-*`, `hooks-chat-*`, `hooks-gen-*`, `hooks-ab-*` 3 cỡ × sáng/tối × vi/ko/en, axe.
@@ -318,6 +324,7 @@
 (ghi ở đây, không tự mở rộng phạm vi)
 
 **Còn mở (F16, 09/11/2026)**:
+- Chấm điểm Virality Predictor chưa chạy thật (lệnh tải clip thử bị chặn quyền): `virality-parse.js` đọc theo tên trường dự đoán; sau lần Trace bấm chấm thật đầu tiên cần xem `runs[*].raw` trong `session.json` và chỉnh nếu thiếu số. Giá credit mỗi lần chấm chưa rõ.
 - Chưa gen ảnh/video thật qua Higgsfield (tốn credit, chờ Trace đồng ý): dạng kết quả `generate_*` / `jobs_wait` đọc theo mô tả tool + test giả; lần gen thật đầu tiên cần xem lại `higgsfield-stream.js` có lấy đúng URL.
 - Gen lại ảnh ref "rõ hơn" chưa có nút riêng: hiện nhờ Claude viết prompt ở chặng Phương án rồi gen ở chặng Ảnh khởi đầu.
 - Mỗi lượt gen tốn thêm một lượt Claude điều phối (~0,15–0,25 USD giá niêm yết, Sonnet effort thấp).

@@ -1,6 +1,6 @@
 // Hàm thuần của Xưởng hook AI (F16): chặng nào mở được + lý do khóa, lượt đang chạy, kết quả từng loại, đường dẫn
 // file, tiến độ một lượt gen (đọc từ các bước server ghi), thời gian chạy.
-export const STAGES = ['idea', 'options', 'image', 'video', 'export'];
+export const STAGES = ['idea', 'options', 'image', 'video', 'score', 'export'];
 export const LIVE = ['quoting', 'uploading', 'generating', 'downloading'];
 const enc = encodeURIComponent;
 
@@ -16,6 +16,8 @@ export function stageLock(stage, s) {
   if (!s) return 'loading';
   if (stage === 'image') return s.prompts.image.trim() ? null : 'noPrompt';
   if (stage === 'video') return s.picks.image ? null : 'noStartImage';
+  // Chấm điểm không bắt buộc: chỉ cần đã có video để chấm (Xuất vẫn mở khi đã chọn video)
+  if (stage === 'score') return assetsOf(s, 'video').length ? null : 'noVideo';
   if (stage === 'export') return s.picks.video || s.picks.image ? null : 'nothingToExport';
   return null;
 }
@@ -71,4 +73,29 @@ export function defaultImageInputs(cast) {
     ...cast.filter((c) => c.place).map((c) => file(c, 'full')),
     ...people.map((c) => file(c, 'full')),
   ].filter(Boolean).map((f) => `cast:${f}`).slice(0, MAX_REFS);
+}
+
+// Kết quả chấm mới nhất của từng video: [{ file, run }] (run có thể đang chạy / lỗi)
+export function latestScores(s) {
+  const by = new Map();
+  for (const r of s?.runs ?? []) if (r.kind === 'score') by.set(r.params.file, r);
+  return [...by.entries()].map(([file, run]) => ({ file, run }));
+}
+
+// Thứ tự hiện: xong trước theo Engagement giảm dần (hòa thì Virality), đang chạy / lỗi sau
+export function rankScores(items) {
+  const val = (x) => (x.run.status === 'done' && x.run.score ? [x.run.score.engagement ?? -1, x.run.score.virality ?? -1] : [-2, -2]);
+  return [...items].sort((a, b) => {
+    const [ae, av] = val(a);
+    const [be, bv] = val(b);
+    return be - ae || bv - av;
+  });
+}
+
+// Pha của lượt chấm: 0 tải lên · 1 gửi · 2 phân tích · 3 xong
+export function scorePhase(run) {
+  if (!run) return -1;
+  if (run.status === 'done') return 3;
+  if (run.status === 'uploading') return 0;
+  return run.steps.some((x) => x.code === 'call.virality_predictor' || x.code === 'call.jobs_wait' || x.code === 'score.analyzing') ? 2 : 1;
 }

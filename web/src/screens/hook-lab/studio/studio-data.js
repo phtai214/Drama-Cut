@@ -57,9 +57,11 @@ export function createStudioData({ api, events, jobId, hookId, alive = () => tru
       if (!mine(d) || !s) return;
       const runs = s.runs.some((r) => r.id === d.run.id) ? s.runs.map((r) => (r.id === d.run.id ? d.run : r)) : [...s.runs, d.run];
       const picks = { ...s.picks };
-      if (d.run.status === 'done' && !picks[d.run.kind] && d.run.assets[0]) picks[d.run.kind] = d.run.assets[0].file;
+      if (d.run.status === 'done' && (d.run.kind === 'image' || d.run.kind === 'video') && !picks[d.run.kind] && d.run.assets[0]) picks[d.run.kind] = d.run.assets[0].file;
       store.set({ session: { ...s, runs, picks } });
     }),
+    // Chấm xong cả lượt: server đã tính video gợi ý → tải lại session
+    events.on('hookgen:scored', (d) => { if (mine(d)) load(); }),
     events.on('open', () => alive() && store.get().session && load()),
   ];
 
@@ -94,6 +96,12 @@ export function createStudioData({ api, events, jobId, hookId, alive = () => tru
       return run;
     },
     cancelRun: () => api(`${base}/generate/cancel`, { method: 'POST' }),
+    async score(files) {
+      const runs = await api(`${base}/score`, { method: 'POST', body: { files } });
+      const s = store.get().session;
+      if (s) store.set({ session: { ...s, scoreBest: null, runs: [...s.runs, ...runs.filter((r) => !s.runs.some((x) => x.id === r.id))] } });
+    },
+    cancelScore: () => api(`${base}/score/cancel`, { method: 'POST' }),
     async exportFiles() {
       const res = await api(`${base}/export`, { method: 'POST' });
       setSession(res.session);
