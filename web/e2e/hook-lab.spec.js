@@ -59,15 +59,18 @@ test('chat với Claude: chữ chạy dần, phương án mới thành thẻ, ch
   expect(studio.calls.find((c) => c.path.endsWith('/chat')).body).toMatchObject({ model: 'opus', effort: 'medium' });
   await page.locator('.opt', { hasText: 'Ban công bão' }).getByRole('button', { name: 'Chọn phương án' }).click();
   await expect(page.locator('.hs-steps .steps__item.is-current')).toContainText('Ảnh khởi đầu');
-  await expect(page.locator('.gen-prompt__input')).toHaveValue(/stone balcony in a storm/);
+  await expect(page.locator('.pe__input')).toHaveValue(/stone balcony in a storm/);
+  await expect(page.locator('.pe__back .pe__token').first()).toHaveText('@Image1');
 });
 
 test('gen ảnh: báo giá trước rồi xác nhận, tiến độ realtime, chọn ảnh; gen video; xuất vào batch', async ({ page }) => {
   const { studio } = await open(page);
   await stage(page, 'Ảnh khởi đầu').click();
-  // Ảnh ref mặc định có số thứ tự = @Image trong prompt: mặt Jared, mặt Brandon, rồi bối cảnh
-  await expect(page.locator('.gen-ref[aria-pressed="true"]')).toHaveCount(4);
-  await expect(page.locator('.gen-ref[aria-pressed="true"]').first()).toHaveAttribute('data-tip', /^@Image1 · Jared/);
+  // Ảnh ref mặc định theo thứ tự @Image: mặt Jared, mặt Brandon, rồi bối cảnh; credit theo số ảnh
+  await expect(page.locator('.pe__chip')).toHaveCount(4);
+  await expect(page.locator('.pe__chip').first()).toContainText('@Image1');
+  await expect(page.locator('.pe__chip').first()).toHaveAttribute('data-tip', /^Jared/);
+  await expect(page.locator('.gen-credit')).toHaveText('2 credit');
   await page.getByRole('button', { name: 'Gen ảnh' }).click();
   const confirm = page.getByRole('dialog');
   await expect(confirm.locator('.gen-confirm__cost')).toContainText('2 credit');
@@ -85,8 +88,10 @@ test('gen ảnh: báo giá trước rồi xác nhận, tiến độ realtime, ch
   await page.getByRole('button', { name: 'Tiếp' }).click();
   await expect(page.locator('.hs-steps .steps__item.is-current')).toContainText('Video');
   await expect(page.locator('.gen-start img')).toBeVisible();
-  await page.locator('.gen-set', { hasText: 'Model' }).locator('.menu-select__trigger').click();
-  await page.locator('.menu-select__option', { hasText: 'Kling v3.0' }).click();
+  await page.locator('.mp__trigger').click();
+  await page.locator('.mp__search').fill('kling 3');
+  await page.locator('.mp__opt', { hasText: 'Kling v3.0' }).first().click();
+  await expect(page.locator('.gen-credit')).toHaveText('≈ 30 credit');
   await page.getByRole('button', { name: 'Gen video' }).click();
   await expect(page.getByRole('dialog').locator('.gen-confirm__cost')).toContainText('25 credit');
   await page.getByRole('dialog').getByRole('button', { name: 'Gen ngay' }).click();
@@ -130,13 +135,44 @@ test('chấm điểm Virality Predictor: chọn clip, tiến độ realtime, b�
   await expect(page.locator('.xp__score')).toContainText('Higgsfield gợi ý');
 });
 
-test('Grok Image 2.0 có trong danh sách model ảnh', async ({ page }) => {
+test('đủ model Higgsfield: tìm model, nhóm Đề xuất, Grok Image 2.0 có độ phân giải 1K/2K + chất lượng', async ({ page }) => {
   await open(page);
   await stage(page, 'Ảnh khởi đầu').click();
-  await page.locator('.gen-set', { hasText: 'Model' }).locator('.menu-select__trigger').click();
-  await expect(page.locator('.menu-select__option', { hasText: 'Grok Image 2.0' })).toBeVisible();
-  await page.locator('.menu-select__option', { hasText: 'Grok Image 2.0' }).click();
-  await expect(page.locator('.gen-set', { hasText: 'Độ phân giải' }).locator('.segmented__item')).toHaveText(['1k', '2k']);
+  await page.locator('.mp__trigger').click();
+  await expect(page.locator('.mp__group-head').first()).toContainText('Đề xuất cho hook');
+  expect(await page.locator('.mp__opt').count()).toBeGreaterThanOrEqual(30);
+  await page.locator('.mp__search').fill('grok');
+  await page.locator('.mp__opt', { hasText: 'Grok Image 2.0' }).click();
+  await expect(page.locator('.gen-set', { hasText: 'Độ phân giải' }).locator('.segmented__item')).toHaveText(['1K', '2K']);
+  await expect(page.locator('.gen-set', { hasText: 'Chất lượng' }).locator('.segmented__item')).toHaveText(['Thấp', 'Vừa']);
+  await expect(page.locator('.gen-ratios .segmented__item').first()).toContainText('9:16');
+});
+
+test('prompt: gõ @ mở danh sách ảnh, chọn → chèn @ImageN tô màu; kéo thời lượng video thấy credit ngay', async ({ page }) => {
+  await open(page, { seed: 'videos' });
+  await stage(page, 'Ảnh khởi đầu').click();
+  const area = page.locator('.pe__input');
+  await area.click();
+  await area.press('End');
+  await area.pressSequentially(' with @');
+  await expect(page.locator('.pe__pop')).toBeVisible();
+  await page.locator('.pe__opt', { hasText: 'location: trăng máu' }).click();
+  await expect(area).toHaveValue(/with @Image\d /);
+  await expect(page.locator('.pe__back .pe__token').last()).toHaveAttribute('data-bad', 'false');
+  // Số không có ảnh → tô cảnh báo
+  await area.pressSequentially(' @Image9');
+  await expect(page.locator('.pe__back .pe__token[data-bad="true"]')).toHaveText('@Image9');
+
+  await stage(page, 'Video').click();
+  await expect(page.locator('.gen-start .pe__token')).toHaveText('@Image1');
+  await expect(page.locator('.gen-credit')).toHaveText('≈ 30 credit');
+  const range = page.locator('.gen-set.is-slider input[type="range"]');
+  await range.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.gen-credit')).toHaveText('≈ 33 credit');
+  // Tới đúng mốc đã hỏi giá (15s) thì là giá chính xác, không còn dấu ≈
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.gen-credit')).toHaveText('45 credit');
 });
 
 test('Higgsfield chưa kết nối: nút gen khóa có lý do, huy hiệu mở cách nối + Kiểm tra lại', async ({ page }) => {

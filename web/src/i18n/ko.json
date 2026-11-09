@@ -1698,7 +1698,7 @@
       "refs": "함께 보낼 참고 이미지",
       "prompt_image": "시작 이미지 프롬프트",
       "prompt_video": "모션 프롬프트",
-      "promptHint": "자유롭게 수정하세요. 칸을 벗어나면 저장됩니다. 참고 이미지는 순서대로 @Image1, @Image2…",
+      "promptHint": "@를 입력해 참고 이미지 연결(@Image1, @Image2…). 칸을 벗어나면 저장.",
       "quote": "가격 확인",
       "cost": "{n} 크레딧",
       "goImage": "이미지 생성",
@@ -1718,7 +1718,19 @@
       "results_video": "생성된 영상",
       "empty_image": "아직 이미지가 없습니다. 프롬프트와 참고 이미지를 확인하고 이미지 생성을 누르세요.",
       "empty_video": "아직 영상이 없습니다. 길이를 고르고 영상 생성을 누르세요.",
-      "refsHint": "이미지 번호 = 프롬프트의 @Image 순서, 최대 {n}개"
+      "refsHint": "이미지 번호 = 프롬프트의 @Image 순서, 최대 {n}개",
+      "searchModel": "모델, 제공사 검색…",
+      "recommended": "훅 추천",
+      "noModel": "일치하는 모델이 없습니다.",
+      "acceptsRefs": "참고 이미지 지원",
+      "unlim": "Unlim",
+      "ratioAuto": "자동",
+      "ratioFromImage": "시작 이미지 비율",
+      "quality": "품질",
+      "pricing": "가격 계산 중…",
+      "priceError": "가격을 가져오지 못함",
+      "costApprox": "≈ {n} 크레딧",
+      "durationAuto": "모델이 길이를 정함"
     },
     "lock": {
       "loading": "불러오는 중…",
@@ -1875,6 +1887,31 @@
         "analyze": "분석 중",
         "done": "완료"
       }
+    },
+    "pe": {
+      "pick": "참고 이미지 선택",
+      "add": "이미지 추가",
+      "hint": "프롬프트에서 @를 입력해 이미지 연결 · 최대 {n}",
+      "textOnly": "이 모델은 텍스트만 받습니다. 참고 이미지는 보내지 않습니다",
+      "full": "이미 {n}개",
+      "none": "연결할 이미지가 없습니다.",
+      "groupCast": "인물",
+      "groupPlace": "배경",
+      "groupGen": "생성된 이미지",
+      "remove": "제거"
+    },
+    "q": {
+      "low": "낮음",
+      "medium": "보통",
+      "high": "높음",
+      "xhigh": "매우 높음",
+      "max": "최대",
+      "basic": "기본",
+      "ultra": "울트라",
+      "auto": "자동",
+      "std": "표준",
+      "quality": "고품질",
+      "very_low": "매우 낮음"
     }
   }
 }

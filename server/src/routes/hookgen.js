@@ -6,6 +6,7 @@ export function hookgenRoutes({ hookgen }) {
   const r = Router();
   r.get('/connectors', async (req, res) => res.json(await hookgen.connectors({ refresh: req.query.refresh === '1' })));
   r.get('/catalog', (_req, res) => res.json(hookgen.catalog()));
+  r.post('/pricing', async (req, res) => res.json(await hookgen.pricing(req.body)));
 
   const base = '/:jobId/:hookId';
   r.get(base, async (req, res) => res.json(await hookgen.get(req.params.jobId, req.params.hookId)));

@@ -3,7 +3,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { clampDuration, normalizeParams, toHiggsfield, modelOf } from '../src/services/hookgen/catalog.js';
+import { clampDuration, normalizeParams, toHiggsfield, modelOf, modelsOf } from '../src/services/hookgen/catalog.js';
 import { parseMcpList, higgsfieldStatus, createConnectors } from '../src/services/hookgen/connectors.js';
 import { extractJson, parseChatReply, parseGenReply } from '../src/services/hookgen/reply.js';
 import { createStreamTracker, jobsIn, uploadsIn, resultPayload } from '../src/services/hookgen/higgsfield-stream.js';
@@ -11,6 +11,7 @@ import { cropBoxes, pickFrame, clampBox } from '../src/services/hookgen/cast-cro
 import { download, exportFiles, freeName } from '../src/services/hookgen/assets.js';
 import { deltaOf } from '../src/services/hookgen/chat.js';
 import { normalizeScore, pickBest } from '../src/services/hookgen/virality-parse.js';
+import { createPricing, estimate, samplesFor } from '../src/services/hookgen/pricing.js';
 import { claudeArgs } from '../src/services/claude-runner.js';
 import { createHookGen } from '../src/services/hookgen/index.js';
 import { createHookLab, hooksFile } from '../src/services/hooks/index.js';
@@ -26,11 +27,22 @@ const U2 = '22222222-2222-4222-8222-222222222222';
 
 describe('catalog', () => {
   it('kiểm tham số theo model thật: tỉ lệ lạ → mặc định, thời lượng kẹp/khớp danh sách, count 1–4', () => {
-    expect(normalizeParams('video', 'kling3_0', { ratio: '4:5', duration: 40, res: 'pro', count: 9 })).toEqual({ model: 'kling3_0', ratio: '9:16', res: 'pro', count: 4, duration: 15 });
+    expect(normalizeParams('video', 'kling3_0', { ratio: '4:5', duration: 40, res: 'pro', count: 9 })).toEqual({ model: 'kling3_0', ratio: '9:16', res: 'pro', quality: null, count: 4, duration: 15 });
+    expect(normalizeParams('video', 'kling3_0', {}).duration).toBe(10);
+    expect(normalizeParams('video', 'grok_video_v15', {})).toMatchObject({ ratio: null, res: '1080p' });
     expect(clampDuration(modelOf('veo3_1'), 5)).toBe(4);
     expect(clampDuration(modelOf('veo3_1'), 7)).toBe(6);
     expect(normalizeParams('image', 'seedance_2_5', {})).toBeNull();
     expect(normalizeParams('image', 'nope', {})).toBeNull();
+  });
+  it('đủ model Higgsfield (32 ảnh + 32 video), nhãn độ phân giải rõ, Kling std/pro/4k = 720p/1080p/4K', () => {
+    expect(modelsOf('image').length).toBeGreaterThanOrEqual(30);
+    expect(modelsOf('video').length).toBeGreaterThanOrEqual(30);
+    expect(modelOf('kling3_0').res.options.map((o) => o.label)).toEqual(['720p', '1080p', '4K']);
+    expect(modelOf('seedance_2_5').res.options.map((o) => o.label)).toEqual(['480p', '720p', '1080p']);
+    expect(modelOf('wan3_0').durations.min).toBe(1);
+    expect(modelsOf('video').every((m) => m.startRole)).toBe(true);
+    expect(modelsOf('image')[0].recommended).toBe(true);
   });
   it('Grok Image 2.0: 9:16 2k mặc định, gửi kèm quality cố định', () => {
     const n = normalizeParams('image', 'grok_image_2_0', { res: '4k' });
@@ -40,6 +52,8 @@ describe('catalog', () => {
   it('đổi sang params Higgsfield đúng tên tham số độ phân giải của từng model', () => {
     const p = toHiggsfield(normalizeParams('image', 'soul_2', { res: '1.5k' }), { prompt: 'x', medias: [{ role: 'image', value: U1 }] });
     expect(p).toEqual({ model: 'soul_2', prompt: 'x', aspect_ratio: '9:16', quality: '1.5k', count: 2, medias: [{ role: 'image', value: U1 }] });
+    // Model không có tỉ lệ / thời lượng thì không gửi
+    expect(toHiggsfield(normalizeParams('video', 'grok_video_v15', {}), { prompt: 'y' })).not.toHaveProperty('aspect_ratio');
     expect(toHiggsfield(normalizeParams('video', 'seedance_2_5', { duration: 10 }), { prompt: 'y' })).toMatchObject({ resolution: '1080p', duration: 10 });
   });
 });
@@ -84,6 +98,35 @@ describe('reply', () => {
   it('kết quả gen: chỉ URL https, cost null khi không có', () => {
     const r = parseGenReply('```json\n{"jobs":[{"job_id":"j","status":"completed","urls":["https://a/x.png","http://b/y.png"]}],"cost":null}\n```');
     expect(r).toEqual({ jobs: [{ jobId: 'j', status: 'completed', urls: ['https://a/x.png'] }], cost: null, error: null, uploads: [] });
+  });
+});
+
+describe('bảng giá credit', () => {
+  it('mốc hỏi giá: danh sách cố định lấy mọi mốc, khoảng lấy hai đầu, ảnh một mốc', () => {
+    expect(samplesFor(modelOf('veo3_1'))).toEqual([4, 6, 8]);
+    expect(samplesFor(modelOf('kling3_0'))).toEqual([3, 15]);
+    expect(samplesFor(modelOf('gpt_image_2_6'))).toEqual([null]);
+  });
+  it('nội suy tuyến tính giữa hai mốc, đúng mốc thì lấy đúng, ảnh nhân theo số ảnh', () => {
+    const pts = [{ duration: 3, credits: 9 }, { duration: 15, credits: 45 }];
+    expect(estimate(pts, { duration: 3 })).toBe(9);
+    expect(estimate(pts, { duration: 10 })).toBe(30);
+    expect(estimate([{ duration: null, credits: 1.5 }], { count: 4 })).toBe(6);
+    expect(estimate([], {})).toBeNull();
+  });
+  it('một lượt Claude hỏi giá mọi mốc, đọc giá thô theo thứ tự, cache theo khóa', async () => {
+    let n = 0;
+    const runner = { run: async (o) => {
+      n++;
+      ['a', 'b'].forEach((id, i) => { o.onMessage(toolUse(id, 'generate_video')); o.onMessage(toolResult(id, { cost: { credits: [9, 45][i] } })); });
+      return { result: { ok: true, text: '' } };
+    } };
+    const p = createPricing({ runner, connectors: { higgsfield: async () => ({ connected: true }) }, cwd: '/tmp' });
+    const norm = normalizeParams('video', 'kling3_0', {});
+    const t = await p.table(norm);
+    expect(t.points).toEqual([{ duration: 3, credits: 9 }, { duration: 15, credits: 45 }]);
+    await p.table({ ...norm, duration: 8 });
+    expect(n).toBe(1);
   });
 });
 

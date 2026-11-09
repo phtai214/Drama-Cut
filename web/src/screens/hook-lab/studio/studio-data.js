@@ -96,6 +96,8 @@ export function createStudioData({ api, events, jobId, hookId, alive = () => tru
       return run;
     },
     cancelRun: () => api(`${base}/generate/cancel`, { method: 'POST' }),
+    // Bảng giá credit theo model + tham số (một lượt Claude, server cache 24h)
+    pricing: (kind, params) => api('/hookgen/pricing', { method: 'POST', body: { kind, params } }),
     async score(files) {
       const runs = await api(`${base}/score`, { method: 'POST', body: { files } });
       const s = store.get().session;

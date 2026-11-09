@@ -1,74 +1,68 @@
-// Danh mục model Higgsfield cho Hook Lab (F16). Số liệu chép từ models_explore thật ngày 09/11/2026
-// (docs/features/F16-hook-studio.md). Hàm thuần: web dùng để dựng menu, server dùng để kiểm tham số trước khi gen.
-// res = tham số độ phân giải của model (tên khác nhau theo model: resolution / quality / mode).
-// fixed: tham số model cần nhưng không hiện trên UI (gửi kèm mọi lượt)
-const img = (id, name, ratios, res, refRole, fixed = {}) => ({ id, name, kind: 'image', ratios, res, refRole, fixed });
-const vid = (id, name, ratios, durations, res, startRole = 'start_image') => ({ id, name, kind: 'video', ratios, durations, res, startRole, fixed: {} });
+// Danh mục model Higgsfield cho Hook Lab (F16): đủ model tạo ảnh + video của Higgsfield (catalog-data.json, dựng bằng
+// scripts/hookgen-catalog.mjs từ models_explore list thật). Hàm thuần: web dựng menu + kiểm tham số, server kiểm lại
+// trước khi gen. Tham số mỗi model khác nhau: res (độ phân giải, có nhãn 720p/2K…), quality, durations, tỉ lệ.
+import DATA from './catalog-data.json' with { type: 'json' };
 
-export const CATALOG = [
-  img('gpt_image_2_6', 'GPT Image 2.6', ['9:16', '3:4', '4:5', '1:1', '16:9'], { key: 'resolution', options: ['1k', '2k', '4k'], default: '2k' }, 'image_references'),
-  // Grok Image 2.0 (xAI, mới nhất trên Higgsfield 09/11/2026): quality medium = mức cao nhất model cho
-  img('grok_image_2_0', 'Grok Image 2.0', ['9:16', '3:4', '2:3', '1:1', '16:9'], { key: 'resolution', options: ['1k', '2k'], default: '2k' }, 'image_references', { quality: 'medium' }),
-  img('nano_banana_pro', 'Nano Banana Pro', ['9:16', '3:4', '4:5', '1:1', '16:9'], { key: 'resolution', options: ['1k', '2k', '4k'], default: '2k' }, 'image_references'),
-  img('soul_2', 'Higgsfield Soul 2.0', ['9:16', '3:4', '1:1', '16:9'], { key: 'quality', options: ['1.5k', '2k'], default: '2k' }, 'image'),
-  img('seedream_v4_5', 'Seedream 4.5', ['9:16', '3:4', '1:1', '16:9'], { key: 'quality', options: ['basic', 'high'], default: 'high' }, 'image_references'),
-  vid('seedance_2_5', 'Seedance 2.5', ['9:16', '3:4', '1:1', '16:9'], { min: 4, max: 30, default: 10 }, { key: 'resolution', options: ['480p', '720p', '1080p'], default: '1080p' }),
-  vid('kling3_0', 'Kling v3.0', ['9:16', '1:1', '16:9'], { min: 3, max: 15, default: 10 }, { key: 'mode', options: ['std', 'pro', '4k'], default: 'pro' }),
-  vid('minimax_h3', 'MiniMax H3', ['9:16', '3:4', '1:1', '16:9'], { min: 4, max: 15, default: 10 }, { key: 'resolution', options: ['2K'], default: '2K' }),
-  vid('veo3_1', 'Google Veo 3.1', ['9:16', '16:9'], { options: [4, 6, 8], default: 8 }, { key: 'quality', options: ['basic', 'high', 'ultra'], default: 'basic' }),
-];
-
+export const CATALOG = DATA.models;
 export const KINDS = ['image', 'video'];
 export const DEFAULT_MODEL = { image: 'gpt_image_2_6', video: 'seedance_2_5' };
 export const MAX_COUNT = 4;
+// Hook AI mặc định ~10s (khoảng trống đầu timeline); độ phân giải ưu tiên cho hook dọc
+const HOOK_SEC = 10;
+const PREFERRED_RES = { image: ['2k', '2K', '1.5k'], video: ['1080p', 'pro', '1080', '2K'] };
 
 export const modelOf = (id) => CATALOG.find((m) => m.id === id) ?? null;
 export const modelsOf = (kind) => CATALOG.filter((m) => m.kind === kind);
+export const resLabelOf = (model, value) => model?.res?.options.find((o) => o.value === value)?.label ?? value;
 
-// Thời lượng hợp lệ gần nhất (khoảng min–max hoặc danh sách cố định)
+// Thời lượng hợp lệ gần nhất (khoảng min–max hoặc danh sách cố định); model không nhận thời lượng → null
 export function clampDuration(model, sec) {
   const d = model.durations;
+  if (!d) return null;
   const n = Number.isFinite(sec) ? Math.round(sec) : d.default;
   if (d.options) return d.options.reduce((best, o) => (Math.abs(o - n) < Math.abs(best - n) ? o : best), d.options[0]);
   return Math.min(d.max, Math.max(d.min, n));
 }
 
-// Tham số mặc định của một model (hook 9:16, video ~10s như luật hook AI 10s)
 export function defaultParams(model) {
+  const res = model.res ? (PREFERRED_RES[model.kind].find((v) => model.res.options.some((o) => o.value === v)) ?? model.res.default) : null;
   return {
-    ratio: model.ratios[0],
-    res: model.res.default,
+    ratio: model.ratios[0] ?? null,
+    res,
+    quality: model.quality?.default ?? null,
     count: model.kind === 'image' ? 2 : 1,
-    ...(model.kind === 'video' ? { duration: model.durations.default } : {}),
+    duration: model.kind === 'video' ? clampDuration(model, HOOK_SEC) : null,
   };
 }
+
+const pick = (spec, v, def) => (spec?.options.some((o) => o.value === v) ? v : def);
 
 // Tham số user gửi → bản đã kiểm (giá trị lạ lấy mặc định của model, không bao giờ gửi giá trị model không nhận)
 export function normalizeParams(kind, modelId, raw = {}) {
   const model = modelOf(modelId);
   if (!model || model.kind !== kind) return null;
   const def = defaultParams(model);
-  const count = Math.min(MAX_COUNT, Math.max(1, Math.round(Number(raw.count) || def.count)));
   return {
     model: model.id,
     ratio: model.ratios.includes(raw.ratio) ? raw.ratio : def.ratio,
-    res: model.res.options.includes(raw.res) ? raw.res : def.res,
-    count,
-    ...(kind === 'video' ? { duration: clampDuration(model, Number(raw.duration)) } : {}),
+    res: pick(model.res, raw.res, def.res),
+    quality: pick(model.quality, raw.quality, def.quality),
+    count: Math.min(MAX_COUNT, Math.max(1, Math.round(Number(raw.count) || def.count))),
+    duration: kind === 'video' ? (raw.duration == null ? def.duration : clampDuration(model, Number(raw.duration))) : null,
   };
 }
 
-// → params của generate_image / generate_video (đúng tên tham số Higgsfield)
+// → params của generate_image / generate_video (đúng tên tham số Higgsfield của model đó)
 export function toHiggsfield(norm, { prompt, medias = [] }) {
   const model = modelOf(norm.model);
   return {
-    ...model.fixed,
     model: norm.model,
     prompt,
-    aspect_ratio: norm.ratio,
-    [model.res.key]: norm.res,
+    ...(norm.ratio ? { aspect_ratio: norm.ratio } : {}),
+    ...(model.res && norm.res != null ? { [model.res.key]: norm.res } : {}),
+    ...(model.quality && norm.quality != null ? { [model.quality.key]: norm.quality } : {}),
     count: norm.count,
-    ...(model.kind === 'video' ? { duration: norm.duration } : {}),
+    ...(norm.duration != null ? { duration: norm.duration } : {}),
     ...(medias.length ? { medias } : {}),
   };
 }

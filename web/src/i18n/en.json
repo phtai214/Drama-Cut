@@ -1698,7 +1698,7 @@
       "refs": "References sent",
       "prompt_image": "Start image prompt",
       "prompt_video": "Motion prompt",
-      "promptHint": "Edit freely; saved when you leave the field. References are @Image1, @Image2… in order.",
+      "promptHint": "Type @ to attach reference images (@Image1, @Image2…). Saved when you leave the field.",
       "quote": "Get price",
       "cost": "{n} credits",
       "goImage": "Generate images",
@@ -1718,7 +1718,19 @@
       "results_video": "Generated videos",
       "empty_image": "No images yet. Check the prompt and references, then Generate images.",
       "empty_video": "No videos yet. Pick a duration, then Generate video.",
-      "refsHint": "Number on an image = its @Image order in the prompt, up to {n}"
+      "refsHint": "Number on an image = its @Image order in the prompt, up to {n}",
+      "searchModel": "Search model, provider…",
+      "recommended": "Recommended for hooks",
+      "noModel": "No matching model.",
+      "acceptsRefs": "accepts refs",
+      "unlim": "Unlim",
+      "ratioAuto": "Auto",
+      "ratioFromImage": "From the start image",
+      "quality": "Quality",
+      "pricing": "Pricing…",
+      "priceError": "Price unavailable",
+      "costApprox": "≈ {n} credits",
+      "durationAuto": "The model sets the duration"
     },
     "lock": {
       "loading": "Loading…",
@@ -1875,6 +1887,31 @@
         "analyze": "Analyzing",
         "done": "Done"
       }
+    },
+    "pe": {
+      "pick": "Pick a reference image",
+      "add": "Add image",
+      "hint": "Type @ in the prompt to attach an image · up to {n}",
+      "textOnly": "This model is text-only; no reference images are sent",
+      "full": "Already {n} images",
+      "none": "No images to attach yet.",
+      "groupCast": "Character",
+      "groupPlace": "Setting",
+      "groupGen": "Generated",
+      "remove": "Remove"
+    },
+    "q": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "xhigh": "Very high",
+      "max": "Max",
+      "basic": "Basic",
+      "ultra": "Ultra",
+      "auto": "Auto",
+      "std": "Standard",
+      "quality": "High quality",
+      "very_low": "Very low"
     }
   }
 }

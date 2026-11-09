@@ -38,22 +38,31 @@ export function createGenerator({ runner, store, hub, connectors, castFile, cwdO
   }
   const step = (job, hook, id, code, extra = {}) => patchRun(job, hook, id, (r) => r.steps.push({ t: new Date().toISOString(), code, ...extra }));
 
-  // inputs: 'cast:<file>' (ảnh ref máy, cần tải lên) | 'asset:<file>' (ảnh đã gen, dùng job_id có sẵn)
+  // inputs (thứ tự = @Image1, @Image2…): 'cast:<file>' (ảnh ref máy, cần tải lên) | 'asset:<file>' (ảnh đã gen, dùng job_id).
+  // Vai trò theo model: ảnh → image_references/image; video → @Image1 là ảnh khởi đầu, còn lại là ảnh tham chiếu
+  // (chỉ khi model nhận). Model chỉ nhận chữ thì không gửi ảnh. → { local: [{ name, role, slot }], medias: [{ role, value }] }
+  // medias giữ đúng chỗ theo @ImageN: ảnh cần tải lên để một ô trống (value null), điền sau khi tải xong.
   function resolveInputs(session, kind, model, inputs) {
     const assets = new Map(session.runs.flatMap((r) => r.assets ?? []).map((a) => [a.file, a]));
-    const role = kind === 'image' ? model.refRole : model.startRole;
+    const roleAt = (i) => (kind === 'image' ? model.refRole : i === 0 ? model.startRole : model.refRole);
+    const cap = kind === 'image' ? model.maxRefs : 1 + (model.refRole ? model.maxRefs : 0);
     const local = [];
     const medias = [];
-    for (const inp of inputs) {
+    inputs.slice(0, cap).forEach((inp, i) => {
+      const role = roleAt(i);
+      if (!role) return;
       const [type, name] = String(inp).split(/:(.+)/);
       if (type === 'asset' && assets.get(name)?.jobId) medias.push({ role, value: assets.get(name).jobId });
       else if (type === 'cast' && /^[A-Za-z0-9_.-]+$/.test(name ?? '')) {
         if (session.uploads[name]) medias.push({ role, value: session.uploads[name] });
-        else local.push(name);
+        else {
+          local.push({ name, role, slot: medias.length });
+          medias.push({ role, value: null });
+        }
       } else throw new HttpError(400, 'VALIDATION', `Unknown input ${inp}`);
-    }
+    });
     if (kind === 'video' && !medias.length && !local.length) throw new HttpError(400, 'NO_START_IMAGE', 'Pick a start image first');
-    return { role, local, medias };
+    return { local, medias };
   }
 
   async function start({ job, hook }, { kind, params = {}, prompt, inputs = [], quote = false }) {
@@ -70,7 +79,7 @@ export function createGenerator({ runner, store, hub, connectors, castFile, cwdO
     const model = modelOf(norm.model);
     const session = await store.get(job, hook);
     // Báo giá không cần ảnh ref (giá theo model + tham số): không tải ảnh lên Higgsfield khi chỉ hỏi giá
-    const { role, local, medias } = quote ? { role: null, local: [], medias: [] } : resolveInputs(session, kind, model, inputs);
+    const { local, medias } = quote ? { local: [], medias: [] } : resolveInputs(session, kind, model, inputs);
     const id = runId();
     const run = { id, kind, status: quote ? 'quoting' : local.length ? 'uploading' : 'generating', params: norm, prompt: text, inputs, jobIds: [], assets: [], cost: null, error: null, steps: [{ t: new Date().toISOString(), code: 'start' }], startedAt: new Date().toISOString(), finishedAt: null };
     const ctl = new AbortController();
@@ -82,30 +91,30 @@ export function createGenerator({ runner, store, hub, connectors, castFile, cwdO
       s.prompts[kind] = text;
     });
     emit(job, hook, run);
-    execute({ job, hook, id, kind, norm, text, role, local, medias, quote, signal: ctl.signal })
+    execute({ job, hook, id, kind, norm, text, local, medias, quote, signal: ctl.signal })
       .finally(() => { running.delete(key); store.markLive(id, false); });
     return run;
   }
 
   const claude = (job, extra) => runner.run({ cacheDir: cwdOf(job), systemPrompt: SYSTEM_PROMPT, useMcp: true, env: MCP_ENV, ...ORCHESTRATOR, ...extra });
 
-  async function execute({ job, hook, id, kind, norm, text, role, local, medias, quote, signal }) {
+  async function execute({ job, hook, id, kind, norm, text, local, medias, quote, signal }) {
     const onStep = (s) => { step(job, hook, id, s.code, s.jobs ? { jobs: s.jobs } : {}); };
     try {
       // 1. Ảnh ref máy → media_upload (Claude) → server PUT → confirm ở lượt sau
       const confirmIds = [];
       if (local.length) {
         const tracker = createStreamTracker({ onStep });
-        const files = local.map((name) => ({ filename: name, content_type: mimeOf(name) ?? 'image/png' }));
+        const files = local.map(({ name }) => ({ filename: name, content_type: mimeOf(name) ?? 'image/png' }));
         await claude(job, { prompt: uploadPrompt(files), allowTools: ['ToolSearch', `${HIGGSFIELD_PREFIX}media_upload`], maxTurns: 6, timeoutMs: 3 * 60_000, signal, onMessage: tracker.onMessage });
         const ups = tracker.state.uploads;
         if (ups.length !== local.length) throw new HttpError(502, 'UPLOAD_FAILED', 'Higgsfield did not return upload URLs');
         for (const [i, u] of ups.entries()) {
-          await putUpload(u.uploadUrl, await castFile(job, local[i]), { contentType: u.contentType ?? undefined });
+          await putUpload(u.uploadUrl, await castFile(job, local[i].name), { contentType: u.contentType ?? undefined });
           confirmIds.push(u.mediaId);
-          medias.push({ role, value: u.mediaId });
+          medias[local[i].slot].value = u.mediaId;
         }
-        await store.update(job, hook, (s) => { local.forEach((n, i) => { s.uploads[n] = ups[i].mediaId; }); });
+        await store.update(job, hook, (s) => { local.forEach(({ name }, i) => { s.uploads[name] = ups[i].mediaId; }); });
         await patchRun(job, hook, id, (r) => { r.status = quote ? 'quoting' : 'generating'; r.steps.push({ t: new Date().toISOString(), code: 'uploaded', n: ups.length }); });
       }
 

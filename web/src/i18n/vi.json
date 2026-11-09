@@ -1698,7 +1698,7 @@
       "refs": "Ảnh ref gửi kèm",
       "prompt_image": "Prompt ảnh khởi đầu",
       "prompt_video": "Prompt chuyển động",
-      "promptHint": "Sửa tự do, lưu khi rời ô. Ảnh ref theo thứ tự @Image1, @Image2…",
+      "promptHint": "Gõ @ để gắn ảnh tham chiếu (@Image1, @Image2…). Lưu khi rời ô.",
       "quote": "Báo giá",
       "cost": "{n} credit",
       "goImage": "Gen ảnh",
@@ -1718,7 +1718,19 @@
       "results_video": "Video đã gen",
       "empty_image": "Chưa có ảnh. Kiểm prompt và ảnh ref rồi bấm Gen ảnh.",
       "empty_video": "Chưa có video. Chọn thời lượng rồi bấm Gen video.",
-      "refsHint": "Số trên ảnh = thứ tự @Image trong prompt, tối đa {n}"
+      "refsHint": "Số trên ảnh = thứ tự @Image trong prompt, tối đa {n}",
+      "searchModel": "Tìm model, hãng…",
+      "recommended": "Đề xuất cho hook",
+      "noModel": "Không có model khớp.",
+      "acceptsRefs": "nhận ảnh ref",
+      "unlim": "Unlim",
+      "ratioAuto": "Tự động",
+      "ratioFromImage": "Theo ảnh khởi đầu",
+      "quality": "Chất lượng",
+      "pricing": "Đang tính giá…",
+      "priceError": "Chưa lấy được giá",
+      "costApprox": "≈ {n} credit",
+      "durationAuto": "Model tự quyết thời lượng"
     },
     "lock": {
       "loading": "Đang tải…",
@@ -1875,6 +1887,31 @@
         "analyze": "Đang phân tích",
         "done": "Xong"
       }
+    },
+    "pe": {
+      "pick": "Chọn ảnh tham chiếu",
+      "add": "Thêm ảnh",
+      "hint": "Gõ @ trong prompt để gắn ảnh · tối đa {n}",
+      "textOnly": "Model này chỉ nhận chữ, không gửi ảnh tham chiếu",
+      "full": "Đã đủ {n} ảnh",
+      "none": "Chưa có ảnh nào để gắn.",
+      "groupCast": "Nhân vật",
+      "groupPlace": "Bối cảnh",
+      "groupGen": "Ảnh đã gen",
+      "remove": "Bỏ"
+    },
+    "q": {
+      "low": "Thấp",
+      "medium": "Vừa",
+      "high": "Cao",
+      "xhigh": "Rất cao",
+      "max": "Tối đa",
+      "basic": "Cơ bản",
+      "ultra": "Ultra",
+      "auto": "Tự động",
+      "std": "Chuẩn",
+      "quality": "Chất lượng cao",
+      "very_low": "Rất thấp"
     }
   }
 }

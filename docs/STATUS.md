@@ -315,6 +315,12 @@
   - BE `virality.js` + `virality-parse.js`, route `/score`.
   - Sửa chung `lib/dom.js`: `style` nhận biến CSS (`--v`).
 
+## F16 đợt 3 · đã làm (09/11/2026)
+- Đủ danh mục model Higgsfield (32 ảnh + 32 video, `scripts/hookgen-catalog.js` dựng từ `fixtures/higgsfield/`). Nhãn độ phân giải rõ, ô chất lượng, tỉ lệ đủ, ô chọn model có tìm.
+- Credit realtime theo thời lượng / số ảnh (`pricing.js` + `pricing-model.js`, cache 24h).
+- Ô prompt gõ `@` chọn ảnh, `@ImageN` tô màu (`prompt-editor.js`); server gán vai trò ảnh theo từng ô.
+- Cập nhật danh mục khi Higgsfield thêm model: chạy lại `models_explore list` (lưu vào `fixtures/higgsfield/`) rồi `node scripts/hookgen-catalog.js <file>`.
+
 ## F16 · cách kiểm tra
 - `npm test` (611): `server/test/hookgen.test.js` (catalog, connector, JSON Claude, stream tool Higgsfield, khung cắt + cast với ffmpeg thật, tải/xuất an toàn, cờ CLI mới, dịch vụ chat → gen ảnh → gen video → xuất với runner giả), `web/test/hook-lab.test.js` (nhóm phim › batch, chặng khóa, ảnh ref mặc định, tiến độ, chữ đậm an toàn).
 - `npm run e2e`: `hook-lab.spec.js` (API + SSE giả theo kịch bản: danh sách, chat chữ chạy, chọn phương án, báo giá → xác nhận → gen ảnh có tiến độ → video → xuất, Higgsfield chưa nối, F10 giữ: copy prompt, lọc, chọn lại frame, A/B, tài liệu, trống) + ảnh `hooks-*`, `hooks-chat-*`, `hooks-gen-*`, `hooks-ab-*` 3 cỡ × sáng/tối × vi/ko/en, axe.

@@ -1,0 +1,2534 @@
+{
+ "source": "models-2026-11-09.json",
+ "models": [
+  {
+   "id": "gpt_image_2_6",
+   "name": "GPT Image 2.6",
+   "provider": "OpenAI",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "3:2",
+    "2:3",
+    "4:3",
+    "3:4",
+    "16:9",
+    "21:9",
+    "27:16",
+    "16:27",
+    "9:8",
+    "8:9",
+    "4:5",
+    "5:4",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "1k",
+      "label": "1K"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     },
+     {
+      "value": "4k",
+      "label": "4K"
+     }
+    ],
+    "default": "1k"
+   },
+   "quality": {
+    "key": "quality",
+    "options": [
+     {
+      "value": "auto"
+     },
+     {
+      "value": "low"
+     },
+     {
+      "value": "medium"
+     },
+     {
+      "value": "high"
+     },
+     {
+      "value": "xhigh"
+     },
+     {
+      "value": "max"
+     }
+    ],
+    "default": "low"
+   },
+   "unlim": false,
+   "refRole": "image_references",
+   "maxRefs": 4,
+   "recommended": true
+  },
+  {
+   "id": "nano_banana_pro",
+   "name": "Nano Banana Pro",
+   "provider": "Google",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "3:2",
+    "2:3",
+    "4:3",
+    "3:4",
+    "4:5",
+    "5:4",
+    "16:9",
+    "21:9"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "1k",
+      "label": "1K"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     },
+     {
+      "value": "4k",
+      "label": "4K"
+     }
+    ],
+    "default": "2k"
+   },
+   "quality": null,
+   "unlim": true,
+   "refRole": "image_references",
+   "maxRefs": 4,
+   "recommended": true
+  },
+  {
+   "id": "grok_image_2_0",
+   "name": "Grok Image 2.0",
+   "provider": "xAI",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "1:2",
+    "2:1",
+    "3:2",
+    "2:3",
+    "4:3",
+    "3:4",
+    "16:9",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "1k",
+      "label": "1K"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     }
+    ],
+    "default": "1k"
+   },
+   "quality": {
+    "key": "quality",
+    "options": [
+     {
+      "value": "low"
+     },
+     {
+      "value": "medium"
+     }
+    ],
+    "default": "medium"
+   },
+   "unlim": false,
+   "refRole": "image_references",
+   "maxRefs": 4,
+   "recommended": true
+  },
+  {
+   "id": "seedream_v5_pro",
+   "name": "Seedream 5.0 Pro",
+   "provider": "Bytedance",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4",
+    "16:9",
+    "3:2",
+    "2:3",
+    "21:9"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "1k",
+      "label": "1K"
+     },
+     {
+      "value": "1.5k",
+      "label": "1.5K"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     }
+    ],
+    "default": "2k"
+   },
+   "quality": null,
+   "unlim": true,
+   "refRole": "image_references",
+   "maxRefs": 4,
+   "recommended": true
+  },
+  {
+   "id": "soul_2",
+   "name": "Higgsfield Soul 2.0",
+   "provider": "Higgsfield",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "16:9",
+    "4:3",
+    "3:4",
+    "3:2",
+    "2:3"
+   ],
+   "res": {
+    "key": "quality",
+    "options": [
+     {
+      "value": "1.5k",
+      "label": "1.5K"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     }
+    ],
+    "default": "2k"
+   },
+   "quality": null,
+   "unlim": true,
+   "refRole": "image",
+   "maxRefs": 1,
+   "recommended": true
+  },
+  {
+   "id": "flux_3_image",
+   "name": "FLUX 3 Image",
+   "provider": "Black Forest Labs",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "21:9",
+    "2:1",
+    "16:9",
+    "3:2",
+    "7:5",
+    "4:3",
+    "5:4",
+    "1:1",
+    "4:5",
+    "3:4",
+    "5:7",
+    "2:3",
+    "1:2",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "768sq",
+      "label": "768²"
+     },
+     {
+      "value": "1k",
+      "label": "1K"
+     },
+     {
+      "value": "1.5k",
+      "label": "1.5K"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     },
+     {
+      "value": "4k",
+      "label": "4K"
+     }
+    ],
+    "default": "1k"
+   },
+   "quality": null,
+   "unlim": false,
+   "refRole": "image_references",
+   "maxRefs": 4,
+   "recommended": true
+  },
+  {
+   "id": "soul_cinematic",
+   "name": "Soul Cinema",
+   "provider": "Higgsfield",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4",
+    "16:9",
+    "3:2",
+    "2:3",
+    "21:9"
+   ],
+   "res": {
+    "key": "quality",
+    "options": [
+     {
+      "value": "1.5k",
+      "label": "1.5K"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     }
+    ],
+    "default": "2k"
+   },
+   "quality": null,
+   "unlim": false,
+   "refRole": "image",
+   "maxRefs": 1,
+   "recommended": false
+  },
+  {
+   "id": "gpt_image_2",
+   "name": "GPT Image 2",
+   "provider": "OpenAI",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4",
+    "16:9",
+    "21:9",
+    "3:2",
+    "2:3"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "1k",
+      "label": "1K"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     },
+     {
+      "value": "4k",
+      "label": "4K"
+     }
+    ],
+    "default": "1k"
+   },
+   "quality": {
+    "key": "quality",
+    "options": [
+     {
+      "value": "low"
+     },
+     {
+      "value": "medium"
+     },
+     {
+      "value": "high"
+     }
+    ],
+    "default": "low"
+   },
+   "unlim": true,
+   "refRole": "image",
+   "maxRefs": 4,
+   "recommended": false
+  },
+  {
+   "id": "cinematic_studio_2_5",
+   "name": "Cinema Studio Image 2.5",
+   "provider": "Higgsfield",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "3:2",
+    "2:3",
+    "4:3",
+    "3:4",
+    "4:5",
+    "5:4",
+    "16:9",
+    "21:9"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "1k",
+      "label": "1K"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     },
+     {
+      "value": "4k",
+      "label": "4K"
+     }
+    ],
+    "default": "1k"
+   },
+   "quality": null,
+   "unlim": false,
+   "refRole": "image",
+   "maxRefs": 4,
+   "recommended": false
+  },
+  {
+   "id": "soul_v2",
+   "name": "Higgsfield Soul 2.0",
+   "provider": "Higgsfield",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "16:9",
+    "4:3",
+    "3:4",
+    "3:2",
+    "2:3"
+   ],
+   "res": {
+    "key": "quality",
+    "options": [
+     {
+      "value": "1.5k",
+      "label": "1.5K"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     }
+    ],
+    "default": "2k"
+   },
+   "quality": null,
+   "unlim": true,
+   "refRole": "image",
+   "maxRefs": 1,
+   "recommended": false
+  },
+  {
+   "id": "z_image",
+   "name": "Z Image",
+   "provider": "Tongyi-MAI",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4",
+    "16:9"
+   ],
+   "res": null,
+   "quality": null,
+   "unlim": false,
+   "refRole": null,
+   "maxRefs": 0,
+   "recommended": false
+  },
+  {
+   "id": "nano_banana",
+   "name": "Nano Banana",
+   "provider": "Google",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "3:2",
+    "2:3",
+    "4:3",
+    "3:4",
+    "4:5",
+    "5:4",
+    "16:9",
+    "21:9"
+   ],
+   "res": null,
+   "quality": null,
+   "unlim": true,
+   "refRole": "image_references",
+   "maxRefs": 4,
+   "recommended": false
+  },
+  {
+   "id": "nano_banana_2_shots",
+   "name": "Nano Banana Pro",
+   "provider": "",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "3:2",
+    "2:3",
+    "4:3",
+    "3:4",
+    "4:5",
+    "5:4",
+    "16:9",
+    "21:9",
+    "auto"
+   ],
+   "res": null,
+   "quality": null,
+   "unlim": false,
+   "refRole": "image_references",
+   "maxRefs": 4,
+   "recommended": false
+  },
+  {
+   "id": "nano_banana_2",
+   "name": "Nano Banana 2",
+   "provider": "Google",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "3:2",
+    "2:3",
+    "4:3",
+    "3:4",
+    "4:5",
+    "5:4",
+    "16:9",
+    "21:9",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "1k",
+      "label": "1K"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     },
+     {
+      "value": "4k",
+      "label": "4K"
+     }
+    ],
+    "default": "1k"
+   },
+   "quality": null,
+   "unlim": true,
+   "refRole": "image_references",
+   "maxRefs": 4,
+   "recommended": false
+  },
+  {
+   "id": "nano_banana_2_1",
+   "name": "Nano Banana 2.1",
+   "provider": "Google",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "3:2",
+    "2:3",
+    "4:3",
+    "3:4",
+    "4:5",
+    "5:4",
+    "16:9",
+    "21:9",
+    "4:1",
+    "1:4",
+    "8:1",
+    "1:8",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "1k",
+      "label": "1K"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     },
+     {
+      "value": "4k",
+      "label": "4K"
+     }
+    ],
+    "default": "1k"
+   },
+   "quality": null,
+   "unlim": false,
+   "refRole": "image_references",
+   "maxRefs": 4,
+   "recommended": false
+  },
+  {
+   "id": "nano_banana_2_lite",
+   "name": "Nano Banana 2 Lite",
+   "provider": "Google",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "3:2",
+    "2:3",
+    "4:3",
+    "3:4",
+    "4:5",
+    "5:4",
+    "16:9",
+    "21:9",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "1k",
+      "label": "1K"
+     }
+    ],
+    "default": "1k"
+   },
+   "quality": null,
+   "unlim": false,
+   "refRole": "image_references",
+   "maxRefs": 4,
+   "recommended": false
+  },
+  {
+   "id": "seedream_v4_5",
+   "name": "Seedream 4.5",
+   "provider": "Bytedance",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "4:3",
+    "16:9",
+    "3:2",
+    "21:9",
+    "3:4",
+    "2:3"
+   ],
+   "res": null,
+   "quality": {
+    "key": "quality",
+    "options": [
+     {
+      "value": "basic"
+     },
+     {
+      "value": "high"
+     }
+    ],
+    "default": "basic"
+   },
+   "unlim": true,
+   "refRole": "image_references",
+   "maxRefs": 4,
+   "recommended": false
+  },
+  {
+   "id": "flux_2",
+   "name": "FLUX.2",
+   "provider": "Black Forest Labs",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4",
+    "16:9"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "1k",
+      "label": "1K"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     }
+    ],
+    "default": "1k"
+   },
+   "quality": null,
+   "unlim": true,
+   "refRole": "image_references",
+   "maxRefs": 4,
+   "recommended": false
+  },
+  {
+   "id": "flux_kontext",
+   "name": "Flux Kontext",
+   "provider": "Black Forest Labs",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4",
+    "16:9"
+   ],
+   "res": null,
+   "quality": null,
+   "unlim": false,
+   "refRole": "image_references",
+   "maxRefs": 4,
+   "recommended": false
+  },
+  {
+   "id": "kling_omni_image",
+   "name": "Kling O1 Image",
+   "provider": "Kling",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "16:9",
+    "4:3",
+    "3:4",
+    "3:2",
+    "2:3",
+    "21:9",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "1k",
+      "label": "1K"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     }
+    ],
+    "default": "1k"
+   },
+   "quality": null,
+   "unlim": true,
+   "refRole": "image_references",
+   "maxRefs": 4,
+   "recommended": false
+  },
+  {
+   "id": "openai_hazel",
+   "name": "OpenAI Hazel",
+   "provider": "OpenAI",
+   "kind": "image",
+   "ratios": [
+    "1:1",
+    "3:2",
+    "2:3",
+    "auto"
+   ],
+   "res": null,
+   "quality": {
+    "key": "quality",
+    "options": [
+     {
+      "value": "low"
+     },
+     {
+      "value": "medium"
+     },
+     {
+      "value": "high"
+     }
+    ],
+    "default": "medium"
+   },
+   "unlim": false,
+   "refRole": "image_references",
+   "maxRefs": 4,
+   "recommended": false
+  },
+  {
+   "id": "gpt_image_2_5",
+   "name": "GPT Image 2.5",
+   "provider": "OpenAI",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "3:2",
+    "2:3",
+    "4:3",
+    "3:4",
+    "16:9",
+    "21:9",
+    "27:16",
+    "16:27",
+    "9:8",
+    "8:9",
+    "4:5",
+    "5:4",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "1k",
+      "label": "1K"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     },
+     {
+      "value": "4k",
+      "label": "4K"
+     }
+    ],
+    "default": "1k"
+   },
+   "quality": {
+    "key": "quality",
+    "options": [
+     {
+      "value": "low"
+     },
+     {
+      "value": "medium"
+     },
+     {
+      "value": "high"
+     },
+     {
+      "value": "xhigh"
+     },
+     {
+      "value": "max"
+     }
+    ],
+    "default": "low"
+   },
+   "unlim": false,
+   "refRole": "image_references",
+   "maxRefs": 4,
+   "recommended": false
+  },
+  {
+   "id": "gpt_image_2_6_flare",
+   "name": "GPT Image 2.6 Flare",
+   "provider": "OpenAI",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "3:2",
+    "2:3",
+    "4:3",
+    "3:4",
+    "16:9",
+    "21:9",
+    "27:16",
+    "16:27",
+    "9:8",
+    "8:9",
+    "4:5",
+    "5:4",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "1k",
+      "label": "1K"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     },
+     {
+      "value": "4k",
+      "label": "4K"
+     }
+    ],
+    "default": "1k"
+   },
+   "quality": {
+    "key": "quality",
+    "options": [
+     {
+      "value": "auto"
+     },
+     {
+      "value": "low"
+     },
+     {
+      "value": "medium"
+     },
+     {
+      "value": "high"
+     },
+     {
+      "value": "xhigh"
+     },
+     {
+      "value": "max"
+     }
+    ],
+    "default": "low"
+   },
+   "unlim": false,
+   "refRole": "image_references",
+   "maxRefs": 4,
+   "recommended": false
+  },
+  {
+   "id": "soul_cinema_studio",
+   "name": "soul_cinema_studio",
+   "provider": "",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "16:9",
+    "4:3",
+    "3:4",
+    "3:2",
+    "2:3",
+    "21:9"
+   ],
+   "res": {
+    "key": "quality",
+    "options": [
+     {
+      "value": "1.5k",
+      "label": "1.5K"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     }
+    ],
+    "default": "2k"
+   },
+   "quality": null,
+   "unlim": false,
+   "refRole": "image_references",
+   "maxRefs": 4,
+   "recommended": false
+  },
+  {
+   "id": "seedream_v5_lite",
+   "name": "Seedream 5.0 Lite",
+   "provider": "Bytedance",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4",
+    "16:9",
+    "21:9"
+   ],
+   "res": null,
+   "quality": {
+    "key": "quality",
+    "options": [
+     {
+      "value": "basic"
+     },
+     {
+      "value": "high"
+     }
+    ],
+    "default": "basic"
+   },
+   "unlim": true,
+   "refRole": "image_references",
+   "maxRefs": 4,
+   "recommended": false
+  },
+  {
+   "id": "seedream_5_0_flash",
+   "name": "Seedream 5.0 Flash",
+   "provider": "Bytedance",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4",
+    "16:9",
+    "3:2",
+    "2:3",
+    "21:9",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "1k",
+      "label": "1K"
+     },
+     {
+      "value": "1.5k",
+      "label": "1.5K"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     }
+    ],
+    "default": "2k"
+   },
+   "quality": null,
+   "unlim": false,
+   "refRole": "image_references",
+   "maxRefs": 4,
+   "recommended": false
+  },
+  {
+   "id": "3d_jutsu_angles",
+   "name": "3D Jutsu Angles",
+   "provider": "Bytedance",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4",
+    "16:9",
+    "3:2",
+    "2:3",
+    "21:9"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "1k",
+      "label": "1K"
+     },
+     {
+      "value": "1.5k",
+      "label": "1.5K"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     }
+    ],
+    "default": "2k"
+   },
+   "quality": null,
+   "unlim": false,
+   "refRole": "image_references",
+   "maxRefs": 4,
+   "recommended": false
+  },
+  {
+   "id": "grok_image",
+   "name": "Grok Image",
+   "provider": "xAI",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "1:2",
+    "2:1",
+    "3:2",
+    "2:3",
+    "4:3",
+    "3:4",
+    "16:9",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "1k",
+      "label": "1K"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     }
+    ],
+    "default": "1k"
+   },
+   "quality": {
+    "key": "mode",
+    "options": [
+     {
+      "value": "std"
+     },
+     {
+      "value": "quality"
+     }
+    ],
+    "default": "std"
+   },
+   "unlim": false,
+   "refRole": "image_references",
+   "maxRefs": 4,
+   "recommended": false
+  },
+  {
+   "id": "ideogram_4_5",
+   "name": "Ideogram 4.5",
+   "provider": "Ideogram",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "1:2",
+    "2:1",
+    "2:3",
+    "3:2",
+    "4:5",
+    "5:4",
+    "16:9",
+    "5:8",
+    "8:5",
+    "3:4",
+    "4:3",
+    "9:22",
+    "22:9",
+    "9:23",
+    "23:9",
+    "3:8",
+    "8:3",
+    "5:12",
+    "12:5",
+    "1:3",
+    "3:1",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "1k",
+      "label": "1K"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     }
+    ],
+    "default": "2k"
+   },
+   "quality": {
+    "key": "quality",
+    "options": [
+     {
+      "value": "very_low"
+     },
+     {
+      "value": "low"
+     },
+     {
+      "value": "medium"
+     },
+     {
+      "value": "high"
+     }
+    ],
+    "default": "high"
+   },
+   "unlim": false,
+   "refRole": "image_references",
+   "maxRefs": 4,
+   "recommended": false
+  },
+  {
+   "id": "recraft_v4_1",
+   "name": "Recraft V4.1",
+   "provider": "Recraft",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "3:4",
+    "4:3",
+    "4:5",
+    "5:4",
+    "3:2",
+    "2:3",
+    "16:9"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "1k",
+      "label": "1K"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     }
+    ],
+    "default": "1k"
+   },
+   "quality": null,
+   "unlim": false,
+   "refRole": null,
+   "maxRefs": 0,
+   "recommended": false
+  },
+  {
+   "id": "recraft_v4_styles",
+   "name": "Recraft V4 Styles",
+   "provider": "Recraft",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "2:1",
+    "1:2",
+    "3:2",
+    "2:3",
+    "4:3",
+    "3:4",
+    "5:4",
+    "4:5",
+    "6:10",
+    "14:10",
+    "10:14",
+    "16:9"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "1k",
+      "label": "1K"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     }
+    ],
+    "default": "1k"
+   },
+   "quality": null,
+   "unlim": false,
+   "refRole": null,
+   "maxRefs": 0,
+   "recommended": false
+  },
+  {
+   "id": "cinematic_studio_image",
+   "name": "Cinematic Studio Image",
+   "provider": "",
+   "kind": "image",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4",
+    "16:9",
+    "3:2",
+    "2:3",
+    "21:9"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "1k",
+      "label": "1K"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     },
+     {
+      "value": "4k",
+      "label": "4K"
+     }
+    ],
+    "default": "2k"
+   },
+   "quality": null,
+   "unlim": false,
+   "refRole": "image_references",
+   "maxRefs": 4,
+   "recommended": false
+  },
+  {
+   "id": "seedance_2_5",
+   "name": "Seedance 2.5",
+   "provider": "Bytedance",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "21:9",
+    "16:9",
+    "4:3",
+    "1:1",
+    "3:4",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "480p",
+      "label": "480p"
+     },
+     {
+      "value": "720p",
+      "label": "720p"
+     },
+     {
+      "value": "1080p",
+      "label": "1080p"
+     }
+    ],
+    "default": "720p"
+   },
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": "image_references",
+   "maxRefs": 3,
+   "durations": {
+    "min": 4,
+    "max": 30,
+    "default": 5
+   },
+   "recommended": true
+  },
+  {
+   "id": "kling3_0",
+   "name": "Kling v3.0",
+   "provider": "Kling",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "res": {
+    "key": "mode",
+    "options": [
+     {
+      "value": "std",
+      "label": "720p"
+     },
+     {
+      "value": "pro",
+      "label": "1080p"
+     },
+     {
+      "value": "4k",
+      "label": "4K"
+     }
+    ],
+    "default": "std"
+   },
+   "quality": null,
+   "unlim": true,
+   "startRole": "start_image",
+   "refRole": null,
+   "maxRefs": 0,
+   "durations": {
+    "min": 3,
+    "max": 15,
+    "default": 5
+   },
+   "recommended": true
+  },
+  {
+   "id": "kling4_0",
+   "name": "Kling 4.0",
+   "provider": "Kling",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "21:9",
+    "16:9",
+    "1:1",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "720p",
+      "label": "720p"
+     },
+     {
+      "value": "1080p",
+      "label": "1080p"
+     }
+    ],
+    "default": "1080p"
+   },
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": "image_references",
+   "maxRefs": 3,
+   "durations": {
+    "min": 3,
+    "max": 30,
+    "default": 10
+   },
+   "recommended": true
+  },
+  {
+   "id": "veo3_1",
+   "name": "Google Veo 3.1",
+   "provider": "Google",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "16:9"
+   ],
+   "res": null,
+   "quality": {
+    "key": "quality",
+    "options": [
+     {
+      "value": "basic"
+     },
+     {
+      "value": "high"
+     },
+     {
+      "value": "ultra"
+     }
+    ],
+    "default": "basic"
+   },
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": null,
+   "maxRefs": 0,
+   "durations": {
+    "options": [
+     4,
+     6,
+     8
+    ],
+    "default": 8
+   },
+   "recommended": true
+  },
+  {
+   "id": "minimax_h3",
+   "name": "MiniMax H3",
+   "provider": "MiniMax",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "21:9",
+    "16:9",
+    "4:3",
+    "1:1",
+    "3:4",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "2K",
+      "label": "2K"
+     }
+    ],
+    "default": "2K"
+   },
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": "image_references",
+   "maxRefs": 3,
+   "durations": {
+    "min": 4,
+    "max": 15,
+    "default": 5
+   },
+   "recommended": true
+  },
+  {
+   "id": "wan3_0",
+   "name": "Wan 3.0",
+   "provider": "Wan",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:3",
+    "3:4",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "480p",
+      "label": "480p"
+     },
+     {
+      "value": "720p",
+      "label": "720p"
+     },
+     {
+      "value": "1080p",
+      "label": "1080p"
+     }
+    ],
+    "default": "720p"
+   },
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": "image_references",
+   "maxRefs": 3,
+   "durations": {
+    "min": 1,
+    "max": 30,
+    "default": 5
+   },
+   "recommended": true
+  },
+  {
+   "id": "seedance_2_0",
+   "name": "Seedance 2.0",
+   "provider": "Bytedance",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "16:9",
+    "4:3",
+    "3:4",
+    "1:1",
+    "21:9",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "480p",
+      "label": "480p"
+     },
+     {
+      "value": "720p",
+      "label": "720p"
+     },
+     {
+      "value": "1080p",
+      "label": "1080p"
+     },
+     {
+      "value": "4k",
+      "label": "4K"
+     }
+    ],
+    "default": "720p"
+   },
+   "quality": null,
+   "unlim": true,
+   "startRole": "start_image",
+   "refRole": "image_references",
+   "maxRefs": 3,
+   "durations": {
+    "min": 4,
+    "max": 15,
+    "default": 5
+   },
+   "recommended": true
+  },
+  {
+   "id": "gemini_omni_flash_1_2",
+   "name": "Gemini Omni Flash 1.2",
+   "provider": "Google",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "16:9"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "360p",
+      "label": "360p"
+     },
+     {
+      "value": "720p",
+      "label": "720p"
+     },
+     {
+      "value": "1080p",
+      "label": "1080p"
+     },
+     {
+      "value": "4k",
+      "label": "4K"
+     }
+    ],
+    "default": "720p"
+   },
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": "image_references",
+   "maxRefs": 3,
+   "durations": {
+    "min": 3,
+    "max": 15,
+    "default": 8
+   },
+   "recommended": true
+  },
+  {
+   "id": "cinematic_studio_3_0",
+   "name": "Cinema Studio Video 3.0",
+   "provider": "Higgsfield",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "21:9",
+    "16:9",
+    "4:3",
+    "1:1",
+    "3:4",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "480p",
+      "label": "480p"
+     },
+     {
+      "value": "720p",
+      "label": "720p"
+     },
+     {
+      "value": "1080p",
+      "label": "1080p"
+     },
+     {
+      "value": "4k",
+      "label": "4K"
+     }
+    ],
+    "default": "720p"
+   },
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": null,
+   "maxRefs": 0,
+   "durations": null,
+   "recommended": false
+  },
+  {
+   "id": "cinematic_studio_video",
+   "name": "Cinema Studio Video",
+   "provider": "Higgsfield",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4",
+    "16:9"
+   ],
+   "res": null,
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": null,
+   "maxRefs": 0,
+   "durations": {
+    "options": [
+     5,
+     10
+    ],
+    "default": 5
+   },
+   "recommended": false
+  },
+  {
+   "id": "cinematic_studio_video_v2",
+   "name": "Cinema Studio Video",
+   "provider": "Higgsfield",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4",
+    "16:9"
+   ],
+   "res": null,
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": null,
+   "maxRefs": 0,
+   "durations": null,
+   "recommended": false
+  },
+  {
+   "id": "flux_3_video",
+   "name": "FLUX 3 Video",
+   "provider": "Black Forest Labs",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "21:9",
+    "2:1",
+    "16:9",
+    "4:3",
+    "1:1",
+    "3:4",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "720p",
+      "label": "720p"
+     },
+     {
+      "value": "1080p",
+      "label": "1080p"
+     },
+     {
+      "value": "2k",
+      "label": "2K"
+     },
+     {
+      "value": "4k",
+      "label": "4K"
+     }
+    ],
+    "default": "720p"
+   },
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": "image_references",
+   "maxRefs": 3,
+   "durations": {
+    "min": 5,
+    "max": 20,
+    "default": 5
+   },
+   "recommended": false
+  },
+  {
+   "id": "grok_video_v15",
+   "name": "Grok Video 1.5",
+   "provider": "xAI",
+   "kind": "video",
+   "ratios": [],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "480p",
+      "label": "480p"
+     },
+     {
+      "value": "720p",
+      "label": "720p"
+     },
+     {
+      "value": "1080p",
+      "label": "1080p"
+     }
+    ],
+    "default": "720p"
+   },
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": "image_references",
+   "maxRefs": 3,
+   "durations": {
+    "min": 2,
+    "max": 15,
+    "default": 5
+   },
+   "recommended": false
+  },
+  {
+   "id": "grok_video_v15_lite",
+   "name": "Grok Imagine Video 1.5 Lite",
+   "provider": "xAI",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "16:9",
+    "4:3",
+    "3:4",
+    "1:1",
+    "3:2",
+    "2:3",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "480p",
+      "label": "480p"
+     },
+     {
+      "value": "720p",
+      "label": "720p"
+     },
+     {
+      "value": "1080p",
+      "label": "1080p"
+     }
+    ],
+    "default": "720p"
+   },
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": null,
+   "maxRefs": 0,
+   "durations": {
+    "min": 1,
+    "max": 15,
+    "default": 5
+   },
+   "recommended": false
+  },
+  {
+   "id": "minimax_hailuo",
+   "name": "Minimax Hailuo",
+   "provider": "Hailuo",
+   "kind": "video",
+   "ratios": [],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "512",
+      "label": "512p"
+     },
+     {
+      "value": "768",
+      "label": "768p"
+     },
+     {
+      "value": "1080",
+      "label": "1080p"
+     }
+    ],
+    "default": "768"
+   },
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": null,
+   "maxRefs": 0,
+   "durations": {
+    "options": [
+     6,
+     10
+    ],
+    "default": 6
+   },
+   "recommended": false
+  },
+  {
+   "id": "minimax_h3_max",
+   "name": "MiniMax H3 Max",
+   "provider": "MiniMax",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "21:9",
+    "16:9",
+    "4:3",
+    "1:1",
+    "3:4",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "480p",
+      "label": "480p"
+     },
+     {
+      "value": "768p",
+      "label": "768p"
+     }
+    ],
+    "default": "768p"
+   },
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": "image_references",
+   "maxRefs": 3,
+   "durations": {
+    "min": 5,
+    "max": 15,
+    "default": 5
+   },
+   "recommended": false
+  },
+  {
+   "id": "wan2_6",
+   "name": "Wan 2.6 Video",
+   "provider": "Wan",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "res": {
+    "key": "quality",
+    "options": [
+     {
+      "value": "720p",
+      "label": "720p"
+     },
+     {
+      "value": "1080p",
+      "label": "1080p"
+     }
+    ],
+    "default": "720p"
+   },
+   "quality": null,
+   "unlim": false,
+   "startRole": "image_references",
+   "refRole": null,
+   "maxRefs": 0,
+   "durations": {
+    "options": [
+     5,
+     10,
+     15
+    ],
+    "default": 5
+   },
+   "recommended": false
+  },
+  {
+   "id": "seedance1_5",
+   "name": "Seedance 1.5 Pro",
+   "provider": "Bytedance",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "16:9",
+    "4:3",
+    "3:4",
+    "1:1",
+    "21:9",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "480p",
+      "label": "480p"
+     },
+     {
+      "value": "720p",
+      "label": "720p"
+     },
+     {
+      "value": "1080p",
+      "label": "1080p"
+     }
+    ],
+    "default": "720p"
+   },
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": null,
+   "maxRefs": 0,
+   "durations": {
+    "options": [
+     4,
+     8,
+     12
+    ],
+    "default": 4
+   },
+   "recommended": false
+  },
+  {
+   "id": "seedance_2_0_mini",
+   "name": "Seedance 2.0 Mini",
+   "provider": "Bytedance",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "16:9",
+    "4:3",
+    "3:4",
+    "1:1",
+    "21:9",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "480p",
+      "label": "480p"
+     },
+     {
+      "value": "720p",
+      "label": "720p"
+     }
+    ],
+    "default": "720p"
+   },
+   "quality": null,
+   "unlim": true,
+   "startRole": "start_image",
+   "refRole": "image_references",
+   "maxRefs": 3,
+   "durations": {
+    "min": 4,
+    "max": 15,
+    "default": 5
+   },
+   "recommended": false
+  },
+  {
+   "id": "cinematic_studio_video_4_0",
+   "name": "Cinema Studio 4.0",
+   "provider": "Higgsfield",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "21:9",
+    "16:9",
+    "4:3",
+    "1:1",
+    "3:4",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "480p",
+      "label": "480p"
+     },
+     {
+      "value": "720p",
+      "label": "720p"
+     },
+     {
+      "value": "1080p",
+      "label": "1080p"
+     }
+    ],
+    "default": "720p"
+   },
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": "image_references",
+   "maxRefs": 3,
+   "durations": {
+    "min": 4,
+    "max": 30,
+    "default": 5
+   },
+   "recommended": false
+  },
+  {
+   "id": "kling2_6",
+   "name": "Kling 2.6 Video",
+   "provider": "Kling",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "res": null,
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": null,
+   "maxRefs": 0,
+   "durations": {
+    "options": [
+     5,
+     10
+    ],
+    "default": 5
+   },
+   "recommended": false
+  },
+  {
+   "id": "kling3_0_turbo",
+   "name": "Kling 3.0 Turbo",
+   "provider": "Kling",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "720p",
+      "label": "720p"
+     },
+     {
+      "value": "1080p",
+      "label": "1080p"
+     }
+    ],
+    "default": "720p"
+   },
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": null,
+   "maxRefs": 0,
+   "durations": {
+    "min": 3,
+    "max": 15,
+    "default": 5
+   },
+   "recommended": false
+  },
+  {
+   "id": "kling_4_0_flash",
+   "name": "Kling 4.0 Flash",
+   "provider": "Kling",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "21:9",
+    "16:9",
+    "1:1",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "720p",
+      "label": "720p"
+     }
+    ],
+    "default": "720p"
+   },
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": "image_references",
+   "maxRefs": 3,
+   "durations": {
+    "min": 3,
+    "max": 20,
+    "default": 10
+   },
+   "recommended": false
+  },
+  {
+   "id": "kling_o3_image_reference",
+   "name": "Kling 3.0 Omni",
+   "provider": "Kling",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "res": {
+    "key": "mode",
+    "options": [
+     {
+      "value": "std",
+      "label": "720p"
+     },
+     {
+      "value": "pro",
+      "label": "1080p"
+     },
+     {
+      "value": "4k",
+      "label": "4K"
+     }
+    ],
+    "default": "std"
+   },
+   "quality": null,
+   "unlim": false,
+   "startRole": "image_references",
+   "refRole": null,
+   "maxRefs": 0,
+   "durations": {
+    "min": 3,
+    "max": 15,
+    "default": 5
+   },
+   "recommended": false
+  },
+  {
+   "id": "kling_o3_flf",
+   "name": "Kling 3.0 Omni (Frames)",
+   "provider": "Kling",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "res": {
+    "key": "mode",
+    "options": [
+     {
+      "value": "std",
+      "label": "720p"
+     },
+     {
+      "value": "pro",
+      "label": "1080p"
+     },
+     {
+      "value": "4k",
+      "label": "4K"
+     }
+    ],
+    "default": "std"
+   },
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": null,
+   "maxRefs": 0,
+   "durations": {
+    "min": 3,
+    "max": 15,
+    "default": 5
+   },
+   "recommended": false
+  },
+  {
+   "id": "happy_horse_video",
+   "name": "Happy Horse Video",
+   "provider": "Happy Horse",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:3",
+    "3:4"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "720p",
+      "label": "720p"
+     },
+     {
+      "value": "1080p",
+      "label": "1080p"
+     }
+    ],
+    "default": "720p"
+   },
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": null,
+   "maxRefs": 0,
+   "durations": {
+    "min": 3,
+    "max": 15,
+    "default": 5
+   },
+   "recommended": false
+  },
+  {
+   "id": "grok_video",
+   "name": "Grok Video",
+   "provider": "xAI",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "res": null,
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": null,
+   "maxRefs": 0,
+   "durations": {
+    "min": 1,
+    "max": 15,
+    "default": 5
+   },
+   "recommended": false
+  },
+  {
+   "id": "gemini_omni_flash_1_1",
+   "name": "Gemini Omni Flash 1.1",
+   "provider": "Google",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "16:9"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "360p",
+      "label": "360p"
+     },
+     {
+      "value": "720p",
+      "label": "720p"
+     },
+     {
+      "value": "1080p",
+      "label": "1080p"
+     },
+     {
+      "value": "4k",
+      "label": "4K"
+     }
+    ],
+    "default": "720p"
+   },
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": "image_references",
+   "maxRefs": 3,
+   "durations": {
+    "min": 3,
+    "max": 10,
+    "default": 8
+   },
+   "recommended": false
+  },
+  {
+   "id": "wan2_7",
+   "name": "Wan 2.7",
+   "provider": "Wan",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:3",
+    "3:4"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "720p",
+      "label": "720p"
+     },
+     {
+      "value": "1080p",
+      "label": "1080p"
+     }
+    ],
+    "default": "720p"
+   },
+   "quality": null,
+   "unlim": true,
+   "startRole": "start_image",
+   "refRole": null,
+   "maxRefs": 0,
+   "durations": {
+    "min": 2,
+    "max": 15,
+    "default": 5
+   },
+   "recommended": false
+  },
+  {
+   "id": "wan3_0_prime",
+   "name": "Wan 3.0 Prime",
+   "provider": "Wan",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:3",
+    "3:4",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "480p",
+      "label": "480p"
+     },
+     {
+      "value": "720p",
+      "label": "720p"
+     },
+     {
+      "value": "1080p",
+      "label": "1080p"
+     }
+    ],
+    "default": "720p"
+   },
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": "image_references",
+   "maxRefs": 3,
+   "durations": {
+    "min": 1,
+    "max": 30,
+    "default": 5
+   },
+   "recommended": false
+  },
+  {
+   "id": "veo3_1_lite",
+   "name": "Google Veo 3.1 Lite",
+   "provider": "Google",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "16:9",
+    "auto"
+   ],
+   "res": null,
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": null,
+   "maxRefs": 0,
+   "durations": {
+    "options": [
+     4,
+     6,
+     8
+    ],
+    "default": 8
+   },
+   "recommended": false
+  },
+  {
+   "id": "cinematic_studio_video_3_5",
+   "name": "Cinematic Studio Video 3.5",
+   "provider": "",
+   "kind": "video",
+   "ratios": [
+    "9:16",
+    "21:9",
+    "16:9",
+    "4:3",
+    "1:1",
+    "3:4",
+    "auto"
+   ],
+   "res": {
+    "key": "resolution",
+    "options": [
+     {
+      "value": "480p",
+      "label": "480p"
+     },
+     {
+      "value": "720p",
+      "label": "720p"
+     },
+     {
+      "value": "1080p",
+      "label": "1080p"
+     }
+    ],
+    "default": "720p"
+   },
+   "quality": null,
+   "unlim": false,
+   "startRole": "start_image",
+   "refRole": "image_references",
+   "maxRefs": 3,
+   "durations": null,
+   "recommended": false
+  }
+ ]
+}

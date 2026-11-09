@@ -11,6 +11,7 @@ import { createSessionStore } from './session-store.js';
 import { createChat } from './chat.js';
 import { createGenerator } from './generate.js';
 import { createScorer } from './virality.js';
+import { createPricing } from './pricing.js';
 import { createProbe } from '../probe.js';
 import { exportFiles } from './assets.js';
 import { CATALOG, KINDS, normalizeParams } from './catalog.js';
@@ -19,7 +20,7 @@ import { MODELS, EFFORTS } from '../jobs/claude-tasks.js';
 const STAGES = ['idea', 'options', 'image', 'video', 'score', 'export'];
 const MAX_PROMPT = 6000;
 
-export function createHookGen({ queue, hub, hookLab, cast, reveal = async () => {}, runner = createClaudeRunner(), connectors = createConnectors(), store = createSessionStore(), probe = createProbe(), prewarm = false }) {
+export function createHookGen({ queue, hub, hookLab, cast, reveal = async () => {}, runner = createClaudeRunner(), connectors = createConnectors(), store = createSessionStore(), probe = createProbe(), dataDir = null, prewarm = false }) {
   // Kiểm Higgsfield sẵn lúc server chạy (`claude mcp list` mất 10–40s): bấm Gen lần đầu không phải chờ
   if (prewarm) connectors.higgsfield().catch(() => {});
   async function ctx(jobId, hookId) {
@@ -34,6 +35,7 @@ export function createHookGen({ queue, hub, hookLab, cast, reveal = async () => 
   const castOf = async (job, hook) => (await cast.list(job, hook)).map((c) => ({ who: c.who, files: c.shots.filter((s) => s.file).map((s) => cast.filePath(job, s.file)) }));
   const chat = createChat({ runner, store, hub, castOf, cwdOf });
   const gen = createGenerator({ runner, store, hub, connectors, cwdOf, castFile: async (job, name) => cast.filePath(job, name) });
+  const pricing = createPricing({ runner, connectors, cwd: dataDir ?? process.cwd(), file: dataDir ? path.join(dataDir, 'hookgen-pricing.json') : null });
   const scorer = createScorer({ runner, store, hub, connectors, probe, cwdOf, assetPath: gen.assetPath });
 
   async function exportDir(job, hook) {
@@ -56,6 +58,13 @@ export function createHookGen({ queue, hub, hookLab, cast, reveal = async () => 
 
   return {
     catalog: () => ({ models: CATALOG, claude: { models: MODELS, efforts: EFFORTS } }),
+    // Bảng giá credit theo model + tham số (kéo thời lượng thấy giá ngay)
+    async pricing(body = {}) {
+      const kind = KINDS.includes(body.kind) ? body.kind : null;
+      const norm = kind && normalizeParams(kind, body.params?.model, body.params ?? {});
+      if (!norm) throw new HttpError(400, 'VALIDATION', 'Unknown model');
+      return pricing.table(norm);
+    },
     connectors: (opts) => connectors.higgsfield(opts),
     get: async (jobId, hookId) => view(await ctx(jobId, hookId)),
 

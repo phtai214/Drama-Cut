@@ -70,6 +70,22 @@ Kế hoạch đã duyệt 09/11/2026. Trace chốt:
   - Giữ kết quả thô (`runs[*].raw`) để chỉnh sau lần chấm thật đầu tiên.
 - **Chấm thật chưa chạy**: lệnh tải clip thử lên Higgsfield bị hệ thống quyền của Claude Code chặn. Lần chấm thật đầu tiên Trace bấm "Chấm điểm" trong tool, sau đó xem `runs[*].raw` để soát cách đọc điểm.
 
+## Đợt 3 (Trace yêu cầu 09/11/2026): đủ model Higgsfield, nhãn độ phân giải, credit realtime, "@ImageN" trong prompt
+- **Danh mục đầy đủ**:
+  - `fixtures/higgsfield/models-2026-11-09.json` là kết quả `models_explore list` thật (110 model). `scripts/hookgen-catalog.js` dựng `catalog-data.json`: **32 model ảnh + 32 model video**, bỏ công cụ (tách nền, upscale, lồng tiếng, lipsync, sửa video…).
+  - Độ phân giải có nhãn 480p / 720p / 1080p / 2K / 4K (Kling std / pro / 4k = 720p / 1080p / 4K). Chất lượng là ô riêng (low… max, basic / high / ultra).
+  - Tỉ lệ đủ theo model (9:16 đầu, auto cuối). Video không có danh sách tỉ lệ thì theo ảnh khởi đầu; model không có tham số thời lượng thì tự quyết.
+  - Chọn model bằng ô có tìm, nhóm "Đề xuất cho hook" rồi theo hãng.
+- **Credit realtime**:
+  - `pricing.js`: một lượt Claude (Haiku) gọi `get_cost` cho vài mốc thời lượng (danh sách: mọi mốc; khoảng: hai đầu), cache 24h ở `settingsDir/hookgen-pricing.json`.
+  - Kéo thời lượng / đổi số ảnh thấy credit ngay: đúng mốc ghi số chính xác, giữa hai mốc ghi "≈" theo nội suy tuyến tính. Gen vẫn báo giá chính xác rồi mới xác nhận.
+  - Thật: Kling v3.0 1080p 3s = 7,5, 15s = 37,5 credit → 10s = 25 (khớp báo giá chính xác).
+- **Prompt "@ImageN"**:
+  - Gõ `@` mở danh sách ảnh (ảnh đã gen, nhân vật, bối cảnh) ngay cạnh con trỏ; chọn ảnh thì chèn `@ImageN` và gắn ảnh vào đúng thứ tự.
+  - Token tô hồng; số không có ảnh thì tô cảnh báo. Dải dưới ô cho biết @Image nào là ảnh nào, bỏ được.
+  - Video: @Image1 luôn là ảnh khởi đầu, ảnh thêm chỉ khi model nhận `image_references`.
+  - Server gán vai trò theo từng ô (`start_image` / `image_references`), ảnh tải lên giữ đúng chỗ.
+
 ## Nghiệm thu
 - [ ] Hook C đi hết 5 chặng trong tool, file về đúng `AI_Hook/`, tên ASCII, không ghi đè.
 - [ ] Trạng thái Higgsfield đúng (đã/chưa kết nối). Không gen khi chưa xác nhận credit.

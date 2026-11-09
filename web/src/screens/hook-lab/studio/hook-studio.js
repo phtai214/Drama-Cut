@@ -105,6 +105,7 @@ export function hookStudio({ hk, job, api, events, prefs, onCopy }) {
         onGenerate: (b) => act(() => data.generate(b)),
         onCancel: () => act(() => data.cancelRun()),
         onBack: () => go('image'),
+        onPrice: (kind, g) => data.pricing(kind, g),
       });
     }
     return {

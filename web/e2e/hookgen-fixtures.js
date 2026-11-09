@@ -68,6 +68,8 @@ export async function mockHookgen(page, { connected = true, seed = null } = {}) 
     const body = req.postDataJSON?.() ?? null;
     calls.push({ method: req.method(), path: parts.join('/'), body });
     if (parts[0] === 'catalog') return route.fulfill({ json: { models: CATALOG, claude: { models: MODELS, efforts: EFFORTS } } });
+    // Bảng giá giả: video 3s = 9, 15s = 45 credit (tuyến tính); ảnh 1 credit / ảnh
+    if (parts[0] === 'pricing') return route.fulfill({ json: { key: 'k', at: 0, points: body.kind === 'video' ? [{ duration: 3, credits: 9 }, { duration: 15, credits: 45 }] : [{ duration: null, credits: 1 }] } });
     if (parts[0] === 'connectors') return route.fulfill({ json: { connected, status: connected ? 'connected' : 'needs-auth', server: 'claude.ai Higgsfield', checkedAt: '2026-11-09T02:30:00.000Z' } });
     const sub = parts.slice(2).join('/');
     if (sub.startsWith('cast/')) return route.fulfill({ path: THUMB(Number(sub.match(/_(\d)\.png$/)?.[1] ?? 1)), contentType: 'image/jpeg' });

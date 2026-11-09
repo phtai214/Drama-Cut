@@ -6,7 +6,9 @@
 - **Ảnh nhân vật cắt sẵn**: mỗi nhân vật 3 ảnh toàn thân, outfit, mặt cận lấy từ frame rõ mặt nhất; chọn lại frame ±3 giây được.
 - **Chat với Claude ngay trong tool**: chọn model (logo Claude) + effort, chữ chạy dần, gợi ý nhanh, Claude đề xuất phương án thành thẻ để chọn.
 - **Gen ảnh rồi video qua Higgsfield** (kết nối trong Claude): chọn model, tỉ lệ, độ phân giải, thời lượng; luôn báo giá credit trước khi gen; theo dõi tiến độ từng bước; chọn kết quả, gen lại.
-- **Grok Image 2.0** thêm vào danh sách model gen ảnh.
+- **Đủ model của Higgsfield**: 32 model ảnh + 32 model video (Grok Image 2.0, Nano Banana, Seedream 5, FLUX 3, Kling 4.0, Veo 3.1, Wan 3.0, Gemini Omni…), có ô tìm và nhóm "Đề xuất cho hook". Độ phân giải ghi rõ 480p / 720p / 1080p / 2K / 4K, chất lượng chọn riêng, đủ tỉ lệ theo từng model.
+- **Credit hiện ngay khi kéo thời lượng** hoặc đổi số ảnh.
+- **Gõ @ trong prompt để gắn ảnh**: chọn ảnh nhân vật / bối cảnh / ảnh đã gen, `@Image1`, `@Image2`… tô màu nổi để dễ nhận.
 - **Chấm điểm hook bằng Virality Predictor** (chặng mới trước Xuất): đưa tối đa 4 video ≤15 giây cho Higgsfield phân tích phản ứng não người xem, xem điểm realtime (Engagement, Virality, Hold rate, giây hook mạnh nhất, 5 vùng não), Higgsfield gợi ý video hay nhất để xuất.
 - **Xuất thẳng vào batch**: ảnh khởi đầu + video vào `<batch>/<creative>/AI_Hook/`, không ghi đè; hook tự chuyển Xong + Đã dùng.
 
