@@ -1,0 +1,179 @@
+// S5 · Xưởng hook AI (F16): khối tiến độ một lượt gen (trạng thái, 5 pha, trạng thái job Higgsfield, lỗi, nhật ký).
+.run {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+
+  &[data-status='error'] {
+    border-color: color-mix(in srgb, var(--err) 45%, var(--line));
+  }
+}
+
+.run__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-13);
+
+  > .lucide {
+    color: var(--text-2);
+
+    [data-status='done'] & {
+      color: var(--ok);
+    }
+
+    [data-status='error'] & {
+      color: var(--err);
+    }
+  }
+}
+
+.run__spin {
+  display: inline-grid;
+  color: var(--accent);
+  animation: hs-spin var(--d-spin) linear infinite;
+}
+
+@keyframes hs-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.run__status {
+  font-weight: var(--fw-medium);
+}
+
+.run__model,
+.run__time {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.run__time {
+  margin-inline-start: auto;
+}
+
+.run__phases {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.run__phase {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-inline-size: 0;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+
+  > i {
+    block-size: 3px;
+    border-radius: var(--r-full);
+    background: var(--line);
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &[data-state='done'] > i {
+    background: var(--accent);
+  }
+
+  &[data-state='live'] {
+    color: var(--text);
+
+    > i {
+      background: linear-gradient(90deg, var(--accent) 0 40%, var(--line) 40% 100%);
+      background-size: 250% 100%;
+      animation: hs-shimmer 1.2s linear infinite;
+    }
+  }
+
+  &[data-state='err'] > i {
+    background: var(--err);
+  }
+}
+
+.run__jobs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+
+  li {
+    display: inline-flex;
+    gap: var(--sp-1);
+  }
+
+  [data-status='completed'] {
+    color: var(--ok-text);
+  }
+
+  [data-status='nsfw'],
+  [data-status='failed'] {
+    color: var(--err);
+  }
+}
+
+.run__error {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  font-size: var(--fs-13);
+  color: var(--err);
+}
+
+.run__detail {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.run__log {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+
+  summary {
+    cursor: pointer;
+  }
+
+  ol {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-block-size: 160px;
+    margin: var(--sp-2) 0 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    gap: var(--sp-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .run__spin,
+  .run__phase[data-state='live'] > i {
+    animation: none !important;
+  }
+}

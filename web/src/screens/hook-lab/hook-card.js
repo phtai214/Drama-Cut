@@ -1,12 +1,11 @@
-// Thẻ hook trên Kanban: dải màu loại ở mép trái (A xanh, B magenta, C sọc như timeline), tên creative mono,
-// độ nóng 3 vạch (chỉ C), tiêu đề 2 dòng, ảnh thu nhỏ (ref của C / frame giữa đoạn nguồn A/B), chân thẻ.
+// Phần dùng chung của hook (F10, F16): tiêu đề hiển thị, độ nóng 3 vạch (chỉ C), hàng hook trong danh sách bên
+// trái (ảnh thu nhỏ, loại A/B/C, tên creative mono, chip trạng thái, chấm sáng khi đang gen).
 import { h } from '../../lib/dom.js';
-import { pressSpring } from '../../lib/motion.js';
 import { icon } from '../../lib/icons.js';
 import { t } from '../../lib/i18n.js';
 import { badge } from '../../components/ui/badge.js';
 import { i18nText } from '../../components/ui/text.js';
-import { cardThumbs, frameUrl, heat, hookKey, sec, sourceLen, tagKey } from './hook-model.js';
+import { cardThumbs, frameUrl, heat, hookKey, tagKey } from './hook-model.js';
 
 // A/B chưa có tiêu đề: lấy vế đầu của "why" ("Cảnh hôn trên giường phòng y tế: …")
 export function hookTitle(hk) {
@@ -22,40 +21,35 @@ export function heatMeter(tag) {
     [1, 2, 3].map((i) => h(`span.hl-heat__bar${i <= n ? '.is-on' : ''}`)));
 }
 
-function thumbs(hk) {
-  const { thumbs: list, more } = cardThumbs(hk);
-  if (!list.length) return null;
-  return h('div.hl-card__thumbs', { 'aria-hidden': 'true' }, [
-    ...list.map((r) => h('img.hl-thumb', { src: frameUrl(hk.jobId, r.ep, r.t), alt: '', loading: 'lazy', decoding: 'async', draggable: false, onerror: (e) => e.target.classList.add('is-missing') })),
-    more ? h('span.hl-thumb.hl-thumb--more.mono', {}, `+${more}`) : null,
-  ]);
+export function statusChip(status = 'idea') {
+  return h('span.hl-status', { dataset: { status } }, [h('i', { 'aria-hidden': 'true' }), i18nText(`hooklab.col.${status}`, 'span')]);
 }
 
-function foot(hk) {
-  const parts = [];
-  if (hk.type === 'C') {
-    const done = hk.refs.filter((r) => r.file).length;
-    if (hk.refs.length) parts.push(h('span.hl-card__meta.mono', {}, [icon('Image'), `${done}/${hk.refs.length}`]));
-  } else if (hk.source) {
-    parts.push(i18nText(`hooklab.scene.${hk.scene ?? 'other'}`, 'span', { class: 'hl-card__scene' }));
-    parts.push(h('span.hl-card__meta.mono', {}, `${hk.source.ep} · ${sec(sourceLen(hk))}s`));
-  }
-  if (hk.used) parts.push(h('span.hl-card__used', {}, [icon('Check'), i18nText('hooklab.used')]));
-  return parts.length ? h('div.hl-card__foot', {}, parts) : null;
+function thumb(hk) {
+  const first = cardThumbs(hk).thumbs[0];
+  return h('span.hl-row__thumb', { 'aria-hidden': 'true', dataset: { type: hk.type } }, first
+    ? h('img', { src: frameUrl(hk.jobId, first.ep, first.t), alt: '', loading: 'lazy', decoding: 'async', onerror: (e) => e.target.classList.add('is-missing') })
+    : icon(hk.type === 'C' ? 'Sparkles' : 'Film'));
 }
 
-export function hookCard(hk, { selected = false } = {}) {
-  return h('article.hl-card', {
-    tabindex: selected ? '0' : '-1',
+// live: hook đang có lượt gen chạy (chấm sáng cạnh tên)
+export function hookRow(hk, { selected = false, live = false, onSelect }) {
+  return h('button.hl-row', {
+    type: 'button',
     role: 'option',
+    tabindex: selected ? '0' : '-1',
     'aria-selected': String(selected),
-    dataset: { key: hookKey(hk), type: hk.type, used: hk.used ? 'true' : 'false' },
-    // Thẻ kính: bấm thì phồng lò xo nhẹ (docs/03)
-    onpointerdown: (e) => pressSpring(e.currentTarget),
+    // Danh sách thu gọn (vùng hẹp) chỉ còn ảnh: tên đầy đủ ở tooltip gốc, đọc màn hình đọc nhãn
+    title: `${hookTitle(hk)} · ${hk.output}`,
+    'aria-label': `${hookTitle(hk)} · ${hk.output} · ${t(`hooklab.col.${hk.status ?? 'idea'}`)}`,
+    dataset: { key: hookKey(hk), type: hk.type },
+    onclick: () => onSelect(hookKey(hk)),
   }, [
-    h('div.hl-card__top', {}, [badge({ tone: hk.type }), h('span.hl-card__output.mono', { title: hk.output }, hk.output), heatMeter(hk.tag)]),
-    h('p.hl-card__title', { title: hookTitle(hk) }, hookTitle(hk)),
-    thumbs(hk),
-    foot(hk),
+    thumb(hk),
+    h('span.hl-row__main', {}, [
+      h('span.hl-row__title', { title: hookTitle(hk) }, hookTitle(hk)),
+      h('span.hl-row__sub', {}, [badge({ tone: hk.type }), h('span.mono', { title: hk.output }, hk.output), live ? h('span.hl-row__live', { role: 'img', 'aria-label': t('hookstudio.live'), dataset: { tip: t('hookstudio.live'), i18nAttr: 'data-tip:hookstudio.live;aria-label:hookstudio.live' } }) : null]),
+    ]),
+    statusChip(hk.status),
   ]);
 }

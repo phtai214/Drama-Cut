@@ -51,6 +51,12 @@ Kế hoạch đã duyệt 09/11/2026. Trace chốt:
 | `minimax_h3` MiniMax H3 | video | auto … 9:16 | 4–15s | 2K | `start_image`, `end_image`, refs |
 | `veo3_1` Google Veo 3.1 | video | 16:9, 9:16 | 4/6/8s | quality basic/high/ultra | `start_image` |
 
+## Đã chạy thật (09/11/2026)
+- Bảng nhân vật JEM_V3_E1-3 cắt từ video JEM thật (Vision tìm đúng mặt + người), bối cảnh 1 ảnh.
+- Chat Claude (Sonnet · Vừa): 3 phương án mới (Ban công bão, Đại sảnh dạ tiệc, Rừng đêm trong mưa), chọn phương án → prompt sang chặng Ảnh.
+- Báo giá Higgsfield qua UI: GPT Image 2.6 ×2 = 1 credit; Kling v3.0 10s = 25 credit.
+- Gen thật (tốn credit): chờ Trace đồng ý.
+
 ## Nghiệm thu
 - [ ] Hook C đi hết 5 chặng trong tool, file về đúng `AI_Hook/`, tên ASCII, không ghi đè.
 - [ ] Trạng thái Higgsfield đúng (đã/chưa kết nối). Không gen khi chưa xác nhận credit.

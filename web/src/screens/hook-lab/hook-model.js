@@ -1,5 +1,6 @@
-// Hàm thuần của Hook Lab (F10): khóa thẻ, lọc + số đếm, chia cột Kanban, độ nóng, thời lượng đoạn nguồn,
-// đường dẫn ảnh xem trước, khoảng chọn lại frame ±3s.
+// Hàm thuần của Hook Lab (F10, F16): khóa hook, lọc + số đếm, nhóm theo phim › batch cho danh sách bên trái,
+// độ nóng, thời lượng đoạn nguồn, đường dẫn ảnh xem trước, khoảng chọn lại frame ±3s.
+// Trạng thái hook (F16 bỏ Kanban, giữ làm chip): Ý tưởng → Đang gen → Xong
 export const COLUMNS = ['idea', 'gen', 'done'];
 export const TAGS = ['romance', 'hot', 'very hot'];
 export const TYPES = ['A', 'B', 'C'];
@@ -65,33 +66,21 @@ export function seriesOptions(jobs) {
   return [...seen].map(([value, label]) => ({ value, label }));
 }
 
-// Thứ tự trong cột: job mới nhất trước, trong job giữ thứ tự hooks.json (thứ tự creative)
-export function columns(hooks, jobs) {
-  const rank = new Map([...jobs].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).map((j, i) => [j.jobId, i]));
-  const sorted = hooks.map((hk, i) => ({ hk, i })).sort((a, b) => (rank.get(a.hk.jobId) ?? 0) - (rank.get(b.hk.jobId) ?? 0) || a.i - b.i).map((x) => x.hk);
-  // Thẻ đã kéo sắp (order trong hooks.json) đứng trước theo order; thẻ chưa sắp giữ thứ tự mặc định phía sau
-  const keyOf = (hk, i) => (Number.isFinite(hk.order) ? hk.order : UNORDERED + i);
-  const pos = new Map(sorted.map((hk, i) => [hk, i]));
-  return Object.fromEntries(COLUMNS.map((c) => [c, sorted.filter((hk) => (hk.status ?? 'idea') === c).sort((a, b) => keyOf(a, pos.get(a)) - keyOf(b, pos.get(b)))]));
+// Danh sách bên trái: phim › batch (job mới nhất trước), trong batch giữ thứ tự hooks.json (thứ tự creative)
+export function groupHooks(hooks, jobs) {
+  const order = [...jobs].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  const films = new Map();
+  for (const j of order) {
+    const items = hooks.filter((hk) => hk.jobId === j.jobId);
+    if (!items.length) continue;
+    if (!films.has(j.seriesId)) films.set(j.seriesId, { seriesId: j.seriesId, title: j.title ?? j.show, batches: [] });
+    films.get(j.seriesId).batches.push({ jobId: j.jobId, batch: j.batch, show: j.show, hooks: items });
+  }
+  return [...films.values()];
 }
 
-const UNORDERED = 1_000_000;
-const ORDER_STEP = 10;
-
-// Đặt thẻ key vào vị trí index của cột (danh sách đã gồm hoặc chưa gồm thẻ đó) → đánh số lại cả cột,
-// chỉ trả các thẻ đổi số: [{ key, order }] (nợ F10: kéo đổi thứ tự trong cột)
-export function reorder(list, key, index) {
-  const keys = list.map(hookKey).filter((k) => k !== key);
-  keys.splice(Math.max(0, Math.min(index, keys.length)), 0, key);
-  const byKey = new Map(list.map((hk) => [hookKey(hk), hk]));
-  return keys.map((k, i) => ({ key: k, order: (i + 1) * ORDER_STEP })).filter(({ key: k, order }) => byKey.get(k)?.order !== order);
-}
-
-// ⌥← / ⌥→ chuyển thẻ sang cột bên cạnh; ngoài biên → null
-export function neighborColumn(status, dir) {
-  const i = COLUMNS.indexOf(status) + dir;
-  return i >= 0 && i < COLUMNS.length ? COLUMNS[i] : null;
-}
+// Thứ tự phẳng theo danh sách (↑↓ trong rail)
+export const flatKeys = (groups) => groups.flatMap((f) => f.batches.flatMap((b) => b.hooks.map(hookKey)));
 
 export const frameUrl = (jobId, ep, t) => `/api/hooks/${encodeURIComponent(jobId)}/frame?ep=${encodeURIComponent(ep)}&t=${Number(t).toFixed(3)}`;
 
@@ -116,14 +105,3 @@ export function refWindow(ref, fps = 24, dur = null) {
 
 // Giây gắn vào lưới frame (để ảnh xem trước và PNG xuất cùng một frame)
 export const snapFrame = (t, fps = 24) => Math.round(t * fps) / fps;
-
-// Vị trí thả trong cột đang hiện (có thể đã lọc) → vị trí trong cột đầy đủ: ngay sau thẻ hiện đứng trước nó,
-// thả lên đầu thì ngay trước thẻ hiện đầu tiên; cột hiện trống thì cuối cột
-export function fullIndex(full, visible, key, index) {
-  const rest = full.filter((hk) => hookKey(hk) !== key);
-  const shown = visible.filter((hk) => hookKey(hk) !== key);
-  const pos = (hk) => rest.findIndex((x) => hookKey(x) === hookKey(hk));
-  const before = shown[index - 1];
-  if (before) return pos(before) + 1;
-  return shown.length ? Math.max(0, pos(shown[0])) : rest.length;
-}

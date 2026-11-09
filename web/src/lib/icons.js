@@ -2,6 +2,14 @@
 // Chỉ nạp các icon đang dùng để bundle nhỏ. Mỗi icon một nghĩa trong cả app (docs/03 mục Icon).
 import {
   createElement,
+  ArrowLeft,
+  Circle,
+  Coins,
+  Crop,
+  FolderDown,
+  Lightbulb,
+  ScanSearch,
+  SendHorizontal,
   Activity,
   ArrowDown,
   ArrowRight,
@@ -112,6 +120,7 @@ import {
 } from 'lucide';
 
 const ICONS = {
+  ArrowLeft, Circle, Coins, Crop, FolderDown, Lightbulb, ScanSearch, SendHorizontal,
   Activity, ArrowDown, ArrowRight, ArrowUp, ArrowUpDown, AudioLines, Bookmark, BookmarkPlus, CalendarRange, Captions,
   ChartNoAxesColumn, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, CircleAlert,
   CircleCheck, CircleDashed, CirclePause, CirclePlus, CircleX, Clapperboard, Clock3, Columns2, Columns3, Copy,

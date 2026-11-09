@@ -1,5 +1,13 @@
 # Changelog
 
+## F16 · Hook Lab thành xưởng làm hook AI (09/11/2026)
+- **Bỏ bảng Kanban**: bên trái là danh sách hook theo phim › batch có chip trạng thái; chọn hook phim (A/B) xem đoạn nguồn lớn, chọn hook AI (C) mở **Xưởng hook AI**.
+- **5 chặng như Tạo output**: Ý tưởng → Phương án → Ảnh khởi đầu → Video → Xuất. Chặng chưa mở được có ghi lý do.
+- **Ảnh nhân vật cắt sẵn**: mỗi nhân vật 3 ảnh toàn thân, outfit, mặt cận lấy từ frame rõ mặt nhất; chọn lại frame ±3 giây được.
+- **Chat với Claude ngay trong tool**: chọn model (logo Claude) + effort, chữ chạy dần, gợi ý nhanh, Claude đề xuất phương án thành thẻ để chọn.
+- **Gen ảnh rồi video qua Higgsfield** (kết nối trong Claude): chọn model, tỉ lệ, độ phân giải, thời lượng; luôn báo giá credit trước khi gen; theo dõi tiến độ từng bước; chọn kết quả, gen lại.
+- **Xuất thẳng vào batch**: ảnh khởi đầu + video vào `<batch>/<creative>/AI_Hook/`, không ghi đè; hook tự chuyển Xong + Đã dùng.
+
 ## Phát hành GitHub (08/11/2026)
 - README mới: banner, quy trình, hướng dẫn cài, ảnh demo sáng/tối và GIF cho từng tính năng chính (`docs/media/`).
 - Bỏ khỏi repo thư mục rác `.history/` và `test-results/` (thêm vào `.gitignore`).

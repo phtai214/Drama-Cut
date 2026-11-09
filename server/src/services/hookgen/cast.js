@@ -18,6 +18,8 @@ const FACE_SIZE = 768;
 export const castDir = (job) => path.join(refsDir(job), 'cast');
 const metaFile = (job) => path.join(castDir(job), 'cast.json');
 export const castSlug = (who) => asciiSlug(who, 4, 'Ref');
+// Ref bối cảnh ("location: phòng ngủ lâu đài") không cắt người: giữ nguyên khung làm 1 ảnh
+export const isPlace = (who) => /^(location|bối cảnh|boi canh|place|setting)\b/i.test(String(who).trim());
 
 // Nhân vật duy nhất của hook (giữ thứ tự refs Claude ghi)
 export function castOfHook(hook) {
@@ -38,11 +40,12 @@ export function createCast({ series, ffmpeg = 'ffmpeg', run = runTool, detect = 
     const meta = await readMeta(job);
     return Promise.all(castOfHook(hook).map(async (r) => {
       const m = meta[castSlug(r.who)];
-      const shots = await Promise.all(SHOTS.map(async (kind) => {
+      const place = isPlace(r.who);
+      const shots = await Promise.all((place ? ['full'] : SHOTS).map(async (kind) => {
         const file = m?.shots?.[kind];
         return { kind, file: file && (await fs.access(path.join(castDir(job), file)).then(() => true, () => false)) ? file : null };
       }));
-      return { who: r.who, slug: castSlug(r.who), ep: m?.ep ?? r.ep, t: m?.t ?? r.t, vision: m?.vision ?? null, shots, built: shots.every((s) => s.file) };
+      return { who: r.who, slug: castSlug(r.who), place, ep: m?.ep ?? r.ep, t: m?.t ?? r.t, vision: place ? null : m?.vision ?? null, shots, built: shots.every((s) => s.file) };
     }));
   }
 
@@ -73,8 +76,10 @@ export function createCast({ series, ffmpeg = 'ffmpeg', run = runTool, detect = 
     await fs.access(src.file).catch(() => { throw new HttpError(404, 'NOT_FOUND', 'Video file missing'); });
     const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'dc-cast-'));
     try {
-      const list = await frames(src, tmp, { base: t ?? ref.t0 ?? ref.t, exact: t != null });
-      const dets = await detect(list.map((f) => f.file));
+      const place = isPlace(ref.who);
+      // Bối cảnh: đúng frame Claude chọn, không cần Vision
+      const list = await frames(src, tmp, { base: t ?? ref.t0 ?? ref.t, exact: place || t != null });
+      const dets = place ? null : await detect(list.map((f) => f.file));
       const idx = Math.max(0, dets ? pickFrame(dets) : 0);
       const chosen = list[idx] ?? list[0];
       if (!chosen) throw new HttpError(500, 'CAST_FAILED', 'No frame extracted');
@@ -83,7 +88,7 @@ export function createCast({ series, ffmpeg = 'ffmpeg', run = runTool, detect = 
       const slug = castSlug(ref.who);
       const shots = {};
       await fs.mkdir(castDir(job), { recursive: true });
-      for (const kind of SHOTS) {
+      for (const kind of place ? ['full'] : SHOTS) {
         const file = `${slug}_${kind}.png`;
         if (boxes) await crop(chosen.file, boxes[kind], path.join(castDir(job), file), kind === 'face' ? FACE_SIZE : null);
         else await fs.copyFile(chosen.file, path.join(castDir(job), file));

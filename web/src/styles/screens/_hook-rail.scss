@@ -1,0 +1,382 @@
+// S5 · Hook Lab bố cục (F16, thay Kanban): danh sách hook bên trái (phim › batch, chip trạng thái), khu làm việc bên
+// phải. Độ nóng (hl-heat) và lớp ăn mừng (cheer) giữ từ F13.
+.hl-body {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.hl-layout {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--sp-4);
+}
+
+.hl-rail {
+  position: sticky;
+  top: 0;
+  max-block-size: calc(100dvh - var(--topbar-h) - 168px);
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  overscroll-behavior: contain;
+}
+
+.hl-rail__list {
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-2);
+}
+
+.hl-rail__empty {
+  margin: 0;
+  padding: var(--sp-4);
+  font-size: var(--fs-13);
+  color: var(--text-2);
+}
+
+.hl-rail__film + .hl-rail__film {
+  margin-block-start: var(--sp-2);
+  padding-block-start: var(--sp-2);
+  border-top: 1px solid var(--line);
+}
+
+.hl-rail__film-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: var(--sp-2) var(--sp-2) var(--sp-1);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-semibold);
+
+  > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.hl-rail__count {
+  flex: none;
+  font-size: var(--fs-12);
+  font-weight: var(--fw-regular);
+  color: var(--text-2);
+}
+
+.hl-rail__batch {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hl-rail__batch-head {
+  padding: var(--sp-1) var(--sp-2);
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  letter-spacing: 0.02em;
+}
+
+.hl-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-2);
+  inline-size: 100%;
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
+
+  &:hover {
+    background: var(--surface-2);
+  }
+
+  &[aria-selected='true'] {
+    border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+    background: var(--accent-soft);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+}
+
+.hl-row__thumb {
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 44px;
+  overflow: hidden;
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  color: var(--text-2);
+
+  img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+
+    &.is-missing {
+      visibility: hidden;
+    }
+  }
+
+  // C: sọc chéo như track hook AI trên timeline
+  &[data-type='C'] {
+    background: repeating-linear-gradient(135deg, var(--surface-2) 0 4px, transparent 4px 8px);
+  }
+}
+
+.hl-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.hl-row__title {
+  overflow: hidden;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-title);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hl-row__sub {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-inline-size: 0;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+
+  .mono {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .badge {
+    flex: none;
+  }
+}
+
+.hl-row__live {
+  flex: none;
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+  animation: hl-pulse 1.4s var(--ease-out) infinite;
+}
+
+// Chip trạng thái: chấm màu theo trạng thái + chữ (không chỉ dựa vào màu)
+.hl-status {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  white-space: nowrap;
+
+  > i {
+    inline-size: 6px;
+    block-size: 6px;
+    border: 1.5px solid currentcolor;
+    border-radius: var(--r-full);
+  }
+
+  &[data-status='gen'] > i {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  &[data-status='done'] {
+    color: var(--ok-text);
+
+    > i {
+      border-color: var(--ok);
+      background: var(--ok);
+    }
+  }
+}
+
+@container (width < 1240px) {
+  .hl-row .hl-status span {
+    display: none;
+  }
+}
+
+@keyframes hl-pulse {
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+}
+
+.hl-heat {
+  display: inline-flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.hl-heat__bar {
+  width: 3px;
+  border-radius: 1px;
+  background: var(--line);
+
+  &:nth-child(1) { height: 6px; }
+  &:nth-child(2) { height: 9px; }
+  &:nth-child(3) { height: 12px; }
+
+  &.is-on {
+    background: var(--accent-2);
+  }
+}
+
+// Ăn mừng xuất hook xong: lớp nổi đáy vùng làm việc, không chặn chuột
+.cheer {
+  position: fixed;
+  z-index: 900;
+  height: 120px;
+  overflow: hidden;
+  pointer-events: none;
+
+  .cheer__pet {
+    top: auto;
+    bottom: 8px;
+    width: 56px;
+    height: 52px;
+  }
+}
+
+.cheer__bubble {
+  position: absolute;
+  bottom: 70px;
+  max-width: 220px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm) var(--r-sm) var(--r-sm) 2px;
+  background: var(--surface);
+  box-shadow: var(--shadow-2), inset 0 -2px 0 var(--accent-2-soft);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+  color: var(--text);
+  opacity: 0;
+}
+
+.cheer__bit {
+  position: absolute;
+  bottom: 40px;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--accent);
+
+  &[data-tone='b'] {
+    background: var(--accent-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-row__live {
+    animation: none;
+  }
+}
+
+// Vùng làm việc hẹp (Inspector mở ở 1280/1440): danh sách thu thành cột ảnh 64px, tên ở tooltip gốc (title)
+@container (width < 1040px) {
+  .hl-layout {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .hl-rail__film-title,
+  .hl-row__main,
+  .hl-status {
+    display: none;
+  }
+
+  .hl-rail__batch-head {
+    padding-inline: 0;
+    font-size: 10px;
+    text-align: center;
+  }
+
+  .hl-rail__list {
+    padding: var(--sp-1);
+  }
+
+  .hl-row {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    padding: var(--sp-1) 0;
+  }
+
+  .hl-row__thumb {
+    position: relative;
+    inline-size: 40px;
+    block-size: 56px;
+
+    &::after {
+      content: attr(data-type);
+      position: absolute;
+      inset: auto 2px 2px auto;
+      padding: 0 4px;
+      border-radius: var(--r-xs);
+      background: color-mix(in srgb, #000 60%, transparent);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+  }
+}
+
+// Rất hẹp: danh sách thành dải ngang phía trên
+@container (width < 640px) {
+  .hl-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hl-rail {
+    position: static;
+    max-block-size: none;
+    overflow: auto hidden;
+  }
+
+  .hl-rail__list {
+    flex-direction: row;
+  }
+
+  .hl-rail__film,
+  .hl-rail__batch {
+    display: flex;
+    flex-direction: row;
+  }
+
+  .hl-rail__film + .hl-rail__film {
+    margin: 0 0 0 var(--sp-2);
+    padding: 0 0 0 var(--sp-2);
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+
+  .hl-rail__batch-head {
+    display: none;
+  }
+}

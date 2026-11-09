@@ -69,7 +69,8 @@ export function createGenerator({ runner, store, hub, connectors, castFile, cwdO
 
     const model = modelOf(norm.model);
     const session = await store.get(job, hook);
-    const { role, local, medias } = resolveInputs(session, kind, model, inputs);
+    // Báo giá không cần ảnh ref (giá theo model + tham số): không tải ảnh lên Higgsfield khi chỉ hỏi giá
+    const { role, local, medias } = quote ? { role: null, local: [], medias: [] } : resolveInputs(session, kind, model, inputs);
     const id = runId();
     const run = { id, kind, status: quote ? 'quoting' : local.length ? 'uploading' : 'generating', params: norm, prompt: text, inputs, jobIds: [], assets: [], cost: null, error: null, steps: [{ t: new Date().toISOString(), code: 'start' }], startedAt: new Date().toISOString(), finishedAt: null };
     const ctl = new AbortController();

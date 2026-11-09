@@ -173,6 +173,26 @@ Trùng schema của `engine-reference/build_cuts.py`, thêm vài trường mô t
 ```
 - Schema `server/src/schemas/hooks.schema.json`. Claude ghi; Hook Lab (F10) chỉ sửa: `status` (`idea` | `gen` | `done`, thiếu = `idea`), `tag` (chỉ C: `romance` | `hot` | `very hot`), `used` (đã dùng), `order` (thứ tự trong cột Kanban, F12), `scene` (chỉ A/B: `kiss` | `fight` | `rescue` | `slap` | `caught` | `other`; từ F12 skill ghi sẵn, job cũ thiếu thì tool đoán từ `why`), và `refs[*].t` khi chọn lại frame (lần đầu chọn lại lưu `t0` = giây Claude chọn, khoảng chọn luôn ±3s quanh `t0`).
 - Tên ảnh ref: `<who không dấu, ≤4 từ>_<ep>_<giây>.png` (`Jared (mặt nạ bạc…)` @ E2 64 → `Jared_mat_na_bac_E2_64.png`).
+- F16 bỏ Kanban: `order` vẫn đọc được nhưng UI không ghi nữa. `status` tự đổi: bắt đầu gen → `gen`, xuất hook AI → `done` + `used: true`.
+
+## Xưởng hook AI (F16): `.dramacut/jobs/<jobId>/hookgen/<hookId>/session.json`
+```json
+{ "version": 1, "jobId": "2026-11-03_JEM_b02", "hookId": "c1", "stage": "image",
+  "claude": { "sessionId": "<id claude --resume>", "model": "sonnet", "effort": "medium" },
+  "messages": [ { "id": "m1", "role": "user", "text": "…", "at": "…" },
+                { "id": "m2", "role": "assistant", "text": "…", "options": ["o1"], "model": "sonnet", "effort": "medium", "error": null } ],
+  "options": [ { "id": "brief", "from": "brief", "title": "…", "idea": "…", "beats": [], "imagePrompt": "…", "videoPrompt": "…" } ],
+  "chosen": "o1", "prompts": { "image": "…", "video": "…" },
+  "gen": { "image": { "model": "gpt_image_2_6", "ratio": "9:16", "res": "2k", "count": 2 },
+           "video": { "model": "seedance_2_5", "ratio": "9:16", "res": "1080p", "count": 1, "duration": 10 } },
+  "runs": [ { "id": "r…", "kind": "image", "status": "done", "params": {…}, "prompt": "…", "inputs": ["cast:Jared_mat_na_bac_face.png"],
+              "jobIds": ["<job Higgsfield>"], "assets": [ { "file": "image_r…_1.png", "kind": "image", "jobId": "…", "url": "https://…" } ],
+              "cost": 2, "error": null, "steps": [ { "t": "…", "code": "call.generate_image" } ], "startedAt": "…", "finishedAt": "…" } ],
+  "picks": { "image": "image_r…_1.png", "video": null }, "uploads": { "Jared_mat_na_bac_face.png": "<media_id Higgsfield>" },
+  "exports": [ { "at": "…", "dir": "…/JEM_Batch02/JEM_V3_E1-3/AI_Hook", "files": ["JEM_V3_E1_3_AI_Hook_start.png", "JEM_V3_E1_3_AI_Hook.mp4"] } ] }
+```
+- Schema `server/src/schemas/hookgen.schema.json`. `runs[*].status`: `quoting` | `quoted` (chỉ báo giá) | `uploading` | `generating` | `downloading` | `done` | `error` | `canceled` | `interrupted` (server khởi động lại giữa lượt). Kết quả tải về `hookgen/<hookId>/assets/`. Tham số theo `services/hookgen/catalog.js` (số liệu `models_explore` thật).
+- Ảnh nhân vật: `.dramacut/jobs/<jobId>/refs/cast/<who ≤4 từ>_{full,outfit,face}.png` + `cast.json` `{ <slug>: { who, ep, t, vision, shots: { full, outfit, face } } }`; ref bối cảnh (`location: …`) chỉ có `full` = khung gốc.
 
 ## Output (giống batch đã giao, docs/00)
 ```

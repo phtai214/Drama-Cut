@@ -1,0 +1,390 @@
+// S5 · Xưởng hook AI (F16): khu làm việc, thanh 5 chặng (dùng .steps của Wizard), huy hiệu Higgsfield, chặng Ý tưởng
+// + bảng nhân vật. Gen ảnh/video + tiến độ ở _hook-gen.scss, xuất + hook A/B ở _hook-export.scss, chat ở _hook-chat.scss.
+.hl-ws {
+  container-type: inline-size;
+  min-inline-size: 0;
+  padding: var(--sp-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.hl-ws__empty {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.hl-ws__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.hl-ws__headline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-inline-size: 0;
+}
+
+.hl-ws__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.hl-ws__job {
+  color: var(--text-2);
+}
+
+.hl-ws__title {
+  margin: 0;
+  font-size: var(--fs-20);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-title);
+  letter-spacing: var(--ls-title);
+}
+
+.hs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.hs-steps {
+  margin: 0;
+}
+
+.hs-body {
+  min-block-size: 360px;
+}
+
+.hs-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-block-start: var(--sp-3);
+  border-top: 1px solid var(--line);
+}
+
+.hs-foot__reason {
+  flex: 1;
+  margin: 0;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  text-align: end;
+}
+
+// Huy hiệu Higgsfield: chấm xanh lá khi đã kết nối, xám khi chưa (kèm chữ)
+.hf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  block-size: var(--control-h-sm);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-12);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--text-2) 35%, var(--line));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.hf-badge__dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: var(--r-full);
+  background: var(--text-2);
+
+  [data-state='on'] > & {
+    background: var(--ok);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent);
+  }
+
+  [data-state='checking'] > & {
+    background: var(--accent);
+    animation: hl-pulse 1.4s var(--ease-out) infinite;
+  }
+}
+
+.hf-badge__name {
+  font-weight: var(--fw-semibold);
+}
+
+.hf-badge__state {
+  color: var(--text-2);
+}
+
+.hf-pop {
+  flex-direction: column;
+  gap: var(--sp-2);
+  inline-size: 320px;
+  padding: var(--sp-4);
+
+  &:popover-open {
+    display: flex;
+  }
+
+  .btn {
+    align-self: flex-start;
+  }
+}
+
+.hf-pop__title {
+  margin: 0;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semibold);
+}
+
+.hf-pop__body,
+.hf-pop__steps {
+  margin: 0;
+  font-size: var(--fs-13);
+  line-height: var(--lh-body);
+  color: var(--text-2);
+}
+
+.hf-pop__steps {
+  padding-inline-start: var(--sp-4);
+}
+
+.hf-pop__meta {
+  margin: 0;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+// Chặng 1 · Ý tưởng
+.stage-idea {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: start;
+  gap: var(--sp-5);
+}
+
+@container (width < 820px) {
+  .stage-idea {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.idea {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.idea__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.idea__eyebrow {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.idea__title {
+  margin: 0;
+  font-size: var(--fs-16);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-title);
+}
+
+.idea__block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+
+  h4 {
+    margin: 0;
+    font-size: var(--fs-12);
+    font-weight: var(--fw-medium);
+    color: var(--text-2);
+  }
+}
+
+.castboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.castboard__head {
+  h3 {
+    margin: 0;
+    font-size: var(--fs-14);
+    font-weight: var(--fw-semibold);
+  }
+
+  p {
+    margin: var(--sp-1) 0 0;
+    font-size: var(--fs-12);
+    color: var(--text-2);
+  }
+}
+
+.castboard__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--sp-3);
+}
+
+.cast {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+
+.cast__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.cast__who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+
+  h4 {
+    margin: 0;
+    overflow: hidden;
+    font-size: var(--fs-13);
+    font-weight: var(--fw-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  span {
+    font-size: var(--fs-12);
+    color: var(--text-2);
+  }
+}
+
+.cast__warn {
+  flex: none;
+  font-size: var(--fs-12);
+  color: var(--warn-text);
+}
+
+// Toàn thân cao bên trái, outfit + mặt cận chồng bên phải
+.cast__shots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: var(--sp-2);
+}
+
+.cast__shot {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--r-xs);
+  background: var(--surface);
+
+  img,
+  .cast__ph {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  figcaption {
+    position: absolute;
+    inset: auto var(--sp-1) var(--sp-1) auto;
+    padding: 1px 6px;
+    border-radius: var(--r-full);
+    background: color-mix(in srgb, #000 55%, transparent);
+    color: #fff;
+    font-size: var(--fs-12);
+  }
+
+  &.is-full {
+    grid-row: 1 / span 2;
+    aspect-ratio: 9 / 16;
+  }
+
+  &.is-outfit {
+    aspect-ratio: 4 / 5;
+  }
+
+  &.is-face {
+    aspect-ratio: 1;
+  }
+}
+
+.cast__ph {
+  background: linear-gradient(90deg, var(--surface) 0%, var(--surface-2) 50%, var(--surface) 100%);
+  background-size: 200% 100%;
+  animation: hs-shimmer 1.2s linear infinite;
+}
+
+@keyframes hs-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.cast__foot {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.repick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.repick__frame {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  background: #000;
+}
+
+.repick__img {
+  max-block-size: 360px;
+}
+
+// Bối cảnh: một ảnh khung gốc thay vì 3 ảnh người
+.cast__shots.is-place {
+  grid-template-columns: 1fr;
+
+  .cast__shot.is-full {
+    grid-row: auto;
+    aspect-ratio: 16 / 10;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cast__ph,
+  .hf-badge__dot {
+    animation: none !important;
+  }
+}

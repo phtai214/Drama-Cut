@@ -55,16 +55,6 @@ describe('bảng so sánh B1 | B2', async () => {
   });
 });
 
-describe('khe thả Kanban', async () => {
-  const { slotIndex } = await import('../src/screens/hook-lab/board-drag.js');
-  it('trước thẻ đầu tiên có tâm nằm dưới con trỏ, không có thì cuối cột', () => {
-    expect(slotIndex([100, 200, 300], 50)).toBe(0);
-    expect(slotIndex([100, 200, 300], 150)).toBe(1);
-    expect(slotIndex([100, 200, 300], 350)).toBe(3);
-    expect(slotIndex([], 10)).toBe(0);
-  });
-});
-
 describe('ăn mừng hook xong', async () => {
   const { pickPets } = await import('../src/screens/hook-lab/celebrate.js');
   it('chọn 4 pet khác nhau trong 12 cung', () => {

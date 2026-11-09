@@ -13,7 +13,12 @@
 @use 'studio-dialogs';
 @use 'studio-compare';
 @use 'hook-lab';
-@use 'hook-board';
+@use 'hook-rail';
+@use 'hook-studio';
+@use 'hook-gen';
+@use 'hook-run';
+@use 'hook-export';
+@use 'hook-chat';
 @use 'reports';
 @use 'reports-charts';
 @use 'reports-summary';

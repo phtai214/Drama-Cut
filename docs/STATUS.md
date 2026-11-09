@@ -18,6 +18,7 @@
 | F13 Làm mới giao diện | ✅ xong (2 đợt), đã merge vào main 07/11/2026 | Brand #0297DE/#D83995, sidebar rail kính + pet, Studio dựng, So sánh, Thư viện dashboard, Hook Lab ăn mừng, trang chọn phim. Xem chi tiết bên dưới. |
 | F14 Giảm usage Claude | ✅ xong, đã merge vào main 07/11/2026 | Chạy thật bản sao JEM Batch02: 4,95 → 0,57 USD giá niêm yết, ~5,7M → ~0,36M token. Xem `docs/features/F14-claude-usage.md`. |
 | F15 Model + effort từng việc, chỉnh giao diện | ✅ xong (4 đợt + sửa), đã merge vào main 08/11/2026 | Xem `docs/features/F15-model-effort-ui.md`. Chưa chạy thật Claude nhiều lượt (nợ kỹ thuật). |
+| F16 Hook Lab thành xưởng hook AI (Claude chat + Higgsfield) | 🟡 xong trên nhánh `feat/F16-hook-studio`, chờ Trace duyệt | Xem `docs/features/F16-hook-studio.md`. Chat Claude + báo giá Higgsfield đã chạy thật; gen ảnh/video thật chờ Trace đồng ý tốn credit. |
 
 ## F01 · đã làm
 - Hướng thể hiện đã chốt ghi ở cuối `docs/03-DESIGN-SYSTEM.md`, ảnh ở `docs/design-refs/`.
@@ -303,8 +304,23 @@
 - `npm run e2e` (696, `queue.spec` theo thẻ job + lưới tập, chuyển Bảng khi kiểm 4 chấm): `f15.spec.js` (nền sao bật/tắt + chế độ Đặc, intro `?intro` + Esc bỏ qua, tắt intro ở Cài đặt, khối Claude, chỉ xuất hook, Cài đặt lưu server, nút Claude sẵn sàng / chưa đăng nhập, Thư viện thứ tự + KPI, Studio Home/End + popover nhắc mở lại Inspector), ma trận ảnh + axe chạy lại. `npm run golden:update` sạch.
 - Tự kiểm: `npm run dev` → Tạo output › JEM › Yêu cầu: bấm Tiết kiệm → "Chạy 3 lượt"; Thư viện bấm 4 thẻ KPI; `[` rồi rê rail; Studio JEM Batch02: `End`, `Home`, bấm "4 nhắc"; tải lại trang xem intro (cả sáng/tối).
 
+## F16 · đã làm (Trace yêu cầu 09/11/2026, spec `docs/features/F16-hook-studio.md`)
+- Bỏ Kanban: danh sách hook theo phim › batch (chip trạng thái, chấm đang gen, thu gọn ở vùng hẹp), hook A/B có khu chi tiết với player lớn, hook C mở Xưởng hook AI 5 chặng (Ý tưởng · Phương án · Ảnh khởi đầu · Video · Xuất).
+- BE `server/src/services/hookgen/`: session (`session-store.js` + schema), chat Claude (`chat.js`: `--resume`, chữ chạy qua `--include-partial-messages`, JSON phương án), gen qua connector Higgsfield của claude.ai (`generate.js`: server tự PUT ảnh ref lên URL ký sẵn của `media_upload`, `generate_*` + `jobs_wait`, báo giá `get_cost`, tải kết quả https có kiểm loại/dung lượng, hủy, tối đa 2 lượt), trạng thái connector (`connectors.js`, `claude mcp list` cache 60s, kiểm sẵn lúc server chạy), ảnh nhân vật (`cast.js` + `server/tools/person.swift` Vision người + mặt), xuất (`assets.js`, không ghi đè). `claude-runner.js` thêm `resume` / `allowTools` / `useMcp` / `partial` / `env` / `onMessage` (job phân tích không đổi).
+- Khảo sát Higgsfield thật (không tốn credit): tên tool, schema, danh mục model, đường tải ảnh ref (`media_upload` → PUT 200 → `media_confirm` uploaded), báo giá ảnh 1 credit / Kling 10s 25 credit. Connector claude.ai ở `-p` cần `MCP_CONNECTION_NONBLOCKING=false`.
+
+## F16 · cách kiểm tra
+- `npm test` (611): `server/test/hookgen.test.js` (catalog, connector, JSON Claude, stream tool Higgsfield, khung cắt + cast với ffmpeg thật, tải/xuất an toàn, cờ CLI mới, dịch vụ chat → gen ảnh → gen video → xuất với runner giả), `web/test/hook-lab.test.js` (nhóm phim › batch, chặng khóa, ảnh ref mặc định, tiến độ, chữ đậm an toàn).
+- `npm run e2e`: `hook-lab.spec.js` (API + SSE giả theo kịch bản: danh sách, chat chữ chạy, chọn phương án, báo giá → xác nhận → gen ảnh có tiến độ → video → xuất, Higgsfield chưa nối, F10 giữ: copy prompt, lọc, chọn lại frame, A/B, tài liệu, trống) + ảnh `hooks-*`, `hooks-chat-*`, `hooks-gen-*`, `hooks-ab-*` 3 cỡ × sáng/tối × vi/ko/en, axe.
+- Chạy thật: Hook Lab › JEM_V3_E1-3: bảng nhân vật cắt từ video thật, chat Claude (3 phương án mới), báo giá Higgsfield 1 credit.
+
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
+
+**Còn mở (F16, 09/11/2026)**:
+- Chưa gen ảnh/video thật qua Higgsfield (tốn credit, chờ Trace đồng ý): dạng kết quả `generate_*` / `jobs_wait` đọc theo mô tả tool + test giả; lần gen thật đầu tiên cần xem lại `higgsfield-stream.js` có lấy đúng URL.
+- Gen lại ảnh ref "rõ hơn" chưa có nút riêng: hiện nhờ Claude viết prompt ở chặng Phương án rồi gen ở chặng Ảnh khởi đầu.
+- Mỗi lượt gen tốn thêm một lượt Claude điều phối (~0,15–0,25 USD giá niêm yết, Sonnet effort thấp).
 
 **Còn mở (F15, 07/11/2026)**:
 - Chưa chạy thật Claude ở chế độ nhiều lượt (chỉ test bằng Claude giả): cần một lần chạy bản sao `.dramacut` như F14 để đo usage 3 lượt so với 1 lượt và xem Claude có theo đúng `TASKS=` / `picks=`.

@@ -17,7 +17,9 @@ import { MODELS, EFFORTS } from '../jobs/claude-tasks.js';
 const STAGES = ['idea', 'options', 'image', 'video', 'export'];
 const MAX_PROMPT = 6000;
 
-export function createHookGen({ queue, hub, hookLab, cast, runner = createClaudeRunner(), connectors = createConnectors(), store = createSessionStore() }) {
+export function createHookGen({ queue, hub, hookLab, cast, reveal = async () => {}, runner = createClaudeRunner(), connectors = createConnectors(), store = createSessionStore(), prewarm = false }) {
+  // Kiểm Higgsfield sẵn lúc server chạy (`claude mcp list` mất 10–40s): bấm Gen lần đầu không phải chờ
+  if (prewarm) connectors.higgsfield().catch(() => {});
   async function ctx(jobId, hookId) {
     const { job } = queue.get(jobId);
     const hook = (await readHooks(job)).map(normalizeHook).find((h) => h.hookId === hookId);
@@ -39,7 +41,14 @@ export function createHookGen({ queue, hub, hookLab, cast, runner = createClaude
   const markHook = (job, hook, body) => hookLab.patch(job.jobId, hook.hookId, body).catch(() => null);
 
   async function view({ job, hook }) {
-    return { session: await store.get(job, hook), hook, cast: await cast.list(job, hook), chatBusy: chat.busy(job, hook), exportDir: await exportDir(job, hook) };
+    let session = await store.get(job, hook);
+    // Server khởi động lại giữa lượt chat: tin của editor không có trả lời → ghi tin lỗi "bị ngắt" để gửi lại
+    if (!chat.busy(job, hook) && session.messages.at(-1)?.role === 'user') {
+      session = await store.update(job, hook, (st) => {
+        if (st.messages.at(-1)?.role === 'user') st.messages.push({ id: `m${Date.now().toString(36)}`, role: 'assistant', text: '', error: 'interrupted', at: new Date().toISOString() });
+      });
+    }
+    return { session, hook, cast: await cast.list(job, hook), chatBusy: chat.busy(job, hook), exportDir: await exportDir(job, hook) };
   }
 
   return {
@@ -106,6 +115,15 @@ export function createHookGen({ queue, hub, hookLab, cast, runner = createClaude
     async recast(jobId, hookId, body = {}) {
       const c = await ctx(jobId, hookId);
       return cast.build(c.job, c.hook, body);
+    },
+
+    // Mở thư mục đã xuất gần nhất trong Finder (chỉ thư mục tool tự ghi, không nhận đường dẫn từ web)
+    async reveal(jobId, hookId) {
+      const c = await ctx(jobId, hookId);
+      const last = (await store.get(c.job, c.hook)).exports.at(-1);
+      if (!last) throw new HttpError(409, 'NOTHING_TO_EXPORT', 'Nothing exported yet');
+      await reveal(last.dir);
+      return { ok: true };
     },
 
     async castFile(jobId, hookId, file) {

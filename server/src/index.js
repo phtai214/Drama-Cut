@@ -110,7 +110,7 @@ export function createApp({
   app.use('/api/hooks', hookRoutes({ hookLab }));
   // Xưởng hook AI (F16); test thay runner / connectors / cast bằng bản giả qua hookgenDeps
   const cast = hookgenDeps.cast ?? createCast({ series });
-  app.use('/api/hookgen', hookgenRoutes({ hookgen: createHookGen({ queue, hub, hookLab, cast, ...hookgenDeps }) }));
+  app.use('/api/hookgen', hookgenRoutes({ hookgen: createHookGen({ queue, hub, hookLab, cast, reveal, prewarm: log && !process.env.DRAMACUT_HOME, ...hookgenDeps }) }));
   app.use('/api/reports', reportRoutes({ reports: createReports({ queue, series, settings }) }));
   app.use('/api/exports', exportRoutes({
     rename: createExportRename({ settings, series, probe, history: createRenameHistory({ dir: settingsDir, series }) }),

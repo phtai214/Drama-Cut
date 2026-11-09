@@ -8,7 +8,7 @@ const T = (name) => `${HIGGSFIELD_PREFIX}${name}`;
 export const GEN_TOOLS = ['ToolSearch', ...['media_upload', 'media_confirm', 'generate_image', 'generate_video', 'jobs_wait'].map(T)];
 const MAX_POLLS = 40;
 
-const CHAT_CONTRACT = 'Kết thúc bằng khối ```json {"reply": "<trả lời editor, tiếng Việt>", "options": [{"title": "…", "idea": "<tiếng Việt>", "beats": ["0–2s …"], "imagePrompt": "<EN, start frame, dùng @Image1…>", "videoPrompt": "<EN, chuyển động cho image-to-video>"}]}. "options" chỉ có khi bạn đề xuất hoặc sửa phương án (tối đa 4), không thì để [].';
+const CHAT_CONTRACT = 'Trả lời ngắn (tối đa ~120 chữ) bằng văn bản thường, không tiêu đề markdown. Kết thúc bằng khối ```json {"reply": "<trả lời editor, tiếng Việt>", "options": [{"title": "…", "idea": "<tiếng Việt>", "beats": ["0–2s …"], "imagePrompt": "<EN, start frame, dùng @Image1…>", "videoPrompt": "<EN, chuyển động cho image-to-video>"}]}. "options" chỉ có khi bạn đề xuất hoặc sửa phương án (tối đa 4), không thì để [].';
 
 function hookContext(hook, cast) {
   const lines = [

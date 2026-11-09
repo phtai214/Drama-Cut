@@ -29,7 +29,7 @@ function labelled(key, group) {
 // Khối chữ nguyên văn (prompt, negative) + nút copy ở đầu mục
 function copyBlock(key, text, onCopy) {
   const copy = button({ variant: 'ghost', size: 'sm', icon: 'Copy', labelKey: 'ui.copy', class: 'hl-copy', onClick: () => onCopy(text) });
-  return section(key, [h('pre.hl-code', {}, text)], copy);
+  return section(key, [h('pre.hl-code', { tabindex: '0' }, text)], copy);
 }
 
 // "0–2s: Jared ghì Brandon…" → cột giây mono thẳng hàng + mô tả
@@ -55,7 +55,7 @@ function refsGrid(hk, onPickRef) {
   ]))));
 }
 
-export function hookInspector(hk, job, actions) {
+export function hookInspector(hk, job, actions, { hideSource = false, hideBrief = false } = {}) {
   const { onPatch, onCopy, onPickRef, onExportRefs, onWriteDocs, onOpenStudio } = actions;
   const isC = hk.type === 'C';
   const exported = hk.refs.filter((r) => r.file).length;
@@ -78,17 +78,20 @@ export function hookInspector(hk, job, actions) {
     ])]),
   ]);
 
+  // F16: Xưởng hook AI đã hiện ý tưởng/nhịp/overlay ở chặng Ý tưởng → Inspector không lặp lại (hideBrief)
+  const brief = isC && !hideBrief;
   const parts = isC ? [
-    hk.idea ? section('hooklab.insp.idea', [prose(hk.idea)]) : null,
-    hk.startFrame ? section('hooklab.insp.startFrame', [prose(hk.startFrame)]) : null,
-    hk.beats?.length ? section('hooklab.insp.beats', [beats(hk.beats)], h('span.mono', {}, String(hk.beats.length))) : null,
-    hk.overlay ? section('hooklab.insp.overlay', [h('p.hl-overlay', {}, hk.overlay)]) : null,
+    brief && hk.idea ? section('hooklab.insp.idea', [prose(hk.idea)]) : null,
+    brief && hk.startFrame ? section('hooklab.insp.startFrame', [prose(hk.startFrame)]) : null,
+    brief && hk.beats?.length ? section('hooklab.insp.beats', [beats(hk.beats)], h('span.mono', {}, String(hk.beats.length))) : null,
+    brief && hk.overlay ? section('hooklab.insp.overlay', [h('p.hl-overlay', {}, hk.overlay)]) : null,
     hk.prompt ? copyBlock('hooklab.insp.prompt', hk.prompt, (text) => onCopy(text, 'hooklab.copiedPrompt')) : null,
     hk.negative ? copyBlock('hooklab.insp.negative', hk.negative, (text) => onCopy(text, 'hooklab.copiedNegative')) : null,
     hk.refs.length ? section('hooklab.insp.refs', [refsGrid(hk, onPickRef), i18nText('hooklab.insp.refsHint', 'p', { class: 'lib-insp__muted' })], h('span.mono', {}, `${exported}/${hk.refs.length}`)) : null,
-    hk.cliffLink ? section('hooklab.insp.cliff', [prose(hk.cliffLink)]) : null,
+    brief && hk.cliffLink ? section('hooklab.insp.cliff', [prose(hk.cliffLink)]) : null,
   ] : [
-    hk.source && hk.media ? section('hooklab.insp.source', [sourcePlayer(hk)], h('span.mono', {}, `${sec(sourceLen(hk))}s`)) : null,
+    // F16: khu làm việc đã có player lớn thì Inspector không phát thêm bản thứ hai
+    hk.source && hk.media && !hideSource ? section('hooklab.insp.source', [sourcePlayer(hk)], h('span.mono', {}, `${sec(sourceLen(hk))}s`)) : null,
     hk.source && !hk.media ? section('hooklab.insp.source', [h('p.mono', {}, `${hk.source.ep} @ ${sec(hk.source.t)}–${sec(hk.source.end)}`), i18nText('hooklab.insp.noMedia', 'p', { class: 'lib-insp__muted' })]) : null,
     hk.why ? section('hooklab.insp.why', [prose(hk.why)]) : null,
   ];

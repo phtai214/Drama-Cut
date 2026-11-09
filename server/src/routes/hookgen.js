@@ -26,5 +26,6 @@ export function hookgenRoutes({ hookgen }) {
     res.sendFile(file, { dotfiles: 'allow', maxAge: '1d' }, (err) => err && !res.headersSent && next(err));
   });
   r.post(`${base}/export`, async (req, res) => res.json(await hookgen.export(req.params.jobId, req.params.hookId)));
+  r.post(`${base}/reveal`, async (req, res) => res.json(await hookgen.reveal(req.params.jobId, req.params.hookId)));
   return r;
 }

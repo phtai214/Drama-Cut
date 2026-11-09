@@ -5,6 +5,7 @@ import { withPrefs, gotoReady, overflowReport, QUOTAS, ENV_MISSING, GD_SERIES, J
 import { queueScene } from './queue-fixtures.js';
 import { JOB_ID, mockStudio } from './studio-fixtures.js';
 import { mockHooks } from './hook-lab-fixtures.js';
+import { mockHookgen } from './hookgen-fixtures.js';
 import { mockReports } from './reports-fixtures.js';
 
 const PAGES = {
@@ -12,7 +13,7 @@ const PAGES = {
   queue: '#/queue', studio: `#/studio/${JOB_ID}`, hooks: '#/hooks', reports: '#/reports',
 };
 // Màn cần server giả riêng (ngoài Thư viện / Cài đặt)
-const MOCKS = { studio: mockStudio, hooks: mockHooks, reports: mockReports };
+const MOCKS = { studio: mockStudio, hooks: async (page) => { await mockHooks(page); await mockHookgen(page); }, reports: mockReports };
 const displaysAt = (width) => (width === 1440 ? ['glass', 'clean', 'solid'] : ['glass']);
 const LONG_PAGES = ['wizard', 'components', 'settings'];
 const WIDTHS = [1280, 1440, 1920];
@@ -25,7 +26,7 @@ async function settle(page, pageName) {
   if (pageName === 'pick') await page.locator('.pick-row').first().waitFor();
   if (pageName === 'queue') await page.locator('.qjob').first().waitFor();
   if (pageName === 'studio') await page.locator('.tl__canvas').first().waitFor();
-  if (pageName === 'hooks') await page.locator('.hl-card').first().waitFor();
+  if (pageName === 'hooks') await page.locator('.cast__shot img').first().waitFor();
   if (pageName === 'reports') await page.locator('.dt tbody tr').first().waitFor();
   // Ảnh lazy ngoài màn hình hoặc trong cột đang ẩn không bao giờ tải: chỉ chờ ảnh đang thấy
   await page.evaluate(() => Promise.all([...document.images]

@@ -54,10 +54,17 @@
 - Thanh trên: undo/redo, trạng thái lưu, chọn sub 1/2 dòng (xem lại ngay), **Bản kiểm** (render 540p có sub, F12), "…" (Về bản Claude), Xuất.
 - Timeline vẽ dần khi load; đổi creative có chuyển cảnh mượt.
 
-## S5 · Hook Lab (#/hooks)
-- Bảng Kanban 3 cột: Ý tưởng → Đang gen → Xong. Thẻ kính: tiêu đề, loại A/B/C, tag mức độ, creative gắn với, ảnh ref thu nhỏ.
-- Mở thẻ: ý tưởng, start frame, nhịp theo giây, overlay, prompt (nút copy), negative, ảnh tham chiếu (nhân vật + bối cảnh, nút xuất PNG full-res), liên kết cliffhanger. Loại A/B: đoạn nguồn + nút xem trong player.
-- Lọc theo phim, loại, mức độ. Đánh dấu "đã dùng".
+## S5 · Hook Lab (#/hooks), xưởng sản xuất hook (F16, thay Kanban của F10)
+- **Trên**: tìm + lọc Phim / Loại / Mức độ có số đếm, Xóa lọc. **Trái**: danh sách hook theo Phim › Batch (ảnh, loại A/B/C, tên creative mono, chip trạng thái Ý tưởng · Đang gen · Xong, chấm sáng khi đang gen); vùng hẹp (Inspector mở ở 1280/1440) thu thành cột ảnh 64px, rất hẹp thành dải ngang. ↑↓ chọn.
+- **Giữa, hook C: Xưởng hook AI**, 5 chặng như Wizard (chặng khóa có lý do, Quay lại / Tiếp):
+  1. *Ý tưởng*: brief Claude (tiêu đề, ý tưởng, start frame, nhịp, overlay, nối cliffhanger) + bảng nhân vật (mỗi người 3 ảnh toàn thân · outfit · mặt cận cắt bằng Vision; bối cảnh 1 ảnh khung gốc; chọn lại frame ±3s, cắt lại).
+  2. *Phương án*: chat với Claude trong tool (chữ chạy dần, gợi ý nhanh, ⌘Enter gửi, chọn model có logo Claude + effort 5 nấc + mức tốn); thẻ phương án (brief + Claude đề xuất), chọn → prompt ảnh/video theo phương án.
+  3. *Ảnh khởi đầu*: model / tỉ lệ / độ phân giải / số ảnh theo danh mục Higgsfield thật, ảnh ref gửi kèm có số = `@Image1…`, prompt sửa được; Gen → báo giá credit → xác nhận → tiến độ 5 pha + trạng thái job + nhật ký; lưới kết quả chọn được, xem lớn, gen lại.
+  4. *Video*: như chặng 3, ảnh vào là ảnh khởi đầu đã chọn, thêm thời lượng theo model.
+  5. *Xuất*: tên file ASCII không ghi đè vào `<batch>/<V>/AI_Hook/`, Mở trong Finder; xong hook chuyển Xong + Đã dùng (ăn mừng).
+  Huy hiệu Higgsfield (đã/chưa kết nối) ở đầu: bấm xem cách nối + Kiểm tra lại.
+- **Giữa, hook A/B**: player đoạn nguồn lớn, tập / đoạn / độ dài, loại cảnh, vì sao chọn, Mở creative trong Studio.
+- **Inspector**: trạng thái, mức độ / loại cảnh, đã dùng, prompt + negative (copy), ảnh ref (chọn lại frame, xuất PNG), ghi tài liệu hook. Hook C không lặp lại brief (đã ở chặng Ý tưởng).
 
 ## S6 · Báo cáo & Export (#/reports)
 - Tab **Creative**: bảng như sheet lead: Phim, Output, Loại, Scenario, Body, Tập body, Hook ep, Body length, EDL length, Cliffhanger, Batch, Ngày. Nút "Copy cột Scenario", "Xuất CSV", lọc theo phim/tuần.

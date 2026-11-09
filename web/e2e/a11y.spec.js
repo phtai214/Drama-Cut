@@ -6,6 +6,7 @@ import { withPrefs, gotoReady, QUOTAS, GD_SERIES } from './helpers.js';
 import { queueScene } from './queue-fixtures.js';
 import { JOB_ID, mockStudio } from './studio-fixtures.js';
 import { mockHooks } from './hook-lab-fixtures.js';
+import { mockHookgen } from './hookgen-fixtures.js';
 import { mockReports } from './reports-fixtures.js';
 
 const SCREENS = {
@@ -13,7 +14,7 @@ const SCREENS = {
   wizard: { hash: `#/wizard/${GD_SERIES.id}` },
   queue: { hash: '#/queue', jobs: queueScene() },
   studio: { hash: `#/studio/${JOB_ID}`, mock: mockStudio },
-  hooks: { hash: '#/hooks', mock: mockHooks },
+  hooks: { hash: '#/hooks', mock: async (page) => { await mockHooks(page); await mockHookgen(page); } },
   reports: { hash: '#/reports', mock: mockReports },
   settings: { hash: '#/settings' },
 };
