@@ -405,6 +405,36 @@
         "string",
         "null"
       ]
+    },
+    "exportTarget": {
+      "type": "object",
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "batch",
+            "custom"
+          ]
+        },
+        "dir": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sub": {
+          "type": "boolean"
+        }
+      }
+    },
+    "recentDirs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 4
     }
   }
 }

@@ -1723,14 +1723,15 @@
       "recommended": "Recommended for hooks",
       "noModel": "No matching model.",
       "acceptsRefs": "accepts refs",
-      "unlim": "Unlim",
+      "unlim": "Unlimited",
       "ratioAuto": "Auto",
       "ratioFromImage": "From the start image",
       "quality": "Quality",
       "pricing": "Pricing…",
       "priceError": "Price unavailable",
       "costApprox": "≈ {n} credits",
-      "durationAuto": "The model sets the duration"
+      "durationAuto": "The model sets the duration",
+      "unlimHint": "The model accepts Higgsfield unlimited generations (if your plan has them). The tool still pays with credits unless you choose otherwise."
     },
     "lock": {
       "loading": "Loading…",
@@ -1826,18 +1827,30 @@
       "SCORE_TOO_LONG": "Video is longer than 15 s: Virality Predictor accepts clips up to 15 s.",
       "SCORE_TOO_MANY": "Score at most 4 videos at a time.",
       "SCORE_FAILED": "Higgsfield could not score this video.",
-      "SCORE_EMPTY": "Higgsfield returned no score."
+      "SCORE_EMPTY": "Higgsfield returned no score.",
+      "NOT_WRITABLE": "Can’t write to this folder (drive removed or read-only). Pick another folder."
     },
     "xp": {
       "image": "Start image",
       "video": "Hook video",
-      "dir": "Export folder",
+      "dir": "Will write to",
       "hint": "ASCII file names, never overwritten: duplicates get _2. After export the hook becomes Done and Used.",
       "go": "Export to batch",
       "reveal": "Show in Finder",
       "done": "Wrote {n} files",
       "toast": "AI hook exported ({n} files)",
-      "score": "Engagement {e} · Virality {v}"
+      "score": "Engagement {e} · Virality {v}",
+      "where": "Export to",
+      "toBatch": "Creative’s batch folder",
+      "toCustom": "Another folder",
+      "noFolder": "No folder picked",
+      "pickFolder": "Choose folder…",
+      "changeFolder": "Change folder…",
+      "pickPrompt": "Choose where to export the AI hook",
+      "recent": "Recent:",
+      "sub": "Create a subfolder per creative",
+      "subHint": "Writes to <folder>/<creative name>/ so hooks don’t mix.",
+      "goCustom": "Export to this folder"
     },
     "vp": {
       "title": "Virality Predictor",

@@ -61,6 +61,8 @@ export async function mockHookgen(page, { connected = true, seed = null } = {}) 
 
   const run = (kind, status, extra = {}) => ({ id: `r${session.runs.length + 1}`, kind, status, params: normalizeParams(kind, session.gen[kind].model, session.gen[kind]), prompt: session.prompts[kind], inputs: [], jobIds: [], assets: [], cost: null, error: null, steps: [{ t: new Date().toISOString(), code: 'start' }], startedAt: new Date().toISOString(), finishedAt: null, ...extra });
 
+  // Hộp chọn folder macOS giả (không mở hộp thật trong e2e)
+  await page.route('**/api/system/pick-folder', (route) => route.fulfill({ json: { path: '/Users/trace/Desktop/Hook giao lead' } }));
   await page.route('**/api/hookgen/**', async (route) => {
     const req = route.request();
     const url = new URL(req.url());
@@ -83,6 +85,10 @@ export async function mockHookgen(page, { connected = true, seed = null } = {}) 
         if (body.picks && k in body.picks) session.picks[k] = body.picks[k];
       }
       if (body.claude) session.claude = { ...session.claude, ...body.claude };
+      if (body.exportTarget) {
+        session.exportTarget = body.exportTarget.mode === 'custom' ? { mode: 'custom', dir: body.exportTarget.dir, sub: body.exportTarget.sub !== false } : { mode: 'batch', dir: null, sub: true };
+        if (body.exportTarget.mode === 'custom') session.recentDirs = [body.exportTarget.dir, ...(session.recentDirs ?? []).filter((d) => d !== body.exportTarget.dir)].slice(0, 4);
+      }
       return route.fulfill({ json: session });
     }
     if (sub === 'chat') {
@@ -149,7 +155,9 @@ export async function mockHookgen(page, { connected = true, seed = null } = {}) 
     if (sub === 'generate/cancel' || sub === 'chat/cancel' || sub === 'score/cancel') return route.fulfill({ json: { ok: true } });
     if (sub === 'export') {
       const files = ['JEM_V3_E1_3_AI_Hook_start.png', 'JEM_V3_E1_3_AI_Hook.mp4'];
-      session = { ...session, stage: 'export', exports: [...session.exports, { at: new Date().toISOString(), dir: '/Users/trace/Downloads/claude_output/JEM_Batch02/JEM_V3_E1-3/AI_Hook', files }] };
+      const tg = session.exportTarget;
+      const dir = tg?.mode === 'custom' ? (tg.sub ? `${tg.dir}/JEM_V3_E1-3` : tg.dir) : '/Users/trace/Downloads/claude_output/JEM_Batch02/JEM_V3_E1-3/AI_Hook';
+      session = { ...session, stage: 'export', exports: [...session.exports, { at: new Date().toISOString(), dir, files }] };
       return route.fulfill({ json: { dir: session.exports.at(-1).dir, files, session } });
     }
     if (sub === 'reveal') return route.fulfill({ json: { ok: true } });

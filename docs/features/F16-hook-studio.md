@@ -86,6 +86,15 @@ Kế hoạch đã duyệt 09/11/2026. Trace chốt:
   - Video: @Image1 luôn là ảnh khởi đầu, ảnh thêm chỉ khi model nhận `image_references`.
   - Server gán vai trò theo từng ô (`start_image` / `image_references`), ảnh tải lên giữ đúng chỗ.
 
+## Đợt 4 (Trace yêu cầu 09/11/2026)
+- Nhãn **Unlimited** (gradient `--accent-fill` → `--accent-2`, chữ trắng) cho model nhận lượt gen không giới hạn. Ô tìm model khớp theo từng từ.
+- **Nơi xuất** (`export-target.js`): `session.exportTarget = { mode: 'batch' | 'custom', dir, sub }` + `recentDirs` (tối đa 4).
+  - Thư mục khác chọn bằng `/api/system/pick-folder` (hộp chọn folder macOS); bật thư mục con thì ghi vào `<dir>/<V>/`.
+  - Server tạo + kiểm ghi được trước khi chép (`NOT_WRITABLE`); UI xem trước đường dẫn và cảnh báo ký tự ngoài ASCII.
+- Sửa 2 lỗi lộ ra khi chạy e2e nặng:
+  - Kiểm Higgsfield xong (cùng kết quả) làm dựng lại chặng gen, gỡ mất ô chọn model đang mở.
+  - Ô tìm model bị xóa ngay sau khi mở.
+
 ## Nghiệm thu
 - [ ] Hook C đi hết 5 chặng trong tool, file về đúng `AI_Hook/`, tên ASCII, không ghi đè.
 - [ ] Trạng thái Higgsfield đúng (đã/chưa kết nối). Không gen khi chưa xác nhận credit.

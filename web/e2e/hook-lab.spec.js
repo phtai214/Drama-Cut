@@ -141,6 +141,7 @@ test('đủ model Higgsfield: tìm model, nhóm Đề xuất, Grok Image 2.0 có
   await page.locator('.mp__trigger').click();
   await expect(page.locator('.mp__group-head').first()).toContainText('Đề xuất cho hook');
   expect(await page.locator('.mp__opt').count()).toBeGreaterThanOrEqual(30);
+  await expect(page.locator('.mp__tag').first()).toHaveText('Unlimited');
   await page.locator('.mp__search').fill('grok');
   await page.locator('.mp__opt', { hasText: 'Grok Image 2.0' }).click();
   await expect(page.locator('.gen-set', { hasText: 'Độ phân giải' }).locator('.segmented__item')).toHaveText(['1K', '2K']);
@@ -173,6 +174,27 @@ test('prompt: gõ @ mở danh sách ảnh, chọn → chèn @ImageN tô màu; k�
   // Tới đúng mốc đã hỏi giá (15s) thì là giá chính xác, không còn dấu ≈
   for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
   await expect(page.locator('.gen-credit')).toHaveText('45 credit');
+});
+
+test('xuất: chọn thư mục khác (hộp chọn folder), thư mục con theo creative, thư mục gần đây, xem trước đường dẫn', async ({ page }) => {
+  const { studio } = await open(page, { seed: 'videos' });
+  await stage(page, 'Xuất').click();
+  await expect(page.locator('.xp-dest[data-mode="batch"]')).toHaveAttribute('data-on', 'true');
+  await expect(page.locator('.xp-final .xp__dir')).toHaveText('~/Downloads/claude_output/JEM_Batch02/JEM_V3_E1-3/AI_Hook');
+  await page.getByRole('button', { name: 'Chọn thư mục…' }).click();
+  await expect(page.locator('.xp-dest[data-mode="custom"]')).toHaveAttribute('data-on', 'true');
+  await expect(page.locator('.xp-final .xp__dir')).toHaveText('~/Desktop/Hook giao lead/JEM_V3_E1-3');
+  expect(studio.calls.find((c) => c.method === 'PATCH' && c.body.exportTarget).body.exportTarget).toEqual({ mode: 'custom', dir: '/Users/trace/Desktop/Hook giao lead', sub: true });
+  // Tắt thư mục con → ghi thẳng vào thư mục đã chọn
+  await page.locator('.xp-dest[data-mode="custom"]').getByRole('switch').click();
+  await expect(page.locator('.xp-final .xp__dir')).toHaveText('~/Desktop/Hook giao lead');
+  await page.getByRole('button', { name: 'Xuất vào thư mục này' }).click();
+  await expect(page.locator('.xp__done-dir')).toHaveText('~/Desktop/Hook giao lead');
+  // Quay về batch: thư mục vừa dùng nằm trong "Gần đây"
+  await page.locator('.xp-dest[data-mode="batch"] input').check();
+  await expect(page.locator('.xp-recent__chip')).toHaveCount(1);
+  await page.locator('.xp-recent__chip').click();
+  await expect(page.locator('.xp-dest[data-mode="custom"]')).toHaveAttribute('data-on', 'true');
 });
 
 test('Higgsfield chưa kết nối: nút gen khóa có lý do, huy hiệu mở cách nối + Kiểm tra lại', async ({ page }) => {

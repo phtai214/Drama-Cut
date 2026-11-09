@@ -23,7 +23,7 @@ import { stageGen } from './stage-gen.js';
 import { stageExport } from './stage-export.js';
 import { stageScore } from './stage-score.js';
 
-const KNOWN = ['HIGGSFIELD_OFF', 'GEN_BUSY', 'GEN_LIMIT', 'NO_START_IMAGE', 'CHAT_BUSY', 'NOTHING_TO_EXPORT', 'NAME_TAKEN', 'CAST_FAILED', 'NOT_FOUND', 'SCORE_TOO_LONG', 'SCORE_TOO_MANY'];
+const KNOWN = ['HIGGSFIELD_OFF', 'GEN_BUSY', 'GEN_LIMIT', 'NO_START_IMAGE', 'CHAT_BUSY', 'NOTHING_TO_EXPORT', 'NAME_TAKEN', 'CAST_FAILED', 'NOT_FOUND', 'SCORE_TOO_LONG', 'SCORE_TOO_MANY', 'NOT_WRITABLE'];
 const fail = (err) => (KNOWN.includes(err?.code) ? toast({ messageKey: `hookstudio.err.${err.code}`, tone: 'err' }) : failToast(err));
 
 export function hookStudio({ hk, job, api, events, prefs, onCopy }) {
@@ -122,6 +122,12 @@ export function hookStudio({ hk, job, api, events, prefs, onCopy }) {
           }
         }),
         onReveal: () => act(() => api(`/hookgen/${encodeURIComponent(hk.jobId)}/${encodeURIComponent(hk.hookId)}/reveal`, { method: 'POST' })),
+        onTarget: (target) => act(() => data.patch({ exportTarget: target })),
+        // Hộp chọn folder của macOS; Hủy thì giữ nguyên lựa chọn cũ
+        onPickFolder: () => act(async () => {
+          const res = await api('/system/pick-folder', { method: 'POST', body: { prompt: t('hookstudio.xp.pickPrompt') } });
+          if (res?.path) await data.patch({ exportTarget: { mode: 'custom', dir: res.path, sub: data.get().session.exportTarget?.sub ?? true } });
+        }),
       }),
     };
   }
@@ -163,7 +169,10 @@ export function hookStudio({ hk, job, api, events, prefs, onCopy }) {
   watch(data, el, (n, p) => {
     // Chặng ý tưởng/xuất không có update tại chỗ: dựng lại khi dữ liệu của nó đổi
     const changed = n.session !== p.session || n.cast !== p.cast || n.castBusy !== p.castBusy || n.connectors !== p.connectors || n.chat !== p.chat;
-    if (changed) paint(n.connectors !== p.connectors && ['image', 'video', 'score'].includes(stage));
+    // Chỉ dựng lại chặng gen khi trạng thái kết nối thật sự đổi (đang kiểm / kiểm xong cùng kết quả không dựng lại,
+    // tránh gỡ mất ô chọn model đang mở)
+    const linkChanged = Boolean(n.connectors?.connected) !== Boolean(p.connectors?.connected);
+    if (changed) paint(linkChanged && ['image', 'video', 'score'].includes(stage));
   });
   data.load();
   data.loadShared();

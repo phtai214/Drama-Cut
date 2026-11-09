@@ -1723,14 +1723,15 @@
       "recommended": "훅 추천",
       "noModel": "일치하는 모델이 없습니다.",
       "acceptsRefs": "참고 이미지 지원",
-      "unlim": "Unlim",
+      "unlim": "Unlimited",
       "ratioAuto": "자동",
       "ratioFromImage": "시작 이미지 비율",
       "quality": "품질",
       "pricing": "가격 계산 중…",
       "priceError": "가격을 가져오지 못함",
       "costApprox": "≈ {n} 크레딧",
-      "durationAuto": "모델이 길이를 정함"
+      "durationAuto": "모델이 길이를 정함",
+      "unlimHint": "이 모델은 Higgsfield 무제한 생성을 지원합니다(요금제에 있는 경우). 따로 선택하지 않으면 크레딧으로 결제합니다."
     },
     "lock": {
       "loading": "불러오는 중…",
@@ -1826,18 +1827,30 @@
       "SCORE_TOO_LONG": "영상이 15초를 넘습니다: Virality Predictor는 15초 이하만 받습니다.",
       "SCORE_TOO_MANY": "한 번에 최대 4개까지 채점할 수 있습니다.",
       "SCORE_FAILED": "Higgsfield가 이 영상을 채점하지 못했습니다.",
-      "SCORE_EMPTY": "Higgsfield가 점수를 반환하지 않았습니다."
+      "SCORE_EMPTY": "Higgsfield가 점수를 반환하지 않았습니다.",
+      "NOT_WRITABLE": "이 폴더에 쓸 수 없습니다(드라이브 분리 또는 읽기 전용). 다른 폴더를 선택하세요."
     },
     "xp": {
       "image": "시작 이미지",
       "video": "훅 영상",
-      "dir": "내보내기 폴더",
+      "dir": "저장 위치",
       "hint": "ASCII 파일명, 덮어쓰지 않음: 중복이면 _2를 붙입니다. 내보내면 훅이 완료·사용됨으로 바뀝니다.",
       "go": "배치로 내보내기",
       "reveal": "Finder에서 보기",
       "done": "파일 {n}개 저장",
       "toast": "AI 훅을 내보냈습니다(파일 {n}개)",
-      "score": "Engagement {e} · Virality {v}"
+      "score": "Engagement {e} · Virality {v}",
+      "where": "내보낼 위치",
+      "toBatch": "크리에이티브 배치 폴더",
+      "toCustom": "다른 폴더",
+      "noFolder": "선택한 폴더 없음",
+      "pickFolder": "폴더 선택…",
+      "changeFolder": "폴더 변경…",
+      "pickPrompt": "AI 훅을 내보낼 폴더 선택",
+      "recent": "최근:",
+      "sub": "크리에이티브별 하위 폴더 만들기",
+      "subHint": "<폴더>/<크리에이티브 이름>/에 저장해 훅이 섞이지 않게 합니다.",
+      "goCustom": "이 폴더로 내보내기"
     },
     "vp": {
       "title": "Virality Predictor",

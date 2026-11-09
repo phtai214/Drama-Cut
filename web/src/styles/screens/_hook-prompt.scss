@@ -154,13 +154,16 @@
   font-size: var(--fs-13);
 }
 
+// "Unlimited": gradient xanh → hồng của tool (Trace chốt 09/11/2026, chi tiết nhấn nhỏ); nền đậm cho chữ trắng đủ tương phản
 .mp__tag {
-  padding: 0 6px;
+  padding: 1px 8px;
   border-radius: var(--r-full);
-  background: var(--accent-2-soft);
-  color: var(--accent-2);
-  font-size: 10px;
+  background: linear-gradient(90deg, var(--accent-fill), var(--accent-2));
+  box-shadow: 0 1px 6px -2px color-mix(in srgb, var(--accent-2) 60%, transparent);
+  color: #fff;
+  font-size: 11px;
   font-weight: var(--fw-semibold);
+  letter-spacing: 0.02em;
 }
 
 .mp__meta {

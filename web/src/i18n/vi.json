@@ -1723,14 +1723,15 @@
       "recommended": "Đề xuất cho hook",
       "noModel": "Không có model khớp.",
       "acceptsRefs": "nhận ảnh ref",
-      "unlim": "Unlim",
+      "unlim": "Unlimited",
       "ratioAuto": "Tự động",
       "ratioFromImage": "Theo ảnh khởi đầu",
       "quality": "Chất lượng",
       "pricing": "Đang tính giá…",
       "priceError": "Chưa lấy được giá",
       "costApprox": "≈ {n} credit",
-      "durationAuto": "Model tự quyết thời lượng"
+      "durationAuto": "Model tự quyết thời lượng",
+      "unlimHint": "Model nhận lượt gen không giới hạn của gói Higgsfield (nếu gói anh có). Tool vẫn trả bằng credit trừ khi anh chọn khác."
     },
     "lock": {
       "loading": "Đang tải…",
@@ -1826,18 +1827,30 @@
       "SCORE_TOO_LONG": "Video dài hơn 15 giây: Virality Predictor chỉ nhận clip tối đa 15 giây.",
       "SCORE_TOO_MANY": "Chấm tối đa 4 video một lần.",
       "SCORE_FAILED": "Higgsfield không chấm được video này.",
-      "SCORE_EMPTY": "Higgsfield không trả điểm."
+      "SCORE_EMPTY": "Higgsfield không trả điểm.",
+      "NOT_WRITABLE": "Không ghi được vào thư mục này (ổ rời đã rút hoặc chỉ đọc). Chọn thư mục khác."
     },
     "xp": {
       "image": "Ảnh khởi đầu",
       "video": "Video hook",
-      "dir": "Thư mục xuất",
+      "dir": "Sẽ ghi vào",
       "hint": "Tên file ASCII, không ghi đè: trùng tên thì thêm _2. Xuất xong hook chuyển Xong và Đã dùng.",
       "go": "Xuất vào batch",
       "reveal": "Mở trong Finder",
       "done": "Đã ghi {n} file",
       "toast": "Đã xuất hook AI ({n} file)",
-      "score": "Engagement {e} · Virality {v}"
+      "score": "Engagement {e} · Virality {v}",
+      "where": "Nơi xuất",
+      "toBatch": "Thư mục batch của creative",
+      "toCustom": "Thư mục khác",
+      "noFolder": "Chưa chọn thư mục",
+      "pickFolder": "Chọn thư mục…",
+      "changeFolder": "Đổi thư mục…",
+      "pickPrompt": "Chọn thư mục xuất hook AI",
+      "recent": "Gần đây:",
+      "sub": "Tạo thư mục con theo creative",
+      "subHint": "Ghi vào <thư mục>/<tên creative>/ để không lẫn file giữa các hook.",
+      "goCustom": "Xuất vào thư mục này"
     },
     "vp": {
       "title": "Virality Predictor",

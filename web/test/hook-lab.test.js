@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { cardThumbs, facetCounts, filterHooks, flatKeys, groupHooks, heat, hookKey, matchesQuery, refWindow, seriesOptions, snapFrame, sourceLen } from '../src/screens/hook-lab/hook-model.js';
 import { defaultImageInputs, jobStatuses, nextStage, runPhase, stageLock, assetsOf, lastQuote, clock } from '../src/screens/hook-lab/studio/studio-model.js';
 import { richText } from '../src/screens/hook-lab/studio/stage-options.js';
+import { matchModel } from '../src/screens/hook-lab/studio/model-picker.js';
+import { modelsOf } from '../../server/src/services/hookgen/catalog.js';
 import { createHookData } from '../src/screens/hook-lab/hook-data.js';
 
 const read = (f) => JSON.parse(fs.readFileSync(`fixtures/hooks/${f}`, 'utf8'));
@@ -143,6 +145,13 @@ describe('Xưởng hook AI (F16)', () => {
     expect(clock(75)).toBe('1:15');
   });
 
+  it('tìm model theo từng từ: "kling 3" ra các bản Kling 3, "grok 2" ra Grok Image 2.0', () => {
+    const names = (q, kind = 'video') => modelsOf(kind).filter((m) => matchModel(m, q)).map((m) => m.name);
+    expect(names('kling 3')).toContain('Kling v3.0');
+    expect(names('kling 3')).not.toContain('Kling 4.0');
+    expect(names('grok 2', 'image')).toEqual(['Grok Image 2.0']);
+    expect(names('bytedance', 'video').length).toBeGreaterThan(2);
+  });
   it('chữ Claude: **đậm** thành <strong>, không dùng HTML thô', () => {
     const parts = richText('1. **Ban công bão:** <b>x</b>');
     expect(parts[0]).toBe('1. ');

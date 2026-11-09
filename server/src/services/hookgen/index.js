@@ -14,6 +14,7 @@ import { createScorer } from './virality.js';
 import { createPricing } from './pricing.js';
 import { createProbe } from '../probe.js';
 import { exportFiles } from './assets.js';
+import { DEFAULT_TARGET, ensureWritable, normalizeTarget, pushRecent, targetInfo } from './export-target.js';
 import { CATALOG, KINDS, normalizeParams } from './catalog.js';
 import { MODELS, EFFORTS } from '../jobs/claude-tasks.js';
 
@@ -53,7 +54,9 @@ export function createHookGen({ queue, hub, hookLab, cast, reveal = async () => 
         if (st.messages.at(-1)?.role === 'user') st.messages.push({ id: `m${Date.now().toString(36)}`, role: 'assistant', text: '', error: 'interrupted', at: new Date().toISOString() });
       });
     }
-    return { session, hook, cast: await cast.list(job, hook), chatBusy: chat.busy(job, hook), scoreBusy: scorer.busy(job, hook), exportDir: await exportDir(job, hook) };
+    const defDir = await exportDir(job, hook);
+    // exportDir: thư mục batch mặc định; exportTo: thư mục sẽ ghi thật theo lựa chọn (kèm cảnh báo ngoài ASCII)
+    return { session, hook, cast: await cast.list(job, hook), chatBusy: chat.busy(job, hook), scoreBusy: scorer.busy(job, hook), exportDir: defDir, exportTo: targetInfo(session.exportTarget ?? DEFAULT_TARGET, defDir, hook) };
   }
 
   return {
@@ -105,6 +108,11 @@ export function createHookGen({ queue, hub, hookLab, cast, reveal = async () => 
             if (file !== null && !s.runs.some((r) => r.kind === k && r.assets.some((a) => a.file === file))) throw new HttpError(400, 'VALIDATION', 'Unknown asset');
             s.picks[k] = file;
           }
+        }
+        // Nơi xuất: batch (mặc định) hoặc thư mục khác user chọn; thư mục khác vào danh sách gần đây
+        if (body.exportTarget) {
+          s.exportTarget = normalizeTarget(body.exportTarget);
+          if (s.exportTarget.mode === 'custom') s.recentDirs = pushRecent(s.recentDirs, s.exportTarget.dir);
         }
         if (body.claude) {
           if (!MODELS.includes(body.claude.model) || !EFFORTS.includes(body.claude.effort)) throw new HttpError(400, 'VALIDATION', 'Unknown model or effort');
@@ -169,7 +177,8 @@ export function createHookGen({ queue, hub, hookLab, cast, reveal = async () => 
         const file = s.picks[k];
         if (file) items.push({ src: gen.assetPath(c.job, c.hook, file), name: `${base}_AI_Hook${k === 'image' ? '_start' : ''}${path.extname(file)}` });
       }
-      const dir = await exportDir(c.job, c.hook);
+      const { dir } = targetInfo(s.exportTarget ?? DEFAULT_TARGET, await exportDir(c.job, c.hook), c.hook);
+      await ensureWritable(dir);
       const files = await exportFiles(dir, items);
       const session = await store.update(c.job, c.hook, (st) => {
         st.exports.push({ at: new Date().toISOString(), dir, files });

@@ -8,6 +8,12 @@ import { i18nText } from '../../../components/ui/text.js';
 import { modelsOf } from '../../../../../server/src/services/hookgen/catalog.js';
 
 const fold = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+// Tìm theo từng từ: "kling 3" khớp "Kling v3.0", "Kling 3.0 Turbo" (mỗi từ phải có trong tên / hãng / mã)
+export function matchModel(m, query) {
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  const hay = fold(`${m.name} ${m.provider} ${m.id.replace(/_/g, ' ')}`);
+  return words.every((w) => hay.includes(w));
+}
 
 export function modelFacts(m) {
   const facts = [];
@@ -36,15 +42,15 @@ export function modelPicker({ kind, value, onChange }) {
 
   function option(m) {
     return h('button.mp__opt', { type: 'button', role: 'option', 'aria-selected': String(m.id === current), dataset: { id: m.id }, onclick: () => choose(m.id) }, [
-      h('span.mp__name', {}, [h('strong', {}, m.name), m.unlim ? i18nText('hookstudio.gen.unlim', 'span', { class: 'mp__tag' }) : null]),
+      h('span.mp__name', {}, [h('strong', {}, m.name), m.unlim ? i18nText('hookstudio.gen.unlim', 'span', { class: 'mp__tag', title: t('hookstudio.gen.unlimHint') }) : null]),
       h('span.mp__meta', {}, [h('span', {}, m.provider), h('span.mono', {}, modelFacts(m).join(' · '))]),
       m.id === current ? icon('Check') : null,
     ]);
   }
 
   function paintList() {
-    const q = fold(search.value.trim());
-    const hit = models.filter((m) => !q || fold(`${m.name} ${m.provider} ${m.id}`).includes(q));
+    const q = search.value.trim();
+    const hit = models.filter((m) => !q || matchModel(m, q));
     const groups = [];
     const rec = hit.filter((m) => m.recommended);
     if (rec.length && !q) groups.push([t('hookstudio.gen.recommended'), rec]);
@@ -65,9 +71,9 @@ export function modelPicker({ kind, value, onChange }) {
   }
 
   search.addEventListener('input', paintList);
+  // Xóa ô tìm khi đóng (không xóa lúc mở: gõ nhanh ngay sau khi mở không bị mất chữ)
   panel.addEventListener('toggle', (e) => {
-    if (e.newState !== 'open') return;
-    search.value = '';
+    if (e.newState !== 'open') { search.value = ''; return; }
     paintList();
     search.focus();
     list.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'center' });

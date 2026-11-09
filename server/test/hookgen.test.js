@@ -366,6 +366,15 @@ describe('Xưởng hook AI (service)', () => {
       const out = await hookgen.export('j1', 'c1');
       expect(out.files).toEqual(['JEM_V3_E1_3_AI_Hook_start.png', 'JEM_V3_E1_3_AI_Hook.mp4']);
       expect(out.dir).toMatch(/out\/JEM_Batch02\/JEM_V3_E1-3\/AI_Hook$/);
+      // Thư mục khác (tạo thư mục con theo creative) → ghi vào đó, nhớ vào danh sách gần đây
+      const custom = path.join(jdir, 'my out');
+      const patched = await hookgen.patch('j1', 'c1', { exportTarget: { mode: 'custom', dir: custom, sub: true } });
+      expect(patched.recentDirs).toEqual([custom]);
+      const toCustom = await hookgen.export('j1', 'c1');
+      expect(toCustom.dir).toBe(path.join(custom, 'JEM_V3_E1-3'));
+      expect(await fs.readdir(toCustom.dir)).toEqual(['JEM_V3_E1_3_AI_Hook.mp4', 'JEM_V3_E1_3_AI_Hook_start.png']);
+      await expect(hookgen.patch('j1', 'c1', { exportTarget: { mode: 'custom', dir: 'relative/x' } })).rejects.toThrow(/absolute/);
+      await hookgen.patch('j1', 'c1', { exportTarget: { mode: 'batch' } });
       const again = await hookgen.export('j1', 'c1');
       expect(again.files).toEqual(['JEM_V3_E1_3_AI_Hook_start_2.png', 'JEM_V3_E1_3_AI_Hook_2.mp4']);
       expect(JSON.parse(await fs.readFile(hooksFile(job), 'utf8')).find((h) => h.hookId === 'c1')).toMatchObject({ status: 'done', used: true });
