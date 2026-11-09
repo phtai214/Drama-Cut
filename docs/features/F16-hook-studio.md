@@ -1,0 +1,57 @@
+# F16 · Hook Lab thành xưởng sản xuất hook AI (Claude chat + Higgsfield)
+
+Kế hoạch đã duyệt 09/11/2026. Trace chốt:
+- Xuất về `<outputRoot>/<SHOW>_BatchNN/<V>/AI_Hook/`.
+- Bỏ Kanban, trạng thái thành chip.
+- Kết nối Higgsfield trước khi code (đã kết nối 09/11/2026).
+
+## Làm
+- **Bố cục mới**:
+  - Trái: danh sách hook theo phim › batch.
+  - Giữa: hook C mở Xưởng hook AI, 5 chặng (Ý tưởng → Phương án → Ảnh khởi đầu → Video → Xuất); hook A/B mở chi tiết hook phim.
+  - Phải: Inspector.
+- **Ảnh ref nhân vật**: mỗi nhân vật 3 ảnh toàn thân, outfit, mặt cận, cắt bằng Vision của macOS.
+- **Chat Claude trong tool**: chọn model và effort, nhận thẻ phương án để chọn.
+- **Gen ảnh rồi video qua connector Higgsfield của claude.ai**: theo dõi tiến độ realtime, gen lại được, tải về batch.
+
+## Khảo sát Higgsfield (bước 0, 09/11/2026, không tốn credit)
+**Kết nối**
+- Có 2 connector claude.ai:
+  - `claude.ai Higgsfield` (`mcp.higgsfield.ai`): đủ tool tạo ảnh/video, prefix `mcp__claude_ai_Higgsfield__`.
+  - `claude.ai Higgsfield AI`: tool phụ như balance, models_list, workspace.
+- Ở chế độ `-p`, connector claude.ai kết nối **nền (nonblocking)**. Không đặt `MCP_CONNECTION_NONBLOCKING=false` thì lượt đầu chạy trước khi kết nối xong: Claude báo "disconnected", init báo `pending` / `needs-auth`.
+  - Mọi lượt Hook Lab đặt `MCP_CONNECTION_NONBLOCKING=false` + `CLAUDE_CODE_MCP_CONNECTOR_PREWAIT_MS=8000`.
+  - Khi đó init event báo đúng `mcp_servers[].status = connected`. Đây là cách tool kiểm "Đã kết nối".
+- `~/.claude/mcp-needs-auth-cache.json` giữ dấu "needs-auth" cũ khoảng 15 phút sau khi user bấm Connect: kết nối xong cần chờ một lúc, hoặc bấm "Kiểm tra lại".
+
+**Tool dùng**
+
+| Việc | Tool | Ghi chú |
+|---|---|---|
+| Danh mục model | `models_explore` (`action=get`, `model_id`) | Miễn phí. Trả `aspect_ratios`, `durations`, tham số, `medias` roles |
+| Tải ảnh ref lên | `media_upload` (`filename`, `content_type`) → **server tự PUT** file tới `upload_url` (header `Content-Type`) → `media_confirm` (`type: image`, `media_id`) | Đã thử: PUT 200, confirm → `status: uploaded`. Claude không cần Bash, không cần URL công khai |
+| Gen ảnh | `generate_image` (`params: {model, prompt, aspect_ratio, medias:[{role, value: media_id}], count 1–4, get_cost}`) | `get_cost: true` = báo giá credit, không tạo job |
+| Gen video | `generate_video` (`params: {model, prompt, aspect_ratio, duration, medias:[{role:'start_image', value: job_id ảnh hoặc media_id}], count, get_cost}`) | `medias.value` nhận cả **job_id của ảnh vừa gen** |
+| Chờ kết quả | `jobs_wait` (`jobs:[{index, job_id}]`, `timeout_seconds` ≤ 15) | Trả trạng thái + URL kết quả; chưa xong thì gọi lại sau `poll_after_seconds` |
+
+**Luật credit (theo mô tả tool)**
+- Không tự gửi lại khi hết giờ truyền.
+- `use_unlim` chỉ đặt `true` khi user chọn rõ. Bỏ trống thì server có thể trả `unlim_choice`: tool hỏi lại user, không tự chọn.
+
+**Model (`models_explore` thật)**
+
+| Model | Loại | Tỉ lệ | Thời lượng | Độ phân giải / tham số | Ảnh vào (role) |
+|---|---|---|---|---|---|
+| `gpt_image_2_6` GPT Image 2.6 (mặc định) | ảnh | auto, 1:1 … 9:16 … 21:9 | – | resolution 1k/2k/4k, quality auto…max | `image_references` |
+| `nano_banana_pro` Nano Banana Pro | ảnh | 1:1 … 9:16, 16:9, 21:9 | – | resolution 1k/2k/4k | `image_references` |
+| `soul_2` Higgsfield Soul 2.0 | ảnh | 1:1, 16:9, 9:16, 4:3, 3:4, 3:2, 2:3 | – | quality 1.5k/2k | `image` |
+| `seedream_v4_5` Seedream 4.5 | ảnh | 1:1 … 9:16 | – | quality basic/high | `image_references` |
+| `seedance_2_5` Seedance 2.5 (mặc định) | video | auto, 21:9 … 9:16 | 4–30s | 480p/720p/1080p, audio | `start_image`, `end_image`, refs |
+| `kling3_0` Kling v3.0 | video | 16:9, 9:16, 1:1 | 3–15s | mode std/pro/4k, sound | `start_image`, `end_image` |
+| `minimax_h3` MiniMax H3 | video | auto … 9:16 | 4–15s | 2K | `start_image`, `end_image`, refs |
+| `veo3_1` Google Veo 3.1 | video | 16:9, 9:16 | 4/6/8s | quality basic/high/ultra | `start_image` |
+
+## Nghiệm thu
+- [ ] Hook C đi hết 5 chặng trong tool, file về đúng `AI_Hook/`, tên ASCII, không ghi đè.
+- [ ] Trạng thái Higgsfield đúng (đã/chưa kết nối). Không gen khi chưa xác nhận credit.
+- [ ] Tiến độ realtime, hủy được, gen lại được. Hook A/B vẫn phát đoạn nguồn.
