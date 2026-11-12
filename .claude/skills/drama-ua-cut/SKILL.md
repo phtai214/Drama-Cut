@@ -31,7 +31,7 @@ Nhận diện: tham số bắt đầu bằng `JOB <đường dẫn job.json>` (c
 - **Các bước:**
   1. Đọc `story-bible.md` + `series.json` (tránh trùng hook/creative đã giao, lấy nhân vật, trang phục).
   2. Đọc `cues` mọi tập trong `episodesToRead` → ghi `summary` (1–2 câu) vào từng `episodes/<E>.json` và mục tóm tắt trong story bible.
-  3. Xem contact sheet các tập trong `episodesToView` (Read ảnh). Tập body: ghi `beats` (`payoff`/`cliff`/`hook`/`dead`/`recap`, điểm 1–10, mô tả). Tập hook (cả A trong bodyRange lẫn B trong hookRange): chọn theo **LUẬT HOOK A/B** bên dưới, ghi 2–4 beat `hook` là đỉnh cao trào nhìn thấy được (hôn/cảnh nóng, đánh nhau gắt, cứu người/đỡ đòn, vả mặt, bị bắt quả tang, VFX biến hình…), mỗi beat 15–30s, nằm gọn trong 1 tập. Không ghi beat `hook` cho cảnh chỉ có thoại.
+  3. Xem contact sheet các tập trong `episodesToView` (Read ảnh). Tập body: ghi `beats` (`payoff`/`cliff`/`hook`/`dead`/`recap`, điểm 1–10, mô tả). Tập hook (cả A trong bodyRange lẫn B trong hookRange): chọn theo **LUẬT HOOK A/B** bên dưới, ghi 2–4 beat `hook` là đỉnh cao trào nhìn thấy được (hôn/cảnh nóng, đánh nhau gắt, cứu người/đỡ đòn, vả mặt, bị bắt quả tang, VFX biến hình…), mỗi beat 15–20s, nằm gọn trong 1 tập. Hồi tưởng trong tập body ghi beat `flashback` (giữ trong body). Không ghi beat `hook` cho cảnh chỉ có thoại.
   4. Lên đúng các body trong `request.bodies` theo LUẬT CỨNG (chỉ trong bodyRange; body có `range` thì chỉ dùng tập trong `range` đó, `range: null` thì tự chọn đoạn tập trong bodyRange; tập đi tới, mỗi body trong [min, max] của nó), dùng `edges.headIn/tailOut` để cắt đầu/đuôi tập, bám `scenes` (OUT sớm ≥0.1s, IN muộn ≥0.05s), không cắt ngang câu trong `cues`.
   5. Chia creative đúng `ratio`, mỗi body đúng `outputs` video, **video loại nào gắn vào body có `type` đó** (body `type: "A"` chỉ nhận creative A…). Job cũ không có `type`: A/B/C chia đều giữa các body (lệch tối đa 1). Tên `<show>_V<nextV…>_E<từ>-<đến>`. A: đỉnh cao trào trong bodyRange. B: đỉnh cao trào trong hookRange. Hook A/B lấy trong **đúng 1 tập** (`hook.segments` chỉ 1 file, ưu tiên 1 đoạn liền). C: `ai_len = aiHookLen`, mức gợi cảm ≤ `intensityMax`.
   6. Ghi `<jobDir>/plan.json` (schema của `build_cuts.py` + `assumptions`, `edgeTrims`; `outdir` = `outDir`; `srcdir` = folder video tuyệt đối (`series.json`); `clips[*].frames` từ `episodes/<E>.json`; `clips[*].srt` = đường dẫn tuyệt đối; label tập dạng `E3`; `fps` = seqFps, clip lệch fps có `fps` riêng; `timer`, `sub` từ request; có 1 body thì `body_min`/`body_max` = min/max của body đó).
@@ -51,15 +51,15 @@ Nhận diện: tham số bắt đầu bằng `JOB <đường dẫn job.json>` (c
    - **B:** hook = đoạn cao trào lấy từ **tập trả phí** (khoảng hook user chỉ định).
    - **C:** hook tạo bằng AI (không có trong phim, nhưng đúng nhân vật và bối cảnh). Timeline để trống `ai_len` giây đầu cho hook, mặc định **10s**.
 6. **Body mở bằng cảnh hấp dẫn** từ tập miễn phí, rồi nối tiếp các tập. **Kết = cliffhanger** ở đỉnh căng thẳng, không kết giữa câu thoại.
-7. **Không giật hình, không đứt mạch:** chỉ cắt ở điểm đổi shot hoặc khoảng lặng giữa hai câu thoại. Không cắt ngang câu (script báo `CLIPPED`). Không jump-cut giữa một shot liên tục, trừ khi bỏ ở đầu hoặc cuối shot.
-8. **Cắt đầu và đuôi mỗi tập** (Bước 2b): frame đứng im hoặc chậm, khoảng lặng dài, màn đen/trắng, flash chuyển cảnh, cảnh recap lặp lại tập trước. Giữ cảnh cao trào và chữ cuối của câu thoại. Ghi lại phần đã cắt vào notes.
-9. **Cắt phần dư trong tập:** cảnh biển/tòa nhà chuyển cảnh dài, đoạn lặng, cảnh phụ không cần cho mạch truyện.
+7. **Không giật hình, không đứt mạch:** chỉ cắt ở điểm đổi shot, IN/OUT bám đúng frame đổi shot (không dính frame của shot bên cạnh; JOB thì tool tự căn). Không cắt ngang câu (script báo `CLIPPED`). Không jump-cut giữa một shot liên tục: bỏ thì bỏ trọn từ shot này sang shot khác. Nối hai tập qua âm thanh/câu thoại, không nối hai shot cùng góc máy cùng người.
+8. **Cắt đầu và đuôi mỗi tập** (Bước 2b): frame đứng im hoặc chậm, khoảng lặng ở mép tập, màn đen/trắng, flash chuyển cảnh, cảnh recap lặp lại tập trước. Giữ cảnh cao trào và chữ cuối của câu thoại. Ghi lại phần đã cắt vào notes.
+9. **Giữ khoảng lặng và hồi tưởng trong body** (Trace chốt 12/11/2026): lặng giữa tập (nhìn nhau, khựng lại, phản ứng) và hồi tưởng là đoạn hay, giữ nguyên. Chỉ bỏ: recap tập trước, cảnh chuyển trống > 3s (biển/tòa nhà không người), cảnh phụ lạc mạch hẳn.
 10. **Nhánh bad ending / lựa chọn tương tác** → loại. Hỏi nếu chưa chắc.
 11. **Luôn bám video thật** để đo. Bảng md của user hay lệch nhãn/timecode → chỉ tham khảo nội dung.
 12. **Sub sạch:** không chữ mồ côi (mỗi dòng ≥2 chữ), tối đa 2 dòng, ≤32 ký tự/dòng (chỉnh `sub.max_chars`), câu dài tự tách cue. Có chế độ một dòng `sub.single_line`. Script tự làm.
 
 ## LUẬT HOOK A/B (mọi thể loại phim, Trace chốt 03/11/2026)
-Hook là 15–30 giây quyết định người xem có ở lại không, nên **phải là đỉnh cao trào của tập, nhìn thấy được và visual đẹp**. Chọn bằng **mắt** (contact sheet), không chọn bằng sub. Sub chỉ dùng để định vị và đặt điểm cắt.
+Hook là 15–20 giây quyết định người xem có ở lại không, nên **phải là đỉnh cao trào của tập, nhìn thấy được và visual đẹp**. Chọn bằng **mắt** (contact sheet), không chọn bằng sub. Sub chỉ dùng để định vị và đặt điểm cắt.
 1. **Ưu tiên theo thứ tự** (lấy cái mạnh nhất có trong tập):
    - **Cảnh hôn / cảnh nóng**: hôn sâu, cởi áo, đè lên giường/tường, tắm chung, đánh dấu cổ. Chỉ gợi ý thân mật, không khỏa thân lộ liễu.
    - **Đánh nhau gắt / hành động / VFX**: đấu tay đôi, một chọi nhiều, biến hình (hóa sói…), phép thuật, rượt đuổi, máu và thương tích.
@@ -69,7 +69,7 @@ Hook là 15–30 giây quyết định người xem có ở lại không, nên *
 2. **Gợi ý theo thể loại** (vẫn theo thứ tự trên): BL/romance → hôn, cảnh nóng, ghen, đè giường. Werewolf/fantasy → biến hình, chiến đấu VFX, đỡ đòn. CEO/revenge/drama gia đình → vả mặt, xé áo, tạt nước, bị bắt, cảnh nóng. Action/mafia → đánh nhau, bắn súng, cứu con tin. Ma/kinh dị → jump scare, bị tấn công.
 3. **Loại bỏ**: cảnh chỉ có thoại (cãi nhau nhẹ, nhận vơ, độc thoại, tỏ tình đứng yên), cảnh chuyển, hồi tưởng chậm không hành động, cảnh tối hoặc mờ không đọc được hình. Có lời thoại đắt mà hình tĩnh thì vẫn không đủ.
 4. **1 hook = 1 tập.** Hook A và B đều lấy trong đúng 1 tập, ưu tiên 1 đoạn liền. Tối đa 2 đoạn cùng tập theo thứ tự thời gian, chỉ khi cần bỏ đoạn chết ở giữa. Không ghép 2 tập thành 1 hook.
-5. **Độ dài 15–30s** (tối đa ~35s nếu cả đoạn đều đỉnh). IN ở shot đầu tiên có hành động, hoặc ngay trước 1 câu thoại đắt dẫn vào hành động. OUT ở đỉnh: môi vừa chạm, đòn vừa trúng, người vừa gục, hoặc câu chốt. Bám điểm đổi shot, không cắt ngang câu.
+5. **Độ dài 15–20s** (Trace chốt 12/11/2026: hook dài mất hay; quá 21s tool chặn). **Giây 0 là móc:** frame đầu tiên đã là khoảnh khắc có chiều sâu nhất (hành động hoặc biểu cảm mạnh ở cận cảnh: môi sắp chạm, tay vung, mặt sốc, máu), IN ở đầu shot đó, hoặc ngay trước 1 câu thoại đắt dẫn vào hành động. Không mở bằng cảnh rộng, cảnh thiết lập, chuyển cảnh, mặt quay đi. Đoạn đỉnh dài hơn 20s thì bỏ phần dạo đầu. OUT ở đỉnh: môi vừa chạm, đòn vừa trúng, người vừa gục, hoặc câu chốt. Bám điểm đổi shot, không cắt ngang câu.
 6. **Quy trình quét (tiết kiệm token):** mỗi tập ứng viên làm **1 contact sheet** (0.5 fps, 108x192, tile 10x8, nhãn `<tập>@<giây>`), Read từng tấm, khoanh cửa sổ đỉnh → scene detect hẹp trong cửa sổ + đọc cue có ms để đặt IN/OUT → soi frame IN/OUT (Bước 5). Ứng viên = tập có beat hành động/thân mật trong story bible + quét nhanh cả khoảng tập.
 ```bash
 for f in <các tập>; do ffmpeg -nostats -loglevel error -y -i EP$f.mp4 -vf "fps=0.5,scale=108:192,drawtext=text='$f@%{eif\:t\:d}':x=2:y=2:fontsize=18:fontcolor=yellow:box=1:boxcolor=black,tile=10x8" -frames:v 1 -q:v 4 _claude_tmp/<show>_s_$f.jpg & done; wait
@@ -109,14 +109,14 @@ for f in $E; do d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 $
 # contact sheet 1 frame/giây (12x6 = 72s mỗi tấm)
 mkdir -p _claude_tmp; for f in $E; do ffmpeg -nostats -loglevel error -y -i $f.mp4 -vf "fps=1,scale=144:256,drawtext=text='%{eif\:t\:d}':x=4:y=4:fontsize=28:fontcolor=yellow:box=1:boxcolor=black,tile=12x6" -frames:v 3 _claude_tmp/sheet_${f}_%d.jpg & done; wait
 ```
-Tập hook: quét bằng contact sheet 0.5 fps theo LUẬT HOOK A/B mục 6 (1 tấm/tập, rẻ hơn). Xem contact sheet (Cowork: stage rồi Read). Với **tập body**: shot nào ở giây nào, thoại ở đâu, đoạn dư, payoff (cho A), cliffhanger. Với **tập hook**: chỉ tìm 2–4 khoảnh khắc cao trào nhất theo LUẬT HOOK A/B, mỗi đoạn 15–30s trong 1 tập, tự đứng được không cần ngữ cảnh.
+Tập hook: quét bằng contact sheet 0.5 fps theo LUẬT HOOK A/B mục 6 (1 tấm/tập, rẻ hơn). Xem contact sheet (Cowork: stage rồi Read). Với **tập body**: shot nào ở giây nào, thoại ở đâu, đoạn dư, payoff (cho A), cliffhanger. Với **tập hook**: chỉ tìm 2–4 khoảnh khắc cao trào nhất theo LUẬT HOOK A/B, mỗi đoạn 15–20s trong 1 tập, tự đứng được không cần ngữ cảnh.
 Đuôi tập: OUT đặt trước `freeze_start` (giữ tối đa ~0.5s hình đứng nếu đó là frame cliff cố ý). Đầu tập: IN sau màn đen/flash và sau đoạn recap.
 
 ## Bước 3: Lên plan
 - **Body:** mỗi loại hook một body theo LUẬT CỨNG 4 (hoặc đúng danh sách body user yêu cầu, kèm loại + khoảng tập). Các body khác điểm bắt đầu và cliffhanger. Mỗi body trong [min, max] của nó (chỉ tính body).
 - **Creative:** chia A:B:C, creative loại nào dùng body của loại đó (LUẬT CỨNG 4), mỗi creative 1 hook khác nhau. A lấy đỉnh cao trào trong khoảng body (khác cảnh mở body). B lấy từ khoảng hook. Cả A và B theo LUẬT HOOK A/B (1 tập, cảnh hôn/nóng/đánh nhau/cứu/vả mặt, visual đẹp). C để `ai_len`.
 - **Nối tập:** OUT tập trước ngay sau beat cuối có ý nghĩa, IN tập sau ở shot mới đầu tiên (bỏ recap). Ưu tiên nối qua thoại/âm thanh (ví dụ giọng off "Sir! Where are you?" → "Not here either").
-- **Lệch 1 frame của scene detect:** OUT sớm hơn ≥0.1s, IN muộn hơn ≥0.05s so với giá trị đo.
+- **Lệch 1 frame của scene detect:** OUT sớm hơn ≥0.1s, IN muộn hơn ≥0.05s so với giá trị đo (chế độ JOB: ghi đúng số shot, tool tự căn về frame).
 - **Tên:** body `<SHOW>_B1`, `<SHOW>_B2`, `<SHOW>_B3`… (thứ tự A → B → C). Creative `<SHOW>_V<n>_E<từ>-<đến>`, số V nối tiếp qua các batch (xem story bible). Label tập trong plan dạng `"E3"`, `"E2.1"` để scenario in đúng.
 - Viết `plan.json` theo schema ở đầu script.
 

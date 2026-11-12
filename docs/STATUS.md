@@ -334,8 +334,18 @@
 - **Xuất hook riêng**: `export-parts.js` thêm phần `kind: 'hook'` (tên theo `hooksOnlyPlan`), lỗi chặn chỉ tính đoạn hook của creative đó; hộp Xuất chia nhóm Body / Creative / Hook riêng, chọn cả nhóm.
 - **Cách test**: `npx vitest run` (wizard: thêm/xóa body; export: từng phần, lọc lỗi), `npx playwright test web/e2e/wizard-shots.spec.js -g wizard-bodies` (body theo loại × 1280/1440/1920 × sáng/tối × vi/ko/en + Thêm body, chọn tập, Xóa), `web/e2e/studio-edit.spec.js -g "từng phần"`.
 
+## F17 · cắt mượt (12/11/2026, nhánh `feat/F17-smooth-cuts`)
+- **Đã làm**: căn IN/OUT về frame đổi shot sau khi Claude ghi plan (`cuts/snap-plan.js`, gọi trong `plan-step`); digest `shots` 2 số lẻ + dòng `quiet` (đoạn không thoại ≥ 2s, tính từ cue vì phim luôn có nhạc nền); nhắc `cut-flash`, `cut-mid-shot`, `body-drop-quiet`, `hook-in-shot` trong Studio (`cuts/cut-checks.js`); hook 15–20s (> 21s chặn); skill + CLAUDE.md giữ khoảng lặng / hồi tưởng, "giây 0 là móc". Chi tiết: `docs/features/F17-smooth-cuts.md`.
+- **Cách test**: `npx vitest run` (645, mới `server/test/cuts.test.js`), `npx playwright test web/e2e/studio*.spec.js web/e2e/queue.spec.js` (126, ảnh `studio-hook-*`). Chạy khô trên 4 plan thật JEM/BIP/SWH/BID: căn 14–25 mép mỗi job (lệch tối đa 6 frame), SWH bắt 10 đoạn không thoại bị bỏ.
+
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
+
+**Còn mở (F17, 12/11/2026)**:
+- Chưa chạy job Claude thật với luật mới (tốn lượt Claude): lần chạy đầu cần xem Hàng đợi có dòng "căn điểm cắt" và Studio còn bao nhiêu nhắc `body-drop-quiet` / `hook-in-shot`.
+- Fade âm thanh 2 frame ở điểm cắt (chống tiếng "bụp"): cần đổi `build_cuts_xml.py` + golden, chờ Trace chốt.
+- Bản skill `drama-ua-cut` cài riêng cho Cowork/claude.ai (ngoài repo) chưa cập nhật luật F17.
+- Job cũ mở trong Studio: hook > 21s giờ báo lỗi chặn, phải đổi hook hoặc chạy lại job trước khi xuất.
 
 **Còn mở (F16, 09/11/2026)**:
 - Chấm điểm Virality Predictor chưa chạy thật (lệnh tải clip thử bị chặn quyền): `virality-parse.js` đọc theo tên trường dự đoán; sau lần Trace bấm chấm thật đầu tiên cần xem `runs[*].raw` trong `session.json` và chỉnh nếu thiếu số. Giá credit mỗi lần chấm chưa rõ.

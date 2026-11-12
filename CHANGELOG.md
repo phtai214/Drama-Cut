@@ -1,5 +1,11 @@
 # Changelog
 
+## F17 · Cắt mượt hơn, giữ khoảng lặng, hook 15–20s (12/11/2026)
+- **Hết giật frame ở điểm chuyển**: tool tự căn mọi điểm IN/OUT về đúng frame đổi shot sau khi Claude lên plan, không còn dính 1–6 frame của shot bên cạnh.
+- **Giữ khoảng lặng và hồi tưởng trong body**: Claude không còn cắt các đoạn không thoại (nhìn nhau, khựng lại, phản ứng) và cảnh hồi tưởng giữa tập; Studio nhắc nếu body vẫn bỏ.
+- **Hook 15–20s**, frame đầu là khoảnh khắc móc mạnh nhất (vào thẳng hành động, không dạo đầu). Hook quá 21s bị chặn, Claude tự cắt lại.
+- Studio nhắc thêm: chớp hình ở mép đoạn, jump cut giữa cùng một shot, hook mở giữa shot.
+
 ## Body theo loại hook, xuất từng phần (09/11/2026)
 - **Mỗi loại hook một body**: B1 cho video A, B2 cho B, B3 cho C (10 video 4:3:3 → 4/3/3, 6 → 2/2/2, 4 → 2/1/1); video cùng loại dùng chung body, chỉ khác hook. Mỗi body chọn được **tập từ…đến** (hoặc Tự động) trong dải miễn phí và độ dài riêng.
 - **Thêm body** khi tăng số video (đổi loại được), vòng tỉ lệ A:B:C tự cập nhật theo body; kéo vòng thì số video từng body đi theo. Sửa lỗi bảng body lưu sai số đã sửa.

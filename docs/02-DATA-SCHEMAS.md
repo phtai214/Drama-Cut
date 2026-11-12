@@ -53,9 +53,10 @@ Mọi thời gian trong JSON là **giây nguồn** (float, 2–3 số lẻ) tr�
   ]
 }
 ```
-`kind`: `hook` | `payoff` | `cliff` | `dead` (đoạn dư nên bỏ) | `recap`.
+`kind`: `hook` | `payoff` | `cliff` | `dead` (đoạn dư nên bỏ) | `recap` | `flashback` (F17: hồi tưởng, giữ trong body).
 - `cache`: `{ measure|frame|hook|cues: { v, key } }`. `key` = `size:mtime` của video (cues từ SRT: của file SRT). Bước nào có `v` = `STEP_VERSION` hiện tại, đúng `key` và file ảnh/SRT còn đủ thì hàng đợi bỏ qua. Schema: `server/src/schemas/episode.schema.json`.
 - `headIn`/`tailOut`: gộp đen + đứng hình + lặng chạm mép đầu/cuối, kẹp theo cue đầu/cuối để không cắt vào thoại.
+- F17: digest in `shots` 2 số lẻ và dòng `quiet:` = khoảng không thoại ≥ 2s giữa hai câu (trong headIn–tailOut), tính từ `cues` (`cuts/segments.js` `quietGaps`); phim luôn có nhạc nền nên không đo bằng âm lượng. Claude giữ các đoạn này trong body.
 
 ## state.json (`.dramacut/jobs/<jobId>/state.json`), hàng đợi ghi
 ```json
