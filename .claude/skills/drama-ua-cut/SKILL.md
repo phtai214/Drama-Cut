@@ -60,14 +60,15 @@ Nhận diện: tham số bắt đầu bằng `JOB <đường dẫn job.json>` (c
 
 ## LUẬT HOOK A/B (mọi thể loại phim, Trace chốt 03/11/2026)
 Hook là 15–20 giây quyết định người xem có ở lại không, nên **phải là đỉnh cao trào của tập, nhìn thấy được và visual đẹp**. Chọn bằng **mắt** (contact sheet), không chọn bằng sub. Sub chỉ dùng để định vị và đặt điểm cắt.
-1. **Ưu tiên theo thứ tự** (lấy cái mạnh nhất có trong tập):
-   - **Cảnh hôn / cảnh nóng**: hôn sâu, cởi áo, đè lên giường/tường, tắm chung, đánh dấu cổ. Chỉ gợi ý thân mật, không khỏa thân lộ liễu.
-   - **Đánh nhau gắt / hành động / VFX**: đấu tay đôi, một chọi nhiều, biến hình (hóa sói…), phép thuật, rượt đuổi, máu và thương tích.
+0. **Bám phim, đẩy cao trào** (Trace chốt 12/11/2026): hook phải là cảnh của **nhân vật chính và xung đột chính** của phim, để người xem vào body thấy đúng người, đúng chuyện đang dang dở. Không lấy cảnh của nhân vật phụ hay tuyến phụ không có trong body. Trong 15–20s nhịp phải dồn lên đỉnh (đòn nặng dần, nguy hiểm tăng dần, thân mật tăng dần), không chùng giữa chừng. `why` ghi rõ hook nối với mạch chính thế nào.
+1. **Ưu tiên** (lấy cái mạnh nhất có trong tập; hai loại đầu ngang nhau, chọn cái cao trào hơn và gắn mạch chính hơn):
+   - **Đánh nhau quyết liệt / giật gân / VFX**: đấu tay đôi tới tận cùng, một chọi nhiều, đòn trúng thật, máu và thương tích, kề dao/súng, rơi từ cao, tai nạn, biến hình (hóa sói…), phép thuật, rượt đuổi. Combat nhẹ (đẩy, nắm cổ áo, đánh hụt) không đủ.
+   - **Cảnh nóng gợi dục**: chỉ khêu gợi, kích thích: ánh mắt, môi sắp chạm, hôn sâu, tay lướt trên da, cởi cúc áo, đè lên giường/tường, tắm chung, đánh dấu cổ. Dừng trước khi lộ liễu, không khỏa thân. Phải là cảnh **có thật trong phim** của cặp chính, đúng mạch truyện (không lấy cảnh nóng của nhân vật phụ).
    - **Cứu người / đỡ đòn / cận chết**: lao ra đỡ dao, đỡ tên, nhảy xuống nước cứu, ôm người hấp hối.
    - **Vả mặt / trả thù / lộ thân phận trước đám đông**: tát, tạt nước, xé áo, bị lôi đi, kẻ ác bị bắt.
    - **Ghen / bị bắt quả tang / tình huống căng**: hôn người khác trước mặt người yêu, ép tường chất vấn, bị phát hiện.
 2. **Gợi ý theo thể loại** (vẫn theo thứ tự trên): BL/romance → hôn, cảnh nóng, ghen, đè giường. Werewolf/fantasy → biến hình, chiến đấu VFX, đỡ đòn. CEO/revenge/drama gia đình → vả mặt, xé áo, tạt nước, bị bắt, cảnh nóng. Action/mafia → đánh nhau, bắn súng, cứu con tin. Ma/kinh dị → jump scare, bị tấn công.
-3. **Loại bỏ**: cảnh chỉ có thoại (cãi nhau nhẹ, nhận vơ, độc thoại, tỏ tình đứng yên), cảnh chuyển, hồi tưởng chậm không hành động, cảnh tối hoặc mờ không đọc được hình. Có lời thoại đắt mà hình tĩnh thì vẫn không đủ.
+3. **Loại bỏ**: cảnh chỉ có thoại (cãi nhau nhẹ, nhận vơ, độc thoại, tỏ tình đứng yên), cảnh chuyển, hồi tưởng chậm không hành động, cảnh tối hoặc mờ không đọc được hình, cảnh lạc mạch (nhân vật phụ, tuyến phụ không vào body), combat nhẹ. Có lời thoại đắt mà hình tĩnh thì vẫn không đủ.
 4. **1 hook = 1 tập.** Hook A và B đều lấy trong đúng 1 tập, ưu tiên 1 đoạn liền. Tối đa 2 đoạn cùng tập theo thứ tự thời gian, chỉ khi cần bỏ đoạn chết ở giữa. Không ghép 2 tập thành 1 hook.
 5. **Độ dài 15–20s** (Trace chốt 12/11/2026: hook dài mất hay; quá 21s tool chặn). **Giây 0 là móc:** frame đầu tiên đã là khoảnh khắc có chiều sâu nhất (hành động hoặc biểu cảm mạnh ở cận cảnh: môi sắp chạm, tay vung, mặt sốc, máu), IN ở đầu shot đó, hoặc ngay trước 1 câu thoại đắt dẫn vào hành động. Không mở bằng cảnh rộng, cảnh thiết lập, chuyển cảnh, mặt quay đi. Đoạn đỉnh dài hơn 20s thì bỏ phần dạo đầu. OUT ở đỉnh: môi vừa chạm, đòn vừa trúng, người vừa gục, hoặc câu chốt. Bám điểm đổi shot, không cắt ngang câu.
 6. **Quy trình quét (tiết kiệm token):** mỗi tập ứng viên làm **1 contact sheet** (0.5 fps, 108x192, tile 10x8, nhãn `<tập>@<giây>`), Read từng tấm, khoanh cửa sổ đỉnh → scene detect hẹp trong cửa sổ + đọc cue có ms để đặt IN/OUT → soi frame IN/OUT (Bước 5). Ứng viên = tập có beat hành động/thân mật trong story bible + quét nhanh cả khoảng tập.
@@ -121,7 +122,7 @@ Tập hook: quét bằng contact sheet 0.5 fps theo LUẬT HOOK A/B mục 6 (1 t
 - Viết `plan.json` theo schema ở đầu script.
 
 ## Bước 4: Build
-Lưu script dưới đây thành `build_cuts.py`, chạy `python3 build_cuts.py plan.json`. Plan cần thêm `srcdir` (đường dẫn tuyệt đối folder video trên Mac) và `frames` mỗi clip (`ffprobe -count_packets`). Script tạo: `<SHOW>_All.xml` (cả batch, mỗi body một bin), `<SHOW>_B1/`, `<SHOW>_B2/`… (XML + SRT body chung, mỗi body một thư mục) và mỗi creative 1 thư mục (XML + SRT có sẵn hook A/B; loại C có khoảng trống đầu), `_Docs/<SHOW>_CutPlan.md`, `_Docs/<SHOW>_Report.csv`. In ra: scenario, độ dài body/timeline, warnings. Có `CLIPPED` hay `BODY ... < min / > max` thì sửa plan rồi chạy lại.
+Lưu script dưới đây thành `build_cuts.py` (mỗi điểm cắt có fade âm thanh 2 frame Cross Fade +3dB cho khỏi tiếng "bụp" khi chuyển đoạn; `"afade": 0` để tắt), chạy `python3 build_cuts.py plan.json`. Plan cần thêm `srcdir` (đường dẫn tuyệt đối folder video trên Mac) và `frames` mỗi clip (`ffprobe -count_packets`). Script tạo: `<SHOW>_All.xml` (cả batch, mỗi body một bin), `<SHOW>_B1/`, `<SHOW>_B2/`… (XML + SRT body chung, mỗi body một thư mục) và mỗi creative 1 thư mục (XML + SRT có sẵn hook A/B; loại C có khoảng trống đầu), `_Docs/<SHOW>_CutPlan.md`, `_Docs/<SHOW>_Report.csv`. In ra: scenario, độ dài body/timeline, warnings. Có `CLIPPED` hay `BODY ... < min / > max` thì sửa plan rồi chạy lại.
 ```python
 #!/usr/bin/env python3
 """drama-ua-cut builder: plan.json -> per-output Premiere XML (FCP7 xmeml v4) + re-timed, re-wrapped SRT + CutPlan.md + Report.csv
@@ -132,6 +133,7 @@ plan.json = {
  "edl": false,                                        # optional: also write legacy CMX3600 .edl
  "sub": {"max_chars": 32, "single_line": false},      # optional; no-orphan wrapping is always on
  "timer": true,                                       # adds "+ Time" to scenario strings
+ "afade": 2,                                          # optional: audio crossfade frames at every cut (0 = off)
  "clips": {"1.mp4": {"srt": "subs/1.srt", "dur": 87.40, "frames": 2096, "label": "E1", "fps": [24000,1001]}, ...},  # frames = ffprobe -count_packets; add "realtime": true for 50/60fps clips (no interpret)
  "bodies": {"B1": [["1.mp4", 12.90, 23.48], ...], "B2": [...], "B3": [...]},  # one body per hook type: B1=A, B2=B, B3=C
  "outputs": [
@@ -145,7 +147,7 @@ Times are source seconds. Per-clip "fps" for mixed-fps footage (source frames us
 fps -> user must Interpret Footage those clips to the sequence fps in Premiere).
 Legacy plans with "segments" directly on an output (no bodies/type) still work.
 Prints durations + warnings (CLIPPED = cue cut mid-line by an edit)."""
-import json, re, sys, os, csv, uuid, urllib.parse
+import json, math, re, sys, os, csv, uuid, urllib.parse
 from xml.sax.saxutils import escape
 P = json.load(open(sys.argv[1])); FPS = P["fps"][0] / P["fps"][1]
 NB = round(FPS)
@@ -231,11 +233,31 @@ def xurl(c): return "file://localhost" + urllib.parse.quote(os.path.join(P["srcd
 def nframes(c):
     v = P["clips"][c]; return v.get("frames") or round(v["dur"] * cfps(c))
 XHEAD = '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE xmeml>\n<xmeml version="4">\n'
+# Audio crossfade at every cut (plan "afade", sequence frames, default 2, 0 = off): no "pop" between segments.
+# Centered on the cut, so each side needs handle media: skipped at file edges / when a segment is shorter.
+AF = P.get("afade", 2); AF_IN, AF_OUT = AF // 2, AF - AF // 2
+def afades(ms):
+    """indexes n (1-based) of segments followed by a crossfade into segment n+1"""
+    if AF <= 0: return set()
+    res = set()
+    for n in range(1, len(ms)):
+        (c, s, e), (c2, s2, e2) = ms[n - 1], ms[n]
+        f, f2 = cfps(c), cfps(c2)
+        d, d2 = round((fr(e, f) - fr(s, f)) * FPS / f), round((fr(e2, f2) - fr(s2, f2)) * FPS / f2)
+        tail = nframes(c) - fr(e, f) >= math.ceil(AF_OUT * f / FPS)   # source handle after the outgoing OUT
+        head = fr(s2, f2) >= math.ceil(AF_IN * f2 / FPS)              # source handle before the incoming IN
+        if tail and head and d >= AF and d2 >= AF: res.add(n)
+    return res
+def xfade(at):
+    return (f'<transitionitem>{xrate(FPS)}<start>{at - AF_IN}</start><end>{at + AF_OUT}</end><alignment>center</alignment>'
+            '<effect><name>Cross Fade (+3dB)</name><effectid>KGAudioTransCrossFade3dB</effectid><effecttype>transition</effecttype>'
+            '<mediatype>audio</mediatype></effect></transitionitem>')
 def xstate(batch=False): return {"seq": 0, "seen": set(), "fid": {}, "batch": batch}   # batch: ids unique across the whole file
 def seq_xml(name, segs, lead_in, xs):
     xs["seq"] += 1; q = xs["seq"]; cid = (lambda p, n: f"{p}-{q}-{n}") if xs["batch"] else (lambda p, n: f"{p}-{n}")
     rec = round(lead_in * FPS); V, A1, A2, seen, fid = [], [], [], xs["seen"], xs["fid"]
-    for n, (c, s, e) in enumerate(merge(segs), 1):
+    ms = merge(segs); fades = afades(ms)
+    for n, (c, s, e) in enumerate(ms, 1):
         f = cfps(c); i, o = fr(s, f), fr(e, f); d = round((o - i) * FPS / f)
         fid.setdefault(c, f"file-{len(fid)+1}"); k = fid[c]
         if k in seen: fe = f'<file id="{k}"/>'
@@ -245,14 +267,18 @@ def seq_xml(name, segs, lead_in, xs):
                   f'<media><video><samplecharacteristics>{xrate(f)}<width>{XW}</width><height>{XH}</height><anamorphic>FALSE</anamorphic>'
                   f'<pixelaspectratio>square</pixelaspectratio><fielddominance>none</fielddominance></samplecharacteristics></video>'
                   f'<audio><samplecharacteristics><depth>16</depth><samplerate>{P.get("samplerate", 44100)}</samplerate></samplecharacteristics><channelcount>2</channelcount></audio></media></file>')
-        base = (f'<masterclipid>masterclip-{k[5:]}</masterclipid><name>{escape(c)}</name><enabled>TRUE</enabled><duration>{nframes(c)}</duration>{xrate(f)}'
-                f'<start>{rec}</start><end>{rec+d}</end><in>{i}</in><out>{o}</out>')
+        item = lambda st, en: (f'<masterclipid>masterclip-{k[5:]}</masterclipid><name>{escape(c)}</name><enabled>TRUE</enabled><duration>{nframes(c)}</duration>{xrate(f)}'
+                               f'<start>{st}</start><end>{en}</end><in>{i}</in><out>{o}</out>')
+        base = item(rec, rec + d)
         lk = "".join(f'<link><linkclipref>{cid(p, n)}</linkclipref><mediatype>{mt}</mediatype><trackindex>{ti}</trackindex><clipindex>{n}</clipindex>'
                      + ('<groupindex>1</groupindex>' if mt == 'audio' else '') + '</link>'
                      for p, mt, ti in (("clipitem-v", "video", 1), ("clipitem-a1", "audio", 1), ("clipitem-a2", "audio", 2)))
         V.append(f'<clipitem id="{cid("clipitem-v", n)}">{base}<alphatype>none</alphatype>{fe}{lk}</clipitem>')
+        # audio next to a crossfade: start/end = -1 (FCP7 xmeml: the transition defines that edge)
+        abase = item(-1 if n - 1 in fades else rec, -1 if n in fades else rec + d)
         for ch, L in ((1, A1), (2, A2)):
-            L.append(f'<clipitem id="{cid(f"clipitem-a{ch}", n)}" premiereChannelType="mono">{base}<file id="{k}"/>'
+            if n - 1 in fades: L.append(xfade(rec))
+            L.append(f'<clipitem id="{cid(f"clipitem-a{ch}", n)}" premiereChannelType="mono">{abase}<file id="{k}"/>'
                      f'<sourcetrack><mediatype>audio</mediatype><trackindex>{ch}</trackindex></sourcetrack>{lk}</clipitem>')
         rec += d
     sr = xrate(FPS)
@@ -363,10 +389,11 @@ Khi nghi sub lệch: dựng preview thấp (trim theo frame + `setpts=N/<fps>/TB
 ## Bước 6: Hook AI cho loại C (sau khi xong XML + SRT)
 Mỗi creative loại C có 1 brief, độ dài ~`ai_len` giây:
 - **Frame 0 đã là cao trào**, có 1 câu thoại đắt và 1 cú lật ở giây cuối. Dùng pattern thắng: cặp đôi quyền lực cấm kỵ, câu chiếm hữu, UI (livestream, đồng hồ đếm ngược…), lộ thân phận, tiền/hợp đồng, bị bắt quả tang. Kết hook bằng nhịp bị gián đoạn hoặc bị bắt gặp rồi cắt thẳng vào frame đầu của body.
-- **Gợi cảm có kiểm soát** (feedback lead: creative quá nhạy cảm kéo click nhưng hại retention và payment). Có thể dùng cảnh nóng giữa nam chính và nữ chính (nhân vật trưởng thành, intimacy ngầm), nhưng hook luôn dựa trên nhân vật và tình huống có thật trong phim, đúng trang phục/đạo cụ/địa điểm. Gắn tag mức độ: `romance` / `hot` / `very hot`. Không khoả thân lộ liễu.
+- **Bám phim** (Trace chốt 12/11/2026): ý tưởng dựng từ xung đột chính và một cảnh/tình huống có thật trong phim (cùng nhân vật chính, trang phục, đạo cụ, địa điểm), đẩy lên cao trào hơn bản gốc: combat quyết liệt, giật gân (kề dao, rơi, bị bắt cóc, lộ thân phận), không bịa tuyến truyện mới.
+- **Gợi cảm có kiểm soát** (feedback lead: creative quá nhạy cảm kéo click nhưng hại retention và payment). Cảnh nóng chỉ ở mức **khêu gợi, kích thích** (ánh mắt, môi sắp chạm, tay lướt, cởi cúc áo, đè tường), giữa nam chính và nữ chính (nhân vật trưởng thành, intimacy ngầm), dựa trên cảnh nóng có thật trong phim. Gắn tag mức độ: `romance` / `hot` / `very hot`. Không khoả thân lộ liễu.
 - Các hook C khác nhau về địa điểm và mood, không trùng hook đã đề xuất trong story bible.
 - Brief gồm: Tên · Loại C · Body dùng · Nối với cliffhanger nào · Ý tưởng (VN) · Start frame (VN) · Nhịp theo giây (có 1 câu thoại tiếng Anh) · Text overlay (nếu có) · Mức độ · Prompt gen tiếng Anh (`@Image1` = start frame, `@Image2`… = identity nhân vật, theo `claude/prompt-conventions-decisions.md`; có dòng "Implied intimacy, no explicit nudity" khi cần và dòng Negative).
-- **Ảnh tham chiếu:** từ contact sheet chọn frame rõ mặt nhất của mỗi nhân vật chính và 2–3 frame bối cảnh, xuất ảnh full-res vào `<batch>/_Refs/`:
+- **Ảnh tham chiếu** (để gen AI giữ đúng người và dáng, Trace chốt 12/11/2026): mỗi nhân vật chính có **ít nhất 1 frame trung cảnh/toàn thân** (thấy từ đầu tới ít nhất ngang hông, tốt nhất cả người) chính diện hoặc 3/4, mặt rõ, đứng yên (không nhòe chuyển động), không bị người/vật/sub che, đủ sáng, đúng trang phục dùng trong hook; thêm 1 frame cận mặt nếu cần. Không lấy frame cắt nửa mặt, quay lưng, cảnh tối, cảnh rộng người quá nhỏ. Bối cảnh: 2–3 frame rộng, ít người. Chọn ở đầu hoặc giữa shot tĩnh, soi frame trước khi xuất. Xuất full-res vào `<batch>/_Refs/` (Studio tự lấy frame nét nhất trong ±4 frame cùng shot):
 ```bash
 ffmpeg -nostats -loglevel error -y -ss <giây> -i <tập>.mp4 -frames:v 1 "<batch>/_Refs/<Nhan_vat>_E<tập>_<giây>.png"
 ```

@@ -27,6 +27,12 @@ Kế hoạch đã duyệt 12/11/2026. Trace góp ý:
 - `npx playwright test web/e2e/studio*.spec.js web/e2e/queue.spec.js` (126): ảnh `studio-hook-*` có chữ 15–20s, 3 cỡ × sáng/tối × vi/ko/en.
 - Chạy khô trên 4 plan thật (không tốn Claude): căn được 14–25 mép mỗi job, bắt đúng các đoạn không thoại bị bỏ ở SWH.
 
+## Đợt 2 (Trace yêu cầu thêm 12/11/2026)
+- **Fade âm thanh**: `engine-reference/build_cuts.py` (và bản nhúng trong SKILL.md) + `server/src/services/builder/xml.js` thêm `<transitionitem>` Cross Fade (+3dB) dài `afade` frame (mặc định 2) căn giữa mỗi điểm cắt, trên cả 2 track audio; clip audio cạnh fade có `<start>`/`<end>` = -1 (xmeml FCP7). Bỏ fade khi bên nào không có media thừa (đoạn sau mở ở frame 0 file, đoạn trước đóng ở frame cuối) hoặc đoạn ngắn hơn fade. Video không đổi. Golden sinh lại bằng `npm run golden:update`, JS khớp từng byte.
+- **Ảnh ref hook AI nét**: `hooks/refs.js` `sharpFrame` chạy `blurdetect` trên ±4 frame quanh giây Claude chọn, trong cùng shot (scenes của tập), lấy frame ít mờ nhất; editor đã chọn lại frame (`t0`) thì giữ đúng frame đó.
+- **Luật hook** (SKILL.md, JOB.md, CLAUDE.md): hook A/B bám nhân vật và xung đột chính, nhịp dồn lên đỉnh; combat quyết liệt / giật gân ngang cảnh nóng; cảnh nóng chỉ khêu gợi, là cảnh có thật của cặp chính; loại cảnh lạc mạch và combat nhẹ. Hook C dựng từ cảnh có thật; ref nhân vật ≥1 frame trung cảnh/toàn thân rõ mặt, đứng yên, không bị che.
+- **Skill Cowork**: SKILL.md chép vào 2 bản đồng bộ trên máy, bản cũ lưu ở `~/Downloads/claude_output/drama-ua-cut-skill/backup-cowork-20261103/`, zip để tải lên claude.ai ở cùng thư mục.
+- Test: `builder-xml.test.js` (fade đúng chỗ, -1 ở audio, tắt bằng `afade: 0`, bỏ khi không có handle), `hook-refs-sharp.test.js` (đọc blurdetect, khoảng shot, ffmpeg thật chọn đúng frame nét, không vượt shot, chọn tay giữ nguyên).
+
 ## Ngoài phạm vi
-- Fade âm thanh 2 frame ở mỗi điểm cắt trong XML: phải đổi cả `build_cuts_xml.py` + golden, để feature riêng nếu Trace muốn.
 - Job đã giao trước F17 không tự cắt lại: chạy lại job để áp luật mới. Mở job cũ trong Studio sẽ thấy hook > 21s báo đỏ.

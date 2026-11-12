@@ -5,6 +5,9 @@
 - **Giữ khoảng lặng và hồi tưởng trong body**: Claude không còn cắt các đoạn không thoại (nhìn nhau, khựng lại, phản ứng) và cảnh hồi tưởng giữa tập; Studio nhắc nếu body vẫn bỏ.
 - **Hook 15–20s**, frame đầu là khoảnh khắc móc mạnh nhất (vào thẳng hành động, không dạo đầu). Hook quá 21s bị chặn, Claude tự cắt lại.
 - Studio nhắc thêm: chớp hình ở mép đoạn, jump cut giữa cùng một shot, hook mở giữa shot.
+- **Fade âm thanh 2 frame** ở mỗi điểm cắt trong XML Premiere, hết tiếng "bụp" khi chuyển đoạn.
+- **Ảnh ref hook AI nét hơn**: tool tự lấy frame nét nhất quanh giây đã chọn (không lấn shot khác); Claude chọn ảnh nhân vật trung cảnh/toàn thân, rõ mặt và dáng.
+- **Hook bám phim hơn**: cảnh của nhân vật chính và xung đột chính, dồn lên cao trào; ưu tiên combat quyết liệt, giật gân; cảnh nóng chỉ khêu gợi và phải là cảnh có thật trong phim. Skill bản Cowork cập nhật theo.
 
 ## Body theo loại hook, xuất từng phần (09/11/2026)
 - **Mỗi loại hook một body**: B1 cho video A, B2 cho B, B3 cho C (10 video 4:3:3 → 4/3/3, 6 → 2/2/2, 4 → 2/1/1); video cùng loại dùng chung body, chỉ khác hook. Mỗi body chọn được **tập từ…đến** (hoặc Tự động) trong dải miễn phí và độ dài riêng.

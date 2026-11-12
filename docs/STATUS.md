@@ -336,15 +336,16 @@
 
 ## F17 · cắt mượt (12/11/2026, nhánh `feat/F17-smooth-cuts`)
 - **Đã làm**: căn IN/OUT về frame đổi shot sau khi Claude ghi plan (`cuts/snap-plan.js`, gọi trong `plan-step`); digest `shots` 2 số lẻ + dòng `quiet` (đoạn không thoại ≥ 2s, tính từ cue vì phim luôn có nhạc nền); nhắc `cut-flash`, `cut-mid-shot`, `body-drop-quiet`, `hook-in-shot` trong Studio (`cuts/cut-checks.js`); hook 15–20s (> 21s chặn); skill + CLAUDE.md giữ khoảng lặng / hồi tưởng, "giây 0 là móc". Chi tiết: `docs/features/F17-smooth-cuts.md`.
-- **Cách test**: `npx vitest run` (645, mới `server/test/cuts.test.js`), `npx playwright test web/e2e/studio*.spec.js web/e2e/queue.spec.js` (126, ảnh `studio-hook-*`). Chạy khô trên 4 plan thật JEM/BIP/SWH/BID: căn 14–25 mép mỗi job (lệch tối đa 6 frame), SWH bắt 10 đoạn không thoại bị bỏ.
+- **Đợt 2 (cùng ngày)**: fade âm thanh 2 frame ở mỗi điểm cắt trong XML (`build_cuts.py` + `builder/xml.js`, golden sinh lại; bỏ ở mép file/đoạn ngắn, `afade: 0` tắt); ảnh ref hook AI tự lấy frame nét nhất ±4 frame cùng shot (`hooks/refs.js`, blurdetect), editor chọn tay thì giữ; luật hook A/B + C bám nhân vật/xung đột chính, combat quyết liệt, giật gân, cảnh nóng chỉ khêu gợi và có thật trong phim; ref nhân vật trung cảnh/toàn thân rõ người; skill chép sang bản Cowork.
+- **Cách test**: `npx vitest run` (650, mới `server/test/cuts.test.js`, `hook-refs-sharp.test.js`, fade trong `builder-xml.test.js`), `npx playwright test web/e2e/studio*.spec.js web/e2e/queue.spec.js` (126, ảnh `studio-hook-*`). Chạy khô trên 4 plan thật JEM/BIP/SWH/BID: căn 14–25 mép mỗi job (lệch tối đa 6 frame), SWH bắt 10 đoạn không thoại bị bỏ.
 
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
 
 **Còn mở (F17, 12/11/2026)**:
 - Chưa chạy job Claude thật với luật mới (tốn lượt Claude): lần chạy đầu cần xem Hàng đợi có dòng "căn điểm cắt" và Studio còn bao nhiêu nhắc `body-drop-quiet` / `hook-in-shot`.
-- Fade âm thanh 2 frame ở điểm cắt (chống tiếng "bụp"): cần đổi `build_cuts_xml.py` + golden, chờ Trace chốt.
-- Bản skill `drama-ua-cut` cài riêng cho Cowork/claude.ai (ngoài repo) chưa cập nhật luật F17.
+- Fade âm thanh trong XML (transitionitem Cross Fade +3dB, start/end audio = -1 theo xmeml FCP7) mới kiểm bằng golden + test, **chưa import thử trong Premiere**: lần xuất đầu cần mở XML trong Premiere xem fade nằm đúng điểm cắt, không lệch clip. Lỗi thì đặt `"afade": 0` trong plan.
+- Skill Cowork: đã chép SKILL.md mới vào 2 bản đồng bộ trên máy, nhưng bản gốc trên tài khoản claude.ai phải tải lên lại (`~/Downloads/claude_output/drama-ua-cut-skill/drama-ua-cut.zip`), không thì lần đồng bộ sau sẽ đè bản cũ.
 - Job cũ mở trong Studio: hook > 21s giờ báo lỗi chặn, phải đổi hook hoặc chạy lại job trước khi xuất.
 
 **Còn mở (F16, 09/11/2026)**:
