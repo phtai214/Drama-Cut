@@ -50,6 +50,26 @@ describe('timeline xml', () => {
     expect(end - start).toBe(Math.round(((outF - inF) * 24) / (24000 / 1001)));
   });
 
+  it('fade âm thanh 2 frame giữa điểm cắt, audio cạnh fade start/end = -1, video giữ nguyên', () => {
+    const xml = xmlOf(plan, 'GD_B2');
+    const fades = all(xml, /<transitionitem>.*?<start>(\d+)<\/start><end>(\d+)<\/end>/g);
+    expect(fades.length).toBeGreaterThan(0);
+    const v2 = xml.match(/<clipitem id="clipitem-v-2">.*?<\/clipitem>/)[0];
+    const recIn = Number(v2.match(/<start>(\d+)<\/start>/)[1]);
+    const t = xml.match(/<transitionitem>.*?<\/transitionitem>/)[0];
+    expect(t).toContain(`<start>${recIn - 1}</start><end>${recIn + 1}</end><alignment>center</alignment>`);
+    expect(t).toContain('KGAudioTransCrossFade3dB');
+    expect(xml.match(/<clipitem id="clipitem-a1-2"[^>]*>.*?<start>([-\d]+)<\/start>/)[1]).toBe('-1');
+    expect(all(xml, /<clipitem id="clipitem-v-\d+">.*?<start>([-\d]+)<\/start>/g)).not.toContain('-1');
+  });
+
+  it('fade: tắt bằng afade 0; bỏ khi đoạn sau bắt đầu ở frame 0 của file (không có handle)', () => {
+    expect(xmlOf({ ...plan, afade: 0 }, 'GD_B2')).not.toContain('<transitionitem>');
+    const p = { ...plan, bodies: { ...plan.bodies, B1: [['9.mp4', 10, 20], ['8.mp4', 0, 10], ['9.mp4', 30, 40]] } };
+    const xml = xmlOf(p, 'GD_B1');
+    expect(xml.match(/<transitionitem>/g)).toHaveLength(2); // chỉ cắt 2→3, mỗi kênh audio một fade
+  });
+
   it('falls back to dur × fps when frames is missing', () => {
     const p = load('gd_batch03.json');
     delete p.clips['9.mp4'].frames;

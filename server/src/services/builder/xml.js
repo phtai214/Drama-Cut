@@ -22,6 +22,28 @@ const xtc = (f) => `<timecode>${xrate(f)}<string>00:00:00:00</string><frame>0</f
 
 const LINKS = [['clipitem-v', 'video', 1], ['clipitem-a1', 'audio', 1], ['clipitem-a2', 'audio', 2]];
 
+// Fade âm thanh ở mỗi điểm cắt (plan.afade frame sequence, mặc định 2, 0 = tắt) cho khỏi tiếng "bụp" khi chuyển đoạn.
+// Fade đặt giữa điểm cắt nên hai bên cần media thừa (handle): mép file hoặc đoạn quá ngắn thì bỏ, như build_cuts.py.
+function audioFades(segs, { FPS, cfps, nframes, afade: AF = 2 }) {
+  const res = new Set();
+  if (AF <= 0) return res;
+  const half = Math.floor(AF / 2);
+  const len = ([c, s, e]) => roundHalfEven(((toFrames(e, cfps(c)) - toFrames(s, cfps(c))) * FPS) / cfps(c));
+  for (let n = 1; n < segs.length; n += 1) {
+    const [c, , e] = segs[n - 1];
+    const [c2, s2] = segs[n];
+    const tail = nframes(c) - toFrames(e, cfps(c)) >= Math.ceil(((AF - half) * cfps(c)) / FPS);
+    const head = toFrames(s2, cfps(c2)) >= Math.ceil((half * cfps(c2)) / FPS);
+    if (tail && head && len(segs[n - 1]) >= AF && len(segs[n]) >= AF) res.add(n);
+  }
+  return res;
+}
+
+const xfade = (at, FPS, AF) =>
+  `<transitionitem>${xrate(FPS)}<start>${at - Math.floor(AF / 2)}</start><end>${at + AF - Math.floor(AF / 2)}</end><alignment>center</alignment>` +
+  '<effect><name>Cross Fade (+3dB)</name><effectid>KGAudioTransCrossFade3dB</effectid><effecttype>transition</effecttype>' +
+  '<mediatype>audio</mediatype></effect></transitionitem>';
+
 const XHEAD = '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE xmeml>\n<xmeml version="4">\n';
 // Trạng thái dùng chung trong một file XML: file video khai báo một lần; batch thì id clip có thêm số sequence cho khỏi trùng
 const xmlState = (batch = false) => ({ seq: 0, fid: new Map(), batch });
@@ -37,6 +59,7 @@ function sequenceXml(name, segs, leadIn, ctx, xs, uuid) {
   const V = [];
   const A1 = [];
   const A2 = [];
+  const fades = audioFades(segs, ctx);
   segs.forEach(([c, s, e], idx) => {
     const n = idx + 1;
     const f = cfps(c);
@@ -53,18 +76,22 @@ function sequenceXml(name, segs, leadIn, ctx, xs, uuid) {
         `<media><video><samplecharacteristics>${xrate(f)}<width>${XW}</width><height>${XH}</height><anamorphic>FALSE</anamorphic>` +
         '<pixelaspectratio>square</pixelaspectratio><fielddominance>none</fielddominance></samplecharacteristics></video>' +
         `<audio><samplecharacteristics><depth>16</depth><samplerate>${samplerate}</samplerate></samplecharacteristics><channelcount>2</channelcount></audio></media></file>`;
-    const base =
+    const item = (st, en) =>
       `<masterclipid>masterclip-${k.slice(5)}</masterclipid><name>${escapeXml(c)}</name><enabled>TRUE</enabled><duration>${nframes(c)}</duration>${xrate(f)}` +
-      `<start>${rec}</start><end>${rec + d}</end><in>${i}</in><out>${o}</out>`;
+      `<start>${st}</start><end>${en}</end><in>${i}</in><out>${o}</out>`;
+    const base = item(rec, rec + d);
     const lk = LINKS.map(
       ([p, mt, ti]) =>
         `<link><linkclipref>${cid(p, n)}</linkclipref><mediatype>${mt}</mediatype><trackindex>${ti}</trackindex><clipindex>${n}</clipindex>` +
         `${mt === 'audio' ? '<groupindex>1</groupindex>' : ''}</link>`,
     ).join('');
     V.push(`<clipitem id="${cid('clipitem-v', n)}">${base}<alphatype>none</alphatype>${fe}${lk}</clipitem>`);
+    // Audio cạnh fade: start/end = -1 (xmeml FCP7: mép đó do transition quyết định)
+    const abase = item(fades.has(n - 1) ? -1 : rec, fades.has(n) ? -1 : rec + d);
     for (const [ch, L] of [[1, A1], [2, A2]]) {
+      if (fades.has(n - 1)) L.push(xfade(rec, FPS, ctx.afade ?? 2));
       L.push(
-        `<clipitem id="${cid(`clipitem-a${ch}`, n)}" premiereChannelType="mono">${base}<file id="${k}"/>` +
+        `<clipitem id="${cid(`clipitem-a${ch}`, n)}" premiereChannelType="mono">${abase}<file id="${k}"/>` +
           `<sourcetrack><mediatype>audio</mediatype><trackindex>${ch}</trackindex></sourcetrack>${lk}</clipitem>`,
       );
     }
