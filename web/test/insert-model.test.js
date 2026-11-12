@@ -1,4 +1,4 @@
-// Studio F09: tập chèn được (khoảng body, tập chỉ đi tới), beats làm hook, hook 15–30s bám shot không cắt câu.
+// Studio F09: tập chèn được (khoảng body, tập chỉ đi tới), beats làm hook, hook 15–20s bám shot không cắt câu.
 import { describe, expect, it } from 'vitest';
 import { hookChoices, hookFromBeat, insertChoices, insertTarget } from '../src/screens/studio/insert-model.js';
 

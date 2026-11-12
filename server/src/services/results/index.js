@@ -9,6 +9,7 @@ import { buildPlan } from '../builder/index.js';
 import { jobDir } from '../pipeline/job-state.js';
 import { readResult } from '../pipeline/plan-step.js';
 import { validatePlan } from '../plan-validate.js';
+import { cutChecks } from '../cuts/cut-checks.js';
 import { readJobSeries } from '../series-store.js';
 
 export const planFile = (job) => path.join(jobDir(job), 'plan.json');
@@ -96,7 +97,7 @@ export function createResults({ queue }) {
       },
       timelines,
       episodes,
-      errors: [...validatePlan(plan, { request: job.request, series: await readJobSeries(job) }), ...clippedErrors(built.summary)],
+      errors: [...validatePlan(plan, { request: job.request, series: await readJobSeries(job) }), ...clippedErrors(built.summary), ...cutChecks(plan, episodes)],
       // Phần plan Studio sửa được (F09): web sửa bản này rồi PUT lại cùng rev
       edit: {
         bodies: plan.bodies ?? {}, outputs: plan.outputs ?? [], sub: plan.sub ?? {},

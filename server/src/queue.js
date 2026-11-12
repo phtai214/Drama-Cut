@@ -119,6 +119,7 @@ export function createJobQueue({ settings, series, pipeline, hub, notify = async
     } else if (ev.kind === 'write') log(e, task, 'claude-write', path.relative(e.job.cacheDir, ev.file));
     else if (ev.kind === 'say') log(e, task, 'claude-say', ev.text);
     else if (ev.kind === 'fix') log(e, task, 'claude-fix', String(ev.count));
+    else if (ev.kind === 'snap') log(e, task, 'snap', String(ev.count));
     else if (ev.kind === 'built') log(e, task, 'built', `${ev.files} file${ev.clipped ? ` · ${ev.clipped} CLIPPED` : ''}`);
   }
 

@@ -1,5 +1,5 @@
 // Đổi hook của creative A/B (F09): danh sách beats payoff/hook (A: khoảng body, B: khoảng tập trả phí), điểm cao trước.
-// Chọn một beat → hook 15–30s trong đúng tập đó, bám shot, không cắt câu. Hook chỉ của creative này (không đụng body).
+// Chọn một beat → hook 15–20s trong đúng tập đó, bám shot, không cắt câu. Hook chỉ của creative này (không đụng body).
 import { h } from '../../lib/dom.js';
 import { openModal } from '../../components/ui/modal.js';
 import { button } from '../../components/ui/button.js';

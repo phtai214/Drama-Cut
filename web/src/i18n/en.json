@@ -829,6 +829,7 @@
       "claude-write": "Claude wrote",
       "claude-say": "Claude",
       "claude-fix": "blocking plan errors, sent to Claude for one fix:",
+      "snap": "cut points aligned to the shot-change frame:",
       "built": "draft build done",
       "finished_done": "Plan passed, draft built",
       "finished_review": "Plan needs review",
@@ -1019,7 +1020,7 @@
     "hook": {
       "titleA": "Change type A hook",
       "titleB": "Change type B hook",
-      "desc": "Pick a climax. The hook runs 15–30s inside one episode and only changes this creative.",
+      "desc": "Pick a climax. The hook runs 15–20s inside one episode and only changes this creative.",
       "current": "In use",
       "colEp": "Episode",
       "colTime": "Time",

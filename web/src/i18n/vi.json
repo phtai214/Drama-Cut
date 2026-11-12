@@ -829,6 +829,7 @@
       "claude-write": "Claude ghi",
       "claude-say": "Claude",
       "claude-fix": "lỗi chặn trong plan, gửi Claude sửa 1 lần:",
+      "snap": "căn điểm cắt về đúng frame đổi shot:",
       "built": "build nháp xong",
       "finished_done": "Plan đạt, đã build nháp",
       "finished_review": "Plan cần xem lại",
@@ -1019,7 +1020,7 @@
     "hook": {
       "titleA": "Đổi hook loại A",
       "titleB": "Đổi hook loại B",
-      "desc": "Chọn một cao trào. Hook dài 15–30s trong đúng một tập, chỉ đổi creative này.",
+      "desc": "Chọn một cao trào. Hook dài 15–20s trong đúng một tập, chỉ đổi creative này.",
       "current": "Đang dùng",
       "colEp": "Tập",
       "colTime": "Thời điểm",

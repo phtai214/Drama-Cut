@@ -829,6 +829,7 @@
       "claude-write": "Claude 저장",
       "claude-say": "Claude",
       "claude-fix": "플랜 차단 오류, Claude에 1회 수정 요청:",
+      "snap": "컷 지점을 샷 전환 프레임에 맞춤:",
       "built": "임시 빌드 완료",
       "finished_done": "플랜 통과, 임시 빌드 완료",
       "finished_review": "플랜 검토 필요",
@@ -1019,7 +1020,7 @@
     "hook": {
       "titleA": "A 유형 훅 변경",
       "titleB": "B 유형 훅 변경",
-      "desc": "클라이맥스를 고르세요. 훅은 한 에피소드 안에서 15–30초, 이 creative만 바뀝니다.",
+      "desc": "클라이맥스를 고르세요. 훅은 한 에피소드 안에서 15–20초, 이 creative만 바뀝니다.",
       "current": "사용 중",
       "colEp": "에피소드",
       "colTime": "시점",
