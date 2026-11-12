@@ -188,6 +188,9 @@ describe('realtime clips (JEM EP9 50 fps trong sequence 24)', () => {
     expect(isRealtimeFps([24000, 1001], [24, 1])).toBe(false);
     expect(isRealtimeFps([30, 1], [24, 1])).toBe(false);
     expect(isRealtimeFps(null, [24, 1])).toBe(false);
+    // Chiều ngược lại (SWH): tập 24/30fps trong sequence 60
+    expect(isRealtimeFps([24, 1], [60, 1])).toBe(true);
+    expect(isRealtimeFps([30, 1], [60, 1])).toBe(true);
   });
 
   it('warns fps-realtime instead of fps-differs (no Interpret)', () => {

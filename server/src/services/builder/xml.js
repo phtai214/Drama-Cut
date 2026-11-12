@@ -51,7 +51,7 @@ const xmlState = (batch = false) => ({ seq: 0, fid: new Map(), batch });
 
 // segs đã gộp (merge) như EDL. ctx: { FPS, cfps(c), nframes(c), width, height, samplerate, srcdir }
 function sequenceXml(name, segs, leadIn, ctx, xs, uuid) {
-  const { FPS, cfps, nframes, width: XW, height: XH, samplerate, srcdir } = ctx;
+  const { FPS, cfps, nframes, width: XW, height: XH, samplerate, srcdir, realtime = () => false } = ctx;
   xs.seq += 1;
   const q = xs.seq;
   const cid = xs.batch ? (p, n) => `${p}-${q}-${n}` : (p, n) => `${p}-${n}`;
@@ -68,6 +68,12 @@ function sequenceXml(name, segs, leadIn, ctx, xs, uuid) {
     const o = toFrames(e, f);
     // record đổi sang fps sequence (khác EDL với clip mixed fps)
     const d = roundHalfEven(((o - i) * FPS) / f);
+    // Premiere đọc in/out của clipitem theo timebase của SEQUENCE (SWH 12/11/2026: clip 24fps trong sequence 60 mở ở
+    // 1428/60s thay vì 1428/24s). Clip realtime: in/out/rate/duration ghi theo frame sequence. Clip Interpret (23.976 so
+    // với 24) giữ frame nguồn vì sau Interpret frame nguồn k = frame sequence k.
+    const rt = Boolean(realtime(c));
+    const ci = rt ? roundHalfEven((i * FPS) / f) : i;
+    const [co, cr, cdur] = rt ? [ci + d, FPS, roundHalfEven((nframes(c) * FPS) / f)] : [o, f, nframes(c)];
     const seen = fid.has(c);
     if (!seen) fid.set(c, `file-${fid.size + 1}`);
     const k = fid.get(c);
@@ -78,8 +84,8 @@ function sequenceXml(name, segs, leadIn, ctx, xs, uuid) {
         '<pixelaspectratio>square</pixelaspectratio><fielddominance>none</fielddominance></samplecharacteristics></video>' +
         `<audio><samplecharacteristics><depth>16</depth><samplerate>${samplerate}</samplerate></samplecharacteristics><channelcount>2</channelcount></audio></media></file>`;
     const item = (st, en) =>
-      `<masterclipid>masterclip-${k.slice(5)}</masterclipid><name>${escapeXml(c)}</name><enabled>TRUE</enabled><duration>${nframes(c)}</duration>${xrate(f)}` +
-      `<start>${st}</start><end>${en}</end><in>${i}</in><out>${o}</out>`;
+      `<masterclipid>masterclip-${k.slice(5)}</masterclipid><name>${escapeXml(c)}</name><enabled>TRUE</enabled><duration>${cdur}</duration>${xrate(cr)}` +
+      `<start>${st}</start><end>${en}</end><in>${ci}</in><out>${co}</out>`;
     const base = item(rec, rec + d);
     const lk = LINKS.map(
       ([p, mt, ti]) =>

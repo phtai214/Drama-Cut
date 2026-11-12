@@ -5,7 +5,8 @@
 - **Giữ khoảng lặng và hồi tưởng trong body**: Claude không còn cắt các đoạn không thoại (nhìn nhau, khựng lại, phản ứng) và cảnh hồi tưởng giữa tập; Studio nhắc nếu body vẫn bỏ.
 - **Hook 15–20s**, frame đầu là khoảnh khắc móc mạnh nhất (vào thẳng hành động, không dạo đầu). Hook quá 21s bị chặn, Claude tự cắt lại.
 - Studio nhắc thêm: chớp hình ở mép đoạn, jump cut giữa cùng một shot, hook mở giữa shot.
-- Fade âm thanh ở điểm cắt có trong builder nhưng **tắt mặc định** (bản đầu làm hook free/paid lệch đoạn khi mở trong Premiere).
+- **Sửa hook/body lệch đoạn trong Premiere** khi tập có fps khác xa sequence (vd. tập 24fps trong sequence 60fps, tập 50fps trong sequence 24): XML giờ mở đúng đoạn như trong Studio. Batch đã xuất trước đó có loại tập này cần xuất lại.
+- Fade âm thanh ở điểm cắt có trong builder, tạm tắt mặc định chờ thử trong Premiere.
 - **Ảnh ref hook AI nét hơn**: tool tự lấy frame nét nhất quanh giây đã chọn (không lấn shot khác); Claude chọn ảnh nhân vật trung cảnh/toàn thân, rõ mặt và dáng.
 - **Hook bám phim hơn**: cảnh của nhân vật chính và xung đột chính, dồn lên cao trào; ưu tiên combat quyết liệt, giật gân; cảnh nóng chỉ khêu gợi và phải là cảnh có thật trong phim. Skill bản Cowork cập nhật theo.
 

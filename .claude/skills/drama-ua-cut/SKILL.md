@@ -260,6 +260,11 @@ def seq_xml(name, segs, lead_in, xs):
     ms = merge(segs); fades = afades(ms)
     for n, (c, s, e) in enumerate(ms, 1):
         f = cfps(c); i, o = fr(s, f), fr(e, f); d = round((o - i) * FPS / f)
+        # Premiere reads clipitem in/out in the SEQUENCE timebase (SWH 12/11/2026: 24 fps clip in a 60 fps sequence opened
+        # at 1428/60 s instead of 1428/24 s). Realtime clips: write in/out/rate/duration in sequence frames.
+        # Interpreted clips (23.976 vs 24) keep source frames: after Interpret Footage source frame k = sequence frame k.
+        if P["clips"][c].get("realtime"): ci = round(i * FPS / f); co, cr, cdur = ci + d, FPS, round(nframes(c) * FPS / f)
+        else: ci, co, cr, cdur = i, o, f, nframes(c)
         fid.setdefault(c, f"file-{len(fid)+1}"); k = fid[c]
         if k in seen: fe = f'<file id="{k}"/>'
         else:
@@ -268,8 +273,8 @@ def seq_xml(name, segs, lead_in, xs):
                   f'<media><video><samplecharacteristics>{xrate(f)}<width>{XW}</width><height>{XH}</height><anamorphic>FALSE</anamorphic>'
                   f'<pixelaspectratio>square</pixelaspectratio><fielddominance>none</fielddominance></samplecharacteristics></video>'
                   f'<audio><samplecharacteristics><depth>16</depth><samplerate>{P.get("samplerate", 44100)}</samplerate></samplecharacteristics><channelcount>2</channelcount></audio></media></file>')
-        item = lambda st, en: (f'<masterclipid>masterclip-{k[5:]}</masterclipid><name>{escape(c)}</name><enabled>TRUE</enabled><duration>{nframes(c)}</duration>{xrate(f)}'
-                               f'<start>{st}</start><end>{en}</end><in>{i}</in><out>{o}</out>')
+        item = lambda st, en: (f'<masterclipid>masterclip-{k[5:]}</masterclipid><name>{escape(c)}</name><enabled>TRUE</enabled><duration>{cdur}</duration>{xrate(cr)}'
+                               f'<start>{st}</start><end>{en}</end><in>{ci}</in><out>{co}</out>')
         base = item(rec, rec + d)
         lk = "".join(f'<link><linkclipref>{cid(p, n)}</linkclipref><mediatype>{mt}</mediatype><trackindex>{ti}</trackindex><clipindex>{n}</clipindex>'
                      + ('<groupindex>1</groupindex>' if mt == 'audio' else '') + '</link>'
