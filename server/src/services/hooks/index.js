@@ -11,6 +11,7 @@ import { jobDir } from '../pipeline/job-state.js';
 import { guessScene } from './scene.js';
 import { REF_WINDOW, episodeSource, refName, refsDir } from './refs.js';
 import { hookDocFiles } from './docs.js';
+import { readEpisode } from '../analyze/episode-file.js';
 import { writeBuild } from '../builder/index.js';
 
 const EDITABLE = ['done', 'review'];
@@ -130,8 +131,11 @@ export function createHookLab({ queue, series, refs }) {
     });
   }
 
+  // scenes (nếu tập đã đo) để chọn frame nét cho ảnh ref không lấn sang shot khác
   async function sourceOf(job, label) {
-    return episodeSource(await series.get(job.seriesId), label);
+    const src = episodeSource(await series.get(job.seriesId), label);
+    const ep = job.cacheDir ? await readEpisode(job.cacheDir, label) : null;
+    return { ...src, scenes: ep?.scenes ?? [] };
   }
 
   // Ảnh xem trước 270px của tập @ giây (thẻ, chọn lại frame)
