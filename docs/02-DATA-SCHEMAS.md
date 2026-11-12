@@ -145,7 +145,7 @@ Trùng schema của `engine-reference/build_cuts.py`, thêm vài trường mô t
 {
   "show": "GD", "fps": [24, 1], "outdir": "<outDir>", "timer": true,
   "body_min": 210, "body_max": 360,
-  "afade": 2,                              // F17: fade âm thanh (frame sequence) ở mỗi điểm cắt trong XML, 0 = tắt; mặc định 2
+  "afade": 0,                              // F17: fade âm thanh (frame sequence) ở mỗi điểm cắt trong XML; mặc định 0 = tắt (chưa ổn trong Premiere)
   "sub": { "max_chars": 32, "single_line": false },
   "clips": { "3.mp4": { "srt": "<abs>/3.srt", "dur": 133.07, "label": "E3", "fps": [24000, 1001] } },
   "bodies": {

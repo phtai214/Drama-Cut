@@ -122,7 +122,7 @@ Tập hook: quét bằng contact sheet 0.5 fps theo LUẬT HOOK A/B mục 6 (1 t
 - Viết `plan.json` theo schema ở đầu script.
 
 ## Bước 4: Build
-Lưu script dưới đây thành `build_cuts.py` (mỗi điểm cắt có fade âm thanh 2 frame Cross Fade +3dB cho khỏi tiếng "bụp" khi chuyển đoạn; `"afade": 0` để tắt), chạy `python3 build_cuts.py plan.json`. Plan cần thêm `srcdir` (đường dẫn tuyệt đối folder video trên Mac) và `frames` mỗi clip (`ffprobe -count_packets`). Script tạo: `<SHOW>_All.xml` (cả batch, mỗi body một bin), `<SHOW>_B1/`, `<SHOW>_B2/`… (XML + SRT body chung, mỗi body một thư mục) và mỗi creative 1 thư mục (XML + SRT có sẵn hook A/B; loại C có khoảng trống đầu), `_Docs/<SHOW>_CutPlan.md`, `_Docs/<SHOW>_Report.csv`. In ra: scenario, độ dài body/timeline, warnings. Có `CLIPPED` hay `BODY ... < min / > max` thì sửa plan rồi chạy lại.
+Lưu script dưới đây thành `build_cuts.py` (fade âm thanh ở điểm cắt mặc định tắt; `"afade": 2` để thử, chưa kiểm trong Premiere), chạy `python3 build_cuts.py plan.json`. Plan cần thêm `srcdir` (đường dẫn tuyệt đối folder video trên Mac) và `frames` mỗi clip (`ffprobe -count_packets`). Script tạo: `<SHOW>_All.xml` (cả batch, mỗi body một bin), `<SHOW>_B1/`, `<SHOW>_B2/`… (XML + SRT body chung, mỗi body một thư mục) và mỗi creative 1 thư mục (XML + SRT có sẵn hook A/B; loại C có khoảng trống đầu), `_Docs/<SHOW>_CutPlan.md`, `_Docs/<SHOW>_Report.csv`. In ra: scenario, độ dài body/timeline, warnings. Có `CLIPPED` hay `BODY ... < min / > max` thì sửa plan rồi chạy lại.
 ```python
 #!/usr/bin/env python3
 """drama-ua-cut builder: plan.json -> per-output Premiere XML (FCP7 xmeml v4) + re-timed, re-wrapped SRT + CutPlan.md + Report.csv
@@ -133,7 +133,7 @@ plan.json = {
  "edl": false,                                        # optional: also write legacy CMX3600 .edl
  "sub": {"max_chars": 32, "single_line": false},      # optional; no-orphan wrapping is always on
  "timer": true,                                       # adds "+ Time" to scenario strings
- "afade": 2,                                          # optional: audio crossfade frames at every cut (0 = off)
+ "afade": 0,                                          # optional: audio crossfade frames at every cut (default 0 = off, untested in Premiere)
  "clips": {"1.mp4": {"srt": "subs/1.srt", "dur": 87.40, "frames": 2096, "label": "E1", "fps": [24000,1001]}, ...},  # frames = ffprobe -count_packets; add "realtime": true for 50/60fps clips (no interpret)
  "bodies": {"B1": [["1.mp4", 12.90, 23.48], ...], "B2": [...], "B3": [...]},  # one body per hook type: B1=A, B2=B, B3=C
  "outputs": [
@@ -233,9 +233,10 @@ def xurl(c): return "file://localhost" + urllib.parse.quote(os.path.join(P["srcd
 def nframes(c):
     v = P["clips"][c]; return v.get("frames") or round(v["dur"] * cfps(c))
 XHEAD = '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE xmeml>\n<xmeml version="4">\n'
-# Audio crossfade at every cut (plan "afade", sequence frames, default 2, 0 = off): no "pop" between segments.
+# Optional audio crossfade at every cut (plan "afade", sequence frames, default 0 = off): no "pop" between segments.
+# Off by default: Premiere placed audio wrongly next to the -1 start/end on the first real export (SWH 12/11/2026).
 # Centered on the cut, so each side needs handle media: skipped at file edges / when a segment is shorter.
-AF = P.get("afade", 2); AF_IN, AF_OUT = AF // 2, AF - AF // 2
+AF = P.get("afade", 0); AF_IN, AF_OUT = AF // 2, AF - AF // 2
 def afades(ms):
     """indexes n (1-based) of segments followed by a crossfade into segment n+1"""
     if AF <= 0: return set()

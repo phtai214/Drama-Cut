@@ -77,7 +77,7 @@ export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.
     width: plan.width ?? 1080,
     height: plan.height ?? 1920,
     samplerate: plan.samplerate ?? 44100,
-    afade: plan.afade ?? 2,
+    afade: plan.afade ?? 0,
     srcdir: plan.srcdir,
   };
 

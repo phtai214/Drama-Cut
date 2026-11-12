@@ -22,9 +22,10 @@ const xtc = (f) => `<timecode>${xrate(f)}<string>00:00:00:00</string><frame>0</f
 
 const LINKS = [['clipitem-v', 'video', 1], ['clipitem-a1', 'audio', 1], ['clipitem-a2', 'audio', 2]];
 
-// Fade âm thanh ở mỗi điểm cắt (plan.afade frame sequence, mặc định 2, 0 = tắt) cho khỏi tiếng "bụp" khi chuyển đoạn.
+// Fade âm thanh ở mỗi điểm cắt (plan.afade frame sequence) cho khỏi tiếng "bụp" khi chuyển đoạn. Mặc định 0 = tắt:
+// lần xuất thật đầu (SWH 12/11/2026) Premiere đặt sai clip quanh audio start/end -1.
 // Fade đặt giữa điểm cắt nên hai bên cần media thừa (handle): mép file hoặc đoạn quá ngắn thì bỏ, như build_cuts.py.
-function audioFades(segs, { FPS, cfps, nframes, afade: AF = 2 }) {
+function audioFades(segs, { FPS, cfps, nframes, afade: AF = 0 }) {
   const res = new Set();
   if (AF <= 0) return res;
   const half = Math.floor(AF / 2);
@@ -89,7 +90,7 @@ function sequenceXml(name, segs, leadIn, ctx, xs, uuid) {
     // Audio cạnh fade: start/end = -1 (xmeml FCP7: mép đó do transition quyết định)
     const abase = item(fades.has(n - 1) ? -1 : rec, fades.has(n) ? -1 : rec + d);
     for (const [ch, L] of [[1, A1], [2, A2]]) {
-      if (fades.has(n - 1)) L.push(xfade(rec, FPS, ctx.afade ?? 2));
+      if (fades.has(n - 1)) L.push(xfade(rec, FPS, ctx.afade));
       L.push(
         `<clipitem id="${cid(`clipitem-a${ch}`, n)}" premiereChannelType="mono">${abase}<file id="${k}"/>` +
           `<sourcetrack><mediatype>audio</mediatype><trackindex>${ch}</trackindex></sourcetrack>${lk}</clipitem>`,

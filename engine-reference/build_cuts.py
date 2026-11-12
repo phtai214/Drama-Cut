@@ -7,7 +7,7 @@ plan.json = {
  "edl": false,                                        # optional: also write legacy CMX3600 .edl
  "sub": {"max_chars": 32, "single_line": false},      # optional; no-orphan wrapping is always on
  "timer": true,                                       # adds "+ Time" to scenario strings
- "afade": 2,                                          # optional: audio crossfade frames at every cut (0 = off)
+ "afade": 0,                                          # optional: audio crossfade frames at every cut (default 0 = off, untested in Premiere)
  "clips": {"1.mp4": {"srt": "subs/1.srt", "dur": 87.40, "frames": 2096, "label": "E1", "fps": [24000,1001]}, ...},  # frames = ffprobe -count_packets; add "realtime": true for 50/60fps clips (no interpret)
  "bodies": {"B1": [["1.mp4", 12.90, 23.48], ...], "B2": [...], "B3": [...]},  # one body per hook type: B1=A, B2=B, B3=C
  "outputs": [
@@ -107,9 +107,10 @@ def xurl(c): return "file://localhost" + urllib.parse.quote(os.path.join(P["srcd
 def nframes(c):
     v = P["clips"][c]; return v.get("frames") or round(v["dur"] * cfps(c))
 XHEAD = '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE xmeml>\n<xmeml version="4">\n'
-# Audio crossfade at every cut (plan "afade", sequence frames, default 2, 0 = off): no "pop" between segments.
+# Optional audio crossfade at every cut (plan "afade", sequence frames, default 0 = off): no "pop" between segments.
+# Off by default: Premiere placed audio wrongly next to the -1 start/end on the first real export (SWH 12/11/2026).
 # Centered on the cut, so each side needs handle media: skipped at file edges / when a segment is shorter.
-AF = P.get("afade", 2); AF_IN, AF_OUT = AF // 2, AF - AF // 2
+AF = P.get("afade", 0); AF_IN, AF_OUT = AF // 2, AF - AF // 2
 def afades(ms):
     """indexes n (1-based) of segments followed by a crossfade into segment n+1"""
     if AF <= 0: return set()

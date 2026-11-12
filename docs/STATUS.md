@@ -344,7 +344,7 @@
 
 **Còn mở (F17, 12/11/2026)**:
 - Chưa chạy job Claude thật với luật mới (tốn lượt Claude): lần chạy đầu cần xem Hàng đợi có dòng "căn điểm cắt" và Studio còn bao nhiêu nhắc `body-drop-quiet` / `hook-in-shot`.
-- Fade âm thanh trong XML (transitionitem Cross Fade +3dB, start/end audio = -1 theo xmeml FCP7) mới kiểm bằng golden + test, **chưa import thử trong Premiere**: lần xuất đầu cần mở XML trong Premiere xem fade nằm đúng điểm cắt, không lệch clip. Lỗi thì đặt `"afade": 0` trong plan.
+- Fade âm thanh trong XML (transitionitem Cross Fade +3dB, audio cạnh fade start/end = -1): lần xuất thật đầu (SWH_b02, 12/11/2026) Trace báo hook free/paid trong Premiere không đúng đoạn trong tool, dù track video trong XML khớp plan từng frame. Đã **tắt mặc định** (`afade` 0), XML về đúng định dạng cũ. Muốn làm lại thì thử dạng giữ start/end thật hoặc keyframe Audio Levels, và phải import thử trong Premiere trước khi bật.
 - Skill Cowork: đã chép SKILL.md mới vào 2 bản đồng bộ trên máy, nhưng bản gốc trên tài khoản claude.ai phải tải lên lại (`~/Downloads/claude_output/drama-ua-cut-skill/drama-ua-cut.zip`), không thì lần đồng bộ sau sẽ đè bản cũ.
 - Job cũ mở trong Studio: hook > 21s giờ báo lỗi chặn, phải đổi hook hoặc chạy lại job trước khi xuất.
 
