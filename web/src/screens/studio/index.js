@@ -107,7 +107,7 @@ export function renderStudio(ctx, { id } = {}) {
     },
     openAdd: () => openAddSegment({ model, edit: edit.actions.edit, timeline: find(current), selectedPath: find(current)?.pieces?.[sel]?.path, onInsert: (seg) => edit.actions.insert(seg) }),
     openHook: (tl) => openHookPicker({ model, edit: edit.actions.edit, timeline: tl, onPick: (seg, desc) => edit.actions.replaceHook(tl, seg, desc) }),
-    openExport: () => openExport({ model, flush: () => edit.flush(), current: compare ? null : current }),
+    openExport: () => openExport({ model, jobs, flush: () => edit.flush(), current: compare ? null : current }),
     seek: (sec) => decks[0]?.player.seek(sec),
     onQa: (name) => {
       if (compare || name !== current) return;
@@ -327,7 +327,7 @@ export function renderStudio(ctx, { id } = {}) {
     el, target: renderTarget, events: ctx.events,
     scenario: () => find(current)?.summary?.scenario ?? null,
     canExport: () => edit.active,
-    openExport: () => openExport({ model, flush: () => edit.flush(), current: compare ? null : current }),
+    openExport: () => openExport({ model, jobs, flush: () => edit.flush(), current: compare ? null : current }),
   });
 
   if (id) load(id);

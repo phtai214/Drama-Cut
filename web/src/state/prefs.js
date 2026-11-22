@@ -2,6 +2,7 @@
 // để lần mở sau áp đúng theme ngay khung hình đầu, không nháy màu trong lúc chờ server.
 import { createStore } from './store.js';
 import { DEFAULT_TASKS, isValidTasks } from '../../../server/src/services/jobs/claude-tasks.js';
+import { DEFAULT_SUBS_CLAUDE, LANG_CODES, MAX_CHARS, defaultMaxChars, isLangList, isSubsClaude } from '../../../server/src/services/subs/langs.js';
 
 const KEY = 'dramacut.prefs';
 
@@ -40,6 +41,10 @@ export const DEFAULT_PREFS = {
   // Server điền đường dẫn thật (~/Downloads/claude_output)
   outputRoot: '',
   exportFormats: ['xml', 'srt'],
+  // F18: ngôn ngữ sub dịch mặc định (Wizard lấy làm giá trị đầu), ký tự/dòng từng ngôn ngữ, model + effort việc dịch
+  subLangs: [],
+  subMaxChars: defaultMaxChars(),
+  subsClaude: DEFAULT_SUBS_CLAUDE,
   // Bố cục cửa sổ: chỉ lưu ở trình duyệt, không gửi server
   sidebarCollapsed: false,
   inspectorOpen: true,
@@ -68,6 +73,9 @@ const CHECKS = {
   recentSeries: (v) => Array.isArray(v) && v.every((r) => r && typeof r.id === 'string' && typeof r.at === 'string'),
   recentTitles: (v) => Array.isArray(v) && v.every((s) => typeof s === 'string'),
   claudeTasks: isValidTasks,
+  subLangs: isLangList,
+  subMaxChars: (v) => Boolean(v) && LANG_CODES.every((l) => isInt(v[l], MAX_CHARS.min, MAX_CHARS.max)),
+  subsClaude: isSubsClaude,
   quotas: (v) => Array.isArray(v) && v.every((q) => q && typeof q.title === 'string' && Number.isInteger(q.target)),
 };
 

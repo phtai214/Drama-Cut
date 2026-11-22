@@ -8,7 +8,7 @@ import { claudeMark } from '../../components/ui/claude-mark.js';
 import { i18nText } from '../../components/ui/text.js';
 import { stageStats, jobProgress, etaLabel, elapsedMs, currentActivity, formatSeconds, errorCount } from './queue-model.js';
 
-const STAGE_ICON = { measure: 'Activity', frame: 'Image', speech: 'AudioLines' };
+const STAGE_ICON = { measure: 'Activity', frame: 'Image', speech: 'AudioLines', subs: 'Captions' };
 const R = 44;
 const C = 2 * Math.PI * R;
 
@@ -46,7 +46,7 @@ function stage(step) {
       el.dataset.status = s.status;
       fill.style.inlineSize = `${Math.round(s.pct * 1000) / 10}%`;
       // Claude là một bước cả job: hiện % (cập nhật theo SSE khi Claude đọc / xem từng tập)
-      count.textContent = s.step === 'claude' ? (s.status === 'pending' ? '' : `${Math.round(s.pct * 100)}%`) : `${s.done}/${s.total}`;
+      count.textContent = s.step === 'claude' || s.step === 'subs' ? (s.status === 'pending' ? '' : `${Math.round(s.pct * 100)}%`) : `${s.done}/${s.total}`;
       const key = s.errors ? 'queue.live.errors' : `queue.live.${s.status}`;
       state.replaceChildren(i18nText(key, 'span', {}, { n: s.errors }));
       el.setAttribute('aria-label', `${t(`queue.step.${s.step}`)}: ${t(key, { n: s.errors })}`);
@@ -72,7 +72,7 @@ function flowOf(stats) {
 
 export function jobStages() {
   const r = ring();
-  const stages = Object.fromEntries(['measure', 'frame', 'speech', 'claude'].map((s) => [s, stage(s)]));
+  const stages = Object.fromEntries(['measure', 'frame', 'speech', 'claude', 'subs'].map((s) => [s, stage(s)]));
   const live = h('p.qlive', { role: 'status', 'aria-live': 'polite' });
   const elapsed = h('span.qtime__val.mono');
   const eta = h('span.qtime__val.mono');
@@ -108,6 +108,9 @@ export function jobStages() {
     r.set(p.ratio, p.done, p.total, running);
     const stats = stageStats(next);
     for (const s of stats) stages[s.step].set(s);
+    // Chặng Dịch sub chỉ hiện ở job có chọn ngôn ngữ sub
+    stages.subs.el.hidden = !stats.some((s) => s.step === 'subs');
+    el.dataset.stages = String(stats.length);
     // Đường nối giữa các chặng sáng tới chặng đang chạy
     // (đường dài từ chặng đầu tới chặng cuối nên 4 chặng xong = 1, không vượt 1 kẻo tràn khung)
     el.style.setProperty('--qflow', String(Math.min(1, flowOf(stats))));
@@ -117,7 +120,9 @@ export function jobStages() {
       h('span.qlive__dot', { 'aria-hidden': 'true' }),
       a?.claude
         ? i18nText(a.ep ? 'queue.claude.viewing' : 'queue.claude.working', 'span', {}, { ep: a.ep })
-        : a
+        : a?.subs
+          ? i18nText('queue.live.subs', 'span', {}, { pct: Math.round(a.pct * 100) })
+          : a
           ? i18nText('queue.live.now', 'span', {}, { ep: a.ep, step: t(`queue.step.${a.step}`), pct: Math.round(a.pct * 100) })
           : i18nText(`queue.status.${next.status}`, 'span'),
     );

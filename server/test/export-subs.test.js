@@ -56,7 +56,7 @@ describe('xuất kèm sub dịch', () => {
   it('chưa dịch → check báo thiếu, xuất bị chặn; dịch nốt → xuất đủ _KR/_CN, mốc thời gian như SRT gốc', async () => {
     const { exporter, events } = await fixture();
     const check = await exporter.check('j1', {});
-    expect(check.subLangs).toEqual({ langs: ['ko', 'zh'], missing: { ko: ['E8', 'E9'], zh: ['E8', 'E9'] } });
+    expect(check.subLangs).toEqual({ langs: ['ko', 'zh'], missing: { ko: ['E8', 'E9'], zh: ['E8', 'E9'] }, total: 2 });
     await expect(exporter.run('j1', {})).rejects.toMatchObject({ status: 422, code: 'SUBS_MISSING' });
 
     const t = await exporter.translate('j1', {});
@@ -71,12 +71,19 @@ describe('xuất kèm sub dịch', () => {
     expect(zh[0][2]).toBe('中文I will save you.');
   });
 
+  it('tập không có câu thoại không bị báo thiếu, không chặn Xuất', async () => {
+    const { exporter, job } = await fixture();
+    await writeEpisode(job.cacheDir, 'E9', { cues: [] }, { step: 'cues', key: 'c' });
+    await exporter.translate('j1', {});
+    expect((await exporter.check('j1', {})).subLangs.missing).toEqual({});
+  });
+
   it('hộp Xuất đổi ngôn ngữ (bỏ hết) thì xuất như cũ; job cũ không có subLangs không đổi gì', async () => {
     const { exporter } = await fixture();
     const res = await exporter.run('j1', { subLangs: [] });
     expect(res.files.some((f) => /_(KR|CN)\.srt$/.test(f))).toBe(false);
     const old = await fixture({ subLangs: undefined });
-    expect((await old.exporter.check('j1', {})).subLangs).toEqual({ langs: [], missing: {} });
+    expect((await old.exporter.check('j1', {})).subLangs).toEqual({ langs: [], missing: {}, total: 0 });
   });
 });
 

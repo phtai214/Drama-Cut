@@ -11,6 +11,8 @@ import { i18nText } from '../../components/ui/text.js';
 import { bodyTable, typeSwatch } from './body-table.js';
 import { subPreview } from './sub-preview.js';
 import { claudeTasksPanel } from '../../components/claude/claude-tasks-panel.js';
+import { langChips } from '../../components/subs/lang-chips.js';
+import { DEFAULT_SUBS_CLAUDE } from '../../../../server/src/services/subs/langs.js';
 import { TYPES, withCount, withMode, withRatio } from './wizard-model.js';
 import { INTENSITY, LIMITS } from '../../../../server/src/services/jobs/request.js';
 import { FORMATS } from '../../../../server/src/services/builder/formats.js';
@@ -80,11 +82,24 @@ export function stepRequest(series, draft, update) {
       },
     });
 
+    // F18: hàng Dịch sub chỉ hiện khi đã chọn ngôn ngữ sub (nháp cũ không có subLangs = không dịch)
+    const subLangs = draft.subLangs ?? [];
+    const claudePanel = claudeTasksPanel({
+      value: draft.claude, request: draft, onChange: (claude) => update({ claude }),
+      subs: { value: draft.subsClaude ?? DEFAULT_SUBS_CLAUDE, visible: subLangs.length > 0, onChange: (subsClaude) => update({ subsClaude }) },
+    });
+    const langs = langChips({
+      value: subLangs, labelKey: 'wizard.req.subLangs',
+      onChange: (v) => {
+        update({ subLangs: v, subsClaude: draft.subsClaude ?? DEFAULT_SUBS_CLAUDE });
+        claudePanel.setSubsVisible(v.length > 0);
+      },
+    });
     const parts = [
       h('div.req-mode', {}, [mode, i18nText(hooks ? 'wizard.req.modeHooksHint' : 'wizard.req.modeFullHint', 'p', { class: 'req-block__hint' })]),
       block('wizard.req.videos', [h('div.req-ratio', {}, [count, ring, legend])], hooks ? 'wizard.req.ratioHooksHint' : 'wizard.req.ratioHint'),
       // F15: ngay sau số video / tỉ lệ vì hàng nào hiện phụ thuộc vào chế độ + A:B:C vừa chọn
-      block('wizard.req.claude', [claudeTasksPanel({ value: draft.claude, request: draft, onChange: (claude) => update({ claude }) })], 'wizard.req.claudeHint'),
+      block('wizard.req.claude', [claudePanel], 'wizard.req.claudeHint'),
     ];
     if (!hooks) {
       parts.push(block('wizard.req.bodies', [bodyTable(series, draft, (next, rebuild) => { update({ bodies: next.bodies, ratio: next.ratio, count: next.count }); if (rebuild) render(); })], 'wizard.req.bodiesHint'));
@@ -104,7 +119,10 @@ export function stepRequest(series, draft, update) {
     }
     parts.push(
       block('wizard.req.sub', [subPreview(draft, (sub) => update({ sub }))], 'wizard.req.subHint'),
-      block('wizard.req.output', [h('div.req-field', {}, [i18nText('wizard.req.formats', 'span', { class: 'field__label' }), formatChips(draft, update)])], 'wizard.req.formatsHint'),
+      block('wizard.req.output', [
+        h('div.req-field', {}, [i18nText('wizard.req.formats', 'span', { class: 'field__label' }), formatChips(draft, update)]),
+        h('div.req-field', {}, [i18nText('wizard.req.subLangs', 'span', { class: 'field__label' }), langs, i18nText('wizard.req.subLangsHint', 'p', { class: 'req-block__hint' })]),
+      ], 'wizard.req.formatsHint'),
       block('wizard.req.notes', [h('textarea.req-notes', {
         rows: 3, maxlength: LIMITS.notes, 'aria-label': t('wizard.req.notes'), placeholder: t('wizard.req.notesPlaceholder'),
         dataset: { i18nAttr: 'aria-label:wizard.req.notes;placeholder:wizard.req.notesPlaceholder' },

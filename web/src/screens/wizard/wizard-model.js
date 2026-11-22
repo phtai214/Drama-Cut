@@ -4,6 +4,7 @@ import { BODY_DEFAULT, bodiesFor, defaultRatio, ratioOf, sortBodies } from '../.
 import { defaultRanges, episodesIn, rangesOverlap, usableEpisodes } from '../../../../server/src/services/jobs/episodes.js';
 import { requestErrors } from '../../../../server/src/services/jobs/request.js';
 import { DEFAULT_TASKS } from '../../../../server/src/services/jobs/claude-tasks.js';
+import { DEFAULT_SUBS_CLAUDE } from '../../../../server/src/services/subs/langs.js';
 
 export const STEPS = ['source', 'episodes', 'request', 'review'];
 export const TYPES = ['A', 'B', 'C'];
@@ -12,7 +13,7 @@ export const AI_HOOK_DEFAULT = 10;
 export const TRIM_PER_EP = 3;
 
 // Nháp mới cho một phim; count = chỉ tiêu (debt F04), không có thì 4
-export function initialDraft(series, { quota, formats, claude = DEFAULT_TASKS }) {
+export function initialDraft(series, { quota, formats, claude = DEFAULT_TASKS, subLangs = [], subsClaude = DEFAULT_SUBS_CLAUDE }) {
   const count = quota ?? 4;
   return {
     step: 'source',
@@ -29,6 +30,9 @@ export function initialDraft(series, { quota, formats, claude = DEFAULT_TASKS })
     notes: '',
     // F15: model + effort Claude từng việc, mặc định theo Cài đặt
     claude: structuredClone(claude),
+    // F18: ngôn ngữ sub dịch + model/effort việc dịch, mặc định theo Cài đặt
+    subLangs: [...subLangs],
+    subsClaude: { ...subsClaude },
     outRoot: null,
   };
 }

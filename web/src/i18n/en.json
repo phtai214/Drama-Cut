@@ -236,7 +236,9 @@
       "whisperThreadsHint": "Whisper only runs when an episode has no SRT. 4 threads is fast but hot; use 2 if the machine gets hot.",
       "threads": "threads",
       "claudeTasks": "Claude per task (defaults)",
-      "claudeTasksHint": "Default model and effort for new outputs. Each job can still change them in the Request step. Adjacent tasks with the same setup run in one pass, which uses the least."
+      "claudeTasksHint": "Default model and effort for new outputs. Each job can still change them in the Request step. Adjacent tasks with the same setup run in one pass, which uses the least.",
+      "subsClaude": "Claude for subtitles",
+      "subsClaudeHint": "Default model + effort for the subtitle translation pass (runs after planning). Sonnet · Low is enough for short-drama dialogue."
     },
     "output": {
       "title": "Export",
@@ -256,7 +258,11 @@
       "edl": "EDL (CMX3600)",
       "edlHint": "Legacy format. Premiere 26.5 Link Media can shift cut points.",
       "srt": "SRT subtitles",
-      "srtHint": "Subtitles re-timed to the timeline."
+      "srtHint": "Subtitles re-timed to the timeline.",
+      "subLangs": "Translated subs",
+      "subLangsHint": "Default for every batch, still changeable when creating output. Each language adds a <name>_KR.srt file; each episode is translated once and reused by later batches.",
+      "maxChars": "Characters per line",
+      "maxCharsHint": "Up to 2 lines per cue. Japanese and Chinese read fast on few characters, so lines are shorter."
     },
     "navLabel": "Settings sections",
     "data": {
@@ -678,7 +684,9 @@
       "bodyFrom": "From episode",
       "bodyTo": "To episode",
       "bodyAuto": "Auto",
-      "bodyType": "Hook type of {name}"
+      "bodyType": "Hook type of {name}",
+      "subLangs": "Translated subs",
+      "subLangsHint": "Each language adds a <name>_KR.srt file. Claude translates after planning, only episodes in the plan; episodes translated in an earlier batch are reused."
     },
     "review": {
       "request": "Request",
@@ -703,7 +711,9 @@
       "change": "Change",
       "useDefault": "Use default",
       "pickOut": "Choose the export folder for this batch",
-      "videos": "{n} videos"
+      "videos": "{n} videos",
+      "subLangs": "Translated subs",
+      "none": "None"
     },
     "warn": {
       "bodyShort": "Body {body}: the range leaves only ~{usable}s after trimming heads/tails (~3s each), possibly under the {min}s minimum.",
@@ -787,7 +797,8 @@
       "measure": "Measure",
       "frame": "Frames",
       "speech": "Dialogue",
-      "claude": "Claude"
+      "claude": "Claude",
+      "subs": "Subs"
     },
     "stepStatus": {
       "pending": "Waiting",
@@ -894,7 +905,8 @@
       "errors": "{n} errors",
       "now": "{step} {ep} · {pct}%",
       "elapsed": "Elapsed",
-      "noEta": "nothing left"
+      "noEta": "nothing left",
+      "subs": "Translating subs · {pct}%"
     },
     "view": {
       "grid": "Grid",
@@ -1066,7 +1078,11 @@
       "group_body": "Bodies",
       "group_output": "Creatives (hook + body)",
       "group_hook": "Hooks only",
-      "hookOf": "from {name}"
+      "hookOf": "from {name}",
+      "subsOk": "All {n} episodes",
+      "subsMissing": "{n} episodes missing",
+      "subsBusy": "Translating subtitles",
+      "goTranslate": "Translate {n} episodes, then export"
     },
     "qa": {
       "title": "Cut point QA",
@@ -1578,17 +1594,20 @@
     "task": {
       "hooks": "Pick A/B hooks",
       "body": "Build body",
-      "ai": "AI hook brief"
+      "ai": "AI hook brief",
+      "subs": "Translate subs"
     },
     "taskShort": {
       "hooks": "Hooks",
       "body": "Body",
-      "ai": "AI hook"
+      "ai": "AI hook",
+      "subs": "Subs"
     },
     "taskHint": {
       "hooks": "Review contact sheets, pick the climax",
       "body": "Join episodes, cut on shots, cliffhanger",
-      "ai": "Idea + prompt for type C hooks"
+      "ai": "Idea + prompt for type C hooks",
+      "subs": "Translate dialogue to the picked languages, timing kept"
     },
     "model": {
       "fable": "Fable",
@@ -1973,6 +1992,20 @@
       "unscored": "Not scored",
       "exported": "Exported",
       "notExported": "Not exported"
+    }
+  },
+  "subs": {
+    "lang": {
+      "en": "English",
+      "ja": "Japanese",
+      "ko": "Korean",
+      "zh": "Simplified Chinese"
+    },
+    "suffix": {
+      "en": "EN",
+      "ja": "JP",
+      "ko": "KR",
+      "zh": "CN"
     }
   }
 }

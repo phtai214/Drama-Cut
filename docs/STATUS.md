@@ -18,6 +18,7 @@
 | F13 Làm mới giao diện | ✅ xong (2 đợt), đã merge vào main 07/11/2026 | Brand #0297DE/#D83995, sidebar rail kính + pet, Studio dựng, So sánh, Thư viện dashboard, Hook Lab ăn mừng, trang chọn phim. Xem chi tiết bên dưới. |
 | F14 Giảm usage Claude | ✅ xong, đã merge vào main 07/11/2026 | Chạy thật bản sao JEM Batch02: 4,95 → 0,57 USD giá niêm yết, ~5,7M → ~0,36M token. Xem `docs/features/F14-claude-usage.md`. |
 | F15 Model + effort từng việc, chỉnh giao diện | ✅ xong (4 đợt + sửa), đã merge vào main 08/11/2026 | Xem `docs/features/F15-model-effort-ui.md`. Chưa chạy thật Claude nhiều lượt (nợ kỹ thuật). |
+| F18 Sub đa ngôn ngữ + chỉ phân tích tập đã chọn | 🟡 xong trên nhánh `feat/F18-multilang-subs` (tách từ F17), chờ Trace duyệt | Xem `docs/features/F18-multilang-subs.md`. Dịch thật 2 tập Gold Digger qua Claude. |
 | F16 Hook Lab thành xưởng hook AI (Claude chat + Higgsfield) | ✅ xong, đã merge vào main 09/11/2026 | Xem `docs/features/F16-hook-studio.md`. Chat, báo giá, gen ảnh/video, chấm điểm Virality Predictor đã chạy thật trên Higgsfield. Kèm nhiều body + xuất từng phần (mục 09/11/2026). |
 
 ## F01 · đã làm
@@ -339,8 +340,19 @@
 - **Đợt 2 (cùng ngày)**: fade âm thanh 2 frame ở mỗi điểm cắt trong XML (`build_cuts.py` + `builder/xml.js`, golden sinh lại; bỏ ở mép file/đoạn ngắn, `afade: 0` tắt); ảnh ref hook AI tự lấy frame nét nhất ±4 frame cùng shot (`hooks/refs.js`, blurdetect), editor chọn tay thì giữ; luật hook A/B + C bám nhân vật/xung đột chính, combat quyết liệt, giật gân, cảnh nóng chỉ khêu gợi và có thật trong phim; ref nhân vật trung cảnh/toàn thân rõ người; skill chép sang bản Cowork.
 - **Cách test**: `npx vitest run` (650, mới `server/test/cuts.test.js`, `hook-refs-sharp.test.js`, fade trong `builder-xml.test.js`), `npx playwright test web/e2e/studio*.spec.js web/e2e/queue.spec.js` (126, ảnh `studio-hook-*`). Chạy khô trên 4 plan thật JEM/BIP/SWH/BID: căn 14–25 mép mỗi job (lệch tối đa 6 frame), SWH bắt 10 đoạn không thoại bị bỏ.
 
+## F18 · sub đa ngôn ngữ (22/11/2026, nhánh `feat/F18-multilang-subs`)
+- **Đã làm**: `server/src/services/subs/` (langs, translate, cache, index) dịch theo tập, cache `.dramacut/subs/<nhãn>.json` + `_meta.json` (ngôn ngữ gốc, glossary); `builder/srt-lang.js` ngắt dòng ja/zh theo ký tự, ko theo từ; `buildPlan({ subs })` ghi `<tên>_<EN|JP|KR|CN>.srt` (không truyền thì golden y nguyên); bước job `subs` sau Claude (làn Claude, lỗi không làm hỏng job); hộp Xuất `SUBS_MISSING` + `POST /api/results/:id/export/subs` (SSE `subs-progress`); `claude-runner` chế độ `lean` (`--system-prompt` + `--tools ""`); Whisper `-l auto`. Thêm: `jobs/episodes.js` `bodyEpisodes` chỉ phân tích tập body đã kéo, bước 4 khối Tập sẽ phân tích. Chi tiết: `docs/features/F18-multilang-subs.md`.
+- **Đo thật**: Gold Digger E1+E2 (42 câu) → JP/KR/CN, Sonnet · low, 1 lượt, 18–20s; 0,1495 USD (mặc định Claude Code) → 0,0234 USD (lean). Phân tích tập (fixture GD, 3 body kéo riêng): xem ảnh 23 → 14 tập, ước tính ~20 → ~13 phút.
+- **Cách test**: `npx vitest run` (~690, mới `subs.test.js`, `export-subs.test.js`, `builder-srt-lang.test.js`, job chọn tập trong `jobs.test.js`, `labelRuns` trong `web/test/wizard.test.js`); `npx playwright test web/e2e/wizard-shots.spec.js -g "wizard-(scope|sublangs)"`, `web/e2e/studio-edit.spec.js -g studio-export-subs`, `web/e2e/queue.spec.js -g queue-subs`, `web/e2e/screenshots.spec.js -g settings-output` (1280/1440/1920 × sáng/tối × vi/ko/en).
+
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
+
+**Còn mở (F18, 22/11/2026)**:
+- Chưa chạy job thật từ Wizard tới Xuất có dịch sub (mới dịch thật 2 tập bằng script + test giả cho luồng job/Xuất). Lần đầu cần xem chặng Dịch sub trong Hàng đợi và mở `_JP/_KR/_CN.srt` trong Premiere (font CJK).
+- Chất lượng dịch chưa có người biết tiếng Hàn/Nhật/Trung soát; glossary tên riêng chỉ do Claude tự ghi.
+- Studio chưa xem/sửa được sub dịch (player chỉ hiện sub gốc).
+- Tập không đọc được file `episodes/<nhãn>.json` coi như không thoại (không chặn Xuất).
 
 **Còn mở (F17, 12/11/2026)**:
 - Chưa chạy job Claude thật với luật mới (tốn lượt Claude): lần chạy đầu cần xem Hàng đợi có dòng "căn điểm cắt" và Studio còn bao nhiêu nhắc `body-drop-quiet` / `hook-in-shot`.

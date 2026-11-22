@@ -32,8 +32,8 @@ export function resultRoutes({ results, planEdit, qa, exporter, reveal, previews
   r.post('/:jobId/export', async (req, res) => res.json(await exporter.run(req.params.jobId, req.body)));
   // F18: dịch nốt sub còn thiếu trước khi xuất (lâu: tiến độ qua SSE subs-progress)
   r.post('/:jobId/export/subs', async (req, res) => {
-    const { cues, calls, langs, missing } = await exporter.translate(req.params.jobId, req.body);
-    res.json({ cues, calls, langs, missing });
+    const { cues, calls, langs, missing, total } = await exporter.translate(req.params.jobId, req.body);
+    res.json({ cues, calls, langs, missing, total });
   });
   r.post('/:jobId/export/reveal', async (req, res) => {
     await reveal(await exporter.exportedDir(req.params.jobId, String(req.body?.dir ?? '')));

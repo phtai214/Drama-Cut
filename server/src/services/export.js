@@ -88,7 +88,7 @@ export function createExporter({ results, settings, series, subs = null, hub = n
   async function check(jobId, body) {
     const p = await prepare(jobId, body);
     const listed = planParts(p.plan).map(({ name, kind, type, of, len }) => ({ name, kind, type, of, len }));
-    const subLangs = { langs: p.sub.langs, missing: p.sub.missing };
+    const subLangs = { langs: p.sub.langs, missing: p.sub.missing, total: p.sub.total };
     if (p.parts) return { dir: p.dir, parts: p.parts.map(({ name, target }) => ({ name, target })), all: listed, errors: p.errors, formats: p.formats, subLangs, warnings: hasNonAscii(p.dir) ? ['non-ascii-path'] : [] };
     return { all: listed, dir: p.dir, exists: p.exists, suggestion: p.exists ? await freeDir(p.dir) : null, errors: p.errors, formats: p.formats, subLangs, hooksOnly: p.hooksOnly, warnings: hasNonAscii(p.dir) ? ['non-ascii-path'] : [] };
   }

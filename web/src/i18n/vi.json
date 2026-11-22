@@ -236,7 +236,9 @@
       "whisperThreadsHint": "Whisper chỉ chạy khi tập thiếu SRT. 4 luồng nhanh nhưng nóng máy; giảm còn 2 nếu máy nóng.",
       "threads": "luồng",
       "claudeTasks": "Claude cho từng việc (mặc định)",
-      "claudeTasksHint": "Model và effort mặc định khi tạo output. Mỗi job vẫn chọn lại được ở bước Yêu cầu. Việc liền nhau cùng cấu hình chạy chung một lượt, tốn ít nhất."
+      "claudeTasksHint": "Model và effort mặc định khi tạo output. Mỗi job vẫn chọn lại được ở bước Yêu cầu. Việc liền nhau cùng cấu hình chạy chung một lượt, tốn ít nhất.",
+      "subsClaude": "Claude dịch sub",
+      "subsClaudeHint": "Model + effort mặc định cho lượt dịch sub (chạy sau khi lên plan). Sonnet · Thấp là đủ cho thoại phim ngắn."
     },
     "output": {
       "title": "Xuất",
@@ -256,7 +258,11 @@
       "edl": "EDL (CMX3600)",
       "edlHint": "Định dạng cũ. Premiere 26.5 Link Media dễ lệch điểm cắt.",
       "srt": "SRT phụ đề",
-      "srtHint": "Phụ đề đã căn lại thời gian theo timeline."
+      "srtHint": "Phụ đề đã căn lại thời gian theo timeline.",
+      "subLangs": "Sub dịch",
+      "subLangsHint": "Mặc định cho mọi batch, khi tạo output vẫn đổi được. Mỗi ngôn ngữ thêm một file <tên>_KR.srt; mỗi tập chỉ dịch một lần, batch sau dùng lại.",
+      "maxChars": "Ký tự mỗi dòng",
+      "maxCharsHint": "Tối đa 2 dòng mỗi câu. Tiếng Nhật và Trung đọc nhanh trên ít ký tự nên dòng ngắn hơn."
     },
     "navLabel": "Các mục cài đặt",
     "data": {
@@ -678,7 +684,9 @@
       "bodyFrom": "Từ tập",
       "bodyTo": "Đến tập",
       "bodyAuto": "Tự động",
-      "bodyType": "Loại hook của {name}"
+      "bodyType": "Loại hook của {name}",
+      "subLangs": "Sub dịch",
+      "subLangsHint": "Mỗi ngôn ngữ thêm một file <tên>_KR.srt. Claude dịch sau khi lên plan, chỉ các tập có trong plan; tập đã dịch ở batch trước không dịch lại."
     },
     "review": {
       "request": "Yêu cầu",
@@ -703,7 +711,9 @@
       "change": "Đổi",
       "useDefault": "Dùng mặc định",
       "pickOut": "Chọn thư mục xuất cho batch này",
-      "videos": "{n} video"
+      "videos": "{n} video",
+      "subLangs": "Sub dịch",
+      "none": "Không"
     },
     "warn": {
       "bodyShort": "Body {body}: khoảng tập chỉ còn ~{usable}s sau khi cắt đầu/đuôi (~3s mỗi tập), có thể dưới min {min}s.",
@@ -787,7 +797,8 @@
       "measure": "Đo",
       "frame": "Frame",
       "speech": "Thoại",
-      "claude": "Claude"
+      "claude": "Claude",
+      "subs": "Dịch sub"
     },
     "stepStatus": {
       "pending": "Chờ",
@@ -894,7 +905,8 @@
       "errors": "{n} lỗi",
       "now": "Đang {step} {ep} · {pct}%",
       "elapsed": "Đã chạy",
-      "noEta": "không còn việc chờ"
+      "noEta": "không còn việc chờ",
+      "subs": "Đang dịch sub · {pct}%"
     },
     "view": {
       "grid": "Lưới",
@@ -1066,7 +1078,11 @@
       "group_body": "Body",
       "group_output": "Creative (hook + body)",
       "group_hook": "Hook riêng",
-      "hookOf": "của {name}"
+      "hookOf": "của {name}",
+      "subsOk": "Đủ {n} tập",
+      "subsMissing": "Thiếu {n} tập",
+      "subsBusy": "Đang dịch sub",
+      "goTranslate": "Dịch {n} tập rồi xuất"
     },
     "qa": {
       "title": "QA điểm cắt",
@@ -1578,17 +1594,20 @@
     "task": {
       "hooks": "Chọn hook A/B",
       "body": "Dựng body",
-      "ai": "Brief hook AI"
+      "ai": "Brief hook AI",
+      "subs": "Dịch sub"
     },
     "taskShort": {
       "hooks": "Chọn hook",
       "body": "Body",
-      "ai": "Hook AI"
+      "ai": "Hook AI",
+      "subs": "Dịch sub"
     },
     "taskHint": {
       "hooks": "Xem contact sheet, chọn đỉnh cao trào",
       "body": "Ghép tập, cắt theo shot, cliffhanger",
-      "ai": "Ý tưởng + prompt cho hook loại C"
+      "ai": "Ý tưởng + prompt cho hook loại C",
+      "subs": "Dịch thoại sang ngôn ngữ đã chọn, giữ mốc thời gian"
     },
     "model": {
       "fable": "Fable",
@@ -1973,6 +1992,20 @@
       "unscored": "Chưa chấm",
       "exported": "Đã xuất",
       "notExported": "Chưa xuất"
+    }
+  },
+  "subs": {
+    "lang": {
+      "en": "Tiếng Anh",
+      "ja": "Tiếng Nhật",
+      "ko": "Tiếng Hàn",
+      "zh": "Tiếng Trung giản thể"
+    },
+    "suffix": {
+      "en": "EN",
+      "ja": "JP",
+      "ko": "KR",
+      "zh": "CN"
     }
   }
 }

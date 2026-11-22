@@ -1,4 +1,4 @@
-// Ngắt dòng sub theo ngôn ngữ (F18). en/ko (có khoảng trắng) dùng lại wrapCue của bản gốc; ja/zh ngắt theo ký tự.
+// Ngắt dòng sub theo ngôn ngữ (F18). en dùng lại wrapCue của bản gốc; ko theo khoảng trắng (twoLinesKo); ja/zh theo ký tự.
 // Luật ja/zh: tối đa 2 dòng ≤ mx ký tự; không mở dòng bằng dấu đóng/dấu câu (kinsoku), không kết dòng bằng dấu mở;
 // mỗi dòng ≥ MIN_LINE ký tự (không chữ mồ côi); ưu tiên ngắt sau dấu câu, rồi sau trợ từ tiếng Nhật; hai dòng cân nhau.
 // Câu dài hơn 2 dòng thì tách cue, thời lượng chia theo tỉ lệ ký tự như wrapCue.
@@ -21,7 +21,9 @@ function breakScore(cs, i) {
   // Không cắt giữa một từ Latin/số (tên riêng, "OK", "100")
   if (/[A-Za-z0-9]/.test(cs[i - 1]) && /[A-Za-z0-9]/.test(cs[i])) return null;
   if (PUNCT.has(cs[i - 1])) return 6;
-  if (JA_PARTICLE.has(cs[i - 1])) return 2;
+  if (JA_PARTICLE.has(cs[i - 1])) return 3;
+  // Dòng mở bằng trợ từ (が夕食に…) đọc gãy: phạt, không cấm (が cũng nằm trong từ như ありがとう)
+  if (JA_PARTICLE.has(cs[i])) return -3;
   return 0;
 }
 
@@ -90,8 +92,28 @@ export function wrapChars(x, y, text, mx) {
   return res;
 }
 
+// Tiếng Hàn: theo khoảng trắng như wrapCue nhưng không mở dòng bằng danh từ phụ thuộc 1 âm tiết (게, 것, 수, 거…:
+// "일하는 / 게 꿈이었는데" đọc gãy), ưu tiên ngắt sau dấu câu. Dài hơn 2 dòng thì để wrapCue tách cue.
+const KO_BOUND = /^(것|게|거|수|줄|데|때|듯|적|뿐|채|지|만큼|대로)(?=[^가-힣]|$|[이을를은는에도만])/u;
+export function twoLinesKo(text, mx) {
+  const words = text.split(/\s+/).filter(Boolean);
+  let best = null;
+  for (let i = 1; i < words.length; i++) {
+    const a = words.slice(0, i).join(' ');
+    const b = words.slice(i).join(' ');
+    if (Array.from(a).length > mx || Array.from(b).length > mx) continue;
+    const score = Math.abs(Array.from(a).length - Array.from(b).length) - (PUNCT.has(a.at(-1)) || /[.,!?…]$/.test(a) ? 6 : 0) + (KO_BOUND.test(words[i]) ? 8 : 0);
+    if (best === null || score < best[0]) best = [score, [a, b]];
+  }
+  return best?.[1] ?? null;
+}
+
 // Một cue của ngôn ngữ lang → các cue đã ngắt dòng; mx = ký tự/dòng (Cài đặt), không có thì mặc định của ngôn ngữ
 export function wrapLang(x, y, text, lang, mx = LANGS[lang].maxChars) {
   if (LANGS[lang].script === 'char') return wrapChars(x, y, text, mx);
+  if (lang === 'ko' && Array.from(text).length > mx && Array.from(text).length <= 2 * mx) {
+    const two = twoLinesKo(text, mx);
+    if (two) return [[x, y, two.join('\n')]];
+  }
   return wrapCue(x, y, text, { max_chars: mx, single_line: false });
 }

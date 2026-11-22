@@ -20,6 +20,7 @@ export function createJobsState({ api, events }) {
   // results: result.json của bước Claude theo job (lỗi validator, CLIPPED), tải cùng chi tiết job
   const store = createStore({ list: null, loading: false, error: null, logs: {}, meta: {}, results: {}, tick: 0 });
   const doneHandlers = new Set();
+  const subsHandlers = new Set();
 
   async function load() {
     store.set({ loading: true });
@@ -40,6 +41,7 @@ export function createJobsState({ api, events }) {
   }
 
   events.on('job', (state) => state && upsert(state));
+  events.on('subs-progress', (p) => p && subsHandlers.forEach((fn) => fn(p)));
   // Tiến độ sửa tại chỗ rồi tăng tick: màn chỉ cập nhật ô đang chạy, không dựng lại bảng
   events.on('job-progress', (p) => {
     const job = p && find(p.jobId);
@@ -86,6 +88,11 @@ export function createJobsState({ api, events }) {
     onDone(fn) {
       doneHandlers.add(fn);
       return () => doneHandlers.delete(fn);
+    },
+    // F18: tiến độ dịch sub từ hộp Xuất (POST /results/:id/export/subs) → { jobId, pct }
+    onSubsProgress(fn) {
+      subsHandlers.add(fn);
+      return () => subsHandlers.delete(fn);
     },
   };
 }

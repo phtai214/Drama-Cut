@@ -1,5 +1,14 @@
 # Changelog
 
+## F18 · Sub đa ngôn ngữ EN · JP · KR · CN, chỉ phân tích tập đã chọn (22/11/2026)
+- **Xuất sub dịch**: chọn EN · JP · KR · CN (chọn nhiều) ở Cài đặt, Tạo output hoặc hộp Xuất. Mỗi ngôn ngữ thêm một file `<tên>_EN.srt`, `_JP.srt`, `_KR.srt`, `_CN.srt` (Trung giản thể) cạnh SRT gốc, cùng mốc thời gian nên không lệch sub.
+- **Dịch tiết kiệm**: Claude dịch theo tập, một lượt ra mọi ngôn ngữ, gộp nhiều tập một lượt. Bản dịch lưu theo phim: batch sau không dịch lại. Lượt dịch dùng chế độ gọn (không nạp system prompt + tool của Claude Code): 2 tập Gold Digger × 3 ngôn ngữ còn ~0,02 USD giá niêm yết, ~20 giây.
+- **Chọn model + effort cho việc dịch** ngay trong khối Claude (hàng "Dịch sub"), mặc định Sonnet · Thấp.
+- **Ngắt dòng đúng từng tiếng**: Nhật/Trung ngắt theo ký tự, không để dấu câu hay trợ từ mở dòng; Hàn không để danh từ phụ thuộc (게, 것…) mở dòng; số ký tự mỗi dòng chỉnh được ở Cài đặt.
+- Hàng đợi có chặng **Dịch sub** sau Claude; hộp Xuất báo ngôn ngữ nào còn thiếu tập và nút **Dịch n tập rồi xuất**.
+- **Chỉ phân tích đúng tập đã kéo chọn**: body đã chọn khoảng tập riêng thì job chỉ xem ảnh / quét hook / đọc SRT các tập đó (+1 tập đệm), không còn làm cả khoảng body. Bước Xem lại có khối **Tập sẽ phân tích** cho thấy tập nào xem ảnh, tập nào chỉ đọc SRT, tập nào bỏ qua.
+- Whisper tự nhận ngôn ngữ (phim gốc Hàn/Nhật/Trung không còn bị nghe như tiếng Anh).
+
 ## F17 · Cắt mượt hơn, giữ khoảng lặng, hook 15–20s (12/11/2026)
 - **Hết giật frame ở điểm chuyển**: tool tự căn mọi điểm IN/OUT về đúng frame đổi shot sau khi Claude lên plan, không còn dính 1–6 frame của shot bên cạnh.
 - **Giữ khoảng lặng và hồi tưởng trong body**: Claude không còn cắt các đoạn không thoại (nhìn nhau, khựng lại, phản ứng) và cảnh hồi tưởng giữa tập; Studio nhắc nếu body vẫn bỏ.

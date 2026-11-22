@@ -6,9 +6,9 @@
 // - Ngôn ngữ đích trùng ngôn ngữ gốc thì chép câu gốc, không gọi Claude.
 // - Runner chạy ngoài repo (cwd tạm): không nạp CLAUDE.md + skill của dự án vào mỗi lượt dịch.
 import os from 'node:os';
-import { readEpisode } from '../analyze/episode-file.js';
+import { episodeFile } from '../analyze/episode-file.js';
 import { createClaudeRunner } from '../claude-runner.js';
-import { createQueue } from '../../store.js';
+import { createQueue, readJson } from '../../store.js';
 import { cuesKey, readEpisodeSubs, readMeta, writeEpisodeSubs, writeMeta } from './cache.js';
 import { DEFAULT_SUBS_CLAUDE, detectLang, normalizeSubsClaude, sortLangs } from './langs.js';
 import { translateBatch } from './translate.js';
@@ -67,7 +67,9 @@ export function createSubsService({ settings, runner = createClaudeRunner({ cwd:
   async function load(cacheDir, labels) {
     const eps = [];
     for (const label of labels) {
-      const cues = (await readEpisode(cacheDir, label))?.cues ?? [];
+      // Đọc thẳng cues như Studio (không qua schema cả file): trường khác của tập lệch schema không làm mất bản dịch
+      const { data } = await readJson(episodeFile(cacheDir, label)).catch(() => ({ data: null }));
+      const cues = Array.isArray(data?.cues) ? data.cues.filter((c) => c && typeof c.t === 'string' && Number.isFinite(c.s) && Number.isFinite(c.e)) : [];
       if (!cues.length) continue;
       const key = cuesKey(cues);
       eps.push({ label, cues, key, subs: await readEpisodeSubs(cacheDir, label, key) });
@@ -157,12 +159,15 @@ export function createSubsService({ settings, runner = createClaudeRunner({ cwd:
     return result;
   });
 
-  // Sub dịch của các tập cho builder: { nhãn: [[s, e, text]] }; tập chưa dịch thì không có
+  // Sub dịch của các tập cho builder: { nhãn: [[s, e, text]] }; tập chưa dịch thì không có, tập không thoại = []
   async function cuesFor(job, lang, labels) {
+    const loaded = new Map((await load(job.cacheDir, labels)).map((e) => [e.label, e]));
     const out = {};
-    for (const e of await load(job.cacheDir, labels)) {
-      const texts = e.subs.langs[lang];
-      if (texts) out[e.label] = e.cues.map((c, i) => [c.s, c.e, texts[i]]);
+    for (const label of labels) {
+      const e = loaded.get(label);
+      // Tập không có câu thoại: không có gì để dịch, coi như đã đủ (không chặn Xuất)
+      if (!e) out[label] = [];
+      else if (e.subs.langs[lang]) out[label] = e.cues.map((c, i) => [c.s, c.e, e.subs.langs[lang][i]]);
     }
     return out;
   }

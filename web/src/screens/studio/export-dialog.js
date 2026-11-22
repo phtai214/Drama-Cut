@@ -18,6 +18,7 @@ import { i18nText } from '../../components/ui/text.js';
 import { icon } from '../../lib/icons.js';
 import { segmented } from '../../components/ui/segmented.js';
 import { exportParts } from './export-parts.js';
+import { exportSubs, missingEpisodes } from './export-subs.js';
 
 const enc = encodeURIComponent;
 const MAX_ERRORS = 5;
@@ -34,7 +35,8 @@ const rootKey = (jobId) => `dramacut.exportRoot.${jobId}`;
 const savedRoot = (jobId) => { try { return localStorage.getItem(rootKey(jobId)); } catch { return null; } };
 const saveRoot = (jobId, dir) => { try { if (dir) localStorage.setItem(rootKey(jobId), dir); else localStorage.removeItem(rootKey(jobId)); } catch { /* bỏ qua */ } };
 
-export function openExport({ model, flush, current = null }) {
+// jobs: nghe tiến độ dịch sub (SSE subs-progress)
+export function openExport({ model, flush, current = null, jobs = null }) {
   const jobId = model.job.jobId;
   const timelines = model.timelines.filter((tl) => tl.segments);
   const opts = { outRoot: savedRoot(jobId), hooksOnly: false };
@@ -42,7 +44,11 @@ export function openExport({ model, flush, current = null }) {
   let scope = 'all';
   let parts = current && timelines.some((tl) => tl.name === current) ? [current] : [];
   // Chưa tick phần nào: hỏi server như cả batch (vẫn có đường dẫn / định dạng), nút Xuất khóa
-  const request = () => (scope === 'parts' && parts.length ? { outRoot: opts.outRoot, parts } : scope === 'parts' ? { outRoot: opts.outRoot } : opts);
+  // F18: subLangs chỉ gửi khi editor đổi chip ở hộp này (không gửi = ngôn ngữ của job)
+  const withSubs = (b) => (opts.subLangs ? { ...b, subLangs: opts.subLangs } : b);
+  const request = () => withSubs(scope === 'parts' && parts.length ? { outRoot: opts.outRoot, parts } : scope === 'parts' ? { outRoot: opts.outRoot } : { outRoot: opts.outRoot, hooksOnly: opts.hooksOnly });
+  const subs = exportSubs({ onLangs: (v) => { opts.subLangs = v; load(); } });
+  let translating = false;
   const body = h('div.export', {}, skeleton({ rows: 3 }));
   const go = button({ variant: 'primary', icon: 'FolderOutput', labelKey: 'studio.export.go', onClick: () => run() });
   let state = null;
@@ -91,6 +97,7 @@ export function openExport({ model, flush, current = null }) {
         h('div.review-out__actions', {}, [changeBtn, opts.outRoot ? resetBtn : null]),
       ]),
       partial ? picker.el : hooksToggle,
+      subs.el,
       partial ? i18nText('studio.export.partsHint', 'p', { class: 'export__hint' }) : null,
       blocked ? alert({
         tone: 'err', titleKey: 'studio.export.blocked', titleVars: { n: s.errors.length },
@@ -100,8 +107,11 @@ export function openExport({ model, flush, current = null }) {
       clipped && !opts.hooksOnly && !partial ? alert({ tone: 'warn', titleKey: 'studio.export.clipped', titleVars: { n: clipped } }) : null,
       s.warnings.includes('non-ascii-path') ? alert({ tone: 'warn', titleKey: 'settings.output.nonAscii' }) : null,
     ].filter(Boolean));
-    go.disabled = blocked || none;
-    go.querySelector('.btn__label').replaceChildren(partial ? t('studio.export.goParts', { n: parts.length }) : s.exists ? t('studio.export.goNew', { name: leaf(s.suggestion) }) : t('studio.export.go'));
+    subs.set(s.subLangs ?? { langs: [], missing: {}, total: 0 });
+    go.disabled = blocked || none || translating;
+    const gaps = missingEpisodes(s.subLangs);
+    const label = partial ? t('studio.export.goParts', { n: parts.length }) : s.exists ? t('studio.export.goNew', { name: leaf(s.suggestion) }) : t('studio.export.go');
+    go.querySelector('.btn__label').replaceChildren(gaps ? t('studio.export.goTranslate', { n: gaps }) : label);
   }
 
   async function load() {
@@ -120,11 +130,29 @@ export function openExport({ model, flush, current = null }) {
     }
   }
 
+  // Dịch nốt các tập còn thiếu (một lượt cho mọi ngôn ngữ đang chọn), tiến độ qua SSE
+  async function translate() {
+    translating = true;
+    subs.progress(0);
+    const off = jobs?.onSubsProgress((p) => p.jobId === jobId && subs.progress(p.pct));
+    try {
+      state = { ...state, subLangs: await api(`/results/${enc(jobId)}/export/subs`, { method: 'POST', body: withSubs({}) }) };
+    } finally {
+      off?.();
+      translating = false;
+      subs.progress(null);
+    }
+  }
+
   async function run() {
     setLoading(go, true);
     try {
       const partial = scope === 'parts';
-      const res = await api(`/results/${enc(jobId)}/export`, { method: 'POST', body: partial ? request() : { ...opts, newFolder: state.exists } });
+      if (missingEpisodes(state.subLangs)) {
+        await translate();
+        render();
+      }
+      const res = await api(`/results/${enc(jobId)}/export`, { method: 'POST', body: partial ? request() : { ...request(), newFolder: state.exists } });
       modal.close();
       toast({
         tone: 'ok', messageKey: partial ? 'studio.export.doneParts' : 'studio.export.done', messageVars: { n: partial ? res.parts.length : res.files.length, name: leaf(res.dir) }, duration: 10000,
@@ -133,7 +161,7 @@ export function openExport({ model, flush, current = null }) {
     } catch (err) {
       setLoading(go, false);
       // Thư mục vừa có ai tạo / lỗi mới xuất hiện: hỏi lại server cho đúng tình trạng
-      if (err.code === 'EXPORT_EXISTS' || err.code === 'EXPORT_BLOCKED') return load();
+      if (err.code === 'EXPORT_EXISTS' || err.code === 'EXPORT_BLOCKED' || err.code === 'SUBS_MISSING') return load();
       toast({ tone: 'err', messageKey: 'studio.export.failed', message: err.message });
     }
   }

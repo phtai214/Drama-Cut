@@ -50,6 +50,11 @@ describe('ngắt dòng theo ký tự (ja/zh)', () => {
     for (const l of lines(cues)) expect(len(l)).toBeLessThanOrEqual(12);
   });
 
+  it('câu thật Gold Digger: không mở dòng bằng trợ từ (ja) hay danh từ phụ thuộc (ko)', () => {
+    expect(wrapLang(0, 3, 'アレクサンダー様ご本人が夕食にいらっしゃる、', 'ja')[0][2]).toBe('アレクサンダー様ご本人が\n夕食にいらっしゃる、');
+    expect(wrapLang(0, 3, '크루즈선에서 일하는 게 꿈이었는데…', 'ko', 12)[0][2]).toBe('크루즈선에서\n일하는 게 꿈이었는데…');
+  });
+
   it('tiếng Hàn ngắt theo khoảng trắng, ≤ 18 ký tự/dòng', () => {
     const [[, , t]] = wrapLang(0, 3, '내가 돈 때문에 너랑 결혼했다고 생각해? 난 네 돈 따위 관심 없어.', 'ko');
     for (const l of t.split('\n')) expect(len(l)).toBeLessThanOrEqual(18);

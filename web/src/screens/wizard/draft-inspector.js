@@ -1,10 +1,11 @@
-// Inspector Wizard bước 2–4 (nợ F05): tóm tắt nháp đang chỉnh (khoảng body/hook, số video, tỉ lệ, sub, định dạng).
+// Inspector Wizard bước 2–4 (nợ F05): tóm tắt nháp đang chỉnh (khoảng body/hook, số video, tỉ lệ, sub, định dạng, sub dịch F18).
 // Bước 2 rê chuột lên dải thumbnail thì Inspector hiện tập đó (episode-inspector.js), rời dải thì về tóm tắt.
 import { h } from '../../lib/dom.js';
 import { formatDuration } from '../../lib/format.js';
 import { badge } from '../../components/ui/badge.js';
 import { i18nText } from '../../components/ui/text.js';
 import { rangeStats } from './wizard-model.js';
+import { LANGS } from '../../../../server/src/services/subs/langs.js';
 
 // Chữ thường (tiếng Hàn/Việt) không đặt trong font mono; chỉ số, timecode, mã tập dùng mono
 const row = (labelKey, value, mono = false) => h('div.insp-list__row', {}, [i18nText(labelKey, 'dt', { class: 'insp-list__key' }), h(`dd.insp-list__value${mono ? '.mono' : ''}`, {}, value)]);
@@ -28,6 +29,7 @@ export function draftInspector(series, draft) {
       hooksOnly ? null : row('wizard.insp.aiHook', `${draft.aiHookLen}s`, true),
       row('wizard.insp.sub', i18nText(draft.sub.singleLine ? 'wizard.review.subOne' : 'wizard.review.subTwo', 'span', {}, { n: draft.sub.maxChars })),
       row('wizard.insp.formats', draft.formats.map((f) => f.toUpperCase()).join(' · '), true),
+      row('wizard.review.subLangs', draft.subLangs?.length ? draft.subLangs.map((l) => LANGS[l].suffix).join(' · ') : i18nText('wizard.review.none', 'span'), Boolean(draft.subLangs?.length)),
     ]),
     i18nText('wizard.insp.hint', 'p', { class: 'lib-insp__muted' }),
   ]);

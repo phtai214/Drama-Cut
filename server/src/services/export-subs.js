@@ -6,7 +6,7 @@ import { planLabels } from './pipeline/subs-step.js';
 export function createExportSubs({ subs, settings }) {
   async function load(job, plan, wanted) {
     const langs = sortLangs(isLangList(wanted) ? wanted : job.request?.subLangs ?? []);
-    if (!langs.length || !subs) return { langs: [], sets: [], missing: {} };
+    if (!langs.length || !subs) return { langs: [], sets: [], missing: {}, total: 0 };
     const labels = planLabels(plan);
     const maxChars = normalizeMaxChars((await settings.get()).subMaxChars);
     const sets = [];
@@ -18,7 +18,7 @@ export function createExportSubs({ subs, settings }) {
       const cues = Object.fromEntries(Object.entries(plan.clips).filter(([, c]) => byLabel[c.label]).map(([clip, c]) => [clip, byLabel[c.label]]));
       sets.push({ lang, maxChars: maxChars[lang], cues });
     }
-    return { langs, sets, missing };
+    return { langs, sets, missing, total: labels.length };
   }
 
   // Dịch phần còn thiếu của các ngôn ngữ đang chọn; onPct đẩy tiến độ về hộp Xuất qua SSE

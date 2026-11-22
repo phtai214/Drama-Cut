@@ -65,7 +65,8 @@ Mọi thời gian trong JSON là **giây nguồn** (float, 2–3 số lẻ) tr�
   "show": "GD", "batch": "Batch04", "mode": "full", "createdAt": "…",
   "status": "running",                      // queued | running | paused | canceled | error | done (plan đạt, đã build nháp) | review (plan cần xem) | analyzed (job trước F07: máy xong, chưa chạy Claude)
   "startedAt": "…", "finishedAt": null, "eta": 96,   // giây còn lại
-  "claude": { "status": "done", "pct": 1, "ms": 412000, "error": null, "code": null, "outcome": "done" },   // bước Claude cả job; code: CLAUDE_LOGIN | CLAUDE_MISSING | CLAUDE_FLAGS | CLAUDE_TIMEOUT | CLAUDE_FAILED | CLAUDE_NO_PLAN; outcome: done | review
+  "claude": { "status": "done", "pct": 1, "ms": 412000, "error": null, "code": null, "outcome": "done" },
+  "subs": { "status": "running", "pct": 0.63, "ms": null, "error": null },   // F18: Dịch sub cả job (na khi job không chọn ngôn ngữ); lỗi không làm job thành error   // bước Claude cả job; code: CLAUDE_LOGIN | CLAUDE_MISSING | CLAUDE_FLAGS | CLAUDE_TIMEOUT | CLAUDE_FAILED | CLAUDE_NO_PLAN; outcome: done | review
   "tasks": [{ "ep": "E1", "step": "speech" }, "…", { "ep": "E1", "step": "measure" }, { "ep": "E1", "step": "frame" }, { "ep": null, "step": "claude" }],
   "episodes": [{
     "label": "E1", "dur": 87.38, "srt": true, "view": true,
@@ -121,6 +122,7 @@ Mọi thời gian trong JSON là **giây nguồn** (float, 2–3 số lẻ) tr�
     "sub": { "maxChars": 32, "singleLine": false },
     "intensityMax": "hot",                  // romance | hot | very hot
     "formats": ["xml", "srt"],              // mặc định settings.exportFormats, đổi theo job
+    "subLangs": ["ja", "ko", "zh"],         // F18, không bắt buộc: sub dịch thêm (en|ja|ko|zh); có thì kèm "subsClaude": { model, effort }
     "notes": "ghi chú tự do của user",
     "claude": {                             // F15, không bắt buộc (job cũ không có → lấy settings.claudeTasks)
       "hooks": { "model": "sonnet", "effort": "medium" },   // model: fable | opus | sonnet | haiku
@@ -129,7 +131,7 @@ Mọi thời gian trong JSON là **giây nguồn** (float, 2–3 số lẻ) tr�
     }
   },
   "episodesToRead": ["E1", "…", "E30"],     // đọc SRT (chữ): mọi tập dùng được (bỏ nhánh phụ)
-  "episodesToView": ["E1", "…", "E10", "E12", "…", "E15"],   // contact sheet: body ∪ hook (mode hooks: = hookScan.episodes)
+  "episodesToView": ["E1", "…", "E10", "E12", "…", "E15"],   // contact sheet: body ∪ hook (mode hooks: = hookScan.episodes); F18: body = hợp khoảng tập riêng của các body khi body nào cũng đã kéo khoảng, còn body Tự động thì cả bodyRange
   "hookScan": {                             // luật hook A/B 03/11/2026: Claude quét sheet trước khi chọn hook
     "episodes": ["E1", "…", "E10", "E12", "…", "E15"],       // A>0: khoảng body; B>0: khoảng trả phí
     "sheet": { "fps": 0.5, "w": 108, "h": 192, "tile": [10, 8] }
@@ -206,13 +208,14 @@ Trùng schema của `engine-reference/build_cuts.py`, thêm vài trường mô t
   <SHOW>_All.xml                                (cả batch: mỗi body một bin chứa body chung + các creative dùng nó)
   <SHOW>_B1/ <SHOW>_B1.xml  <SHOW>_B1.srt  (.edl nếu chọn EDL)
   <SHOW>_B2/ …
-  <SHOW>_V7_E3-7/ <name>.xml  <name>.srt  (<name>_Hook.md nếu loại C)
+  <SHOW>_V7_E3-7/ <name>.xml  <name>.srt  (<name>_Hook.md nếu loại C)  <name>_JP.srt <name>_KR.srt … (F18, theo subLangs)
   _Refs/ <Nhan_vat>_E8_110.5.png …
   _Docs/ <SHOW>_CutPlan.md  <SHOW>_Report.csv  <SHOW>_Hook_Ideas.md
 ```
 - **XML (đầu ra chính, từ F03b)**: FCP7 xmeml v4 theo bố cục Premiere tự xuất. 1 track video + 2 track audio mono có link. `<in>/<out>` theo frame gốc của clip tính từ đầu file, record theo `seqFps`, `<pathurl>` = `file://localhost` + đường dẫn tuyệt đối percent-encode. Plan cần `srcdir` và `clips[*].frames`. Chi tiết: `docs/features/F03b-xml-export.md`.
 - **EDL (tùy chọn, `plan.edl`)**: CMX3600, `FCM: NON-DROP FRAME`, 1 track `B`, source TC từ 00:00:00:00 theo frame **gốc của clip** (clip fps), record theo `seqFps`, dòng `* FROM CLIP NAME: <file thật>`. Loại C: record bắt đầu ở `ai_len` giây. CRLF.
 - **SRT**: re-time theo record (giây = frame/seqFps), wrap không mồ côi (mỗi dòng ≥2 chữ, ≤`max_chars`, tối đa 2 dòng, tránh kết dòng bằng the/of/to…, câu dài tách cue theo tỉ lệ ký tự). UTF-8.
+- **Sub dịch (F18)**: `<name>_<EN|JP|KR|CN>.srt` cùng mốc thời gian từng câu với SRT gốc (dịch theo câu của tập rồi cắt/căn như bản gốc). Ngắt dòng: en như SRT gốc; ko theo từ, không mở dòng bằng danh từ phụ thuộc; ja/zh theo ký tự, không mở dòng bằng dấu câu/trợ từ; ≤ `settings.subMaxChars[lang]` ký tự, tối đa 2 dòng. Cache `.dramacut/subs/<nhãn>.json` = `{ key, source, langs: { ko: [câu…] } }` (key = băm cues, SRT đổi thì dịch lại), `subs/_meta.json` = `{ source, glossary }`.
 - **Report.csv** (UTF-8 BOM): Output, Type, Scenario, Body, Hook, Hook ep, Body eps, Body length, EDL length (đổi thành "Timeline length" ở F03b), Cliffhanger.
 - Golden test: `fixtures/plans/*.json` → `fixtures/expected/<tên>/`, sinh bằng `npm run golden:update` (chạy `engine-reference/build_cuts.py`, bản XML từ F03b). Builder JS khớp từng byte; riêng `.xml` so sau khi bỏ `<uuid>` (ngẫu nhiên, script ghi rỗng vào đáp án).
 - **Xuất từ Studio (F09)**: thư mục mặc định = `job.outDir` (gốc chọn ở Wizard), đổi gốc được trong hộp Xuất; có rồi thì `<tên>_2`, `_3`… (không ghi đè). Định dạng theo `job.request.formats`, không có thì `settings.exportFormats`. Story bible thêm tiểu mục dưới `## Output đã giao` (thư mục, từng timeline: loại, scenario, độ dài). Chỉ xuất hook: `<SHOW>_HooksNN/<SHOW>_Hook<A|B><n>_E<tập>_<Mo_ta>/`.
@@ -228,4 +231,4 @@ Port `engine-reference/match_outputs.py`: khung 4 fps, cắt 10–70% chiều ca
 Vai trò: đoạn không khớp ở đầu = `ai-hook`, ở cuối = `end-card`, ở giữa = `unknown`; body = chuỗi đoạn khớp ở cuối đi tới liên tục (tập tăng, giây nguồn tăng, cho chồng 4s); đoạn khớp trước body = `payoff`. Scenario như builder: `Hook AI + Time + E5` / `Pay Off E3 + Time + E3` (`+ Time` theo ô "Có overlay Time"). Bản ghi `<appSupport>/matches/<id>.json` `{id, at, seriesId, title, show, timer, status, pct, videos: [{file, name, exportId, status, dur, segments, auto, scenario, scenarioManual?, edited, type, aiLen, payoff, bodyEps, bodyLen, endCard}]}`.
 
 ## Settings (`~/Library/Application Support/DramaCut/settings.json`)
-`{ editor, quotas: [{ title, target, seriesId? }] (thêm/sửa ở Thư viện; seriesId gắn khi có folder, chưa gắn thì ghép theo tên), recentTitles: [tên phim đã nhập, mới nhất trước, ≤50], recentSeries: [{ id, at }] (phim mở ở Tạo output, mới nhất trước, ≤50), lang: "vi|ko|en", theme: "light|dark|system", display: "glass|clean|solid", density: "comfy|compact", transparency: 0–100, reduceTransparency, knownSeries: [videoDir…], whisperModel, claudeTimeoutMin, claudeMaxTurns: 30–300 (mặc định 120, F12), claudeTasks: { hooks, body, ai: { model, effort } } (F15, mặc định cả 3 Sonnet · medium; thay claudeModel của F14, file cũ tự chuyển), whisperThreads: 1–8 (mặc định 4, F12), notifyDone: true (thông báo macOS khi job xong, F12), outputRoot: "/Users/…/Downloads/claude_output", exportFormats: ["xml","edl","srt"] (tập con, cần xml hoặc edl, mặc định ["xml","srt"]), nextExportId: số | null (F11) }`
+`{ editor, quotas: [{ title, target, seriesId? }] (thêm/sửa ở Thư viện; seriesId gắn khi có folder, chưa gắn thì ghép theo tên), recentTitles: [tên phim đã nhập, mới nhất trước, ≤50], recentSeries: [{ id, at }] (phim mở ở Tạo output, mới nhất trước, ≤50), lang: "vi|ko|en", theme: "light|dark|system", display: "glass|clean|solid", density: "comfy|compact", transparency: 0–100, reduceTransparency, knownSeries: [videoDir…], whisperModel, claudeTimeoutMin, claudeMaxTurns: 30–300 (mặc định 120, F12), claudeTasks: { hooks, body, ai: { model, effort } } (F15, mặc định cả 3 Sonnet · medium; thay claudeModel của F14, file cũ tự chuyển), whisperThreads: 1–8 (mặc định 4, F12), notifyDone: true (thông báo macOS khi job xong, F12), outputRoot: "/Users/…/Downloads/claude_output", exportFormats: ["xml","edl","srt"] (tập con, cần xml hoặc edl, mặc định ["xml","srt"]), nextExportId: số | null (F11), subLangs: [] (F18, en|ja|ko|zh), subMaxChars: { en: 32, ja: 16, ko: 18, zh: 16 } (8–42), subsClaude: { model, effort } (mặc định sonnet · low) }`

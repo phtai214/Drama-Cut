@@ -93,3 +93,30 @@ for (const width of WIDTHS) {
     }
   }
 }
+
+// F18: Sub dịch ở bước 3 — chip JP/KR/CN trong khối Xuất, hàng "Dịch sub" trong khối Claude; bỏ hết thì hàng ẩn
+for (const width of WIDTHS) {
+  for (const theme of ['light', 'dark']) {
+    for (const lang of ['vi', 'ko', 'en']) {
+      const name = `wizard-sublangs-${width}-${theme}-${lang}`;
+      test(name, async ({ page }) => {
+        const draft = { ...withCount(draftAt('request'), 6), step: 'request', subLangs: ['ja', 'ko', 'zh'], subsClaude: { model: 'sonnet', effort: 'low' } };
+        await page.setViewportSize({ width, height: HEIGHT[width] });
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await withPrefs(page, { theme, lang, quotas: QUOTAS }, { series: [GD_SERIES] });
+        await seedDraft(page, draft);
+        await gotoReady(page, '#/wizard/gd');
+        const row = page.locator('.ctp-row[data-task="subs"]');
+        await expect(row).toBeVisible();
+        expect(await overflowReport(page)).toEqual([]);
+        await page.locator('.ctp').screenshot({ path: `web/test-results/shots/${name}-claude.png` });
+        const out = page.locator('.req-block').filter({ has: page.locator('[data-lang]') });
+        await out.scrollIntoViewIfNeeded();
+        await out.screenshot({ path: `web/test-results/shots/${name}-output.png` });
+        if (width !== 1440 || lang !== 'vi') return;
+        for (const l of ['ja', 'ko', 'zh']) await out.locator(`[data-lang="${l}"]`).click();
+        await expect(row).toBeHidden();
+      });
+    }
+  }
+}

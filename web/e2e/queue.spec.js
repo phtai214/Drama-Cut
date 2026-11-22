@@ -5,7 +5,7 @@
 // queue-empty-* trong web/test-results/shots/.
 import { test, expect } from '@playwright/test';
 import { withPrefs, gotoReady, overflowReport, QUOTAS, GD_SERIES } from './helpers.js';
-import { queueScene, withError, claudeRunning, claudeDone, claudeReview, claudeLogin, DONE_STATE, DONE_JOB, DONE_LOGS } from './queue-fixtures.js';
+import { queueScene, subsRunning, withError, claudeRunning, claudeDone, claudeReview, claudeLogin, DONE_STATE, DONE_JOB, DONE_LOGS } from './queue-fixtures.js';
 
 const WIDTHS = [1280, 1440, 1920];
 const HEIGHT = { 1280: 800, 1440: 900, 1920: 1080 };
@@ -217,4 +217,18 @@ for (const theme of ['light', 'dark']) {
   test(`queue-done-1440-${theme}-vi`, ({ page }) => shoot(page, { width: 1440, theme, lang: 'vi', name: `queue-done-1440-${theme}-vi`, jobs: [claudeDone()] }));
   test(`queue-error-1440-${theme}-vi`, ({ page }) => shoot(page, { width: 1440, theme, lang: 'vi', name: `queue-error-1440-${theme}-vi`, jobs: [withError()] }));
   test(`queue-empty-1440-${theme}-vi`, ({ page }) => shoot(page, { width: 1440, theme, lang: 'vi', name: `queue-empty-1440-${theme}-vi`, jobs: [] }));
+}
+
+// F18: chặng Dịch sub (5 chặng) khi job chọn ngôn ngữ sub
+for (const width of WIDTHS) {
+  for (const theme of ['light', 'dark']) {
+    for (const lang of ['vi', 'ko', 'en']) {
+      const name = `queue-subs-${width}-${theme}-${lang}`;
+      test(name, async ({ page }) => {
+        await shoot(page, { width, theme, lang, name, jobs: [subsRunning()] });
+        await expect(page.locator('.qstage[data-step="subs"]')).toBeVisible();
+        await expect(page.locator('.qlive')).toContainText('63%');
+      });
+    }
+  }
 }

@@ -139,7 +139,11 @@ function modelRow(prefs, env) {
 
 // F15: model + effort mặc định cho từng việc của job (Wizard lấy làm giá trị đầu, mỗi job chọn lại được)
 function claudeDefaults(prefs) {
-  const panel = claudeTasksPanel({ value: prefs.get().claudeTasks, onChange: (v) => prefs.set({ claudeTasks: v }) });
+  // F18: hàng Dịch sub luôn hiện ở Cài đặt (mặc định cho mọi job có chọn ngôn ngữ sub)
+  const panel = claudeTasksPanel({
+    value: prefs.get().claudeTasks, onChange: (v) => prefs.set({ claudeTasks: v }),
+    subs: { value: prefs.get().subsClaude, visible: true, onChange: (v) => prefs.set({ subsClaude: v }) },
+  });
   return settingRow({ labelKey: 'settings.tools.claudeTasks', hintKey: 'settings.tools.claudeTasksHint', wide: true, control: () => panel });
 }
 
