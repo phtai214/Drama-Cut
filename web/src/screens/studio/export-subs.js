@@ -29,9 +29,9 @@ export function exportSubs({ onLangs }) {
 
   function set(sub) {
     if (!chips) {
-      chips = langChips({ value: sub.langs, labelKey: 'wizard.req.subLangs', onChange: (v) => onLangs(v) });
+      chips = langChips({ value: sub.langs, source: sub.source, labelKey: 'wizard.req.subLangs', onChange: (v) => onLangs(v) });
       el.querySelector('.export-subs__head').append(chips);
-    }
+    } else chips.setSource(sub.source);
     list.replaceChildren(...sub.langs.map((l) => {
       const gaps = sub.missing[l] ?? [];
       const ok = !gaps.length;

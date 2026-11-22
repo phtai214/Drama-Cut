@@ -99,13 +99,15 @@ describe('dịch theo job', () => {
     expect(runner.prompts[1]).toContain('이선');
   });
 
-  it('trùng ngôn ngữ gốc thì chép câu gốc; SRT đổi thì dịch lại tập đó', async () => {
+  it('trùng ngôn ngữ sub gốc thì bỏ qua (sub gốc có sẵn); SRT đổi thì dịch lại tập đó', async () => {
     const { job, labels } = await seed(2);
     const runner = fakeRunner();
     const subs = createSubsService({ settings, runner });
-    await subs.ensure(job, { langs: ['en'], labels });
+    expect(await subs.source(job, labels)).toBe('en');
+    const r = await subs.ensure(job, { langs: ['en'], labels });
+    expect(r.calls).toBe(0);
     expect(runner.prompts).toHaveLength(0);
-    expect((await subs.cuesFor(job, 'en', labels)).E1[0][2]).toBe('Line 1.0, Ethan!');
+    expect(await subs.cuesFor(job, 'en', labels)).toEqual({});
     await subs.ensure(job, { langs: ['ko'], labels });
     await writeEpisode(job.cacheDir, 'E2', { cues: [{ s: 0, e: 1, t: 'Changed line' }] }, { step: 'cues', key: 'y' });
     expect((await subs.status(job, { langs: ['ko'], labels })).ko.missing).toEqual(['E2']);

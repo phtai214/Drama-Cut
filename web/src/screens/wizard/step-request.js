@@ -83,13 +83,15 @@ export function stepRequest(series, draft, update) {
     });
 
     // F18: hàng Dịch sub chỉ hiện khi đã chọn ngôn ngữ sub (nháp cũ không có subLangs = không dịch)
-    const subLangs = draft.subLangs ?? [];
+    // Trace 22/11/2026: ngôn ngữ của SRT gốc (quét phim nhận, thường EN) luôn có, không tính là ngôn ngữ dịch
+    const source = series.srtLang ?? null;
+    const subLangs = (draft.subLangs ?? []).filter((l) => l !== source);
     const claudePanel = claudeTasksPanel({
       value: draft.claude, request: draft, onChange: (claude) => update({ claude }),
       subs: { value: draft.subsClaude ?? DEFAULT_SUBS_CLAUDE, visible: subLangs.length > 0, onChange: (subsClaude) => update({ subsClaude }) },
     });
     const langs = langChips({
-      value: subLangs, labelKey: 'wizard.req.subLangs',
+      value: subLangs, source, labelKey: 'wizard.req.subLangs',
       onChange: (v) => {
         update({ subLangs: v, subsClaude: draft.subsClaude ?? DEFAULT_SUBS_CLAUDE });
         claudePanel.setSubsVisible(v.length > 0);

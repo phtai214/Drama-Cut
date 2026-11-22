@@ -295,6 +295,8 @@ for (const width of WIDTHS) {
         await page.locator('.st-actions .btn--primary').click();
         const dlg = page.locator('dialog[open]');
         await expect(dlg.locator('.export-subs__row')).toHaveCount(3);
+        // Sub gốc của Gold Digger là tiếng Anh: chip EN khóa, không có dòng EN
+        await expect(dlg.locator('.set-chip.is-source[data-lang="en"]')).toBeDisabled();
         await expect(dlg.locator('.export-subs__row[data-state="missing"]').first()).toContainText('E11');
         expect(await overflowReport(page)).toEqual([]);
         await page.screenshot({ path: `web/test-results/shots/studio-export-subs-${width}-${theme}-${lang}.png` });

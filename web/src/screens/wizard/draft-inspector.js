@@ -18,6 +18,7 @@ function rangeValue(series, range) {
 
 export function draftInspector(series, draft) {
   const hooksOnly = draft.mode === 'hooks';
+  const targets = (draft.subLangs ?? []).filter((l) => l !== series.srtLang);
   const ratio = h('span.wiz-insp__ratio', {}, ['A', 'B', 'C'].filter((k) => !hooksOnly || k !== 'C').map((k) => h('span.wiz-insp__part', {}, [badge({ tone: k }), h('span.mono', {}, String(draft.ratio[k]))])));
   return h('div.wiz-insp', {}, [
     h('header.lib-insp__head', {}, [h('h3.lib-insp__title', {}, series.title), h('p.lib-insp__path.mono', {}, series.code ?? '')]),
@@ -29,7 +30,7 @@ export function draftInspector(series, draft) {
       hooksOnly ? null : row('wizard.insp.aiHook', `${draft.aiHookLen}s`, true),
       row('wizard.insp.sub', i18nText(draft.sub.singleLine ? 'wizard.review.subOne' : 'wizard.review.subTwo', 'span', {}, { n: draft.sub.maxChars })),
       row('wizard.insp.formats', draft.formats.map((f) => f.toUpperCase()).join(' · '), true),
-      row('wizard.review.subLangs', draft.subLangs?.length ? draft.subLangs.map((l) => LANGS[l].suffix).join(' · ') : i18nText('wizard.review.none', 'span'), Boolean(draft.subLangs?.length)),
+      row('wizard.review.subLangs', targets.length ? targets.map((l) => LANGS[l].suffix).join(' · ') : i18nText('wizard.review.none', 'span'), Boolean(targets.length)),
     ]),
     i18nText('wizard.insp.hint', 'p', { class: 'lib-insp__muted' }),
   ]);

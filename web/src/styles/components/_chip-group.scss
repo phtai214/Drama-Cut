@@ -58,3 +58,20 @@
     font-family: var(--font-mono);
   }
 }
+
+// F18: chip ngôn ngữ của sub gốc phim: luôn bật, khóa, nhãn "Gốc" nhỏ (không dùng màu nhấn: không phải lựa chọn)
+.set-chip.is-source {
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+
+  .set-chip__check {
+    border-color: var(--text-2);
+    background-color: var(--text-2);
+  }
+}
+
+.set-chip__tag {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}

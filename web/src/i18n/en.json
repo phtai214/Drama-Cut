@@ -260,7 +260,7 @@
       "srt": "SRT subtitles",
       "srtHint": "Subtitles re-timed to the timeline.",
       "subLangs": "Translated subs",
-      "subLangsHint": "Default for every batch, still changeable when creating output. Each language adds a <name>_KR.srt file; each episode is translated once and reused by later batches.",
+      "subLangsHint": "Default for every batch, still changeable when creating output. Nothing picked = original subtitles only. A language matching the film's own subtitles (usually EN) is skipped, not translated.",
       "maxChars": "Characters per line",
       "maxCharsHint": "Up to 2 lines per cue. Japanese and Chinese read fast on few characters, so lines are shorter."
     },
@@ -686,7 +686,7 @@
       "bodyAuto": "Auto",
       "bodyType": "Hook type of {name}",
       "subLangs": "Translated subs",
-      "subLangsHint": "Each language adds a <name>_KR.srt file. Claude translates after planning, only episodes in the plan; episodes translated in an earlier batch are reused."
+      "subLangsHint": "Nothing picked = original subtitles only. Each extra language adds a <name>_KR.srt file; Claude translates after planning, only episodes in the plan, reusing episodes translated in earlier batches."
     },
     "review": {
       "request": "Request",
@@ -2006,6 +2006,8 @@
       "ja": "JP",
       "ko": "KR",
       "zh": "CN"
-    }
+    },
+    "source": "Original",
+    "sourceHint": "The film's own subtitles ({lang}): always exported as <name>.srt, no translation needed"
   }
 }

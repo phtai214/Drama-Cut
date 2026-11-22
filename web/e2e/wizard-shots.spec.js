@@ -103,9 +103,11 @@ for (const width of WIDTHS) {
         const draft = { ...withCount(draftAt('request'), 6), step: 'request', subLangs: ['ja', 'ko', 'zh'], subsClaude: { model: 'sonnet', effort: 'low' } };
         await page.setViewportSize({ width, height: HEIGHT[width] });
         await page.emulateMedia({ reducedMotion: 'reduce' });
-        await withPrefs(page, { theme, lang, quotas: QUOTAS }, { series: [GD_SERIES] });
+        // Phim có SRT tiếng Anh (quét nhận srtLang): chip EN khóa, ghi Gốc
+        await withPrefs(page, { theme, lang, quotas: QUOTAS }, { series: [{ ...GD_SERIES, srtLang: 'en' }] });
         await seedDraft(page, draft);
         await gotoReady(page, '#/wizard/gd');
+        await expect(page.locator('.set-chip.is-source[data-lang="en"]')).toBeDisabled();
         const row = page.locator('.ctp-row[data-task="subs"]');
         await expect(row).toBeVisible();
         expect(await overflowReport(page)).toEqual([]);

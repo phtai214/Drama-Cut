@@ -27,6 +27,8 @@ const claudeSummary = (draft) => h('span.review-claude', {}, passesFor(draft, dr
   ...p.tasks.flatMap((tk, i) => [i ? h('span', {}, ' + ') : null, i18nText(`claude.taskShort.${tk}`, 'span')]).filter(Boolean),
   h('span.ctp-pass__cfg', {}, [i18nText(`claude.model.${p.model}`, 'span'), h('span', {}, ' · '), i18nText(`claude.effort.${p.effort}`, 'span')]),
 ])));
+// F18: ngôn ngữ thật sự phải dịch (bỏ ngôn ngữ của SRT gốc)
+const subTargets = (series, draft) => (draft.subLangs ?? []).filter((l) => l !== series.srtLang);
 // F18: chip lượt Dịch sub, cùng kiểu chip lượt Claude
 const subsChip = (c) => h('span.ctp-pass', {}, [
   claudeMark({ size: 'xs' }), i18nText('claude.taskShort.subs', 'span'),
@@ -53,8 +55,8 @@ function summary(series, draft) {
     hooks ? null : row('wizard.req.timer', i18nText(draft.timer ? 'wizard.review.on' : 'wizard.review.off')),
     draft.claude ? row('wizard.req.claude', claudeSummary(draft)) : null,
     row('wizard.req.sub', i18nText(draft.sub.singleLine ? 'wizard.review.subOne' : 'wizard.review.subTwo', 'span', {}, { n: draft.sub.maxChars })),
-    row('wizard.review.subLangs', draft.subLangs?.length
-      ? h('span.review-types', {}, [h('b.mono', {}, draft.subLangs.map((l) => LANGS[l].suffix).join(' · ')), subsChip(draft.subsClaude ?? DEFAULT_SUBS_CLAUDE)])
+    row('wizard.review.subLangs', subTargets(series, draft).length
+      ? h('span.review-types', {}, [h('b.mono', {}, subTargets(series, draft).map((l) => LANGS[l].suffix).join(' · ')), subsChip(draft.subsClaude ?? DEFAULT_SUBS_CLAUDE)])
       : i18nText('wizard.review.none')),
   ]);
 }

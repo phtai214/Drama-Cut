@@ -260,7 +260,7 @@
       "srt": "SRT phụ đề",
       "srtHint": "Phụ đề đã căn lại thời gian theo timeline.",
       "subLangs": "Sub dịch",
-      "subLangsHint": "Mặc định cho mọi batch, khi tạo output vẫn đổi được. Mỗi ngôn ngữ thêm một file <tên>_KR.srt; mỗi tập chỉ dịch một lần, batch sau dùng lại.",
+      "subLangsHint": "Mặc định cho mọi batch, khi tạo output vẫn đổi được. Không chọn = chỉ xuất sub gốc. Ngôn ngữ trùng sub gốc của phim (thường EN) tự bỏ qua, không dịch.",
       "maxChars": "Ký tự mỗi dòng",
       "maxCharsHint": "Tối đa 2 dòng mỗi câu. Tiếng Nhật và Trung đọc nhanh trên ít ký tự nên dòng ngắn hơn."
     },
@@ -686,7 +686,7 @@
       "bodyAuto": "Tự động",
       "bodyType": "Loại hook của {name}",
       "subLangs": "Sub dịch",
-      "subLangsHint": "Mỗi ngôn ngữ thêm một file <tên>_KR.srt. Claude dịch sau khi lên plan, chỉ các tập có trong plan; tập đã dịch ở batch trước không dịch lại."
+      "subLangsHint": "Không chọn = chỉ xuất sub gốc. Mỗi ngôn ngữ chọn thêm ra một file <tên>_KR.srt; Claude dịch sau khi lên plan, chỉ các tập có trong plan, tập đã dịch ở batch trước không dịch lại."
     },
     "review": {
       "request": "Yêu cầu",
@@ -2006,6 +2006,8 @@
       "ja": "JP",
       "ko": "KR",
       "zh": "CN"
-    }
+    },
+    "source": "Gốc",
+    "sourceHint": "Sub gốc của phim ({lang}): luôn xuất <tên>.srt, không cần dịch"
   }
 }

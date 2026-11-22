@@ -96,6 +96,11 @@ Docs: `docs/02-DATA-SCHEMAS.md`, `docs/04-SCREENS.md` (phần liên quan), `STAT
 - Ngôn ngữ khác ngoài 4 ngôn ngữ trên (thêm sau chỉ cần thêm vào `lang.js` + luật ngắt).
 - Dịch chữ trên hình (text burn-in), lồng tiếng.
 
+## Sub gốc lấy sẵn (Trace chốt 22/11/2026)
+- Phim thường gửi sẵn SRT tiếng Anh: quét phim tự nhận ngôn ngữ SRT gốc (`series.srtLang`, lấy từ lần đọc SRT sẵn có, không đọc thêm file) và dùng luôn làm `<tên>.srt`.
+- Chip của ngôn ngữ gốc khóa, ghi "Gốc"; chọn trùng ngôn ngữ gốc (vd. EN mặc định ở Cài đặt) thì bỏ qua: không dịch, không ghi file `_EN.srt` trùng. Ngôn ngữ khác mặc định không chọn = chỉ sub gốc; cần thì bật JP/KR/CN (hoặc EN khi phim gốc không phải tiếng Anh).
+- Phim quét trước F18 chưa có `srtLang` (Wizard chưa khóa chip tới khi quét lại); server vẫn tự nhận ngôn ngữ gốc từ câu thoại khi dịch/xuất nên không bao giờ dịch hay xuất trùng.
+
 ## Kết quả (22/11/2026)
 - Dịch thật Gold Digger E1+E2 (42 câu) → JP/KR/CN, Sonnet · low: 1 lượt Claude, 18–20s. Chi phí giá niêm yết: 0,1495 USD khi chạy như job thường (system prompt + tool của Claude Code ~15k token) → **0,0234 USD** với chế độ lean, chất lượng như nhau.
 - Ngắt dòng trên câu thật: `アレクサンダー様ご本人が / 夕食にいらっしゃる、`, `크루즈선에서 / 일하는 게 꿈이었는데…`, `别担心,我们会让你住得很舒服。`.

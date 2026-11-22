@@ -134,6 +134,9 @@ describe('scanSeries (Gold Digger giả lập)', () => {
     expect(ep['11.mp4'].status.transcript).toBeNull();
     expect(ep['trailer.mp4'].warn).toEqual(['unlabeled', 'probe-failed', 'no-srt']);
     expect(series.orphanSrts).toEqual(['99.srt']);
+    // F18: ngôn ngữ sub gốc nhận lúc quét; câu mẫu không lưu vào series.json
+    expect(series.srtLang).toBe('en');
+    expect(series.srtFiles.every((f) => !('sample' in f))).toBe(true);
     expect(ep['6.mp4']).toMatchObject({ dur: 108, fps: FILM, w: 1080, h: 1920, branch: false, status: { probe: true, transcript: 'srt' } });
   });
 

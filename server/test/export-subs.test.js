@@ -56,7 +56,7 @@ describe('xuất kèm sub dịch', () => {
   it('chưa dịch → check báo thiếu, xuất bị chặn; dịch nốt → xuất đủ _KR/_CN, mốc thời gian như SRT gốc', async () => {
     const { exporter, events } = await fixture();
     const check = await exporter.check('j1', {});
-    expect(check.subLangs).toEqual({ langs: ['ko', 'zh'], missing: { ko: ['E8', 'E9'], zh: ['E8', 'E9'] }, total: 2 });
+    expect(check.subLangs).toEqual({ langs: ['ko', 'zh'], missing: { ko: ['E8', 'E9'], zh: ['E8', 'E9'] }, total: 2, source: 'en' });
     await expect(exporter.run('j1', {})).rejects.toMatchObject({ status: 422, code: 'SUBS_MISSING' });
 
     const t = await exporter.translate('j1', {});
@@ -83,7 +83,13 @@ describe('xuất kèm sub dịch', () => {
     const res = await exporter.run('j1', { subLangs: [] });
     expect(res.files.some((f) => /_(KR|CN)\.srt$/.test(f))).toBe(false);
     const old = await fixture({ subLangs: undefined });
-    expect((await old.exporter.check('j1', {})).subLangs).toEqual({ langs: [], missing: {}, total: 0 });
+    expect((await old.exporter.check('j1', {})).subLangs).toEqual({ langs: [], missing: {}, total: 0, source: 'en' });
+    // Phim tiếng Anh chọn EN: là sub gốc, không ra file _EN.srt trùng
+    const en = await fixture({ subLangs: ['en', 'ko'] });
+    await en.exporter.translate('j1', {});
+    const files = (await en.exporter.run('j1', {})).files;
+    expect(files.some((f) => f.endsWith('_EN.srt'))).toBe(false);
+    expect(files).toContain('GD_B1/GD_B1_KR.srt');
   });
 });
 

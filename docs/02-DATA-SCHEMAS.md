@@ -7,7 +7,7 @@ Mọi thời gian trong JSON là **giây nguồn** (float, 2–3 số lẻ) tr�
 {
   "id": "gd", "title": "Mistaken for a Gold Digger", "code": "GD",
   "kind": "original",                       // original | supplied
-  "videoDir": "/Users/…/Video(영상)", "srtDir": "/Users/…/SRT",
+  "videoDir": "/Users/…/Video(영상)", "srtDir": "/Users/…/SRT", "srtLang": "en",   // F18: ngôn ngữ SRT gốc (en|ja|ko|zh|null), nhận lúc quét
   "seqFps": [24, 1],
   "editor": "trace",
   "nextV": 7, "nextBatch": 3, "nextHooks": 1,   // POST /api/jobs giữ chỗ (nextExportId chuyển sang settings, F11)

@@ -3,7 +3,7 @@
 // - Chỉ dịch tập được truyền vào (tập thật dùng trong plan) và ngôn ngữ còn thiếu.
 // - Gộp nhiều tập một lượt (≤ BATCH_UNITS câu×ngôn ngữ), mọi ngôn ngữ trong một lượt; lượt đầu chạy riêng để có
 //   bảng tên riêng, các lượt sau chạy CONCURRENCY song song.
-// - Ngôn ngữ đích trùng ngôn ngữ gốc thì chép câu gốc, không gọi Claude.
+// - Ngôn ngữ đích trùng ngôn ngữ sub gốc thì bỏ qua: sub gốc đã có sẵn (<tên>.srt).
 // - Runner chạy ngoài repo (cwd tạm): không nạp CLAUDE.md + skill của dự án vào mỗi lượt dịch.
 import os from 'node:os';
 import { episodeFile } from '../analyze/episode-file.js';
@@ -95,17 +95,12 @@ export function createSubsService({ settings, runner = createClaudeRunner({ cwd:
     const eps = await load(job.cacheDir, labels);
     const meta = await readMeta(job.cacheDir);
     const source = meta.source ?? detectLang(eps.flatMap((e) => e.cues.map((c) => c.t)));
+    // Ngôn ngữ của sub gốc: đã có sẵn (<tên>.srt), không dịch, không ghi thêm file trùng
+    langs = langs.filter((l) => l !== source);
     const byLabel = new Map(eps.map((e) => [e.label, e]));
     const save = createQueue();
     const persist = (e) => save(() => writeEpisodeSubs(job.cacheDir, e.label, { key: e.key, source, langs: e.subs.langs }));
 
-    // Trùng ngôn ngữ gốc: chép câu gốc
-    for (const e of eps) {
-      if (langs.includes(source) && !e.subs.langs[source]) {
-        e.subs.langs[source] = e.cues.map((c) => c.t);
-        await persist(e);
-      }
-    }
     const work = eps.map((e) => ({ label: e.label, lines: e.cues.map((c) => c.t), langs: sortLangs(langs.filter((l) => !e.subs.langs[l])) }))
       .filter((w) => w.langs.length);
     const total = work.reduce((s, w) => s + w.lines.length * w.langs.length, 0);
@@ -159,6 +154,14 @@ export function createSubsService({ settings, runner = createClaudeRunner({ cwd:
     return result;
   });
 
+  // Ngôn ngữ sub gốc của phim: đã ghi ở lần dịch trước, không thì nhận từ câu thoại các tập (không gọi Claude)
+  async function source(job, labels) {
+    const meta = await readMeta(job.cacheDir);
+    if (meta.source) return meta.source;
+    const eps = await load(job.cacheDir, labels);
+    return eps.length ? detectLang(eps.flatMap((e) => e.cues.map((c) => c.t))) : null;
+  }
+
   // Sub dịch của các tập cho builder: { nhãn: [[s, e, text]] }; tập chưa dịch thì không có, tập không thoại = []
   async function cuesFor(job, lang, labels) {
     const loaded = new Map((await load(job.cacheDir, labels)).map((e) => [e.label, e]));
@@ -172,5 +175,5 @@ export function createSubsService({ settings, runner = createClaudeRunner({ cwd:
     return out;
   }
 
-  return { status, ensure, cuesFor };
+  return { status, ensure, cuesFor, source };
 }

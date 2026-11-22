@@ -353,6 +353,7 @@
 - Chất lượng dịch chưa có người biết tiếng Hàn/Nhật/Trung soát; glossary tên riêng chỉ do Claude tự ghi.
 - Studio chưa xem/sửa được sub dịch (player chỉ hiện sub gốc).
 - Tập không đọc được file `episodes/<nhãn>.json` coi như không thoại (không chặn Xuất).
+- Phim quét trước F18 chưa có `srtLang`: Wizard chưa khóa chip Gốc tới khi bấm Quét lại (server vẫn bỏ ngôn ngữ gốc khi dịch/xuất).
 
 **Còn mở (F17, 12/11/2026)**:
 - Chưa chạy job Claude thật với luật mới (tốn lượt Claude): lần chạy đầu cần xem Hàng đợi có dòng "căn điểm cắt" và Studio còn bao nhiêu nhắc `body-drop-quiet` / `hook-in-shot`.
