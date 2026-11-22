@@ -63,7 +63,9 @@
           "additionalProperties": false,
           "required": ["hooks", "body", "ai"],
           "properties": { "hooks": { "$ref": "#/$defs/claudeTask" }, "body": { "$ref": "#/$defs/claudeTask" }, "ai": { "$ref": "#/$defs/claudeTask" } }
-        }
+        },
+        "subLangs": { "type": "array", "uniqueItems": true, "items": { "enum": ["en", "ja", "ko", "zh"] } },
+        "subsClaude": { "$ref": "#/$defs/claudeTask" }
       }
     },
     "episodesToRead": { "$ref": "#/$defs/labels" },

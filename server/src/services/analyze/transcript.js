@@ -15,7 +15,8 @@ export async function readCues(file) {
 // whisper.cpp cần WAV 16 kHz mono
 export const wavArgs = (input, out) => ['-hide_banner', '-nostats', '-v', 'error', ...THREADS, '-i', input, '-vn', '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', ...THREADS, '-progress', 'pipe:1', '-y', out];
 // threads: Cài đặt › Công cụ (mặc định 4; giảm khi máy nóng)
-export const whisperArgs = (model, wav, outBase, threads = 4) => ['-m', model, '-l', 'en', '-t', String(threads), '-pp', '-osrt', '-of', outBase, '-f', wav];
+// F18: -l auto: phim gốc tiếng Hàn/Nhật/Trung nghe đúng ngôn ngữ (trước khóa 'en' nên nghe sai)
+export const whisperArgs = (model, wav, outBase, threads = 4) => ['-m', model, '-l', 'auto', '-t', String(threads), '-pp', '-osrt', '-of', outBase, '-f', wav];
 
 // → 'transcripts/<label>.srt' (đường dẫn tương đối trong .dramacut)
 export async function transcribe(input, dur, { cacheDir, label, model, threads, run = runTool, signal, onPct = () => {} }) {

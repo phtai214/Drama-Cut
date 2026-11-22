@@ -1,4 +1,6 @@
 // Ngôn ngữ sub xuất được (F18). Hàm thuần, web (Cài đặt, Wizard, hộp Xuất) dùng chung.
+import { EFFORTS, MODELS } from '../jobs/claude-tasks.js';
+
 // suffix: đuôi tên file `<tên>_<suffix>.srt` (Trace chốt 22/11/2026, ASCII cho Premiere).
 // maxChars: ký tự mỗi dòng mặc định. CJK đọc nhanh hơn trên ít ký tự, dòng ngắn hơn tiếng Anh nhiều.
 // script: cách ngắt dòng — 'word' theo khoảng trắng (en, ko), 'char' theo ký tự (ja, zh).
@@ -9,6 +11,10 @@ export const LANGS = {
   zh: { suffix: 'CN', maxChars: 16, script: 'char', name: 'Simplified Chinese' },
 };
 export const LANG_CODES = Object.keys(LANGS);
+// Model + effort cho việc dịch (chọn như khối Claude của job); dịch là viết chữ theo luật nên Sonnet · low đủ
+export const DEFAULT_SUBS_CLAUDE = { model: 'sonnet', effort: 'low' };
+export const isSubsClaude = (v) => Boolean(v) && MODELS.includes(v.model) && EFFORTS.includes(v.effort);
+export const normalizeSubsClaude = (v) => (isSubsClaude(v) ? { model: v.model, effort: v.effort } : { ...DEFAULT_SUBS_CLAUDE });
 export const MAX_CHARS = { min: 8, max: 42 };
 
 export const isLangList = (v) => Array.isArray(v) && v.every((l) => LANG_CODES.includes(l)) && new Set(v).size === v.length;

@@ -18,9 +18,9 @@ import { createFaceDetector } from '../analyze/faces.js';
 // Phần tiến độ của từng đoạn trong một bước
 const span = (onPct, a, b) => (p) => onPct(a + p * (b - a));
 
-// planStep: bước Claude (plan-step.js); không truyền thì bước Claude báo lỗi
+// planStep: bước Claude (plan-step.js); không truyền thì bước Claude báo lỗi. subsStep: bước Dịch sub (F18)
 // faces: nhận diện mặt cho thumbnail (Vision, analyze/faces.js); null = chỉ chấm nét/sáng
-export function createPipeline({ series, settings, planStep = null, run = runTool, grabRun = ffmpegOnce, frames = countFrames, faces = createFaceDetector() }) {
+export function createPipeline({ series, settings, planStep = null, subsStep = null, run = runTool, grabRun = ffmpegOnce, frames = countFrames, faces = createFaceDetector() }) {
   async function context(job, label) {
     const s = await series.get(job.seriesId);
     const ep = s.episodes.find((e) => e.label === label);
@@ -109,6 +109,10 @@ export function createPipeline({ series, settings, planStep = null, run = runToo
       if (task.step === 'claude') {
         if (!planStep) throw new Error('Bước Claude chưa được nối');
         return planStep.run(job, { signal, onPct, onEvent });
+      }
+      if (task.step === 'subs') {
+        if (!subsStep) throw new Error('Bước Dịch sub chưa được nối');
+        return subsStep.run(job, { signal, onPct });
       }
       const fn = STEP_FN[task.step];
       if (!fn) throw new Error(`Bước không chạy được: ${task.step}`);

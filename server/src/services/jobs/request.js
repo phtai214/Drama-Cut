@@ -4,6 +4,7 @@ import { FORMATS } from '../builder/formats.js';
 import { labelKey } from '../scan/labels.js';
 import { episodesIn, usableEpisodes } from './episodes.js';
 import { isValidTasks, normalizeTasks } from './claude-tasks.js';
+import { isLangList, isSubsClaude, normalizeSubsClaude, sortLangs } from '../subs/langs.js';
 
 export const MODES = ['full', 'hooks'];
 export const INTENSITY = ['romance', 'hot', 'very hot'];
@@ -70,6 +71,9 @@ export function requestErrors(req, series) {
   if (typeof req.notes !== 'string' || req.notes.length > LIMITS.notes) add('request', 'notes', 'notes');
   // F15: không bắt buộc (job/nháp cũ không có); có thì phải đúng model + effort cho cả 3 việc
   if (req.claude != null && !isValidTasks(req.claude)) add('request', 'claude', 'claude');
+  // F18: không bắt buộc (job/nháp cũ); sub dịch cần có SRT trong định dạng xuất
+  if (req.subLangs != null && !isLangList(req.subLangs)) add('request', 'subLangs', 'subLangs');
+  if (req.subsClaude != null && !isSubsClaude(req.subsClaude)) add('request', 'subsClaude', 'claude');
   return errors;
 }
 
@@ -90,5 +94,6 @@ export function normalizeRequest(req) {
     formats: FORMATS.filter((f) => req.formats.includes(f)),
     notes: req.notes.trim(),
     ...(req.claude ? { claude: normalizeTasks(req.claude) } : {}),
+    ...(req.subLangs?.length ? { subLangs: sortLangs(req.subLangs), subsClaude: normalizeSubsClaude(req.subsClaude) } : {}),
   };
 }

@@ -10,13 +10,12 @@ import { readEpisode } from '../analyze/episode-file.js';
 import { createClaudeRunner } from '../claude-runner.js';
 import { createQueue } from '../../store.js';
 import { cuesKey, readEpisodeSubs, readMeta, writeEpisodeSubs, writeMeta } from './cache.js';
-import { detectLang, sortLangs } from './langs.js';
+import { DEFAULT_SUBS_CLAUDE, detectLang, normalizeSubsClaude, sortLangs } from './langs.js';
 import { translateBatch } from './translate.js';
 
 export const BATCH_UNITS = 480;
 export const BATCH_LINES = 200;
 export const CONCURRENCY = 2;
-export const DEFAULT_SUBS_CLAUDE = { model: 'sonnet', effort: 'low' };
 const SYSTEM = 'You are a professional subtitle translator for short dramas. Follow the output format exactly and reply with JSON only.';
 
 // Nhóm việc theo bộ ngôn ngữ còn thiếu; mỗi lượt ≤ BATCH_UNITS câu×ngôn ngữ và ≤ BATCH_LINES câu. Tập dài hơn
@@ -86,9 +85,11 @@ export function createSubsService({ settings, runner = createClaudeRunner({ cwd:
   }
 
   // → { cues: số câu đã dịch mới, cached: số tập dùng lại, calls, usage }
-  const ensure = (job, { langs, labels, signal, onPct = () => {} }) => lock(job.cacheDir, async () => {
-    const cfg = { ...DEFAULT_SUBS_CLAUDE, ...(await settings.get()).subsClaude };
-    const { claudeTimeoutMin } = await settings.get();
+  // claude: model + effort của job (Wizard); không có thì mặc định ở Cài đặt
+  const ensure = (job, { langs, labels, claude = null, signal, onPct = () => {} }) => lock(job.cacheDir, async () => {
+    const s = await settings.get();
+    const cfg = normalizeSubsClaude(claude ?? s.subsClaude ?? DEFAULT_SUBS_CLAUDE);
+    const { claudeTimeoutMin } = s;
     const eps = await load(job.cacheDir, labels);
     const meta = await readMeta(job.cacheDir);
     const source = meta.source ?? detectLang(eps.flatMap((e) => e.cues.map((c) => c.t)));

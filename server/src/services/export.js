@@ -14,6 +14,7 @@ import { hooksOnlyPlan } from './export-hooks.js';
 import { deliveredSection, insertDelivered } from './export-bible.js';
 import { hookExtras } from './hooks/index.js';
 import { filesOf, partErrors, pickParts, planParts } from './export-parts.js';
+import { createExportSubs } from './export-subs.js';
 
 const EDITABLE_STATUS = ['done', 'review'];
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -34,7 +35,9 @@ async function freeDir(dir) {
 
 const maxV = (plan) => plan.outputs.reduce((m, o) => Math.max(m, Number(/_V(\d+)_/.exec(o.name)?.[1] ?? 0)), 0);
 
-export function createExporter({ results, settings, series, now = () => new Date() }) {
+// subs (F18): dịch vụ dịch sub; hub: đẩy tiến độ dịch về hộp Xuất
+export function createExporter({ results, settings, series, subs = null, hub = null, now = () => new Date() }) {
+  const subsOf = createExportSubs({ subs, settings });
   // Thư mục đích + bộ đếm của series cần giữ. Gốc: thư mục user đổi trong hộp thoại, không thì gốc job chọn ở Wizard
   async function target(job, plan, { outRoot, hooksOnly }) {
     if (outRoot && !path.isAbsolute(outRoot)) throw new HttpError(400, 'VALIDATION', 'outRoot must be absolute');
@@ -57,7 +60,8 @@ export function createExporter({ results, settings, series, now = () => new Date
     const all = validatePlan(plan, { request: job.request, series: await readJobSeries(job) }).filter((e) => e.level !== 'warning');
     // Định dạng chọn ở Wizard cho job này, không có thì mặc định ở Cài đặt
     const formats = job.request?.formats ?? (await settings.get()).exportFormats ?? ['xml', 'srt'];
-    if (Array.isArray(body.parts) && body.parts.length) return preparePart({ job, plan, all, formats }, body);
+    const sub = await subsOf.load(job, plan, body.subLangs);
+    if (Array.isArray(body.parts) && body.parts.length) return { ...(await preparePart({ job, plan, all, formats }, body)), sub };
     const hooksOnly = Boolean(body.hooksOnly) && job.request?.mode !== 'hooks';
     let errors = all;
     // Chỉ xuất hook: lỗi body không liên quan
@@ -65,7 +69,7 @@ export function createExporter({ results, settings, series, now = () => new Date
     const out = hooksOnly ? hooksOnlyPlan(plan) : plan;
     if (hooksOnly && !out.outputs.length) throw new HttpError(422, 'NO_HOOKS', 'No A/B hooks to export');
     const { dir, counter } = await target(job, plan, body);
-    return { job, plan: out, hooksOnly, errors, dir, counter, formats, exists: await exists(dir) };
+    return { job, plan: out, hooksOnly, errors, dir, counter, formats, sub, exists: await exists(dir) };
   }
 
   // Xuất từng phần: mỗi phần một thư mục <gốc>/<tên phần>/ (có rồi thì _2, _3…). Gốc mặc định = thư mục batch
@@ -84,8 +88,9 @@ export function createExporter({ results, settings, series, now = () => new Date
   async function check(jobId, body) {
     const p = await prepare(jobId, body);
     const listed = planParts(p.plan).map(({ name, kind, type, of, len }) => ({ name, kind, type, of, len }));
-    if (p.parts) return { dir: p.dir, parts: p.parts.map(({ name, target }) => ({ name, target })), all: listed, errors: p.errors, formats: p.formats, warnings: hasNonAscii(p.dir) ? ['non-ascii-path'] : [] };
-    return { all: listed, dir: p.dir, exists: p.exists, suggestion: p.exists ? await freeDir(p.dir) : null, errors: p.errors, formats: p.formats, hooksOnly: p.hooksOnly, warnings: hasNonAscii(p.dir) ? ['non-ascii-path'] : [] };
+    const subLangs = { langs: p.sub.langs, missing: p.sub.missing };
+    if (p.parts) return { dir: p.dir, parts: p.parts.map(({ name, target }) => ({ name, target })), all: listed, errors: p.errors, formats: p.formats, subLangs, warnings: hasNonAscii(p.dir) ? ['non-ascii-path'] : [] };
+    return { all: listed, dir: p.dir, exists: p.exists, suggestion: p.exists ? await freeDir(p.dir) : null, errors: p.errors, formats: p.formats, subLangs, hooksOnly: p.hooksOnly, warnings: hasNonAscii(p.dir) ? ['non-ascii-path'] : [] };
   }
 
   // Giữ chỗ thư mục: mkdir không recursive là thao tác nguyên tử, hai lần xuất cùng lúc không bao giờ ghi chung một folder
@@ -113,8 +118,10 @@ export function createExporter({ results, settings, series, now = () => new Date
   async function runOnce(jobId, body) {
     const p = await prepare(jobId, body);
     if (p.errors.length) throw new HttpError(422, 'EXPORT_BLOCKED', 'Plan has blocking errors', { errors: p.errors });
+    // Thiếu bản dịch: không xuất sub dịch dở dang (hộp Xuất dịch nốt trước)
+    if (Object.keys(p.sub.missing).length) throw new HttpError(422, 'SUBS_MISSING', 'Some episodes are not translated yet', { missing: p.sub.missing });
     if (p.parts) return runParts(p);
-    const built = buildPlan(p.plan, { formats: p.formats });
+    const built = buildPlan(p.plan, { formats: p.formats, subs: p.sub.sets });
     // F10: batch đầy đủ kèm tài liệu hook (<V>_Hook.md, _Docs/<SHOW>_Hook_Ideas.md) + ảnh ref đã xuất ở Hook Lab
     const extras = p.hooksOnly ? { docs: [], refs: [] } : await hookExtras(p.job, { show: p.plan.show, batch: p.job.batch });
     const dir = await claim(p.dir, Boolean(body.newFolder));
@@ -145,8 +152,8 @@ export function createExporter({ results, settings, series, now = () => new Date
   // Từng phần: không đổi bộ đếm V/Batch, không ghi story bible (xuất lại thứ đã có), chỉ ghi lịch sử xuất
   async function runParts(p) {
     // Hook riêng dựng từ plan chỉ-hook (cùng builder) rồi gộp file với bản đầy đủ: tên timeline không trùng nhau
-    const full = buildPlan(p.plan, { formats: p.formats });
-    const built = p.parts.some((x) => x.kind === 'hook') ? { files: [...full.files, ...buildPlan(hooksOnlyPlan(p.plan), { formats: p.formats }).files] } : full;
+    const full = buildPlan(p.plan, { formats: p.formats, subs: p.sub.sets });
+    const built = p.parts.some((x) => x.kind === 'hook') ? { files: [...full.files, ...buildPlan(hooksOnlyPlan(p.plan), { formats: p.formats, subs: p.sub.sets }).files] } : full;
     await fs.mkdir(p.dir, { recursive: true });
     const done = [];
     for (const part of p.parts) {
@@ -169,5 +176,14 @@ export function createExporter({ results, settings, series, now = () => new Date
     return dir;
   }
 
-  return { check, run, exportedDir };
+  // F18: dịch nốt các tập còn thiếu của ngôn ngữ đang chọn ở hộp Xuất; tiến độ qua SSE 'subs-progress'
+  async function translate(jobId, body = {}) {
+    const { job, plan } = await results.source(jobId);
+    if (!plan) throw new HttpError(404, 'PLAN_NOT_FOUND', 'Plan missing or corrupt');
+    const onPct = (pct) => hub?.broadcast('subs-progress', { jobId, pct });
+    const r = await subsOf.translate(job, plan, body.subLangs, { onPct });
+    return { cues: r.cues, calls: r.calls, ...(await subsOf.load(job, plan, body.subLangs)) };
+  }
+
+  return { check, run, exportedDir, translate };
 }

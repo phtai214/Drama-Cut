@@ -7,11 +7,13 @@ import path from 'node:path';
 import { readJson, createQueue } from './store.js';
 import { cacheDir } from './services/series-store.js';
 import { HttpError } from './http-error.js';
-import { initialState, recoverState, readState, writeState, logFile, nextTask, stepOf, hasErrors, resetErrors, markClaudeEp, settleClaudeEps } from './services/pipeline/job-state.js';
+import { initialState, recoverState, readState, writeState, logFile, nextTask, stepOf, hasHardErrors, resetErrors, markClaudeEp, settleClaudeEps } from './services/pipeline/job-state.js';
 import { createRates, estimateRemaining } from './services/pipeline/eta.js';
 
 const LOG_KEEP = 500;
 const ACTIVE = ['queued', 'running'];
+// Bước gọi Claude chạy ở làn riêng (một lượt Claude một lúc), không giữ khe nặng của ffmpeg
+const LANE_STEPS = ['claude', 'subs'];
 
 export function createJobQueue({ settings, series, pipeline, hub, notify = async () => {}, now = () => Date.now(), progressMs = 250, heavy = null }) {
   const entries = new Map();
@@ -96,7 +98,7 @@ export function createJobQueue({ settings, series, pipeline, hub, notify = async
 
   // error: có bước lỗi · review: plan cần editor xem · done: plan đạt, đã build · analyzed: job cũ chưa chạy Claude
   function finalStatus(state) {
-    if (hasErrors(state)) return 'error';
+    if (hasHardErrors(state)) return 'error';
     if (state.claude.status !== 'done') return 'analyzed';
     return state.claude.outcome === 'review' ? 'review' : 'done';
   }
@@ -153,7 +155,7 @@ export function createJobQueue({ settings, series, pipeline, hub, notify = async
         return pipeline.runTask(e.job, task, { signal: controller.signal, onPct, onEvent });
       };
       // Bước máy (ffmpeg, Whisper) vào khe nặng chung với preview / quét ngược; bước Claude không giải mã video
-      const r = heavy && !isClaude ? await heavy.run(exec, { signal: controller.signal }) : await exec();
+      const r = heavy && !LANE_STEPS.includes(task.step) ? await heavy.run(exec, { signal: controller.signal }) : await exec();
       const ms = now() - started;
       Object.assign(s, { status: r.cached ? 'cached' : 'done', pct: 1, ms });
       if (isClaude) {
@@ -203,7 +205,7 @@ export function createJobQueue({ settings, series, pipeline, hub, notify = async
           ran = true;
           break;
         }
-        if (task.step === 'claude') {
+        if (LANE_STEPS.includes(task.step)) {
           if (claudeRun) continue; // làn Claude đang bận: thử bước máy của job sau
           startClaude(e, task);
           ran = true;
