@@ -62,6 +62,21 @@ describe('chọn tập', () => {
     const hooks = jobEpisodes(GD, { ...REQ(), mode: 'hooks', ratio: { A: 0, B: 3, C: 0 } });
     expect(hooks.episodesToView).toEqual(['E20', 'E21', 'E22', 'E23', 'E24', 'E25']);
   });
+
+  it('body đã kéo khoảng riêng: chỉ phân tích đúng các tập đó (Trace 22/11/2026)', () => {
+    const req = REQ();
+    req.bodies = req.bodies.map((b, i) => ({ ...b, range: i === 0 ? ['E1', 'E3'] : ['E6', 'E7'] }));
+    const r = jobEpisodes(GD, req);
+    const body = ['E1', 'E2', 'E2.1', 'E3', 'E6', 'E7'];
+    expect(r.episodesToView).toEqual([...body, 'E20', 'E21', 'E22', 'E23', 'E24', 'E25']);
+    expect(r.hookScan).toEqual(r.episodesToView);
+    // ±1 tập đệm quanh tập thật dùng, không đọc E9–E10 nữa
+    expect(r.episodesToRead).toContain('E4');
+    expect(r.episodesToRead).not.toContain('E10');
+    // Còn một body "Tự động" thì vẫn cần cả khoảng body
+    req.bodies[1].range = null;
+    expect(jobEpisodes(GD, req).episodesToView).toContain('E10');
+  });
 });
 
 describe('requestErrors', () => {

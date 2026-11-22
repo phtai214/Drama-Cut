@@ -133,3 +133,19 @@ export function parseClock(text) {
   if (!m) return null;
   return m[1] != null ? (Number(m[2]) < 60 ? Number(m[1]) * 60 + Number(m[2]) : null) : Number(m[2]);
 }
+
+// Danh sách nhãn → các đoạn liền theo thứ tự tập: "E1–E3, E6, E20–E25" (bước 4, khối Tập sẽ phân tích)
+export function labelRuns(order, list) {
+  const keep = new Set(list);
+  const runs = [];
+  let run = null;
+  for (const l of order) {
+    if (!keep.has(l)) {
+      run = null;
+      continue;
+    }
+    if (run) run[1] = l;
+    else runs.push((run = [l, l]));
+  }
+  return runs.map(([a, b]) => (a === b ? a : `${a}–${b}`)).join(', ');
+}

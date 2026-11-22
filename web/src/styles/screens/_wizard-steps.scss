@@ -521,6 +521,104 @@
   gap: var(--sp-2);
 }
 
+// Bước 4 · Tập sẽ phân tích: thước một hàng (ô đặc = xem ảnh, gạch = chỉ đọc SRT, mờ = bỏ qua) + các đoạn tập mono
+.scope {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.scope-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  margin: 0;
+  font-size: var(--fs-13);
+}
+
+.scope-head__saved {
+  color: var(--text-2);
+}
+
+.scope-bar {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scope-bar__cell {
+  block-size: var(--sp-3);
+  border-radius: 2px;
+  background: var(--surface-2);
+
+  &[data-state='view'] {
+    background: var(--accent);
+  }
+
+  &[data-state='view'][data-part='hook'] {
+    background: var(--hook-b);
+  }
+
+  &[data-state='read'] {
+    background: repeating-linear-gradient(135deg, var(--hatch-ink) 0 2px, var(--surface-2) 2px 5px);
+  }
+}
+
+.scope-legend {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.scope-legend__row {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: var(--sp-3);
+  align-items: center;
+  min-height: 36px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-13);
+
+  dt {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    color: var(--text-2);
+  }
+
+  dd {
+    overflow: hidden;
+    margin: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  b {
+    font-weight: 600;
+  }
+}
+
+.scope-swatch {
+  inline-size: var(--sp-3);
+  block-size: var(--sp-3);
+  border-radius: 2px;
+  background: var(--surface-2);
+
+  &.is-view {
+    background: linear-gradient(90deg, var(--accent) 50%, var(--hook-b) 50%);
+  }
+
+  &.is-read {
+    background: repeating-linear-gradient(135deg, var(--hatch-ink) 0 2px, var(--surface-2) 2px 5px);
+  }
+
+  &.is-skip {
+    border: 1px solid var(--line);
+  }
+}
+
 // Chân trang: lỗi của bước đang đứng (vì sao nút Tiếp bị khóa)
 .wiz-foot__errors {
   display: flex;

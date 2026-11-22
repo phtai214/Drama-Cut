@@ -720,6 +720,15 @@
       "sub": "Subtitles",
       "formats": "Formats",
       "hint": "Hover the episode strip in step 2 to inspect an episode."
+    },
+    "scope": {
+      "title": "Episodes to analyze",
+      "count": "Analyzing {n}/{total} episodes",
+      "saved": "skipping {n} outside the picked ranges",
+      "view": "Frames + SRT",
+      "read": "SRT only (context)",
+      "skip": "Skipped",
+      "autoHint": "A body is still set to Auto, so the whole range {range} must be viewed. Drag an episode range for each body in step 3 to analyze only what you need and save tokens."
     }
   },
   "addSeries": {

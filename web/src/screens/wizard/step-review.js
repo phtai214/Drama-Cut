@@ -14,6 +14,7 @@ import { passesFor } from '../../../../server/src/services/jobs/claude-tasks.js'
 import { i18nText } from '../../components/ui/text.js';
 import { failToast } from '../library/series-actions.js';
 import { typeSwatch } from './body-table.js';
+import { analysisScope } from './analysis-scope.js';
 import { clock, rangeStats, reviewWarnings, toRequest, TYPES } from './wizard-model.js';
 
 const QUOTA_TONE = { low: 'done', mid: 'queued', high: 'warning' };
@@ -40,7 +41,7 @@ function summary(series, draft) {
     row('wizard.ep.hook', range(draft.hookRange)),
     row(hooks ? 'wizard.req.hookCount' : 'wizard.req.count', h('span.review-types', {}, [h('b.mono', {}, String(draft.count)), ...TYPES.filter((ty) => !hooks || ty !== 'C').map((ty) => typeSwatch(ty, draft.ratio[ty]))])),
     hooks ? null : row('wizard.req.bodies', h('span.review-bodies', {}, draft.bodies.map((b) => h('span', {}, [
-      h('b.mono', {}, b.name), ' ', h('span.mono', {}, `${clock(b.min)}–${clock(b.max)}`), ' · ', i18nText('wizard.review.videos', 'span', {}, { n: b.outputs }),
+      h('b.mono', {}, b.name), ' ', b.range ? h('span.mono', {}, `${b.range[0]}–${b.range[1]} · `) : null, h('span.mono', {}, `${clock(b.min)}–${clock(b.max)}`), ' · ', i18nText('wizard.review.videos', 'span', {}, { n: b.outputs }),
     ])))),
     !hooks && draft.ratio.C > 0 ? row('wizard.req.aiHookLen', h('span.mono', {}, t('wizard.req.seconds', { n: draft.aiHookLen }))) : null,
     hooks ? null : row('wizard.req.timer', i18nText(draft.timer ? 'wizard.review.on' : 'wizard.review.off')),
@@ -54,6 +55,7 @@ export function stepReview(series, draft, update, { pickFolder }) {
   const estimateBox = h('div.review-estimate', {}, skeleton({ rows: 2 }));
   const out = h('div.review-out');
   const warns = h('div.review-warns');
+  const scope = h('div.review-scope', {}, skeleton({ rows: 1 }));
 
   function renderOut(job) {
     const change = button({
@@ -99,8 +101,10 @@ export function stepReview(series, draft, update, { pickFolder }) {
       renderOut(res.job);
       renderEstimate({ ...res.estimate, readCount: res.job.episodesToRead.length });
       renderWarnings(res.job);
+      scope.replaceChildren(analysisScope(series, draft, res.job));
     } catch (err) {
       estimateBox.replaceChildren();
+      scope.replaceChildren();
       failToast(err);
     }
   }
@@ -109,6 +113,7 @@ export function stepReview(series, draft, update, { pickFolder }) {
   return h('div.step-review', {}, [
     h('section.review-col', {}, [i18nText('wizard.review.request', 'h2', { class: 'req-block__title' }), summary(series, draft)]),
     h('section.review-col', {}, [i18nText('wizard.review.estimate', 'h2', { class: 'req-block__title' }), estimateBox]),
+    h('section.review-wide', {}, [i18nText('wizard.scope.title', 'h2', { class: 'req-block__title' }), scope]),
     h('section.review-wide', {}, [i18nText('wizard.review.warnings', 'h2', { class: 'req-block__title' }), warns]),
     h('section.review-wide', {}, out),
   ]);

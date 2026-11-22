@@ -720,6 +720,15 @@
       "sub": "Sub",
       "formats": "Định dạng",
       "hint": "Rê chuột lên dải tập ở bước 2 để xem từng tập."
+    },
+    "scope": {
+      "title": "Tập sẽ phân tích",
+      "count": "Phân tích {n}/{total} tập",
+      "saved": "bỏ qua {n} tập ngoài khoảng đã chọn",
+      "view": "Xem ảnh + đọc SRT",
+      "read": "Chỉ đọc SRT (tập đệm)",
+      "skip": "Bỏ qua",
+      "autoHint": "Còn body để Tự động nên phải xem cả khoảng {range}. Kéo khoảng tập cho từng body ở bước 3 để chỉ phân tích đúng tập cần, đỡ tốn token."
     }
   },
   "addSeries": {
