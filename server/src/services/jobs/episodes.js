@@ -40,12 +40,22 @@ export function padded(order, list, pad = 1) {
   return order.filter((l) => out.has(l));
 }
 
+// Tập body thật dùng (Trace 22/11/2026): hợp khoảng riêng từng body đã kéo ở bước 3. Còn body "Tự động" (range null)
+// thì Claude tự chọn trong cả khoảng body bước 2, nên phải xem hết khoảng đó. Chỉ hook: hook A lấy trong khoảng body.
+export function bodyEpisodes(eps, request) {
+  const all = labels(episodesIn(eps, request.bodyRange));
+  const bodies = request.mode === 'hooks' ? [] : request.bodies ?? [];
+  if (!bodies.length || bodies.some((b) => !b.range)) return all;
+  const used = new Set(bodies.flatMap((b) => labels(episodesIn(eps, b.range))));
+  return all.filter((l) => used.has(l));
+}
+
 // episodesToRead (F14): chỉ khoảng body + khoảng hook (±1 tập), không đọc cả bộ (JEM Batch02 đọc 40 tập
 // trong khi chỉ dùng E1–E9 + E15–E26, làm tốn usage Claude). episodesToView: contact sheet các tập đã chọn.
 // hookScan: tập Claude quét sheet tìm hook (luật hook A/B 03/11/2026): A trong khoảng body, B trong khoảng trả phí.
 export function jobEpisodes(series, request) {
   const eps = usableEpisodes(series);
-  const body = labels(episodesIn(eps, request.bodyRange));
+  const body = bodyEpisodes(eps, request);
   const hook = labels(episodesIn(eps, request.hookRange));
   const scan = union(request.ratio.A > 0 ? body : [], request.ratio.B > 0 ? hook : []);
   const view = request.mode === 'hooks' ? scan : union(body, hook);

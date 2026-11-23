@@ -113,3 +113,12 @@ export function claudeLogin() {
   const logs = [...DONE_LOGS.slice(0, -1), { t: at(0), ep: null, step: 'claude', code: 'start', note: null }, { t: at(1), ep: null, step: 'claude', code: 'error', note: msg }, { t: at(1), ep: null, step: null, code: 'finished', note: 'error' }];
   return { state: s, job: structuredClone(DONE_JOB), logs, result: null };
 }
+
+// F18: job có Dịch sub — Claude xong, bước Dịch sub đang chạy 63% (chặng thứ 5 ở bảng theo dõi)
+export function subsRunning() {
+  const { state, job, logs } = claudeDone();
+  const s = structuredClone(state);
+  Object.assign(s, { status: 'running', finishedAt: null, eta: 20, subs: { status: 'running', pct: 0.63, ms: null, error: null } });
+  s.tasks = [...s.tasks, { ep: null, step: 'subs' }];
+  return { state: s, job: { ...job, request: { ...job.request, subLangs: ['ja', 'ko', 'zh'] } }, logs: [...logs.filter((l) => l.code !== 'finished'), { t: at(413), ep: null, step: 'subs', code: 'start', note: null }], result: null };
+}

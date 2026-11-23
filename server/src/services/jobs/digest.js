@@ -6,11 +6,16 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { readJson, writeJsonAtomic } from '../../store.js';
 import { readEpisode, writeEpisode } from '../analyze/episode-file.js';
+import { quietGaps } from '../cuts/segments.js';
 
 const r1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
 const r2 = (x) => (Math.round(x * 100) / 100).toFixed(2);
 const fps = (pair) => (pair ? (pair[0] / pair[1]).toFixed(3).replace(/\.?0+$/, '') : '?');
 const range = (r) => (r ? `${r[0]}–${r[1]}` : '–');
+
+// Điểm đổi shot cách điểm trước < 1 frame (24fps) là cùng một lần đổi: giữ điểm đầu
+const SHOT_DUP = 0.04;
+export const distinctShots = (scenes) => [...scenes].sort((a, b) => a - b).filter((s, i, arr) => !i || s - arr[i - 1] >= SHOT_DUP);
 
 export const digestFile = (dir) => path.join(dir, 'digest.md');
 // F15: lượt chỉ viết brief hook AI không cần shot/cue/cửa sổ lặng, chỉ cần mạch truyện → bản gọn, ít token hơn
@@ -30,11 +35,14 @@ export function episodeBlock(ep, meta = {}, { slim = false } = {}) {
   lines.push(`summary: ${ep.summary || 'CHƯA CÓ (ghi vào summaries.json)'}`);
   if (ep.beats?.length) lines.push(`beats: ${ep.beats.map((b) => `${b.kind}@${r1(b.t)}–${r1(b.end ?? b.t)} (${b.score}) ${b.desc}`).join(' | ')}`);
   if (slim) return lines.join('\n');
-  // Làm tròn 0,1s rồi bỏ trùng (scene detect hay ra nhiều điểm sát nhau ở đoạn chớp sáng)
-  if (ep.scenes?.length) lines.push(`shots: ${[...new Set(ep.scenes.map(r1))].join(' ')}`);
+  // F17: 2 số lẻ (0,1s lệch tới 2 frame, IN/OUT dính shot bên cạnh); bỏ trùng điểm sát nhau ở đoạn chớp sáng
+  if (ep.scenes?.length) lines.push(`shots: ${distinctShots(ep.scenes).map(r2).join(' ')}`);
   for (const k of ['freeze', 'black', 'silence']) {
     if (e[k]?.length) lines.push(`${k}: ${e[k].map((w) => `${r1(w.s ?? w[0])}–${r1(w.e ?? w[1])}`).join(' ')}`);
   }
+  // F17: khoảng không thoại ≥ 2s giữa tập (nhịp cảm xúc, giữ trong body)
+  const quiet = quietGaps(ep);
+  if (quiet.length) lines.push(`quiet: ${quiet.map(([a, b]) => `${r1(a)}–${r1(b)}`).join(' ')}`);
   const sheets = [...(ep.sheets ?? []), ...(ep.hookSheets?.files ?? [])];
   if (sheets.length) lines.push(`sheets: ${sheets.join(' ')}`);
   lines.push('cues:');

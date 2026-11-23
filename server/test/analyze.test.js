@@ -131,7 +131,7 @@ describe('thoại', () => {
     expect(calls).toEqual(['ffmpeg', 'whisper-cli']);
     expect(pcts).toEqual([0.1, 1]);
     expect(await fs.readdir(path.join(cacheDir, 'transcripts'))).toEqual(['E3.srt']);
-    expect(whisperArgs('/m.bin', 'a.wav', 'o')).toEqual(['-m', '/m.bin', '-l', 'en', '-t', '4', '-pp', '-osrt', '-of', 'o', '-f', 'a.wav']);
+    expect(whisperArgs('/m.bin', 'a.wav', 'o')).toEqual(['-m', '/m.bin', '-l', 'auto', '-t', '4', '-pp', '-osrt', '-of', 'o', '-f', 'a.wav']);
     expect(whisperArgs('/m.bin', 'a.wav', 'o', 2)).toContain('2');
     await expect(transcribe('/v/3.mp4', 60, { cacheDir, label: 'E3', model: '', run })).rejects.toMatchObject({ code: 'WHISPER_MODEL_MISSING' });
   });

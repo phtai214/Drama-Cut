@@ -2,6 +2,7 @@
 // sanitizeSettings dùng khi đọc file (giá trị lạ → mặc định, không làm app vỡ).
 import { FORMATS } from '../services/builder/index.js';
 import { DEFAULT_TASKS, isValidTasks, normalizeTasks } from '../services/jobs/claude-tasks.js';
+import { DEFAULT_SUBS_CLAUDE, LANG_CODES, MAX_CHARS, defaultMaxChars, isLangList, isSubsClaude, sortLangs } from '../services/subs/langs.js';
 
 export const SETTINGS_OPTIONS = {
   lang: ['vi', 'ko', 'en'],
@@ -41,6 +42,10 @@ export const defaultSettings = (whisperModel = '', outputRoot = '') => ({
   notifyDone: true,
   outputRoot,
   exportFormats: ['xml', 'srt'],
+  // F18: ngôn ngữ sub dịch thêm khi xuất (trống = chỉ sub gốc), ký tự/dòng từng ngôn ngữ, model + effort việc dịch
+  subLangs: [],
+  subMaxChars: defaultMaxChars(),
+  subsClaude: DEFAULT_SUBS_CLAUDE,
   // ID video export tiếp theo, một bộ đếm chung mọi phim (Trace chốt 05/11/2026); null = chưa đặt, hỏi ở bảng xem trước
   nextExportId: null,
 });
@@ -84,6 +89,9 @@ const FIELDS = {
   notifyDone: (v) => (typeof v === 'boolean' ? v : undefined),
   outputRoot: (v) => (isStr(v) && v.trim().startsWith('/') ? v.trim().replace(/(.)\/+$/, '$1') : undefined),
   exportFormats,
+  subLangs: (v) => (isLangList(v) ? sortLangs(v) : undefined),
+  subMaxChars: (v) => (v && typeof v === 'object' && LANG_CODES.every((l) => isInt(v[l], MAX_CHARS.min, MAX_CHARS.max)) ? Object.fromEntries(LANG_CODES.map((l) => [l, v[l]])) : undefined),
+  subsClaude: (v) => (isSubsClaude(v) ? { model: v.model, effort: v.effort } : undefined),
   nextExportId: (v) => (v === null || isInt(v, 1, 999_999_999) ? v : undefined),
 };
 

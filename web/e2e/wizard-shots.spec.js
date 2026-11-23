@@ -76,3 +76,49 @@ for (const width of WIDTHS) {
     }
   }
 }
+
+// Tập sẽ phân tích (Trace 22/11/2026): body đã kéo khoảng riêng → chỉ phân tích đúng các tập đó, phần còn lại mờ
+for (const width of WIDTHS) {
+  for (const theme of ['light', 'dark']) {
+    for (const lang of ['vi', 'ko', 'en']) {
+      const name = `wizard-scope-${width}-${theme}-${lang}`;
+      test(name, async ({ page }) => {
+        const base = { ...withCount(draftAt('review'), 6), step: 'review' };
+        const draft = { ...base, bodies: base.bodies.map((b, i) => ({ ...b, range: [['E1', 'E3'], ['E5', 'E6'], ['E8', 'E9']][i] ?? ['E1', 'E2'] })) };
+        await shoot(page, { step: 'review', width, theme, lang, name, draft });
+        await expect(page.locator('.scope-bar__cell[data-state="skip"]').first()).toBeVisible();
+        await expect(page.locator('.scope .alert')).toHaveCount(0);
+        await page.locator('.review-scope').screenshot({ path: `web/test-results/shots/${name}-block.png` });
+      });
+    }
+  }
+}
+
+// F18: Sub dịch ở bước 3 — chip JP/KR/CN trong khối Xuất, hàng "Dịch sub" trong khối Claude; bỏ hết thì hàng ẩn
+for (const width of WIDTHS) {
+  for (const theme of ['light', 'dark']) {
+    for (const lang of ['vi', 'ko', 'en']) {
+      const name = `wizard-sublangs-${width}-${theme}-${lang}`;
+      test(name, async ({ page }) => {
+        const draft = { ...withCount(draftAt('request'), 6), step: 'request', subLangs: ['ja', 'ko', 'zh'], subsClaude: { model: 'sonnet', effort: 'low' } };
+        await page.setViewportSize({ width, height: HEIGHT[width] });
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        // Phim có SRT tiếng Anh (quét nhận srtLang): chip EN khóa, ghi Gốc
+        await withPrefs(page, { theme, lang, quotas: QUOTAS }, { series: [{ ...GD_SERIES, srtLang: 'en' }] });
+        await seedDraft(page, draft);
+        await gotoReady(page, '#/wizard/gd');
+        await expect(page.locator('.set-chip.is-source[data-lang="en"]')).toBeDisabled();
+        const row = page.locator('.ctp-row[data-task="subs"]');
+        await expect(row).toBeVisible();
+        expect(await overflowReport(page)).toEqual([]);
+        await page.locator('.ctp').screenshot({ path: `web/test-results/shots/${name}-claude.png` });
+        const out = page.locator('.req-block').filter({ has: page.locator('[data-lang]') });
+        await out.scrollIntoViewIfNeeded();
+        await out.screenshot({ path: `web/test-results/shots/${name}-output.png` });
+        if (width !== 1440 || lang !== 'vi') return;
+        for (const l of ['ja', 'ko', 'zh']) await out.locator(`[data-lang="${l}"]`).click();
+        await expect(row).toBeHidden();
+      });
+    }
+  }
+}

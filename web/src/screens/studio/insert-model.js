@@ -5,8 +5,8 @@ import { episodesIn } from '../../../../server/src/services/jobs/episodes.js';
 import { cueAcross, snapEdge, toFrameSec } from './edit-model.js';
 import { fpsOf } from './studio-model.js';
 
-// Luật hook A/B: 15–30s trong đúng 1 tập
-export const HOOK_LEN = { min: 15, max: 30 };
+// Luật hook A/B: 15–20s trong đúng 1 tập (F17)
+export const HOOK_LEN = { min: 15, max: 20 };
 
 const cmp = (a, b) => compareEpisodes({ label: a }, { label: b });
 const labelOfClip = (model, clip) => model.plan.clips[clip]?.label ?? Object.values(model.episodes).find((e) => e.file === clip)?.label;
@@ -67,13 +67,13 @@ export function hookChoices(model, edit, tl) {
   }))).sort((p, q) => (q.score ?? 0) - (p.score ?? 0) || cmp(p.label, q.label) || p.t - q.t);
 }
 
-// Hook từ beat: kéo dài tới tối thiểu 15s, tối đa 30s, bám shot, không cắt câu; desc như Claude ghi ("Pay Off E8: …")
+// Hook từ beat: kéo dài tới tối thiểu 15s, tối đa 20s, bám shot, không cắt câu; desc như Claude ghi ("Pay Off E8: …")
 export function hookFromBeat(model, beat) {
   const ep = model.episodes[beat.label];
   const cfps = fpsOf(model.plan.clips[ep.file]?.fps ?? ep.fps ?? model.plan.fps);
   const end = Math.min(Math.max(beat.end, beat.t + HOOK_LEN.min), beat.t + HOOK_LEN.max, ep.dur ?? Infinity);
   const seg = snapRange(ep, beat.t, end, cfps);
-  // Mép OUT dừng ở cuối câu làm hook quá 30s: lùi về đầu câu đó
+  // Mép OUT dừng ở cuối câu làm hook quá 20s: lùi về đầu câu đó
   const cue = cueAcross(ep.cues, end);
   if (seg[2] - seg[1] > HOOK_LEN.max + 0.01 && cue && cue.s > seg[1] + HOOK_LEN.min) seg[2] = toFrameSec(cue.s, cfps);
   const desc = `${beat.kind === 'payoff' ? 'Pay Off' : 'Hook'} ${beat.label}: ${beat.desc}`;

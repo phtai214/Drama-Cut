@@ -1,7 +1,7 @@
 // Logic Wizard bước 2–4 (không DOM): nháp mặc định, đổi số video/chế độ, khóa bước, cảnh báo bước 4, nháp localStorage.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { addBody, clock, initialDraft, migrateBodies, removeBody, parseClock, reachable, reviewWarnings, stepErrors, toRequest, withBodies, withCount, withMode, withRatio } from '../src/screens/wizard/wizard-model.js';
+import { addBody, clock, initialDraft, labelRuns, migrateBodies, removeBody, parseClock, reachable, reviewWarnings, stepErrors, toRequest, withBodies, withCount, withMode, withRatio } from '../src/screens/wizard/wizard-model.js';
 import { clearDraft, loadDraft, saveDraft } from '../src/state/drafts.js';
 import { wrapLines } from '../src/screens/wizard/sub-preview.js';
 
@@ -128,5 +128,14 @@ describe('drafts (localStorage)', () => {
     const s = memory();
     s.setItem('dramacut.wizardDraft.gd', '{not json');
     expect(loadDraft('gd', s)).toBeNull();
+  });
+});
+
+describe('labelRuns', () => {
+  const order = ['E1', 'E2', 'E2.1', 'E3', 'E4', 'E5', 'E6'];
+  it('gộp tập liền thành đoạn, tập lẻ để riêng', () => {
+    expect(labelRuns(order, ['E1', 'E2', 'E2.1', 'E3', 'E5'])).toBe('E1–E3, E5');
+    expect(labelRuns(order, ['E6', 'E4'])).toBe('E4, E6');
+    expect(labelRuns(order, [])).toBe('');
   });
 });

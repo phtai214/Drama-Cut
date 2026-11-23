@@ -1,5 +1,26 @@
 # Changelog
 
+## F18 · Sub đa ngôn ngữ EN · JP · KR · CN, chỉ phân tích tập đã chọn (22/11/2026)
+- **Xuất sub dịch**: chọn EN · JP · KR · CN (chọn nhiều) ở Cài đặt, Tạo output hoặc hộp Xuất. Mỗi ngôn ngữ thêm một file `<tên>_EN.srt`, `_JP.srt`, `_KR.srt`, `_CN.srt` (Trung giản thể) cạnh SRT gốc, cùng mốc thời gian nên không lệch sub.
+- **Dịch tiết kiệm**: Claude dịch theo tập, một lượt ra mọi ngôn ngữ, gộp nhiều tập một lượt. Bản dịch lưu theo phim: batch sau không dịch lại. Lượt dịch dùng chế độ gọn (không nạp system prompt + tool của Claude Code): 2 tập Gold Digger × 3 ngôn ngữ còn ~0,02 USD giá niêm yết, ~20 giây.
+- **Chọn model + effort cho việc dịch** ngay trong khối Claude (hàng "Dịch sub"), mặc định Sonnet · Thấp.
+- **Ngắt dòng đúng từng tiếng**: Nhật/Trung ngắt theo ký tự, không để dấu câu hay trợ từ mở dòng; Hàn không để danh từ phụ thuộc (게, 것…) mở dòng; số ký tự mỗi dòng chỉnh được ở Cài đặt.
+- Hàng đợi có chặng **Dịch sub** sau Claude; hộp Xuất báo ngôn ngữ nào còn thiếu tập và nút **Dịch n tập rồi xuất**.
+- **Chỉ phân tích đúng tập đã kéo chọn**: body đã chọn khoảng tập riêng thì job chỉ xem ảnh / quét hook / đọc SRT các tập đó (+1 tập đệm), không còn làm cả khoảng body. Bước Xem lại có khối **Tập sẽ phân tích** cho thấy tập nào xem ảnh, tập nào chỉ đọc SRT, tập nào bỏ qua.
+- **Sub gốc lấy sẵn**: quét phim tự nhận ngôn ngữ SRT có sẵn (thường tiếng Anh), chip đó ghi **Gốc** và luôn xuất `<tên>.srt`, không dịch, không tạo file trùng. Mặc định không chọn ngôn ngữ nào = chỉ sub gốc.
+- **Sửa: SRT đặt tên kiểu `EP10_EN.srt` không ghép được vào tập** (báo "Thiếu SRT" dù đã chọn folder SRT): tên file có đuôi ngôn ngữ (`_EN`, `.eng`, `(KR)`…) giờ đọc đúng số tập. CKI1: ghép 49/50 tập.
+- Whisper tự nhận ngôn ngữ (phim gốc Hàn/Nhật/Trung không còn bị nghe như tiếng Anh).
+
+## F17 · Cắt mượt hơn, giữ khoảng lặng, hook 15–20s (12/11/2026)
+- **Hết giật frame ở điểm chuyển**: tool tự căn mọi điểm IN/OUT về đúng frame đổi shot sau khi Claude lên plan, không còn dính 1–6 frame của shot bên cạnh.
+- **Giữ khoảng lặng và hồi tưởng trong body**: Claude không còn cắt các đoạn không thoại (nhìn nhau, khựng lại, phản ứng) và cảnh hồi tưởng giữa tập; Studio nhắc nếu body vẫn bỏ.
+- **Hook 15–20s**, frame đầu là khoảnh khắc móc mạnh nhất (vào thẳng hành động, không dạo đầu). Hook quá 21s bị chặn, Claude tự cắt lại.
+- Studio nhắc thêm: chớp hình ở mép đoạn, jump cut giữa cùng một shot, hook mở giữa shot.
+- **Sửa hook/body lệch đoạn trong Premiere** khi tập có fps khác xa sequence (vd. tập 24fps trong sequence 60fps, tập 50fps trong sequence 24): XML giờ mở đúng đoạn như trong Studio. Batch đã xuất trước đó có loại tập này cần xuất lại.
+- Fade âm thanh ở điểm cắt có trong builder, tạm tắt mặc định chờ thử trong Premiere.
+- **Ảnh ref hook AI nét hơn**: tool tự lấy frame nét nhất quanh giây đã chọn (không lấn shot khác); Claude chọn ảnh nhân vật trung cảnh/toàn thân, rõ mặt và dáng.
+- **Hook bám phim hơn**: cảnh của nhân vật chính và xung đột chính, dồn lên cao trào; ưu tiên combat quyết liệt, giật gân; cảnh nóng chỉ khêu gợi và phải là cảnh có thật trong phim. Skill bản Cowork cập nhật theo.
+
 ## Body theo loại hook, xuất từng phần (09/11/2026)
 - **Mỗi loại hook một body**: B1 cho video A, B2 cho B, B3 cho C (10 video 4:3:3 → 4/3/3, 6 → 2/2/2, 4 → 2/1/1); video cùng loại dùng chung body, chỉ khác hook. Mỗi body chọn được **tập từ…đến** (hoặc Tự động) trong dải miễn phí và độ dài riêng.
 - **Thêm body** khi tăng số video (đổi loại được), vòng tỉ lệ A:B:C tự cập nhật theo body; kéo vòng thì số video từng body đi theo. Sửa lỗi bảng body lưu sai số đã sửa.

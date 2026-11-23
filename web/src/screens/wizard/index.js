@@ -139,7 +139,7 @@ export function renderWizard(ctx, { id } = {}) {
       const claude = prefs.get().claudeTasks;
       // Nháp lưu trước khi body gắn loại (09/11/2026) thì đổi sang body theo loại
       const saved = loadDraft(id);
-      draft = saved ? migrateBodies(saved) : { ...initialDraft(series, { quota, formats: prefs.get().exportFormats, claude }), step: hasAttention(series) ? 'source' : 'episodes' };
+      draft = saved ? migrateBodies(saved) : { ...initialDraft(series, { quota, formats: prefs.get().exportFormats, claude, subLangs: prefs.get().subLangs, subsClaude: prefs.get().subsClaude }), step: hasAttention(series) ? 'source' : 'episodes' };
       // Nháp trước F15 chưa có lựa chọn Claude: lấy mặc định trong Cài đặt
       draft.claude ??= structuredClone(claude);
       // Nháp cũ không còn hợp lệ (phim quét lại, đổi map): lùi về bước mở được gần nhất

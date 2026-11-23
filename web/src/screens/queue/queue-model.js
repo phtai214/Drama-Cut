@@ -98,8 +98,15 @@ export function claudeNotice(state, result) {
 
 // F15 · Hàng đợi trực quan: tổng hợp theo chặng (Đo → Frame → Thoại → Claude) cho thanh chặng
 // → [{ step, total, done, errors, running, pct, status: done | running | error | pending }]
+// F18: chặng Dịch sub (một bước cả job) chỉ có khi job chọn ngôn ngữ sub
+const jobStep = (step, c) => {
+  const done = c.status === 'done' || c.status === 'cached' ? 1 : 0;
+  return { step, total: 1, done, errors: c.status === 'error' ? 1 : 0, running: c.status === 'running' ? 1 : 0, pct: done ? 1 : c.pct ?? 0, status: done ? 'done' : c.status === 'error' ? 'error' : c.status === 'running' ? 'running' : 'pending' };
+};
+
 export function stageStats(state) {
-  return STEPS.map((step) => {
+  const subs = state.subs && state.subs.status !== 'na' ? [jobStep('subs', state.subs)] : [];
+  return [...STEPS.map((step) => {
     if (step === 'claude') {
       const c = state.claude ?? { status: 'pending', pct: 0 };
       const done = c.status === 'done' ? 1 : 0;
@@ -113,7 +120,7 @@ export function stageStats(state) {
     const pct = total ? Math.min(1, (done + running.reduce((n, s) => n + (s.pct ?? 0), 0)) / total) : 1;
     const status = errors ? 'error' : total && done === total ? 'done' : running.length || done ? 'running' : total ? 'pending' : 'done';
     return { step, total, done, errors, running: running.length, pct, status };
-  });
+  }), ...subs];
 }
 
 // Thời gian job đã chạy (ms); job đang chạy tính tới bây giờ
@@ -126,6 +133,7 @@ export function elapsedMs(state, now = Date.now()) {
 // Việc máy đang làm ngay lúc này (dòng "Đang làm" có chấm nhấp nháy) → { ep, step, pct } | { claude, ep } | null
 export function currentActivity(state) {
   if (state.claude?.status === 'running') return { claude: true, ep: claudeEpisode(state) };
+  if (state.subs?.status === 'running') return { subs: true, pct: state.subs.pct ?? 0 };
   for (const ep of state.episodes) {
     for (const step of STEPS) {
       const s = ep.steps[step];

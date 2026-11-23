@@ -25,7 +25,7 @@ describe('digest cho Claude', () => {
     const b = episodeBlock(EP, { realtime: true });
     expect(b).toContain('## E3 · file=EP3.mp4 · 141.96s · 24fps · frames=3407 · realtime · headIn=0.20 tailOut=130.84');
     expect(b).toContain('srt=/v/EP3.srt');
-    expect(b).toContain('shots: 3.0 62.8 70.3');
+    expect(b).toContain('shots: 3.04 62.81 70.30');
     expect(b).toContain('freeze: 130.8–141.9');
     expect(b).toContain('sheets: sheets/E3_1.jpg sheets/E3_h_1.jpg');
     expect(b).toContain('9.14–9.94 I do. / Yes.');

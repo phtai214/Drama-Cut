@@ -13,9 +13,9 @@ const HEIGHT = { 1280: 800, 1440: 900, 1920: 1080 };
 const BODY_Y = 24 + 4 + 28 + 4 + 20;
 const B1 = 'GD_B1';
 
-async function open(page, { name = B1, prefs = {} } = {}) {
+async function open(page, { name = B1, prefs = {}, subs = {} } = {}) {
   await withPrefs(page, prefs, { series: [GD_SERIES] });
-  const s = await mockEditableStudio(page);
+  const s = await mockEditableStudio(page, subs);
   await gotoReady(page, `#/studio/${JOB_ID}`);
   await page.locator(`.st-list tr[data-key="${name}"]`).click();
   await expect(page.locator('.st-now__name')).toHaveText(name);
@@ -279,6 +279,33 @@ for (const width of WIDTHS) {
         await page.locator('#inspector .st-edit-tools .btn').first().click();
         await expect(page.locator('dialog[open] .add-strip__cell').first()).toBeVisible();
         await page.screenshot({ path: `web/test-results/shots/studio-add-${width}-${theme}-${lang}.png` });
+      });
+    }
+  }
+}
+
+// F18: hộp Xuất có Sub dịch — job chọn JP/KR/CN, E11 chưa dịch: dòng "thiếu", nút "Dịch 1 tập rồi xuất" → xuất đủ _JP/_KR/_CN
+for (const width of WIDTHS) {
+  for (const theme of ['light', 'dark']) {
+    for (const lang of ['vi', 'ko', 'en']) {
+      test(`ảnh studio-export-subs-${width}-${theme}-${lang}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: HEIGHT[width] });
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        const s = await open(page, { name: 'GD_V7_E9-11', prefs: { theme, lang }, subs: { subLangs: ['ja', 'ko', 'zh'], pretranslate: ['E8', 'E9', 'E10'] } });
+        await page.locator('.st-actions .btn--primary').click();
+        const dlg = page.locator('dialog[open]');
+        await expect(dlg.locator('.export-subs__row')).toHaveCount(3);
+        // Sub gốc của Gold Digger là tiếng Anh: chip EN khóa, không có dòng EN
+        await expect(dlg.locator('.set-chip.is-source[data-lang="en"]')).toBeDisabled();
+        await expect(dlg.locator('.export-subs__row[data-state="missing"]').first()).toContainText('E11');
+        expect(await overflowReport(page)).toEqual([]);
+        await page.screenshot({ path: `web/test-results/shots/studio-export-subs-${width}-${theme}-${lang}.png` });
+        if (width !== 1440 || theme !== 'light' || lang !== 'vi') return;
+        await expect(dlg.locator('.modal__foot .btn--primary')).toContainText('Dịch 1 tập rồi xuất');
+        await dlg.locator('.modal__foot .btn--primary').click();
+        await expect(page.locator('.toast')).toBeVisible();
+        const out = fs.readdirSync(path.join(s.outRoot, 'GD_Batch03', 'GD_V7_E9-11'));
+        expect(out).toEqual(expect.arrayContaining(['GD_V7_E9-11.srt', 'GD_V7_E9-11_JP.srt', 'GD_V7_E9-11_KR.srt', 'GD_V7_E9-11_CN.srt']));
       });
     }
   }

@@ -56,7 +56,9 @@ describe('parseEpisodeName', () => {
     ['2_2.srt', 'E2.2'], ['03.mp4', 'E3'], ['E12.mp4', 'E12'], ['Ep 7.mp4', 'E7'], ['episode-4.mp4', 'E4'],
   ])('%s → %s', (file, label) => expect(parseEpisodeName(file).label).toBe(label));
 
-  it.each(['trailer.mp4', '1_eng.srt', 'GD_V7_E3-7.mp4'])('%s không có nhãn', (file) => expect(parseEpisodeName(file)).toBeNull());
+  it.each(['trailer.mp4', 'GD_V7_E3-7.mp4', 'EN.srt'])('%s không có nhãn', (file) => expect(parseEpisodeName(file)).toBeNull());
+  // Trace 23/11/2026: SRT_clean của CKI1 đặt tên EPn_EN.srt
+  it.each([['EP10_EN.srt', 'E10'], ['EP1_EN.srt', 'E1'], ['1_eng.srt', 'E1'], ['3.en.srt', 'E3'], ['EP5 (KR).srt', 'E5'], ['2_A_EN.srt', 'E2.1'], ['2_A.srt', 'E2.1']])('%s → %s (bỏ đuôi ngôn ngữ)', (file, label) => expect(parseEpisodeName(file)?.label).toBe(label));
 
   it('sắp xếp tự nhiên: E2 < E2.1 < E2.2 < E10, tập không nhãn cuối', () => {
     const eps = ['10.mp4', 'x.mp4', '2_B.mp4', '2_.mp4', '1.mp4', '2_A.mp4'].map((file) => ({ file, label: parseEpisodeName(file)?.label ?? null }));
@@ -134,6 +136,9 @@ describe('scanSeries (Gold Digger giả lập)', () => {
     expect(ep['11.mp4'].status.transcript).toBeNull();
     expect(ep['trailer.mp4'].warn).toEqual(['unlabeled', 'probe-failed', 'no-srt']);
     expect(series.orphanSrts).toEqual(['99.srt']);
+    // F18: ngôn ngữ sub gốc nhận lúc quét; câu mẫu không lưu vào series.json
+    expect(series.srtLang).toBe('en');
+    expect(series.srtFiles.every((f) => !('sample' in f))).toBe(true);
     expect(ep['6.mp4']).toMatchObject({ dur: 108, fps: FILM, w: 1080, h: 1920, branch: false, status: { probe: true, transcript: 'srt' } });
   });
 
@@ -188,6 +193,9 @@ describe('realtime clips (JEM EP9 50 fps trong sequence 24)', () => {
     expect(isRealtimeFps([24000, 1001], [24, 1])).toBe(false);
     expect(isRealtimeFps([30, 1], [24, 1])).toBe(false);
     expect(isRealtimeFps(null, [24, 1])).toBe(false);
+    // Chiều ngược lại (SWH): tập 24/30fps trong sequence 60
+    expect(isRealtimeFps([24, 1], [60, 1])).toBe(true);
+    expect(isRealtimeFps([30, 1], [60, 1])).toBe(true);
   });
 
   it('warns fps-realtime instead of fps-differs (no Interpret)', () => {

@@ -7,10 +7,15 @@ export const WARNINGS = ['unlabeled', 'dup-number', 'probe-failed', 'no-srt', 'n
 
 export const fpsKey = (fps) => (fps ? `${fps[0]}/${fps[1]}` : null);
 
-// Lệch fps lớn (50/60 trong sequence 24/25/30): builder dựng theo thời gian thật, user không Interpret.
+// Lệch fps lớn (50/60 trong sequence 24/25/30, hoặc ngược lại): builder dựng theo thời gian thật, user không Interpret.
 // Lệch nhỏ (23.976 so với 24) vẫn Interpret như cũ.
 export const REALTIME_RATIO = 1.5;
-export const isRealtimeFps = (fps, seqFps) => Boolean(fps && seqFps) && fps[0] / fps[1] > REALTIME_RATIO * (seqFps[0] / seqFps[1]);
+// Cả hai chiều: 50/60 trong sequence 24, hoặc 24/30 trong sequence 60 (SWH: số đông tập 60fps, tập đầu 24fps)
+export const isRealtimeFps = (fps, seqFps) => {
+  if (!fps || !seqFps) return false;
+  const [a, b] = [fps[0] / fps[1], seqFps[0] / seqFps[1]];
+  return Math.max(a, b) > REALTIME_RATIO * Math.min(a, b);
+};
 
 // fps nhiều tập nhất; hòa thì lấy fps của tập xuất hiện trước
 export function majorityFps(episodes) {

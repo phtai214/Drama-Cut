@@ -11,6 +11,7 @@
     "kind": { "enum": ["original", "supplied"] },
     "videoDir": { "type": "string", "pattern": "^/" },
     "srtDir": { "type": ["string", "null"], "pattern": "^/" },
+    "srtLang": { "enum": ["en", "ja", "ko", "zh", null] },
     "seqFps": { "$ref": "#/$defs/fps" },
     "nextV": { "type": "integer", "minimum": 1 },
     "nextBatch": { "type": "integer", "minimum": 1 },

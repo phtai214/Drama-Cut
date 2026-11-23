@@ -9,6 +9,8 @@ export const STEPS = ['measure', 'frame', 'speech', 'claude'];
 // pending → running → done | cached | error; na = tập không cần bước này
 export const FINISHED = ['done', 'cached', 'error', 'na'];
 export const CLAUDE_TASK = { ep: null, step: 'claude' };
+// F18: dịch sub sau Claude (chỉ khi job chọn ngôn ngữ sub); lỗi dịch không làm hỏng job, hộp Xuất dịch lại được
+export const SUBS_TASK = { ep: null, step: 'subs' };
 
 export const jobDir = (job) => path.join(job.cacheDir, 'jobs', job.jobId);
 export const stateFile = (job) => path.join(jobDir(job), 'state.json');
@@ -17,12 +19,13 @@ export const logFile = (job) => path.join(jobDir(job), 'analyze.log');
 const step = (status) => ({ status, pct: 0, ms: null, error: null });
 
 // Thứ tự chạy theo spec F06: đọc SRT cả bộ (rẻ) → đo + frame các tập được xem → Whisper cho tập thiếu SRT → Claude
-export function planTasks(episodes) {
+export function planTasks(episodes, { subs = false } = {}) {
   const tasks = [];
   episodes.filter((e) => e.srt).forEach((e) => tasks.push({ ep: e.label, step: 'speech' }));
   episodes.filter((e) => e.view).forEach((e) => tasks.push({ ep: e.label, step: 'measure' }, { ep: e.label, step: 'frame' }));
   episodes.filter((e) => !e.srt).forEach((e) => tasks.push({ ep: e.label, step: 'speech' }));
   tasks.push({ ...CLAUDE_TASK });
+  if (subs) tasks.push({ ...SUBS_TASK });
   return tasks;
 }
 
@@ -54,7 +57,8 @@ export function initialState(job, series, { status = 'queued' } = {}) {
     finishedAt: null,
     eta: null,
     claude: step('pending'),
-    tasks: planTasks(episodes),
+    subs: step(job.request.subLangs?.length ? 'pending' : 'na'),
+    tasks: planTasks(episodes, { subs: Boolean(job.request.subLangs?.length) }),
     episodes,
   };
 }
@@ -62,6 +66,7 @@ export function initialState(job, series, { status = 'queued' } = {}) {
 // Job tạo trước F07: Claude 'waiting' (chưa có bước Claude) → thêm bước Claude chờ chạy. Job đã 'analyzed' giữ nguyên,
 // user bấm "Lên plan với Claude" (retry) mới chạy, không tự tốn quota.
 function migrate(state) {
+  state.subs ??= step('na');
   if (state.claude) return;
   state.claude = step('pending');
   state.tasks.push({ ...CLAUDE_TASK });
@@ -78,10 +83,12 @@ export function recoverState(state) {
   return state;
 }
 
-const allSteps = (state) => [...state.episodes.flatMap((ep) => Object.values(ep.steps)), ...(state.claude ? [state.claude] : [])];
+const allSteps = (state) => [...state.episodes.flatMap((ep) => Object.values(ep.steps)), ...(state.claude ? [state.claude] : []), ...(state.subs ? [state.subs] : [])];
 
 export const stepOf = (state, { ep, step: name }) => (ep == null ? state[name] : state.episodes.find((e) => e.label === ep)?.steps[name]);
 export const hasErrors = (state) => state.tasks.some((t) => stepOf(state, t)?.status === 'error');
+// Lỗi làm hỏng job: lỗi dịch sub không tính (plan vẫn dùng được, Xuất báo thiếu và dịch lại)
+export const hasHardErrors = (state) => state.tasks.some((t) => t.step !== 'subs' && stepOf(state, t)?.status === 'error');
 // Claude chỉ chạy khi mọi bước máy đã xong không lỗi (thiếu số đo thì plan sai)
 export const nextTask = (state) => state.tasks.find((t) => stepOf(state, t)?.status === 'pending' && (t.ep != null || !hasErrors(state))) ?? null;
 
@@ -103,7 +110,7 @@ export function settleClaudeEps(state, status) {
 export function resetErrors(state, { withClaude = false } = {}) {
   for (const t of state.tasks) {
     const s = stepOf(state, t);
-    if (s?.status === 'error' || (withClaude && t.step === 'claude')) Object.assign(s, { status: 'pending', pct: 0, error: null, code: null, outcome: null, ms: null });
+    if (s?.status === 'error' || (withClaude && (t.step === 'claude' || t.step === 'subs'))) Object.assign(s, { status: 'pending', pct: 0, error: null, code: null, outcome: null, ms: null });
   }
   if (state.claude.status === 'pending') settleClaudeEps(state, 'pending');
   return state;

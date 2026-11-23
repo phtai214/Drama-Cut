@@ -338,3 +338,98 @@ input[type='checkbox'] {
   color: var(--text-2);
   font-weight: var(--fw-regular);
 }
+
+// F18: khối Sub dịch trong hộp Xuất: chip ngôn ngữ ở đầu, mỗi ngôn ngữ một dòng trạng thái (đuôi file mono · icon ·
+// đủ/thiếu · nhãn tập), thanh tiến độ 4px khi đang dịch nốt
+.export-subs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.export-subs__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-height: var(--control-h);
+}
+
+.export-subs__list {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.export-subs__row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  min-height: 36px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-13);
+
+  dt {
+    color: var(--text-2);
+  }
+
+  dd {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-width: 0;
+    margin: 0;
+  }
+
+  svg {
+    flex: none;
+    inline-size: 14px;
+    block-size: 14px;
+  }
+
+  &[data-state='ok'] svg {
+    color: var(--ok-text);
+  }
+
+  &[data-state='missing'] svg {
+    color: var(--warn-text);
+  }
+}
+
+.export-subs__eps {
+  overflow: hidden;
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.export-subs__busy {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.export-subs__track {
+  flex: 1;
+  block-size: 4px;
+  overflow: hidden;
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+}
+
+.export-subs__fill {
+  display: block;
+  inline-size: 0;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: inline-size var(--d-base) var(--ease-out);
+}
+
+.export-subs__pct {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}

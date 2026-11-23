@@ -8,6 +8,9 @@ import { mapLimit, PROBE_CONCURRENCY } from '../probe.js';
 import { parseEpisodeName, naturalCompare, compareEpisodes } from './labels.js';
 import { pairSrts } from './pair-srt.js';
 import { applyWarnings } from './warnings.js';
+import { detectLang } from '../subs/langs.js';
+
+const SAMPLE_CUES = 20;
 
 const VIDEO_EXT = /\.(mp4|mov)$/i;
 const SRT_EXT = /\.srt$/i;
@@ -56,15 +59,18 @@ export function guessCode(title) {
   return words.map((w) => w[0]).join('').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 4) || 'SER';
 }
 
+// sample: vài câu thoại để nhận ngôn ngữ sub gốc (F18), lấy từ lần đọc sẵn có, không lưu vào series.json
 async function readSrtInfo(srtDir, { file }, readText) {
   let lastEnd = null;
+  let sample = [];
   try {
     const cues = parseSrt(await readText(path.join(srtDir, file)));
     if (cues.length) lastEnd = Math.max(...cues.map((c) => c[1]));
+    sample = cues.slice(0, SAMPLE_CUES).map((c) => c[2]);
   } catch {
     // SRT đọc không được: vẫn liệt kê để user ghép tay, chỉ không dùng được độ dài để đoán
   }
-  return { file, label: parseEpisodeName(file)?.label ?? null, lastEnd };
+  return { file, label: parseEpisodeName(file)?.label ?? null, lastEnd, sample };
 }
 
 const sameFile = (prev, f) => prev && prev.size === f.size && prev.mtimeMs === f.mtimeMs;
@@ -88,7 +94,10 @@ export async function scanSeries({ videoDir, srtDir, probe, previous = null, rea
 
   const srtRoot = srtDir ?? previous?.srtDir ?? (await guessSrtDir(videoDir));
   const srtList = srtRoot ? await listFiles(srtRoot, SRT_EXT).catch(() => []) : [];
-  const srtFiles = await Promise.all(srtList.map((f) => readSrtInfo(srtRoot, f, readText)));
+  const srtRead = await Promise.all(srtList.map((f) => readSrtInfo(srtRoot, f, readText)));
+  // F18: ngôn ngữ sub gốc của phim (thường EN); null = chưa có SRT (Whisper nhận lúc dịch)
+  const srtLang = srtRead.some((s) => s.sample.length) ? detectLang(srtRead.flatMap((s) => s.sample)) : null;
+  const srtFiles = srtRead.map(({ file, label, lastEnd }) => ({ file, label, lastEnd }));
   const srtNames = new Set(srtFiles.map((s) => s.file));
   const prevByFile = new Map((previous?.episodes ?? []).map((ep) => [ep.file, ep]));
 
@@ -136,6 +145,7 @@ export async function scanSeries({ videoDir, srtDir, probe, previous = null, rea
     kind: previous?.kind ?? 'original',
     videoDir,
     srtDir: srtRoot,
+    srtLang,
     scannedAt: new Date().toISOString(),
     episodes,
     srtFiles,

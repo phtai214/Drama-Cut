@@ -7,6 +7,9 @@ import { button, setLoading } from '../../components/ui/button.js';
 import { toast } from '../../components/ui/toast.js';
 import { i18nText } from '../../components/ui/text.js';
 import { live, section, settingRow } from './parts.js';
+import { stepper } from '../../components/ui/stepper.js';
+import { langChips } from '../../components/subs/lang-chips.js';
+import { LANG_CODES, MAX_CHARS } from '../../../../server/src/services/subs/langs.js';
 
 const FORMATS = ['xml', 'edl', 'srt'];
 const TIMELINE = ['xml', 'edl'];
@@ -85,6 +88,22 @@ function formatsRow(prefs) {
   return row;
 }
 
+// F18: ngôn ngữ sub dịch mặc định + ký tự mỗi dòng từng ngôn ngữ (một hàng stepper nhỏ, nhãn là đuôi file)
+function subLangsRow(prefs) {
+  const chips = langChips({ value: prefs.get().subLangs, labelKey: 'settings.output.subLangs', onChange: (subLangs) => prefs.set({ subLangs }) });
+  const row = settingRow({ labelKey: 'settings.output.subLangs', hintKey: 'settings.output.subLangsHint', control: () => chips });
+  live(prefs, row, ({ subLangs }) => chips.setValue(subLangs));
+  return row;
+}
+
+function maxCharsRow(prefs) {
+  const steppers = LANG_CODES.map((l) => stepper({
+    labelKey: `subs.suffix.${l}`, value: prefs.get().subMaxChars[l], ...MAX_CHARS,
+    onChange: (n) => prefs.set({ subMaxChars: { ...prefs.get().subMaxChars, [l]: n } }),
+  }));
+  return settingRow({ labelKey: 'settings.output.maxChars', hintKey: 'settings.output.maxCharsHint', control: () => h('div.set-steppers', {}, steppers) });
+}
+
 export function outputSection(prefs) {
-  return section('settings.output.title', 'settings.output.desc', [folderRow(prefs), formatsRow(prefs)]);
+  return section('settings.output.title', 'settings.output.desc', [folderRow(prefs), formatsRow(prefs), subLangsRow(prefs), maxCharsRow(prefs)]);
 }

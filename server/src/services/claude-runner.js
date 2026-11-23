@@ -38,7 +38,9 @@ export const DISALLOWED = ['Bash', 'WebFetch', 'WebSearch', 'Agent', 'Task', 'Gl
 // model: 'sonnet' | 'opus' (alias của CLI); effort: low | medium | high; systemPrompt: nội dung JOB.md
 // F16 (Hook Lab): resume = session Claude để chat nhiều lượt; allowTools = tool thêm (ToolSearch, tool Higgsfield);
 // useMcp = nạp connector của user (bỏ --strict-mcp-config); partial = chữ chạy dần (stream_event).
-export function claudeArgs({ prompt, cacheDir, flags, maxTurns = MAX_TURNS, model = null, effort = null, systemPrompt = null, resume = null, allowTools = [], useMcp = false, partial = false }) {
+// F18 (dịch sub): lean = thay hẳn system prompt mặc định của Claude Code bằng systemPrompt ngắn + tắt mọi tool. Lượt
+// chỉ đọc/trả chữ nên không cần ~15k token system prompt + định nghĩa tool mỗi lần (đo trên 2 tập Gold Digger).
+export function claudeArgs({ prompt, cacheDir, flags, maxTurns = MAX_TURNS, model = null, effort = null, systemPrompt = null, resume = null, allowTools = [], useMcp = false, partial = false, lean = false }) {
   // "//<tuyệt đối>" trong luật quyền Claude Code = đường dẫn tính từ gốc ổ đĩa
   const scope = `/${escapeGlob(cacheDir)}/**`;
   const writeRules = [`Write(${scope})`, `Edit(${scope})`];
@@ -52,7 +54,9 @@ export function claudeArgs({ prompt, cacheDir, flags, maxTurns = MAX_TURNS, mode
   if (flags.has('--disallowedTools')) args.push('--disallowedTools', ...DISALLOWED);
   if (model && flags.has('--model')) args.push('--model', model);
   if (effort && flags.has('--effort')) args.push('--effort', effort);
-  if (systemPrompt && flags.has('--append-system-prompt')) args.push('--append-system-prompt', systemPrompt);
+  if (lean && systemPrompt && flags.has('--system-prompt')) args.push('--system-prompt', systemPrompt);
+  else if (systemPrompt && flags.has('--append-system-prompt')) args.push('--append-system-prompt', systemPrompt);
+  if (lean && flags.has('--tools')) args.push('--tools', '');
   if (resume && flags.has('--resume')) args.push('--resume', resume);
   if (partial && flags.has('--include-partial-messages')) args.push('--include-partial-messages');
   // Không nạp MCP server của user (job phân tích): nhanh hơn, ít token hơn, skill không cần
@@ -92,8 +96,8 @@ export function createClaudeRunner({ bin = 'claude', cwd = REPO_ROOT, help = def
 
   // → { result, sessionId } (sự kiện result cuối, có thể ok:false), ném ClaudeError khi không có result.
   // onMessage nhận message thô (Hook Lab đọc tool_result của Higgsfield); env thêm biến môi trường cho lần chạy.
-  async function run({ prompt, cacheDir, logFile, timeoutMs, maxTurns, model, effort, systemPrompt, resume, allowTools, useMcp, partial, env = {}, signal, onEvent = () => {}, onMessage = () => {} }) {
-    const args = claudeArgs({ prompt, cacheDir, flags: await flags(), maxTurns, model, effort, systemPrompt, resume, allowTools, useMcp, partial });
+  async function run({ prompt, cacheDir, logFile, timeoutMs, maxTurns, model, effort, systemPrompt, resume, allowTools, useMcp, partial, lean, env = {}, signal, onEvent = () => {}, onMessage = () => {} }) {
+    const args = claudeArgs({ prompt, cacheDir, flags: await flags(), maxTurns, model, effort, systemPrompt, resume, allowTools, useMcp, partial, lean });
     if (signal?.aborted) throw abortError();
     const log = logFile ? await fs.open(logFile, 'a') : null;
     // Ghi nối tiếp theo thứ tự dòng; đóng file sau khi dòng cuối đã ghi

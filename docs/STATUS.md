@@ -18,6 +18,7 @@
 | F13 Làm mới giao diện | ✅ xong (2 đợt), đã merge vào main 07/11/2026 | Brand #0297DE/#D83995, sidebar rail kính + pet, Studio dựng, So sánh, Thư viện dashboard, Hook Lab ăn mừng, trang chọn phim. Xem chi tiết bên dưới. |
 | F14 Giảm usage Claude | ✅ xong, đã merge vào main 07/11/2026 | Chạy thật bản sao JEM Batch02: 4,95 → 0,57 USD giá niêm yết, ~5,7M → ~0,36M token. Xem `docs/features/F14-claude-usage.md`. |
 | F15 Model + effort từng việc, chỉnh giao diện | ✅ xong (4 đợt + sửa), đã merge vào main 08/11/2026 | Xem `docs/features/F15-model-effort-ui.md`. Chưa chạy thật Claude nhiều lượt (nợ kỹ thuật). |
+| F18 Sub đa ngôn ngữ + chỉ phân tích tập đã chọn | 🟡 xong trên nhánh `feat/F18-multilang-subs` (tách từ F17), chờ Trace duyệt | Xem `docs/features/F18-multilang-subs.md`. Dịch thật 2 tập Gold Digger qua Claude. |
 | F16 Hook Lab thành xưởng hook AI (Claude chat + Higgsfield) | ✅ xong, đã merge vào main 09/11/2026 | Xem `docs/features/F16-hook-studio.md`. Chat, báo giá, gen ảnh/video, chấm điểm Virality Predictor đã chạy thật trên Higgsfield. Kèm nhiều body + xuất từng phần (mục 09/11/2026). |
 
 ## F01 · đã làm
@@ -334,8 +335,33 @@
 - **Xuất hook riêng**: `export-parts.js` thêm phần `kind: 'hook'` (tên theo `hooksOnlyPlan`), lỗi chặn chỉ tính đoạn hook của creative đó; hộp Xuất chia nhóm Body / Creative / Hook riêng, chọn cả nhóm.
 - **Cách test**: `npx vitest run` (wizard: thêm/xóa body; export: từng phần, lọc lỗi), `npx playwright test web/e2e/wizard-shots.spec.js -g wizard-bodies` (body theo loại × 1280/1440/1920 × sáng/tối × vi/ko/en + Thêm body, chọn tập, Xóa), `web/e2e/studio-edit.spec.js -g "từng phần"`.
 
+## F17 · cắt mượt (12/11/2026, nhánh `feat/F17-smooth-cuts`)
+- **Đã làm**: căn IN/OUT về frame đổi shot sau khi Claude ghi plan (`cuts/snap-plan.js`, gọi trong `plan-step`); digest `shots` 2 số lẻ + dòng `quiet` (đoạn không thoại ≥ 2s, tính từ cue vì phim luôn có nhạc nền); nhắc `cut-flash`, `cut-mid-shot`, `body-drop-quiet`, `hook-in-shot` trong Studio (`cuts/cut-checks.js`); hook 15–20s (> 21s chặn); skill + CLAUDE.md giữ khoảng lặng / hồi tưởng, "giây 0 là móc". Chi tiết: `docs/features/F17-smooth-cuts.md`.
+- **Đợt 2 (cùng ngày)**: fade âm thanh 2 frame ở mỗi điểm cắt trong XML (`build_cuts.py` + `builder/xml.js`, golden sinh lại; bỏ ở mép file/đoạn ngắn, `afade: 0` tắt); ảnh ref hook AI tự lấy frame nét nhất ±4 frame cùng shot (`hooks/refs.js`, blurdetect), editor chọn tay thì giữ; luật hook A/B + C bám nhân vật/xung đột chính, combat quyết liệt, giật gân, cảnh nóng chỉ khêu gợi và có thật trong phim; ref nhân vật trung cảnh/toàn thân rõ người; skill chép sang bản Cowork.
+- **Cách test**: `npx vitest run` (650, mới `server/test/cuts.test.js`, `hook-refs-sharp.test.js`, fade trong `builder-xml.test.js`), `npx playwright test web/e2e/studio*.spec.js web/e2e/queue.spec.js` (126, ảnh `studio-hook-*`). Chạy khô trên 4 plan thật JEM/BIP/SWH/BID: căn 14–25 mép mỗi job (lệch tối đa 6 frame), SWH bắt 10 đoạn không thoại bị bỏ.
+
+## F18 · sub đa ngôn ngữ (22/11/2026, nhánh `feat/F18-multilang-subs`)
+- **Đã làm**: `server/src/services/subs/` (langs, translate, cache, index) dịch theo tập, cache `.dramacut/subs/<nhãn>.json` + `_meta.json` (ngôn ngữ gốc, glossary); `builder/srt-lang.js` ngắt dòng ja/zh theo ký tự, ko theo từ; `buildPlan({ subs })` ghi `<tên>_<EN|JP|KR|CN>.srt` (không truyền thì golden y nguyên); bước job `subs` sau Claude (làn Claude, lỗi không làm hỏng job); hộp Xuất `SUBS_MISSING` + `POST /api/results/:id/export/subs` (SSE `subs-progress`); `claude-runner` chế độ `lean` (`--system-prompt` + `--tools ""`); Whisper `-l auto`. Thêm: `jobs/episodes.js` `bodyEpisodes` chỉ phân tích tập body đã kéo, bước 4 khối Tập sẽ phân tích. Chi tiết: `docs/features/F18-multilang-subs.md`.
+- **Đo thật**: Gold Digger E1+E2 (42 câu) → JP/KR/CN, Sonnet · low, 1 lượt, 18–20s; 0,1495 USD (mặc định Claude Code) → 0,0234 USD (lean). Phân tích tập (fixture GD, 3 body kéo riêng): xem ảnh 23 → 14 tập, ước tính ~20 → ~13 phút.
+- **Cách test**: `npx vitest run` (~690, mới `subs.test.js`, `export-subs.test.js`, `builder-srt-lang.test.js`, job chọn tập trong `jobs.test.js`, `labelRuns` trong `web/test/wizard.test.js`); `npx playwright test web/e2e/wizard-shots.spec.js -g "wizard-(scope|sublangs)"`, `web/e2e/studio-edit.spec.js -g studio-export-subs`, `web/e2e/queue.spec.js -g queue-subs`, `web/e2e/screenshots.spec.js -g settings-output` (1280/1440/1920 × sáng/tối × vi/ko/en).
+
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
+
+**Còn mở (F18, 22/11/2026)**:
+- Chưa chạy job thật từ Wizard tới Xuất có dịch sub (mới dịch thật 2 tập bằng script + test giả cho luồng job/Xuất). Lần đầu cần xem chặng Dịch sub trong Hàng đợi và mở `_JP/_KR/_CN.srt` trong Premiere (font CJK).
+- Chất lượng dịch chưa có người biết tiếng Hàn/Nhật/Trung soát; glossary tên riêng chỉ do Claude tự ghi.
+- Studio chưa xem/sửa được sub dịch (player chỉ hiện sub gốc).
+- Tập không đọc được file `episodes/<nhãn>.json` coi như không thoại (không chặn Xuất).
+- Sửa 23/11/2026: `scan/labels.js` bỏ đuôi ngôn ngữ (`EP10_EN.srt`) khi đọc số tập; trước đó SRT_clean của CKI1 không ghép được tập nào. CKI1 E34 vẫn không tự ghép vì SRT dài hơn video ~9,6s (luật ghép ≤ 1s): cần xem lại file hoặc ghép tay.
+- Phim quét trước F18 chưa có `srtLang`: Wizard chưa khóa chip Gốc tới khi bấm Quét lại (server vẫn bỏ ngôn ngữ gốc khi dịch/xuất).
+
+**Còn mở (F17, 12/11/2026)**:
+- Chưa chạy job Claude thật với luật mới (tốn lượt Claude): lần chạy đầu cần xem Hàng đợi có dòng "căn điểm cắt" và Studio còn bao nhiêu nhắc `body-drop-quiet` / `hook-in-shot`.
+- **Đã sửa (12/11/2026)**: hook/body lệch đoạn trong Premiere ở SWH_b02 không phải do fade mà do **clip realtime**: Premiere đọc `<in>/<out>` của clipitem theo timebase sequence (E6 24fps trong sequence 60 mở ở 1428/60 = 23,8s thay vì 59,5s, Trace chụp màn hình so với Studio). Builder (Python + JS) giờ ghi in/out/rate/duration của clip realtime theo frame sequence; scan gắn realtime cả chiều ngược (24/30fps trong sequence 60). **Batch đã xuất có clip realtime đều lệch**: SWH_b01, SWH_b02, JEM_b02 (EP9 50fps): xuất lại.
+- Fade âm thanh (`afade`) vẫn đang tắt mặc định vì chưa import thử trong Premiere; bật bằng `"afade": 2` sau khi thử.
+- Skill Cowork: đã chép SKILL.md mới vào 2 bản đồng bộ trên máy, nhưng bản gốc trên tài khoản claude.ai phải tải lên lại (`~/Downloads/claude_output/drama-ua-cut-skill/drama-ua-cut.zip`), không thì lần đồng bộ sau sẽ đè bản cũ.
+- Job cũ mở trong Studio: hook > 21s giờ báo lỗi chặn, phải đổi hook hoặc chạy lại job trước khi xuất.
 
 **Còn mở (F16, 09/11/2026)**:
 - Chấm điểm Virality Predictor chưa chạy thật (lệnh tải clip thử bị chặn quyền): `virality-parse.js` đọc theo tên trường dự đoán; sau lần Trace bấm chấm thật đầu tiên cần xem `runs[*].raw` trong `session.json` và chỉnh nếu thiếu số. Giá credit mỗi lần chấm chưa rõ.

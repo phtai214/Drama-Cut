@@ -12,6 +12,8 @@ import { mergeSummaries, writeDigest } from '../jobs/digest.js';
 import { aiHooksFile, clearPassFiles, fixBasePrompt, hasPicks, mergeAiHooks, needsSlimDigest, passKind, passPrompt, planPasses } from './plan-passes.js';
 import { jobDir } from './job-state.js';
 import { readJobSeries } from '../series-store.js';
+import { readEpisode } from '../analyze/episode-file.js';
+import { snapPlan } from '../cuts/snap-plan.js';
 
 export const resultFile = (job) => path.join(jobDir(job), 'result.json');
 const isBlocking = (e) => e.level !== 'warning';
@@ -90,6 +92,22 @@ export function createPlanStep({ runner, envCheck, settings }) {
       return result;
     }
 
+    // F17: căn IN/OUT về đúng frame đổi shot rồi mới kiểm + build (plan hỏng cấu trúc thì để validator báo)
+    async function snapped(plan) {
+      if (!plan) return plan;
+      try {
+        const labels = [...new Set(Object.values(plan.clips ?? {}).map((c) => c?.label).filter(Boolean))];
+        const episodes = Object.fromEntries((await Promise.all(labels.map(async (l) => [l, await readEpisode(job.cacheDir, l)]))).filter(([, e]) => e));
+        const { plan: next, moved } = snapPlan(plan, episodes);
+        if (!moved.length) return plan;
+        await writeJsonAtomic(planFile, next);
+        onEvent({ kind: 'snap', count: moved.length });
+        return next;
+      } catch {
+        return plan;
+      }
+    }
+
     const finish = async (status, extra) => {
       const out = { version: 1, status, at: new Date().toISOString(), attempts, ...extra };
       await writeJsonAtomic(resultFile(job), out);
@@ -120,6 +138,7 @@ export function createPlanStep({ runner, envCheck, settings }) {
     }
     let { plan, errors } = await readPlan(planFile);
     if (!plan && !errors) throw new ClaudeError('CLAUDE_NO_PLAN', `Claude không ghi plan.json (${result.subtype ?? 'không rõ'})`);
+    plan = await snapped(plan);
     errors ??= validatePlan(plan, { request, series });
 
     // Lần 2: FIX đúng 1 lần, chỉ khi có lỗi chặn (mục level 'warning' chỉ là nhắc)
@@ -130,6 +149,7 @@ export function createPlanStep({ runner, envCheck, settings }) {
       result = await attempt(`${fixBasePrompt({ jobFile, dir, hasJobPrompt })} FIX ${errorsFile}`, 'fix', { model: FIX_MODEL, effort: 'low' });
       ({ plan, errors } = await readPlan(planFile));
       if (!plan && !errors) throw new ClaudeError('CLAUDE_NO_PLAN', `Claude không ghi plan.json khi sửa (${result.subtype ?? 'không rõ'})`);
+      plan = await snapped(plan);
       errors ??= validatePlan(plan, { request, series });
       if (errors.some(isBlocking)) {
         await finish('review', { errors });

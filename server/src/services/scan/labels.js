@@ -1,14 +1,17 @@
 // Tên file → số tập. Video và SRT dùng chung luật: "1"→E1, "2_"/"2_0"→E2, "2_A"/"2_1"→E2.1, "2_B"/"2_2"→E2.2.
-// Tiền tố E/EP/Episode và số 0 đứng đầu được bỏ qua; tên khác (vd. "trailer", "1_eng") không có nhãn.
+// Tiền tố E/EP/Episode, số 0 đứng đầu và đuôi ngôn ngữ (_EN, .eng…) được bỏ qua; tên khác (vd. "trailer") không có nhãn.
 const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 
 export const naturalCompare = (a, b) => collator.compare(a, b);
 export const stem = (file) => file.replace(/\.[^.]+$/, '');
 
 const NAME = /^(?:ep?(?:isode)?)?[\s._-]*(\d{1,4})(?:[\s._-]+([a-z]|\d{1,2}))?[\s._-]*$/i;
+// Đuôi ngôn ngữ của file sub ("EP10_EN.srt", "3.eng.srt", "5 (KR).srt"): bỏ trước khi đọc số tập (Trace 23/11/2026,
+// SRT_clean đặt tên EPn_EN). Chỉ từ ≥ 2 chữ cái nên "2_A" (tập E2.1) không bị nhầm.
+const LANG_TAG = /[\s._-]*[([]?(?:en|eng|english|kr|ko|kor|korean|jp|ja|jpn|japanese|cn|zh|chs|chi|chinese|vi|vie|vn)[)\]]?$/i;
 
 export function parseEpisodeName(file) {
-  const m = NAME.exec(stem(file));
+  const m = NAME.exec(stem(file).replace(LANG_TAG, ''));
   if (!m) return null;
   const n = Number(m[1]);
   const suffix = m[2];

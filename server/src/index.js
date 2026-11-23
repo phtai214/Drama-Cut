@@ -39,6 +39,8 @@ import { createNotifier } from './services/notify.js';
 import { createJobQueue } from './queue.js';
 import { createPlanStep } from './services/pipeline/plan-step.js';
 import { createClaudeRunner } from './services/claude-runner.js';
+import { createSubsService } from './services/subs/index.js';
+import { createSubsStep } from './services/pipeline/subs-step.js';
 import { reportRoutes, exportRoutes } from './routes/reports.js';
 import { createReports } from './services/reports/index.js';
 import { createExportRename } from './services/export-rename.js';
@@ -67,6 +69,7 @@ export function createApp({
   runFfmpeg,
   suggestFolders = createFolderSuggest({ root: seriesSearchRoot() }),
   pipeline,
+  subs,
   previews,
   hookgenDeps = {},
   notifyDone = false,
@@ -74,12 +77,14 @@ export function createApp({
   webDist = null,
 } = {}) {
   const series = createSeriesService({ settings, hub, probe, runFfmpeg });
+  // F18: dịch sub dùng chung cho bước Dịch sub của job và hộp Xuất (khóa theo phim, cache theo tập)
+  const subService = subs ?? createSubsService({ settings });
   const heavy = createHeavyLock();
   const queue = createJobQueue({
     settings,
     series,
     hub,
-    pipeline: pipeline ?? createPipeline({ series, settings, planStep: createPlanStep({ runner: createClaudeRunner(), envCheck, settings }) }),
+    pipeline: pipeline ?? createPipeline({ series, settings, planStep: createPlanStep({ runner: createClaudeRunner(), envCheck, settings }), subsStep: createSubsStep({ subs: subService }) }),
     notify: notifyDone ? createNotifier({ settings }) : undefined,
     heavy,
   });
@@ -100,7 +105,7 @@ export function createApp({
     results,
     planEdit: createPlanEdit({ results, series, hub }),
     qa: createQa({ results, frames }),
-    exporter: createExporter({ results, settings, series }),
+    exporter: createExporter({ results, settings, series, subs: subService, hub }),
     reveal,
     previews: previews ?? createPreviews({ results, hub, heavy }),
     peaks: createPeaks(),

@@ -7,20 +7,21 @@ plan.json = {
  "edl": false,                                        # optional: also write legacy CMX3600 .edl
  "sub": {"max_chars": 32, "single_line": false},      # optional; no-orphan wrapping is always on
  "timer": true,                                       # adds "+ Time" to scenario strings
- "clips": {"1.mp4": {"srt": "subs/1.srt", "dur": 87.40, "frames": 2096, "label": "E1", "fps": [24000,1001]}, ...},  # frames = ffprobe -count_packets
- "bodies": {"B1": [["1.mp4", 12.90, 23.48], ...], "B2": [...]},
+ "afade": 0,                                          # optional: audio crossfade frames at every cut (default 0 = off, untested in Premiere)
+ "clips": {"1.mp4": {"srt": "subs/1.srt", "dur": 87.40, "frames": 2096, "label": "E1", "fps": [24000,1001]}, ...},  # frames = ffprobe -count_packets; add "realtime": true for 50/60fps clips (no interpret)
+ "bodies": {"B1": [["1.mp4", 12.90, 23.48], ...], "B2": [...], "B3": [...]},  # one body per hook type: B1=A, B2=B, B3=C
  "outputs": [
    {"name": "GD_V7_E1-5", "type": "A", "body": "B1",
     "hook": {"segments": [["3.mp4", 112.8, 126.3]], "desc": "Payoff E3: Victoria xé áo"},  # A/B: hook cut from episodes
     "cliff": "...", "notes": ["..."]},
-   {"name": "GD_V8_E1-5", "type": "C", "body": "B1",
+   {"name": "GD_V8_E2-6", "type": "C", "body": "B3",
     "hook": {"ai_len": 8, "desc": "AI hook: ..."}}                                           # C: leaves an empty lead-in gap
  ]}
 Times are source seconds. Per-clip "fps" for mixed-fps footage (source frames use clip fps; record uses sequence
 fps -> user must Interpret Footage those clips to the sequence fps in Premiere).
 Legacy plans with "segments" directly on an output (no bodies/type) still work.
 Prints durations + warnings (CLIPPED = cue cut mid-line by an edit)."""
-import json, re, sys, os, csv, uuid, urllib.parse
+import json, math, re, sys, os, csv, uuid, urllib.parse
 from xml.sax.saxutils import escape
 P = json.load(open(sys.argv[1])); FPS = P["fps"][0] / P["fps"][1]
 NB = round(FPS)
@@ -106,12 +107,38 @@ def xurl(c): return "file://localhost" + urllib.parse.quote(os.path.join(P["srcd
 def nframes(c):
     v = P["clips"][c]; return v.get("frames") or round(v["dur"] * cfps(c))
 XHEAD = '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE xmeml>\n<xmeml version="4">\n'
+# Optional audio crossfade at every cut (plan "afade", sequence frames, default 0 = off): no "pop" between segments.
+# Off by default: Premiere placed audio wrongly next to the -1 start/end on the first real export (SWH 12/11/2026).
+# Centered on the cut, so each side needs handle media: skipped at file edges / when a segment is shorter.
+AF = P.get("afade", 0); AF_IN, AF_OUT = AF // 2, AF - AF // 2
+def afades(ms):
+    """indexes n (1-based) of segments followed by a crossfade into segment n+1"""
+    if AF <= 0: return set()
+    res = set()
+    for n in range(1, len(ms)):
+        (c, s, e), (c2, s2, e2) = ms[n - 1], ms[n]
+        f, f2 = cfps(c), cfps(c2)
+        d, d2 = round((fr(e, f) - fr(s, f)) * FPS / f), round((fr(e2, f2) - fr(s2, f2)) * FPS / f2)
+        tail = nframes(c) - fr(e, f) >= math.ceil(AF_OUT * f / FPS)   # source handle after the outgoing OUT
+        head = fr(s2, f2) >= math.ceil(AF_IN * f2 / FPS)              # source handle before the incoming IN
+        if tail and head and d >= AF and d2 >= AF: res.add(n)
+    return res
+def xfade(at):
+    return (f'<transitionitem>{xrate(FPS)}<start>{at - AF_IN}</start><end>{at + AF_OUT}</end><alignment>center</alignment>'
+            '<effect><name>Cross Fade (+3dB)</name><effectid>KGAudioTransCrossFade3dB</effectid><effecttype>transition</effecttype>'
+            '<mediatype>audio</mediatype></effect></transitionitem>')
 def xstate(batch=False): return {"seq": 0, "seen": set(), "fid": {}, "batch": batch}   # batch: ids unique across the whole file
 def seq_xml(name, segs, lead_in, xs):
     xs["seq"] += 1; q = xs["seq"]; cid = (lambda p, n: f"{p}-{q}-{n}") if xs["batch"] else (lambda p, n: f"{p}-{n}")
     rec = round(lead_in * FPS); V, A1, A2, seen, fid = [], [], [], xs["seen"], xs["fid"]
-    for n, (c, s, e) in enumerate(merge(segs), 1):
+    ms = merge(segs); fades = afades(ms)
+    for n, (c, s, e) in enumerate(ms, 1):
         f = cfps(c); i, o = fr(s, f), fr(e, f); d = round((o - i) * FPS / f)
+        # Premiere reads clipitem in/out in the SEQUENCE timebase (SWH 12/11/2026: 24 fps clip in a 60 fps sequence opened
+        # at 1428/60 s instead of 1428/24 s). Realtime clips: write in/out/rate/duration in sequence frames.
+        # Interpreted clips (23.976 vs 24) keep source frames: after Interpret Footage source frame k = sequence frame k.
+        if P["clips"][c].get("realtime"): ci = round(i * FPS / f); co, cr, cdur = ci + d, FPS, round(nframes(c) * FPS / f)
+        else: ci, co, cr, cdur = i, o, f, nframes(c)
         fid.setdefault(c, f"file-{len(fid)+1}"); k = fid[c]
         if k in seen: fe = f'<file id="{k}"/>'
         else:
@@ -120,14 +147,18 @@ def seq_xml(name, segs, lead_in, xs):
                   f'<media><video><samplecharacteristics>{xrate(f)}<width>{XW}</width><height>{XH}</height><anamorphic>FALSE</anamorphic>'
                   f'<pixelaspectratio>square</pixelaspectratio><fielddominance>none</fielddominance></samplecharacteristics></video>'
                   f'<audio><samplecharacteristics><depth>16</depth><samplerate>{P.get("samplerate", 44100)}</samplerate></samplecharacteristics><channelcount>2</channelcount></audio></media></file>')
-        base = (f'<masterclipid>masterclip-{k[5:]}</masterclipid><name>{escape(c)}</name><enabled>TRUE</enabled><duration>{nframes(c)}</duration>{xrate(f)}'
-                f'<start>{rec}</start><end>{rec+d}</end><in>{i}</in><out>{o}</out>')
+        item = lambda st, en: (f'<masterclipid>masterclip-{k[5:]}</masterclipid><name>{escape(c)}</name><enabled>TRUE</enabled><duration>{cdur}</duration>{xrate(cr)}'
+                               f'<start>{st}</start><end>{en}</end><in>{ci}</in><out>{co}</out>')
+        base = item(rec, rec + d)
         lk = "".join(f'<link><linkclipref>{cid(p, n)}</linkclipref><mediatype>{mt}</mediatype><trackindex>{ti}</trackindex><clipindex>{n}</clipindex>'
                      + ('<groupindex>1</groupindex>' if mt == 'audio' else '') + '</link>'
                      for p, mt, ti in (("clipitem-v", "video", 1), ("clipitem-a1", "audio", 1), ("clipitem-a2", "audio", 2)))
         V.append(f'<clipitem id="{cid("clipitem-v", n)}">{base}<alphatype>none</alphatype>{fe}{lk}</clipitem>')
+        # audio next to a crossfade: start/end = -1 (FCP7 xmeml: the transition defines that edge)
+        abase = item(-1 if n - 1 in fades else rec, -1 if n in fades else rec + d)
         for ch, L in ((1, A1), (2, A2)):
-            L.append(f'<clipitem id="{cid(f"clipitem-a{ch}", n)}" premiereChannelType="mono">{base}<file id="{k}"/>'
+            if n - 1 in fades: L.append(xfade(rec))
+            L.append(f'<clipitem id="{cid(f"clipitem-a{ch}", n)}" premiereChannelType="mono">{abase}<file id="{k}"/>'
                      f'<sourcetrack><mediatype>audio</mediatype><trackindex>{ch}</trackindex></sourcetrack>{lk}</clipitem>')
         rec += d
     sr = xrate(FPS)

@@ -236,7 +236,9 @@
       "whisperThreadsHint": "Whisper only runs when an episode has no SRT. 4 threads is fast but hot; use 2 if the machine gets hot.",
       "threads": "threads",
       "claudeTasks": "Claude per task (defaults)",
-      "claudeTasksHint": "Default model and effort for new outputs. Each job can still change them in the Request step. Adjacent tasks with the same setup run in one pass, which uses the least."
+      "claudeTasksHint": "Default model and effort for new outputs. Each job can still change them in the Request step. Adjacent tasks with the same setup run in one pass, which uses the least.",
+      "subsClaude": "Claude for subtitles",
+      "subsClaudeHint": "Default model + effort for the subtitle translation pass (runs after planning). Sonnet · Low is enough for short-drama dialogue."
     },
     "output": {
       "title": "Export",
@@ -256,7 +258,11 @@
       "edl": "EDL (CMX3600)",
       "edlHint": "Legacy format. Premiere 26.5 Link Media can shift cut points.",
       "srt": "SRT subtitles",
-      "srtHint": "Subtitles re-timed to the timeline."
+      "srtHint": "Subtitles re-timed to the timeline.",
+      "subLangs": "Translated subs",
+      "subLangsHint": "Default for every batch, still changeable when creating output. Nothing picked = original subtitles only. A language matching the film's own subtitles (usually EN) is skipped, not translated.",
+      "maxChars": "Characters per line",
+      "maxCharsHint": "Up to 2 lines per cue. Japanese and Chinese read fast on few characters, so lines are shorter."
     },
     "navLabel": "Settings sections",
     "data": {
@@ -678,7 +684,9 @@
       "bodyFrom": "From episode",
       "bodyTo": "To episode",
       "bodyAuto": "Auto",
-      "bodyType": "Hook type of {name}"
+      "bodyType": "Hook type of {name}",
+      "subLangs": "Translated subs",
+      "subLangsHint": "Nothing picked = original subtitles only. Each extra language adds a <name>_KR.srt file; Claude translates after planning, only episodes in the plan, reusing episodes translated in earlier batches."
     },
     "review": {
       "request": "Request",
@@ -703,7 +711,9 @@
       "change": "Change",
       "useDefault": "Use default",
       "pickOut": "Choose the export folder for this batch",
-      "videos": "{n} videos"
+      "videos": "{n} videos",
+      "subLangs": "Translated subs",
+      "none": "None"
     },
     "warn": {
       "bodyShort": "Body {body}: the range leaves only ~{usable}s after trimming heads/tails (~3s each), possibly under the {min}s minimum.",
@@ -720,6 +730,15 @@
       "sub": "Subtitles",
       "formats": "Formats",
       "hint": "Hover the episode strip in step 2 to inspect an episode."
+    },
+    "scope": {
+      "title": "Episodes to analyze",
+      "count": "Analyzing {n}/{total} episodes",
+      "saved": "skipping {n} outside the picked ranges",
+      "view": "Frames + SRT",
+      "read": "SRT only (context)",
+      "skip": "Skipped",
+      "autoHint": "A body is still set to Auto, so the whole range {range} must be viewed. Drag an episode range for each body in step 3 to analyze only what you need and save tokens."
     }
   },
   "addSeries": {
@@ -778,7 +797,8 @@
       "measure": "Measure",
       "frame": "Frames",
       "speech": "Dialogue",
-      "claude": "Claude"
+      "claude": "Claude",
+      "subs": "Subs"
     },
     "stepStatus": {
       "pending": "Waiting",
@@ -829,6 +849,7 @@
       "claude-write": "Claude wrote",
       "claude-say": "Claude",
       "claude-fix": "blocking plan errors, sent to Claude for one fix:",
+      "snap": "cut points aligned to the shot-change frame:",
       "built": "draft build done",
       "finished_done": "Plan passed, draft built",
       "finished_review": "Plan needs review",
@@ -884,7 +905,8 @@
       "errors": "{n} errors",
       "now": "{step} {ep} · {pct}%",
       "elapsed": "Elapsed",
-      "noEta": "nothing left"
+      "noEta": "nothing left",
+      "subs": "Translating subs · {pct}%"
     },
     "view": {
       "grid": "Grid",
@@ -1019,7 +1041,7 @@
     "hook": {
       "titleA": "Change type A hook",
       "titleB": "Change type B hook",
-      "desc": "Pick a climax. The hook runs 15–30s inside one episode and only changes this creative.",
+      "desc": "Pick a climax. The hook runs 15–20s inside one episode and only changes this creative.",
       "current": "In use",
       "colEp": "Episode",
       "colTime": "Time",
@@ -1056,7 +1078,11 @@
       "group_body": "Bodies",
       "group_output": "Creatives (hook + body)",
       "group_hook": "Hooks only",
-      "hookOf": "from {name}"
+      "hookOf": "from {name}",
+      "subsOk": "All {n} episodes",
+      "subsMissing": "{n} episodes missing",
+      "subsBusy": "Translating subtitles",
+      "goTranslate": "Translate {n} episodes, then export"
     },
     "qa": {
       "title": "Cut point QA",
@@ -1568,17 +1594,20 @@
     "task": {
       "hooks": "Pick A/B hooks",
       "body": "Build body",
-      "ai": "AI hook brief"
+      "ai": "AI hook brief",
+      "subs": "Translate subs"
     },
     "taskShort": {
       "hooks": "Hooks",
       "body": "Body",
-      "ai": "AI hook"
+      "ai": "AI hook",
+      "subs": "Subs"
     },
     "taskHint": {
       "hooks": "Review contact sheets, pick the climax",
       "body": "Join episodes, cut on shots, cliffhanger",
-      "ai": "Idea + prompt for type C hooks"
+      "ai": "Idea + prompt for type C hooks",
+      "subs": "Translate dialogue to the picked languages, timing kept"
     },
     "model": {
       "fable": "Fable",
@@ -1964,5 +1993,21 @@
       "exported": "Exported",
       "notExported": "Not exported"
     }
+  },
+  "subs": {
+    "lang": {
+      "en": "English",
+      "ja": "Japanese",
+      "ko": "Korean",
+      "zh": "Simplified Chinese"
+    },
+    "suffix": {
+      "en": "EN",
+      "ja": "JP",
+      "ko": "KR",
+      "zh": "CN"
+    },
+    "source": "Original",
+    "sourceHint": "The film's own subtitles ({lang}): always exported as <name>.srt, no translation needed"
   }
 }

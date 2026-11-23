@@ -11,6 +11,7 @@ import { icon } from '../../lib/icons.js';
 import { claudeMark } from '../../components/ui/claude-mark.js';
 import { skeleton } from '../../components/ui/skeleton.js';
 import { STATUS_TONE, formatSeconds } from './queue-model.js';
+import { LANGS } from '../../../../server/src/services/subs/langs.js';
 
 const row = (key, value) => h('div.qi__row', {}, [i18nText(key, 'dt'), h('dd', {}, value)]);
 const mono = (v) => h('span.mono', {}, String(v));
@@ -103,6 +104,7 @@ export function jobInspector(state, job, result) {
       row('wizard.ep.hook', range(req.hookRange)),
       row('queue.insp.read', i18nText('wizard.review.eps', 'span', {}, { n: job.episodesToRead.length })),
       row('queue.insp.view', i18nText('wizard.review.eps', 'span', {}, { n: job.episodesToView.length })),
+      req.subLangs?.length ? row('wizard.review.subLangs', mono(req.subLangs.map((l) => LANGS[l].suffix).join(' · '))) : null,
     ])]),
     section('queue.insp.output', [h('p.lib-insp__path.mono', { title: job.outDir }, shortPath(job.outDir))]),
     section('queue.insp.times', [h('dl.qi__list', {}, [

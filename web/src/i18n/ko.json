@@ -236,7 +236,9 @@
       "whisperThreadsHint": "Whisper는 SRT가 없는 회차에만 실행됩니다. 4개는 빠르지만 발열이 큽니다. 뜨거우면 2로 줄이세요.",
       "threads": "스레드",
       "claudeTasks": "작업별 Claude (기본값)",
-      "claudeTasksHint": "새 출력의 기본 모델과 effort예요. 작업마다 요청 단계에서 다시 고를 수 있어요. 설정이 같은 인접 작업은 한 번에 실행해 사용량이 가장 적어요."
+      "claudeTasksHint": "새 출력의 기본 모델과 effort예요. 작업마다 요청 단계에서 다시 고를 수 있어요. 설정이 같은 인접 작업은 한 번에 실행해 사용량이 가장 적어요.",
+      "subsClaude": "자막 번역 Claude",
+      "subsClaudeHint": "자막 번역(플랜 후 실행)의 기본 모델 + effort. 숏드라마 대사는 Sonnet · 낮음이면 충분합니다."
     },
     "output": {
       "title": "내보내기",
@@ -256,7 +258,11 @@
       "edl": "EDL (CMX3600)",
       "edlHint": "이전 형식. Premiere 26.5 Link Media에서 컷 지점이 어긋날 수 있습니다.",
       "srt": "SRT 자막",
-      "srtHint": "타임라인에 맞게 시간을 다시 맞춘 자막."
+      "srtHint": "타임라인에 맞게 시간을 다시 맞춘 자막.",
+      "subLangs": "번역 자막",
+      "subLangsHint": "모든 배치의 기본값이며 출력 생성 시 바꿀 수 있습니다. 선택하지 않으면 원본 자막만 내보냅니다. 작품 원본 자막과 같은 언어(보통 EN)는 번역하지 않고 건너뜁니다.",
+      "maxChars": "줄당 글자 수",
+      "maxCharsHint": "자막당 최대 2줄. 일본어와 중국어는 적은 글자로 빨리 읽히므로 줄이 더 짧습니다."
     },
     "navLabel": "설정 항목",
     "data": {
@@ -678,7 +684,9 @@
       "bodyFrom": "시작 화",
       "bodyTo": "끝 화",
       "bodyAuto": "자동",
-      "bodyType": "{name} 훅 유형"
+      "bodyType": "{name} 훅 유형",
+      "subLangs": "번역 자막",
+      "subLangsHint": "선택하지 않으면 원본 자막만 내보냅니다. 언어마다 <이름>_KR.srt 파일이 추가되며, 플랜 후 플랜에 있는 에피소드만 번역하고 이전 배치에서 번역한 것은 재사용합니다."
     },
     "review": {
       "request": "요청",
@@ -703,7 +711,9 @@
       "change": "변경",
       "useDefault": "기본값 사용",
       "pickOut": "이 배치의 출력 폴더 선택",
-      "videos": "영상 {n}개"
+      "videos": "영상 {n}개",
+      "subLangs": "번역 자막",
+      "none": "없음"
     },
     "warn": {
       "bodyShort": "바디 {body}: 앞뒤 트림(에피소드당 ~3초) 후 ~{usable}초만 남아 최소 {min}초보다 짧을 수 있습니다.",
@@ -720,6 +730,15 @@
       "sub": "자막",
       "formats": "형식",
       "hint": "2단계에서 에피소드 띠에 마우스를 올리면 각 화를 볼 수 있습니다."
+    },
+    "scope": {
+      "title": "분석할 에피소드",
+      "count": "{total}개 중 {n}개 분석",
+      "saved": "선택 범위 밖 {n}개 건너뜀",
+      "view": "프레임 + SRT",
+      "read": "SRT만 (맥락용)",
+      "skip": "건너뜀",
+      "autoHint": "자동으로 둔 바디가 있어 {range} 전체를 봐야 합니다. 3단계에서 바디마다 에피소드 범위를 지정하면 필요한 것만 분석해 토큰을 아낍니다."
     }
   },
   "addSeries": {
@@ -778,7 +797,8 @@
       "measure": "측정",
       "frame": "프레임",
       "speech": "대사",
-      "claude": "Claude"
+      "claude": "Claude",
+      "subs": "자막"
     },
     "stepStatus": {
       "pending": "대기",
@@ -829,6 +849,7 @@
       "claude-write": "Claude 저장",
       "claude-say": "Claude",
       "claude-fix": "플랜 차단 오류, Claude에 1회 수정 요청:",
+      "snap": "컷 지점을 샷 전환 프레임에 맞춤:",
       "built": "임시 빌드 완료",
       "finished_done": "플랜 통과, 임시 빌드 완료",
       "finished_review": "플랜 검토 필요",
@@ -884,7 +905,8 @@
       "errors": "오류 {n}개",
       "now": "{ep} {step} 중 · {pct}%",
       "elapsed": "경과",
-      "noEta": "남은 작업 없음"
+      "noEta": "남은 작업 없음",
+      "subs": "자막 번역 중 · {pct}%"
     },
     "view": {
       "grid": "그리드",
@@ -1019,7 +1041,7 @@
     "hook": {
       "titleA": "A 유형 훅 변경",
       "titleB": "B 유형 훅 변경",
-      "desc": "클라이맥스를 고르세요. 훅은 한 에피소드 안에서 15–30초, 이 creative만 바뀝니다.",
+      "desc": "클라이맥스를 고르세요. 훅은 한 에피소드 안에서 15–20초, 이 creative만 바뀝니다.",
       "current": "사용 중",
       "colEp": "에피소드",
       "colTime": "시점",
@@ -1056,7 +1078,11 @@
       "group_body": "바디",
       "group_output": "크리에이티브 (훅 + 바디)",
       "group_hook": "훅만",
-      "hookOf": "{name}의 훅"
+      "hookOf": "{name}의 훅",
+      "subsOk": "{n}개 모두 완료",
+      "subsMissing": "{n}개 없음",
+      "subsBusy": "자막 번역 중",
+      "goTranslate": "{n}개 번역 후 내보내기"
     },
     "qa": {
       "title": "컷 지점 QA",
@@ -1568,17 +1594,20 @@
     "task": {
       "hooks": "A/B 훅 고르기",
       "body": "바디 편집",
-      "ai": "AI 훅 브리프"
+      "ai": "AI 훅 브리프",
+      "subs": "자막 번역"
     },
     "taskShort": {
       "hooks": "훅",
       "body": "바디",
-      "ai": "AI 훅"
+      "ai": "AI 훅",
+      "subs": "자막"
     },
     "taskHint": {
       "hooks": "콘택트 시트를 보고 클라이맥스 선택",
       "body": "에피소드 연결, 샷 단위 컷, 클리프행어",
-      "ai": "C 타입 훅 아이디어 + 프롬프트"
+      "ai": "C 타입 훅 아이디어 + 프롬프트",
+      "subs": "선택한 언어로 대사 번역, 타이밍 유지"
     },
     "model": {
       "fable": "Fable",
@@ -1964,5 +1993,21 @@
       "exported": "내보냄",
       "notExported": "미내보내기"
     }
+  },
+  "subs": {
+    "lang": {
+      "en": "영어",
+      "ja": "일본어",
+      "ko": "한국어",
+      "zh": "중국어 간체"
+    },
+    "suffix": {
+      "en": "EN",
+      "ja": "JP",
+      "ko": "KR",
+      "zh": "CN"
+    },
+    "source": "원본",
+    "sourceHint": "작품 원본 자막({lang}): 항상 <이름>.srt로 내보내며 번역 불필요"
   }
 }

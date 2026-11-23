@@ -7,6 +7,8 @@ import { writeFileAtomic } from '../../store.js';
 import { edlEvent, edlHeader, edlText, stem } from './edl.js';
 import { bodySection, outputSection, reportCsv, reportRow, scenario } from './report.js';
 import { parseSrt, wrapCue } from './srt.js';
+import { wrapLang } from './srt-lang.js';
+import { LANGS } from '../subs/langs.js';
 import { fixed, fmtSrt, hms, pyFloat, roundHalfEven, tc, toFrames } from './timecode.js';
 import { batchXml, timelineXml } from './xml.js';
 import { hasNonAscii } from '../path-ascii.js';
@@ -25,6 +27,8 @@ function cmpCue(p, q) {
   if (p[1] !== q[1]) return p[1] - q[1];
   return p[2] < q[2] ? -1 : p[2] > q[2] ? 1 : 0;
 }
+
+const srtText = (cues) => cues.map(([x, y, t], k) => `${k + 1}\n${fmtSrt(x)} --> ${fmtSrt(y)}\n${t}\n\n`).join('');
 
 // Gộp hai đoạn liền nhau cùng clip thành một event
 function merge(segs) {
@@ -56,7 +60,9 @@ export function segmentsLength(plan, segs) {
 }
 
 // formats: định dạng timeline cần ghi (Cài đặt / job); CutPlan.md và Report.csv luôn có
-export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.readFileSync(p, 'utf8'), formats = planFormats(plan), uuid } = {}) {
+// subs (F18): [{ lang, maxChars, cues: { <clip>: [[s, e, text]] } }] — sub dịch cùng mốc thời gian với SRT gốc của tập,
+// mỗi ngôn ngữ thêm `<tên>_<EN|JP|KR|CN>.srt`; không truyền thì kết quả giữ nguyên từng byte (golden)
+export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.readFileSync(p, 'utf8'), formats = planFormats(plan), uuid, subs = [] } = {}) {
   const want = new Set(formats);
   if (want.has('xml') && !plan.srcdir) throw new BuildError('plan.srcdir (absolute video folder on the Mac) is required for XML');
   const FPS = plan.fps[0] / plan.fps[1];
@@ -77,6 +83,8 @@ export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.
     width: plan.width ?? 1080,
     height: plan.height ?? 1920,
     samplerate: plan.samplerate ?? 44100,
+    afade: plan.afade ?? 0,
+    realtime: (c) => clip(c).realtime,
     srcdir: plan.srcdir,
   };
 
@@ -107,6 +115,7 @@ export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.
     let rec = roundHalfEven(leadIn * FPS);
     const E = edlHeader(name);
     const S = [];
+    const L = subs.map(() => []);
     const W = [];
     const rows = [];
     const parts = [];
@@ -127,6 +136,15 @@ export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.
       const sa = fa / cf;
       const sb = fb / cf;
       const ra = rec / FPS;
+      // Sub dịch: cắt + căn thời gian y hệt bản gốc, ngắt dòng theo luật ngôn ngữ; cảnh báo chỉ tính trên bản gốc
+      for (const [li, sub] of subs.entries()) {
+        for (const [x, y, t] of sub.cues[c] ?? []) {
+          const x2 = Math.max(x, sa);
+          const y2 = Math.min(y, sb);
+          if (y2 <= x2 || (y2 - x2 < 0.3 && (x2 > x + 0.01 || y2 < y - 0.01))) continue;
+          L[li].push(...wrapLang(ra + (x2 - sa) * k, ra + (y2 - sa) * k, t, sub.lang, sub.maxChars));
+        }
+      }
       for (const [x, y, t] of CUES[c] ?? []) {
         const x2 = Math.max(x, sa);
         const y2 = Math.min(y, sb);
@@ -148,7 +166,8 @@ export function buildPlan(plan, { baseDir = process.cwd(), readFile = (p) => fs.
     timelines[name] = { leadIn, len: rec / FPS, segments: parts, pieces: pieces(segs, paths, leadIn), cues: S.map((q) => ({ s: q[0], e: q[1], t: q[2], ...q.meta })) };
     if (want.has('xml')) files.push({ rel: `${name}/${name}.xml`, data: timelineXml(name, merged, leadIn, xmlCtx, uuid) });
     if (want.has('edl')) files.push({ rel: `${name}/${name}.edl`, data: edlText(E) });
-    if (want.has('srt')) files.push({ rel: `${name}/${name}.srt`, data: S.map(([x, y, t], k) => `${k + 1}\n${fmtSrt(x)} --> ${fmtSrt(y)}\n${t}\n\n`).join('') });
+    if (want.has('srt')) files.push({ rel: `${name}/${name}.srt`, data: srtText(S) });
+    subs.forEach((sub, li) => files.push({ rel: `${name}/${name}_${LANGS[sub.lang].suffix}.srt`, data: srtText(L[li].sort(cmpCue)) }));
     return { T: rec / FPS, rows, W, cues: S.length };
   }
 

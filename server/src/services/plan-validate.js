@@ -12,8 +12,9 @@ const validateSchema = new Ajv({ allErrors: true }).compile(schema);
 
 // Sai số giống builder (build_cuts.py dừng khi out > dur + 0.01)
 const DUR_TOLERANCE = 0.01;
-// Luật hook A/B (Trace chốt 03/11/2026): đích 15–30s, ngoài 8–40s mới nhắc
-export const HOOK_WARN = { min: 8, max: 40 };
+// Luật hook A/B: đích 15–20s (F17, Trace chốt 12/11/2026: hook dài mất hay). Ngắn hơn 12s hoặc 20–21s thì nhắc,
+// quá 21s là lỗi chặn (lượt FIX của Claude cắt lại, Studio báo đỏ)
+export const HOOK_LEN = { min: 15, max: 20, warnMin: 12, hardMax: 21 };
 
 // "E3", "Ep3", "E2.1" → [3, 0], [3, 0], [2, 1] để so thứ tự tập
 export function episodeKey(label) {
@@ -105,12 +106,14 @@ export function validatePlan(plan, { request, series } = {}) {
     }
   }
 
-  // Mỗi hook nằm trong đúng 1 tập (luật hook A/B); độ dài ngoài 8–40s thì nhắc
+  // Mỗi hook nằm trong đúng 1 tập (luật hook A/B); độ dài theo HOOK_LEN
   function checkHook(segs, path) {
     const files = [...new Set(segs.map(([c]) => c))];
     if (files.length > 1) add('hook-one-episode', path, `${path}: hook dùng ${files.length} tập (${files.map(label).join(', ')}), mỗi hook chỉ lấy trong 1 tập`, { eps: files.map(label) });
     const len = segmentsLength(plan, segs);
-    if (len < HOOK_WARN.min || len > HOOK_WARN.max) warn('hook-length', path, `${path}: hook dài ${len.toFixed(1)}s, nên 15–30s`, { length: len, ...HOOK_WARN });
+    const msg = `${path}: hook dài ${len.toFixed(1)}s, nên ${HOOK_LEN.min}–${HOOK_LEN.max}s (frame đầu vào thẳng khoảnh khắc móc)`;
+    if (len > HOOK_LEN.hardMax + 1e-6) add('hook-length', path, msg, { length: len, ...HOOK_LEN });
+    else if (len < HOOK_LEN.warnMin || len > HOOK_LEN.max + 1e-6) warn('hook-length', path, msg, { length: len, ...HOOK_LEN });
   }
 
   // Tên hook rời: <SHOW>_Hook<A|B><n>_E<tập>_<Mo_ta_khong_dau>, tập trong tên khớp tập của hook

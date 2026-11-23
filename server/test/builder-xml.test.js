@@ -50,6 +50,38 @@ describe('timeline xml', () => {
     expect(end - start).toBe(Math.round(((outF - inF) * 24) / (24000 / 1001)));
   });
 
+  it('fade âm thanh 2 frame giữa điểm cắt, audio cạnh fade start/end = -1, video giữ nguyên', () => {
+    const xml = xmlOf({ ...plan, afade: 2 }, 'GD_B2');
+    const fades = all(xml, /<transitionitem>.*?<start>(\d+)<\/start><end>(\d+)<\/end>/g);
+    expect(fades.length).toBeGreaterThan(0);
+    const v2 = xml.match(/<clipitem id="clipitem-v-2">.*?<\/clipitem>/)[0];
+    const recIn = Number(v2.match(/<start>(\d+)<\/start>/)[1]);
+    const t = xml.match(/<transitionitem>.*?<\/transitionitem>/)[0];
+    expect(t).toContain(`<start>${recIn - 1}</start><end>${recIn + 1}</end><alignment>center</alignment>`);
+    expect(t).toContain('KGAudioTransCrossFade3dB');
+    expect(xml.match(/<clipitem id="clipitem-a1-2"[^>]*>.*?<start>([-\d]+)<\/start>/)[1]).toBe('-1');
+    expect(all(xml, /<clipitem id="clipitem-v-\d+">.*?<start>([-\d]+)<\/start>/g)).not.toContain('-1');
+  });
+
+  it('fade: mặc định tắt; bỏ khi đoạn sau bắt đầu ở frame 0 của file (không có handle)', () => {
+    expect(xmlOf(plan, 'GD_B2')).not.toContain('<transitionitem>');
+    const p = { ...plan, afade: 2, bodies: { ...plan.bodies, B1: [['9.mp4', 10, 20], ['8.mp4', 0, 10], ['9.mp4', 30, 40]] } };
+    const xml = xmlOf(p, 'GD_B1');
+    expect(xml.match(/<transitionitem>/g)).toHaveLength(2); // chỉ cắt 2→3, mỗi kênh audio một fade
+  });
+
+  it('clip realtime: in/out/rate theo frame sequence vì Premiere đọc in/out theo timebase sequence', () => {
+    // Clip 24fps realtime trong sequence 60 (SWH): IN 59.5s phải là frame sequence 3570, không phải frame nguồn 1428
+    const p = { ...plan, fps: [60, 1], clips: { ...plan.clips, '9.mp4': { ...plan.clips['9.mp4'], fps: [24, 1], realtime: true } } };
+    p.bodies = { ...p.bodies, B1: [['9.mp4', 59.5, 77.167]] };
+    const item = xmlOf(p, 'GD_B1').match(/<clipitem id="clipitem-v-1">.*?<\/clipitem>/)[0];
+    expect(item).toMatch(/^<clipitem id="clipitem-v-1"><masterclipid>[^<]*<\/masterclipid><name>9\.mp4<\/name><enabled>TRUE<\/enabled><duration>\d+<\/duration><rate><timebase>60<\/timebase>/);
+    expect(item).toContain('<start>0</start><end>1060</end><in>3570</in><out>4630</out>');
+    // <file> vẫn khai báo fps gốc của media
+    expect(item).toContain('<file id="file-1"><name>9.mp4</name>');
+    expect(item.match(/<file id="file-1">.*?<rate><timebase>(\d+)<\/timebase>/)[1]).toBe('24');
+  });
+
   it('falls back to dur × fps when frames is missing', () => {
     const p = load('gd_batch03.json');
     delete p.clips['9.mp4'].frames;

@@ -8,7 +8,7 @@ import { segmented } from '../../components/ui/segmented.js';
 import { i18nText } from '../../components/ui/text.js';
 import { filterLogs, filterLogKind, clock, LOG_KINDS } from './queue-model.js';
 
-const TONE = { error: 'is-err', cached: 'is-muted', start: 'is-muted', 'claude-read': 'is-muted', 'claude-say': 'is-muted', 'claude-fix': 'is-warn', built: 'is-ok' };
+const TONE = { error: 'is-err', cached: 'is-muted', start: 'is-muted', 'claude-read': 'is-muted', 'claude-say': 'is-muted', 'claude-fix': 'is-warn', snap: 'is-muted', built: 'is-ok' };
 
 function line(entry) {
   // finished: note là trạng thái cuối (analyzed | done | review | error), hiện bằng chữ đã dịch; còn lại note là kết quả kỹ thuật

@@ -54,6 +54,17 @@ describe('plan-step', () => {
     expect(s.pcts[0]).toBeCloseTo(0.15);
   });
 
+  // F17: IN/OUT Claude ghi lệch shot vài frame → server căn về đúng frame đổi shot (fixture 23.976fps)
+  it('căn điểm cắt về frame đổi shot, ghi lại plan.json, báo sự kiện snap', async () => {
+    const s = await setup([{ read: ['E5'], view: ['E5'], plan: await goodPlan() }]);
+    await fs.mkdir(path.join(s.cacheDir, 'episodes'), { recursive: true });
+    await fs.writeFile(path.join(s.cacheDir, 'episodes', 'E5.json'), JSON.stringify({ label: 'E5', file: '5.mp4', dur: 70.35, scenes: [8.4, 13.0], cues: [] }));
+    expect(await s.run()).toMatchObject({ outcome: 'done' });
+    expect(s.events).toContainEqual({ kind: 'snap', count: 2 });
+    const plan = JSON.parse(await fs.readFile(path.join(s.dir, 'plan.json'), 'utf8'));
+    expect(plan.bodies.B1.slice(0, 2)).toEqual([['5.mp4', 0, 8.342], ['5.mp4', 13.055, 21.85]]);
+  });
+
   it('plan sai → gửi errors.json cho Claude sửa đúng 1 lần → đạt', async () => {
     const bad = await goodPlan();
     bad.bodies.B2.push(['8.mp4', 108.0, 110.0]);

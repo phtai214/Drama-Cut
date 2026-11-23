@@ -1,6 +1,8 @@
 // F15: chọn model + effort Claude cho từng việc của job (chọn hook A/B · dựng body · brief hook AI).
 // Dùng ở Tạo output › Yêu cầu (theo job) và Cài đặt › Công cụ (mặc định). Hàng nào không chạy với yêu cầu hiện tại
 // (chỉ xuất hook, C = 0…) thì ẩn. Dòng cuối nói trước sẽ chạy mấy lượt: cùng cấu hình thì gộp 1 lượt, rẻ nhất.
+// F18: subs = { value, visible, onChange } thêm hàng "Dịch sub" cùng kiểu (lượt riêng sau plan, chỉ hiện khi có chọn
+// ngôn ngữ sub); bộ đặt sẵn chỉ áp cho 3 việc của plan.
 import { h, nextId } from '../../lib/dom.js';
 import { segmented } from '../ui/segmented.js';
 import { menuSelect } from '../ui/menu-select.js';
@@ -40,7 +42,7 @@ function taskRow(task, cfg, onPick) {
 }
 
 // value: { hooks, body, ai } (được sao chép, không sửa object của caller); request: job.request hoặc null (Cài đặt)
-export function claudeTasksPanel({ value, request = null, onChange }) {
+export function claudeTasksPanel({ value, request = null, onChange, subs = null }) {
   const tasks = structuredClone(value);
   const passesNote = h('p.ctp-foot', { role: 'status' });
 
@@ -50,6 +52,12 @@ export function claudeTasksPanel({ value, request = null, onChange }) {
     onChange?.(structuredClone(tasks));
   };
   const rows = Object.fromEntries(TASKS.map((tk) => [tk, taskRow(tk, tasks[tk], emit)]));
+  const subsCfg = subs ? { ...subs.value } : null;
+  const subsRow = subs ? taskRow('subs', subsCfg, () => {
+    syncPasses();
+    subs.onChange?.({ ...subsCfg });
+  }) : null;
+  let subsOn = Boolean(subs?.visible);
 
   const preset = segmented({
     size: 'sm', labelKey: 'claude.preset', value: presetOf(tasks) ?? '',
@@ -69,6 +77,7 @@ export function claudeTasksPanel({ value, request = null, onChange }) {
 
   function syncPasses() {
     const passes = request ? passesFor(request, tasks) : passesFor({ mode: 'full', ratio: { A: 1, B: 1, C: 1 } }, tasks);
+    if (subsRow && subsOn) passes.push({ tasks: ['subs'], model: subsCfg.model, effort: subsCfg.effort });
     passesNote.replaceChildren(
       i18nText(passes.length === 1 ? 'claude.passes.one' : 'claude.passes.many', 'span', {}, { n: passes.length }),
       ...passes.map((p) => h('span.ctp-pass', {}, [
@@ -81,12 +90,20 @@ export function claudeTasksPanel({ value, request = null, onChange }) {
 
   const visible = request ? activeTasks(request) : TASKS;
   for (const tk of TASKS) rows[tk].hidden = !visible.includes(tk);
+  if (subsRow) subsRow.hidden = !subsOn;
   syncPreset();
   syncPasses();
 
-  return h('div.ctp', {}, [
+  const el = h('div.ctp', {}, [
     h('div.ctp-head', {}, [preset, custom]),
-    h('div.ctp-rows', {}, TASKS.map((tk) => rows[tk])),
+    h('div.ctp-rows', {}, [...TASKS.map((tk) => rows[tk]), subsRow]),
     passesNote,
   ]);
+  // Bật/tắt hàng Dịch sub khi đổi ngôn ngữ sub mà không dựng lại cả khối
+  el.setSubsVisible = (on) => {
+    subsOn = Boolean(on);
+    if (subsRow) subsRow.hidden = !subsOn;
+    syncPasses();
+  };
+  return el;
 }

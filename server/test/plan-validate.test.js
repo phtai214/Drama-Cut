@@ -108,15 +108,22 @@ describe('validatePlan', () => {
   });
 });
 
-describe('hook rules (Trace chốt 03/11/2026)', () => {
-  it('warns, not blocks, when a hook is outside 8–40s', () => {
+describe('hook rules (Trace chốt 03/11/2026, độ dài F17)', () => {
+  // F17 (Trace chốt 12/11/2026): đích 15–20s; < 12s hoặc 20–21s nhắc, > 21s chặn
+  it('hook 15–20s: dài quá 21s chặn, hơi ngắn/hơi dài chỉ nhắc', () => {
     const plan = valid();
-    plan.outputs[0].hook.segments = [['7.mp4', 40, 85]];
-    const hit = validatePlan(plan, { request: REQUEST }).find((e) => e.rule === 'hook-length');
-    expect(hit).toMatchObject({ level: 'warning', path: 'outputs[0].hook.segments' });
-    expect(formatErrors([hit])).toMatch(/^- \[hook-length\] \(nhắc\) /);
-    plan.outputs[0].hook.segments = [['7.mp4', 50, 70]];
-    expect(validatePlan(plan, { request: REQUEST }).map((e) => e.path)).not.toContain('outputs[0].hook.segments');
+    const hookErr = () => validatePlan(plan, { request: REQUEST }).find((e) => e.rule === 'hook-length' && e.path === 'outputs[0].hook.segments');
+    plan.outputs[0].hook.segments = [['7.mp4', 40, 62]];
+    expect(hookErr()).toMatchObject({ path: 'outputs[0].hook.segments', params: { min: 15, max: 20 } });
+    expect(hookErr().level).toBeUndefined();
+    expect(hookErr().message).toMatch(/nên 15–20s/);
+    plan.outputs[0].hook.segments = [['7.mp4', 40, 60.5]];
+    expect(hookErr()).toMatchObject({ level: 'warning' });
+    expect(formatErrors([hookErr()])).toMatch(/^- \[hook-length\] \(nhắc\) /);
+    plan.outputs[0].hook.segments = [['7.mp4', 40, 50]];
+    expect(hookErr()).toMatchObject({ level: 'warning' });
+    plan.outputs[0].hook.segments = [['7.mp4', 50, 68]];
+    expect(hookErr()).toBeUndefined();
   });
 
   // Plan chỉ xuất hook: không body, mỗi output là một hook trong segments, xuất dư chỉ tiêu được
