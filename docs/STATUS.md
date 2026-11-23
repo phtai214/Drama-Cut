@@ -18,7 +18,8 @@
 | F13 Làm mới giao diện | ✅ xong (2 đợt), đã merge vào main 07/11/2026 | Brand #0297DE/#D83995, sidebar rail kính + pet, Studio dựng, So sánh, Thư viện dashboard, Hook Lab ăn mừng, trang chọn phim. Xem chi tiết bên dưới. |
 | F14 Giảm usage Claude | ✅ xong, đã merge vào main 07/11/2026 | Chạy thật bản sao JEM Batch02: 4,95 → 0,57 USD giá niêm yết, ~5,7M → ~0,36M token. Xem `docs/features/F14-claude-usage.md`. |
 | F15 Model + effort từng việc, chỉnh giao diện | ✅ xong (4 đợt + sửa), đã merge vào main 08/11/2026 | Xem `docs/features/F15-model-effort-ui.md`. Chưa chạy thật Claude nhiều lượt (nợ kỹ thuật). |
-| F18 Sub đa ngôn ngữ + chỉ phân tích tập đã chọn | 🟡 xong trên nhánh `feat/F18-multilang-subs` (tách từ F17), chờ Trace duyệt | Xem `docs/features/F18-multilang-subs.md`. Dịch thật 2 tập Gold Digger qua Claude. |
+| F17 Cắt mượt, giữ khoảng lặng, hook 15–20s | ✅ xong, đã merge vào main 23/11/2026 (cùng F18) | Xem `docs/features/F17-smooth-cuts.md`. |
+| F18 Sub đa ngôn ngữ + chỉ phân tích tập đã chọn | ✅ xong, đã merge vào main 23/11/2026 | Xem `docs/features/F18-multilang-subs.md`. Dịch thật 2 tập Gold Digger qua Claude; sửa ghép SRT tên `EPn_EN.srt`. |
 | F16 Hook Lab thành xưởng hook AI (Claude chat + Higgsfield) | ✅ xong, đã merge vào main 09/11/2026 | Xem `docs/features/F16-hook-studio.md`. Chat, báo giá, gen ảnh/video, chấm điểm Virality Predictor đã chạy thật trên Higgsfield. Kèm nhiều body + xuất từng phần (mục 09/11/2026). |
 
 ## F01 · đã làm
