@@ -56,7 +56,9 @@ describe('parseEpisodeName', () => {
     ['2_2.srt', 'E2.2'], ['03.mp4', 'E3'], ['E12.mp4', 'E12'], ['Ep 7.mp4', 'E7'], ['episode-4.mp4', 'E4'],
   ])('%s → %s', (file, label) => expect(parseEpisodeName(file).label).toBe(label));
 
-  it.each(['trailer.mp4', '1_eng.srt', 'GD_V7_E3-7.mp4'])('%s không có nhãn', (file) => expect(parseEpisodeName(file)).toBeNull());
+  it.each(['trailer.mp4', 'GD_V7_E3-7.mp4', 'EN.srt'])('%s không có nhãn', (file) => expect(parseEpisodeName(file)).toBeNull());
+  // Trace 23/11/2026: SRT_clean của CKI1 đặt tên EPn_EN.srt
+  it.each([['EP10_EN.srt', 'E10'], ['EP1_EN.srt', 'E1'], ['1_eng.srt', 'E1'], ['3.en.srt', 'E3'], ['EP5 (KR).srt', 'E5'], ['2_A_EN.srt', 'E2.1'], ['2_A.srt', 'E2.1']])('%s → %s (bỏ đuôi ngôn ngữ)', (file, label) => expect(parseEpisodeName(file)?.label).toBe(label));
 
   it('sắp xếp tự nhiên: E2 < E2.1 < E2.2 < E10, tập không nhãn cuối', () => {
     const eps = ['10.mp4', 'x.mp4', '2_B.mp4', '2_.mp4', '1.mp4', '2_A.mp4'].map((file) => ({ file, label: parseEpisodeName(file)?.label ?? null }));

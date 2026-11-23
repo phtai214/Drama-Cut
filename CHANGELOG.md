@@ -8,6 +8,7 @@
 - Hàng đợi có chặng **Dịch sub** sau Claude; hộp Xuất báo ngôn ngữ nào còn thiếu tập và nút **Dịch n tập rồi xuất**.
 - **Chỉ phân tích đúng tập đã kéo chọn**: body đã chọn khoảng tập riêng thì job chỉ xem ảnh / quét hook / đọc SRT các tập đó (+1 tập đệm), không còn làm cả khoảng body. Bước Xem lại có khối **Tập sẽ phân tích** cho thấy tập nào xem ảnh, tập nào chỉ đọc SRT, tập nào bỏ qua.
 - **Sub gốc lấy sẵn**: quét phim tự nhận ngôn ngữ SRT có sẵn (thường tiếng Anh), chip đó ghi **Gốc** và luôn xuất `<tên>.srt`, không dịch, không tạo file trùng. Mặc định không chọn ngôn ngữ nào = chỉ sub gốc.
+- **Sửa: SRT đặt tên kiểu `EP10_EN.srt` không ghép được vào tập** (báo "Thiếu SRT" dù đã chọn folder SRT): tên file có đuôi ngôn ngữ (`_EN`, `.eng`, `(KR)`…) giờ đọc đúng số tập. CKI1: ghép 49/50 tập.
 - Whisper tự nhận ngôn ngữ (phim gốc Hàn/Nhật/Trung không còn bị nghe như tiếng Anh).
 
 ## F17 · Cắt mượt hơn, giữ khoảng lặng, hook 15–20s (12/11/2026)
