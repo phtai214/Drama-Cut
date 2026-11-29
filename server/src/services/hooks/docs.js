@@ -3,7 +3,7 @@
 // Chữ trong file theo tiếng Việt như CutPlan/story bible (tài liệu giao cho team, không theo ngôn ngữ giao diện).
 import { refName, secText } from './refs.js';
 
-const SCENE_VI = { kiss: 'Hôn / cảnh nóng', fight: 'Đánh nhau / VFX', rescue: 'Cứu người / đỡ đòn', slap: 'Vả mặt / trả thù', caught: 'Ghen / bắt quả tang', other: 'Khác' };
+const SCENE_VI = { kiss: 'Hôn / cảnh nóng', fight: 'Đánh nhau / VFX', sexy: 'Sensational sexy', rescue: 'Cứu người / đỡ đòn', slap: 'Vả mặt / trả thù', caught: 'Ghen / bắt quả tang', other: 'Khác' };
 const STATUS_VI = { idea: 'Ý tưởng', gen: 'Đang gen', done: 'Xong' };
 
 // Khối code giữ prompt nguyên văn; prompt có ``` thì rào bằng nhiều dấu hơn

@@ -346,6 +346,12 @@
 - **Đo thật**: Gold Digger E1+E2 (42 câu) → JP/KR/CN, Sonnet · low, 1 lượt, 18–20s; 0,1495 USD (mặc định Claude Code) → 0,0234 USD (lean). Phân tích tập (fixture GD, 3 body kéo riêng): xem ảnh 23 → 14 tập, ước tính ~20 → ~13 phút.
 - **Cách test**: `npx vitest run` (~690, mới `subs.test.js`, `export-subs.test.js`, `builder-srt-lang.test.js`, job chọn tập trong `jobs.test.js`, `labelRuns` trong `web/test/wizard.test.js`); `npx playwright test web/e2e/wizard-shots.spec.js -g "wizard-(scope|sublangs)"`, `web/e2e/studio-edit.spec.js -g studio-export-subs`, `web/e2e/queue.spec.js -g queue-subs`, `web/e2e/screenshots.spec.js -g settings-output` (1280/1440/1920 × sáng/tối × vi/ko/en).
 
+## 29/11/2026 · hook thêm kiểu sensational sexy, chia đều 3 kiểu
+- Luật hook (skill `drama-ua-cut` SKILL.md + JOB.md, CLAUDE.md): thêm kiểu `sexy` ngang hàng `fight` và `kiss`; mọi hook A/B của job chia luân phiên fight → kiss → sexy, lệch tối đa 1, thiếu kiểu thì bù + ghi `assumptions`.
+- Code: `scene` thêm `sexy` (schema hooks.json, `guessScene` nhận bikini/đồ bơi/khoe/sexy, Hook Lab, tài liệu hook, i18n vi/ko/en).
+- Test: `server/test/hooks.test.js` thêm ca `sexy`; `npm test` 682 pass.
+- Nợ: chia đều chỉ nằm trong prompt, validator chưa cảnh báo khi lệch kiểu. Bản skill đồng bộ từ claude.ai (dùng trong Cowork/chat) cần cập nhật riêng.
+
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
 

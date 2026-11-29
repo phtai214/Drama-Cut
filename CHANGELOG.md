@@ -1,5 +1,10 @@
 # Changelog
 
+## Hook thêm kiểu sensational sexy, chia đều 3 kiểu (29/11/2026)
+- **Kiểu hook thứ 3 `sexy`** (sensational sexy): khoe dáng, khoe outfit gợi cảm ngay giây đầu (bikini, đồ bơi, váy bó, tạo dáng nhìn camera, nhiều mỹ nhân lên hình liên tục). Vẫn là nhân vật có trong phim, không khỏa thân.
+- **Chia đều 3 kiểu** combat căng não · hôn/cảnh nóng · sensational sexy: Claude luân phiên chọn, số hook mỗi kiểu lệch tối đa 1 (6 hook = 2/2/2). Phim thiếu kiểu nào thì bù bằng kiểu khác và ghi lý do.
+- Hook Lab có thêm loại cảnh **Sensational sexy** (vi/ko/en), tài liệu hook ghi đúng loại.
+
 ## F18 · Sub đa ngôn ngữ EN · JP · KR · CN, chỉ phân tích tập đã chọn (22/11/2026)
 - **Xuất sub dịch**: chọn EN · JP · KR · CN (chọn nhiều) ở Cài đặt, Tạo output hoặc hộp Xuất. Mỗi ngôn ngữ thêm một file `<tên>_EN.srt`, `_JP.srt`, `_KR.srt`, `_CN.srt` (Trung giản thể) cạnh SRT gốc, cùng mốc thời gian nên không lệch sub.
 - **Dịch tiết kiệm**: Claude dịch theo tập, một lượt ra mọi ngôn ngữ, gộp nhiều tập một lượt. Bản dịch lưu theo phim: batch sau không dịch lại. Lượt dịch dùng chế độ gọn (không nạp system prompt + tool của Claude Code): 2 tập Gold Digger × 3 ngôn ngữ còn ~0,02 USD giá niêm yết, ~20 giây.

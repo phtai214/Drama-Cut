@@ -29,6 +29,11 @@ describe('guessScene (luật hook A/B)', () => {
     expect(guessScene('Jared cắn đánh dấu cổ Brandon')).toBe('other');
     expect(guessScene('')).toBe('other');
   });
+  it('nhận kiểu sensational sexy (khoe dáng/bikini), hôn đứng trước vẫn là kiss', () => {
+    expect(guessScene('Khoe bikini: cô tóc xanh mặc đồ bơi đen kéo kính')).toBe('sexy');
+    expect(guessScene('Sensational sexy montage at the beach')).toBe('sexy');
+    expect(guessScene('Hôn sâu bên hồ bơi, cô mặc bikini')).toBe('kiss');
+  });
 });
 
 describe('tên ảnh ref', () => {

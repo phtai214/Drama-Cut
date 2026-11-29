@@ -4,7 +4,7 @@
   "definitions": {
     "status": { "enum": ["idea", "gen", "done"] },
     "tag": { "enum": ["romance", "hot", "very hot"] },
-    "scene": { "enum": ["kiss", "fight", "rescue", "slap", "caught", "other"] },
+    "scene": { "enum": ["kiss", "fight", "sexy", "rescue", "slap", "caught", "other"] },
     "ref": {
       "type": "object",
       "required": ["who", "ep", "t"],

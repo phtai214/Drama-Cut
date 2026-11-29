@@ -177,7 +177,7 @@ Trùng schema của `engine-reference/build_cuts.py`, thêm vài trường mô t
   { "hookId": "a1", "output": "GD_V7_E3-7", "type": "A", "source": { "ep": "E3", "t": 112.8, "end": 126.3 }, "why": "…" }
 ]
 ```
-- Schema `server/src/schemas/hooks.schema.json`. Claude ghi; Hook Lab (F10) chỉ sửa: `status` (`idea` | `gen` | `done`, thiếu = `idea`), `tag` (chỉ C: `romance` | `hot` | `very hot`), `used` (đã dùng), `order` (thứ tự trong cột Kanban, F12), `scene` (chỉ A/B: `kiss` | `fight` | `rescue` | `slap` | `caught` | `other`; từ F12 skill ghi sẵn, job cũ thiếu thì tool đoán từ `why`), và `refs[*].t` khi chọn lại frame (lần đầu chọn lại lưu `t0` = giây Claude chọn, khoảng chọn luôn ±3s quanh `t0`).
+- Schema `server/src/schemas/hooks.schema.json`. Claude ghi; Hook Lab (F10) chỉ sửa: `status` (`idea` | `gen` | `done`, thiếu = `idea`), `tag` (chỉ C: `romance` | `hot` | `very hot`), `used` (đã dùng), `order` (thứ tự trong cột Kanban, F12), `scene` (chỉ A/B: `kiss` | `fight` | `sexy` | `rescue` | `slap` | `caught` | `other`; từ F12 skill ghi sẵn, job cũ thiếu thì tool đoán từ `why`), và `refs[*].t` khi chọn lại frame (lần đầu chọn lại lưu `t0` = giây Claude chọn, khoảng chọn luôn ±3s quanh `t0`).
 - Tên ảnh ref: `<who không dấu, ≤4 từ>_<ep>_<giây>.png` (`Jared (mặt nạ bạc…)` @ E2 64 → `Jared_mat_na_bac_E2_64.png`).
 - F16 bỏ Kanban: `order` vẫn đọc được nhưng UI không ghi nữa. `status` tự đổi: bắt đầu gen → `gen`, xuất hook AI → `done` + `used: true`.
 

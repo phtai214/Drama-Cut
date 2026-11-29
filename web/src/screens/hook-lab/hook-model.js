@@ -4,7 +4,7 @@
 export const COLUMNS = ['idea', 'gen', 'done'];
 export const TAGS = ['romance', 'hot', 'very hot'];
 export const TYPES = ['A', 'B', 'C'];
-export const SCENES = ['kiss', 'fight', 'rescue', 'slap', 'caught', 'other'];
+export const SCENES = ['kiss', 'fight', 'sexy', 'rescue', 'slap', 'caught', 'other'];
 export const REF_WINDOW = 3;
 export const MAX_THUMBS = 4;
 
