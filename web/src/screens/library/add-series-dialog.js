@@ -100,7 +100,13 @@ export async function openAddSeries(ctx, { title = '', target = 4 } = {}, onDone
     setLoading(pickBtn, true);
     try {
       const dir = await series.pickFolder('series.pickVideo');
-      if (dir) state.folder = folders.find((f) => f.videoDir === dir) ?? { videoDir: dir, title: '', episodes: null, srtDir: null };
+      if (dir) {
+        const f = folders.find((x) => x.videoDir === dir) ?? (await series.inspectFolder(dir));
+        state.folder = f;
+        if (!state.title.trim() && f.title) name.input.value = state.title = f.title;
+        if (!state.codeTouched && f.code) setCode(f.code);
+        if (f.kind) setKind(f.kind);
+      }
       sync();
     } catch (err) {
       failToast(err);

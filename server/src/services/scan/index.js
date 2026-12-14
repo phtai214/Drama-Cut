@@ -30,14 +30,44 @@ async function listFiles(dir, re) {
 
 const countFiles = (dir, re) => listFiles(dir, re).then((f) => f.length, () => 0);
 
-// SRT nằm chung folder video, hoặc folder anh em có tên kiểu "Subtitle(SRT)" / "자막"
+const EN_DIR = /\b(en|eng|english)\b|영어/i;
+const hinted = (d) => SRT_DIR_HINT.test(path.basename(d));
+
+async function subdirs(dir) {
+  const entries = await fs.readdir(dir, { withFileTypes: true }).catch(() => []);
+  const dirs = entries.filter((e) => e.isDirectory() && !e.name.startsWith('.')).map((e) => path.join(dir, e.name));
+  // Folder tên kiểu SRT/Subtitle/자막 xét trước
+  return dirs.sort((a, b) => Number(hinted(b)) - Number(hinted(a)));
+}
+
+// Folder SRT có thể chia theo ngôn ngữ ("Subtitle/EN", "Subtitle/KR"): ưu tiên tiếng Anh, rồi folder nhiều SRT nhất
+async function srtIn(dir) {
+  if (await countFiles(dir, SRT_EXT)) return dir;
+  if (!hinted(dir)) return null;
+  const inner = [];
+  for (const d of await subdirs(dir)) {
+    const n = await countFiles(d, SRT_EXT);
+    if (n) inner.push({ d, n, en: EN_DIR.test(path.basename(d)) });
+  }
+  inner.sort((a, b) => Number(b.en) - Number(a.en) || b.n - a.n);
+  return inner[0]?.d ?? null;
+}
+
+// SRT nằm chung folder video, trong folder con (khi chọn thẳng folder phim chứa sẵn video), hoặc folder anh em
+// tên kiểu "Subtitle(SRT)" / "자막". Folder anh em không có tên gợi ý chỉ nhận khi folder video tên kiểu "video":
+// chọn thẳng folder phim thì anh em là phim khác, lấy nhầm SRT phim khác còn tệ hơn báo thiếu.
 export async function guessSrtDir(videoDir) {
   if (await countFiles(videoDir, SRT_EXT)) return videoDir;
-  const parent = path.dirname(videoDir);
-  const entries = await fs.readdir(parent, { withFileTypes: true }).catch(() => []);
-  const dirs = entries.filter((e) => e.isDirectory() && !e.name.startsWith('.')).map((e) => path.join(parent, e.name)).filter((d) => d !== videoDir);
-  dirs.sort((a, b) => Number(SRT_DIR_HINT.test(path.basename(b))) - Number(SRT_DIR_HINT.test(path.basename(a))));
-  for (const d of dirs) if (await countFiles(d, SRT_EXT)) return d;
+  for (const d of (await subdirs(videoDir)).filter(hinted)) {
+    const found = await srtIn(d);
+    if (found) return found;
+  }
+  const inFilmFolder = VIDEO_DIR_NAME.test(path.basename(videoDir));
+  const siblings = (await subdirs(path.dirname(videoDir))).filter((d) => d !== videoDir && (inFilmFolder || hinted(d)));
+  for (const d of siblings) {
+    const found = await srtIn(d);
+    if (found) return found;
+  }
   return null;
 }
 

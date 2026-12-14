@@ -1,5 +1,8 @@
 import { Router } from 'express';
+import fs from 'node:fs/promises';
 import { HttpError } from '../http-error.js';
+import { absoluteDir } from '../services/series-service.js';
+import { inspectFolder } from '../services/folder-suggest.js';
 
 export function seriesRoutes({ series, suggestFolders, settings, reveal, queue }) {
   const r = Router();
@@ -9,6 +12,14 @@ export function seriesRoutes({ series, suggestFolders, settings, reveal, queue }
     const { knownSeries } = await settings.get();
     const list = await suggestFolders({ refresh: req.query.refresh === '1' });
     res.json({ folders: list.map((f) => ({ ...f, known: knownSeries.includes(f.videoDir) })) });
+  });
+  // Folder user vừa chọn bằng hộp thoại: đoán folder tập + folder SRT để hộp thoại báo đúng trước khi quét
+  r.post('/folders/inspect', async (req, res) => {
+    const dir = absoluteDir(req.body?.videoDir, 'videoDir');
+    if (!(await fs.stat(dir).then((st) => st.isDirectory(), () => false))) throw new HttpError(404, 'FOLDER_NOT_FOUND', 'Folder not found');
+    const { knownSeries } = await settings.get();
+    const f = await inspectFolder(dir);
+    res.json({ folder: { ...f, known: knownSeries.includes(f.videoDir) } });
   });
   // Mở folder phim trong Finder: chỉ folder đã có trong Thư viện (không nhận đường dẫn tùy ý từ web)
   r.post('/reveal', async (req, res) => {

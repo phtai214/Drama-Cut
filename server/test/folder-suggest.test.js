@@ -89,3 +89,51 @@ describe('episodeDir', () => {
     expect(await episodeDir(path.join(root, 'one-clip-none'))).toBe(path.join(root, 'one-clip-none'));
   });
 });
+
+// Máy đồng nghiệp: phim gom trong ~/Downloads/Phim, folder video sâu 3 cấp; có khi video nằm thẳng trong folder phim
+describe('folder phim sâu hơn / tự chọn (báo nhầm "chưa thấy SRT")', () => {
+  async function phim() {
+    const root = await tempDir();
+    const sent = path.join(root, 'Phim', '12. Sent to Hell by My Fiance');
+    await touch(path.join(sent, 'video'), ['EP1.mp4', 'EP2.mp4', 'EP3.mp4']);
+    await touch(path.join(sent, 'SRT'), ['EP1.srt', 'EP2.srt', 'EP3.srt']);
+    // Video nằm thẳng trong folder phim, SRT ở folder con; phim bên cạnh có SRT không được lấy nhầm
+    const flat = path.join(root, 'Phim', '13. Flat Film');
+    await touch(flat, ['1.mp4', '2.mp4', '3.mp4']);
+    await touch(path.join(flat, 'Subtitle', 'EN'), ['1.srt', '2.srt']);
+    await touch(path.join(flat, 'Subtitle', 'KR'), ['1.srt', '2.srt', '3.srt']);
+    return { root, sent, flat };
+  }
+
+  it('gợi ý thấy folder ở cấp 3 kèm SRT', async () => {
+    const { root, sent } = await phim();
+    const found = await findSeriesFolders(root);
+    const f = found.find((x) => x.videoDir === path.join(sent, 'video'));
+    expect(f).toMatchObject({ title: 'Sent to Hell by My Fiance', episodes: 3, srtDir: path.join(sent, 'SRT') });
+  });
+
+  it('inspectFolder: chọn folder phim → folder video + SRT; video nằm thẳng trong folder phim → SRT folder con (ưu tiên EN)', async () => {
+    const { inspectFolder } = await import('../src/services/folder-suggest.js');
+    const { sent, flat } = await phim();
+    expect(await inspectFolder(sent)).toMatchObject({ videoDir: path.join(sent, 'video'), episodes: 3, srtDir: path.join(sent, 'SRT') });
+    expect(await inspectFolder(flat)).toMatchObject({ videoDir: flat, episodes: 3, srtDir: path.join(flat, 'Subtitle', 'EN') });
+  });
+
+  it('folder phim không có SRT: không lấy SRT của phim bên cạnh', async () => {
+    const { guessSrtDir } = await import('../src/services/scan/index.js');
+    const { root } = await phim();
+    const lone = path.join(root, 'Phim', '14. Lone');
+    await touch(lone, ['1.mp4', '2.mp4', '3.mp4']);
+    await touch(path.join(root, 'Phim', '15. Other'), ['1.srt']);
+    expect(await guessSrtDir(lone)).toBeNull();
+  });
+
+  it('POST /api/series/folders/inspect', async () => {
+    const { root, sent } = await phim();
+    const app = createApp({ settingsDir: path.join(root, '.home'), envCheck: fakeEnvCheck(), suggestFolders: createFolderSuggest({ root }) });
+    const { folder } = (await request(app).post('/api/series/folders/inspect').send({ videoDir: sent }).expect(200)).body;
+    expect(folder).toMatchObject({ videoDir: path.join(sent, 'video'), srtDir: path.join(sent, 'SRT'), known: false });
+    await request(app).post('/api/series/folders/inspect').send({ videoDir: 'relative' }).expect(400);
+    await request(app).post('/api/series/folders/inspect').send({ videoDir: path.join(root, 'nope') }).expect(404);
+  });
+});

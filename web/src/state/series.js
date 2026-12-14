@@ -49,6 +49,8 @@ export function createSeriesState({ api, events }) {
     saveMeta: (id, patch) => api(`/series/${encodeURIComponent(id)}`, { method: 'PUT', body: patch }),
     // Folder phim gợi ý trong ~/Downloads (server giữ 30s)
     folders: ({ refresh = false } = {}) => api(`/series/folders${refresh ? '?refresh=1' : ''}`).then((r) => r.folders),
+    // Folder vừa chọn bằng hộp thoại: server đoán folder tập + SRT như khi quét
+    inspectFolder: (videoDir) => api('/series/folders/inspect', { method: 'POST', body: { videoDir } }).then((r) => r.folder),
     // Mở folder phim trong Finder (server chỉ nhận folder đã có trong Thư viện)
     reveal: (videoDir) => api('/series/reveal', { method: 'POST', body: { videoDir } }),
     // Xóa kết quả đo + contact sheet (server chặn khi phim đang có job chạy)
