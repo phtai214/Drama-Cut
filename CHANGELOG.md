@@ -5,6 +5,11 @@
 - **Video gốc HEVC/H.265 tự phát được**: Studio và Hook Lab gặp tập trình duyệt không giải mã được thì tự dựng bản xem H.264 720p (giữ nguyên fps và mốc thời gian, cache trong `.dramacut/proxy/`), hiện % rồi phát tiếp. Các tập khác của timeline dựng sẵn nền.
 - **Job xong tự xuất XML + SRT** ra thư mục output (mặc định `~/Downloads/claude_output/<MÃ>_BatchNN`, đã có thì `_2`, không ghi đè), toast có nút **Mở folder**. Hàng đợi có nút **Mở folder xuất**; xuất không được (plan lỗi chặn, thiếu bản dịch sub) thì nhắc mở Studio bấm Xuất.
 
+## Share cho team: tự cập nhật, cài cho editor, hướng dẫn team (03/12/2026)
+- **Tự cập nhật khi mở app**: `DramaCut.command` kéo bản mới nhất của `main` từ GitHub trước khi chạy, có bản mới thì tự cài thư viện và build lại. Bỏ qua (vẫn mở bản đang có) khi mất mạng, chưa có quyền repo, đang ở nhánh khác hoặc có file sửa dở. Tắt bằng `DRAMACUT_NO_UPDATE=1`.
+- **`CaiDat.command` hỏi Editor hay Người phát triển**: editor bỏ codegraph và plugin agent-skills, cài nhanh hơn. Kiểm tra thêm Command Line Tools (cần cho công cụ nhận diện người/mặt).
+- **`docs/TEAM.md`**: hướng dẫn cho editor (clone, cài, đăng nhập Claude, kết nối Higgsfield, sự cố hay gặp). README dẫn link.
+
 ## Hook thêm kiểu sensational sexy, chia đều 3 kiểu (29/11/2026)
 - **Kiểu hook thứ 3 `sexy`** (sensational sexy): khoe dáng, khoe outfit gợi cảm ngay giây đầu (bikini, đồ bơi, váy bó, tạo dáng nhìn camera, nhiều mỹ nhân lên hình liên tục). Vẫn là nhân vật có trong phim, không khỏa thân.
 - **Chia đều 3 kiểu** combat căng não · hôn/cảnh nóng · sensational sexy: Claude luân phiên chọn, số hook mỗi kiểu lệch tối đa 1 (6 hook = 2/2/2). Phim thiếu kiểu nào thì bù bằng kiểu khác và ghi lý do.

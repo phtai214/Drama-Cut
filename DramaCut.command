@@ -16,6 +16,13 @@ NODE_MAJOR=$(node -p 'process.versions.node.split(".")[0]')
 # Đã có app đang chạy (cửa sổ khác): chỉ mở trình duyệt
 if curl -fs "$URL/api/health" >/dev/null 2>&1; then echo "DramaCut đang chạy, mở trình duyệt…"; open "$URL"; exit 0; fi
 
+# Kéo bản mới nhất từ GitHub; có cập nhật thì chạy lại chính file này để dùng script mới (một lần)
+if [ -z "$DRAMACUT_UPDATED" ]; then
+  echo "▶ Kiểm tra bản mới"
+  bash scripts/update.sh
+  [ $? -eq 10 ] && DRAMACUT_UPDATED=1 exec bash "$0"
+fi
+
 # Lần đầu, hoặc code mới có thêm thư viện (package-lock.json mới hơn bản đã cài)
 if [ ! -f node_modules/.package-lock.json ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
   echo "▶ Cài thư viện (1–2 phút)…"

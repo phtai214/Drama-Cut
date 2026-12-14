@@ -355,6 +355,8 @@
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
 
+**Còn mở (share cho team, 03/12/2026)**: tự cập nhật (`scripts/update.sh`) đã thử trên remote git giả (không đổi / có bản mới / file sửa dở / nhánh khác / mất mạng / tắt); `CaiDat.command` chế độ editor mới kiểm cú pháp + chạy `setup.sh --editor`, **chưa chạy trọn trên một máy Mac trắng**. Repo `phtai214/Drama-Cut` cần thêm editor làm collaborator (hoặc chuyển sang org) thì `git clone` và tự cập nhật mới chạy.
+
 **Còn mở (F18, 22/11/2026)**:
 - Chưa chạy job thật từ Wizard tới Xuất có dịch sub (mới dịch thật 2 tập bằng script + test giả cho luồng job/Xuất). Lần đầu cần xem chặng Dịch sub trong Hàng đợi và mở `_JP/_KR/_CN.srt` trong Premiere (font CJK).
 - Chất lượng dịch chưa có người biết tiếng Hàn/Nhật/Trung soát; glossary tên riêng chỉ do Claude tự ghi.

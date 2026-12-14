@@ -61,6 +61,7 @@ flowchart LR
 ## 🚀 Bắt đầu nhanh
 
 > Cần: máy Mac (Apple Silicon hoặc Intel), tài khoản Claude, khoảng 15 phút cho lần đầu.
+> **Editor trong team:** làm theo [docs/TEAM.md](docs/TEAM.md) (lấy code bằng `git clone`, app tự cập nhật mỗi lần mở).
 
 **1. Cài công cụ (một lần).** Double-click **`CaiDat.command`**: cài Homebrew, Node, ffmpeg, Whisper, Claude Code và model Whisper (~1,6 GB). Terminal hỏi mật khẩu thì gõ mật khẩu máy rồi Enter.
 
