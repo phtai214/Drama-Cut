@@ -5,7 +5,7 @@
 // queue-empty-* trong web/test-results/shots/.
 import { test, expect } from '@playwright/test';
 import { withPrefs, gotoReady, overflowReport, QUOTAS, GD_SERIES } from './helpers.js';
-import { queueScene, subsRunning, withError, claudeRunning, claudeDone, claudeReview, claudeLogin, DONE_STATE, DONE_JOB, DONE_LOGS } from './queue-fixtures.js';
+import { queueScene, subsRunning, withError, claudeRunning, claudeDone, claudeExported, claudeReview, claudeLogin, DONE_STATE, DONE_JOB, DONE_LOGS } from './queue-fixtures.js';
 
 const WIDTHS = [1280, 1440, 1920];
 const HEIGHT = { 1280: 800, 1440: 900, 1920: 1080 };
@@ -116,6 +116,25 @@ test('F07 plan đạt: Mở Studio, Inspector bước Claude', async ({ page }) 
   await expect(page).toHaveURL(/#\/studio\/2026-11-03_GD_b01$/);
 });
 
+test('tự xuất: nút Mở folder xuất gọi reveal đúng thư mục; xuất lỗi thì nhắc mở Studio', async ({ page }) => {
+  const exported = claudeExported();
+  await withPrefs(page, {}, { series: [GD_SERIES], jobs: [exported] });
+  const reveals = [];
+  await page.route('**/api/results/*/export/reveal', (route) => {
+    reveals.push(route.request().postDataJSON());
+    route.fulfill({ json: { ok: true } });
+  });
+  await gotoReady(page, '#/queue');
+  await detail(page).getByRole('button', { name: 'Mở folder xuất' }).click();
+  await expect.poll(() => reveals).toEqual([{ dir: exported.job.outDir }]);
+
+  await withPrefs(page, {}, { series: [GD_SERIES], jobs: [claudeExported({ error: 'SUBS_MISSING' })] });
+  await gotoReady(page, '#/queue');
+  await expect(detail(page).locator('.alert')).toContainText('Chưa tự xuất được XML + SRT');
+  await expect(detail(page).locator('.alert')).toContainText('SUBS_MISSING');
+  await expect(detail(page).getByRole('button', { name: 'Mở folder xuất' })).toHaveCount(0);
+});
+
 test('F07 cần xem: liệt kê lỗi validator, chạy lại Claude', async ({ page }) => {
   const { jobActions } = await withPrefs(page, {}, { series: [GD_SERIES], jobs: [claudeReview()] });
   await gotoReady(page, '#/queue');
@@ -213,6 +232,14 @@ for (const theme of ['light', 'dark']) {
       const name = `queue-${scene}-1440-${theme}-${lang}`;
       test(name, ({ page }) => shoot(page, { width: 1440, theme, lang, name, jobs: [make()], log: false }));
     }
+  }
+  for (const lang of ['vi', 'ko', 'en']) {
+    for (const width of WIDTHS) {
+      const name = `queue-exported-${width}-${theme}-${lang}`;
+      test(name, ({ page }) => shoot(page, { width, theme, lang, name, jobs: [claudeExported()], log: false }));
+    }
+    const failed = `queue-export-failed-1440-${theme}-${lang}`;
+    test(failed, ({ page }) => shoot(page, { width: 1440, theme, lang, name: failed, jobs: [claudeExported({ error: 'SUBS_MISSING' })], log: false }));
   }
   test(`queue-done-1440-${theme}-vi`, ({ page }) => shoot(page, { width: 1440, theme, lang: 'vi', name: `queue-done-1440-${theme}-vi`, jobs: [claudeDone()] }));
   test(`queue-error-1440-${theme}-vi`, ({ page }) => shoot(page, { width: 1440, theme, lang: 'vi', name: `queue-error-1440-${theme}-vi`, jobs: [withError()] }));

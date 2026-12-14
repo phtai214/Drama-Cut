@@ -6,6 +6,7 @@
 import { h } from '../../lib/dom.js';
 import { t as tr } from '../../lib/i18n.js';
 import { cueAt } from './studio-model.js';
+import { ensureProxy, hasProxy } from '../../lib/media-proxy.js';
 
 // Nửa frame trước điểm cắt thì sang đoạn kế (rAF ~16ms, đủ cho xem lại)
 const EDGE = 0.5;
@@ -20,11 +21,41 @@ export function liveVideo({ fps, mediaUrl }) {
   const layers = [0, 1].map(() => h('video.lv__layer', { playsInline: true, preload: 'auto', disablePictureInPicture: true }));
   const sub = h('p.lv__sub', { 'aria-live': 'off' });
   const lead = h('p.lv__lead', { hidden: true });
-  // File gốc trình duyệt không giải mã được (HEVC…): báo rõ thay vì khung đen im lặng (nợ F09)
-  const codec = h('p.lv__codec', { hidden: true, role: 'alert', dataset: { i18n: 'studio.codecError' } }, tr('studio.codecError'));
+  // File gốc trình duyệt không giải mã được (HEVC…): tự xin bản xem H.264 rồi phát tiếp; dựng lỗi mới báo lỗi codec
+  const codec = h('p.lv__codec', { hidden: true, role: 'alert' });
   const el = h('div.pl__video.lv', {}, [...layers, lead, sub, codec]);
+  const say = (key, vars) => {
+    codec.hidden = false;
+    codec.textContent = tr(key, vars);
+    // Đổi ngôn ngữ giữa chừng thì i18n tự viết lại theo key + vars
+    codec.dataset.i18n = key;
+    if (vars) codec.dataset.i18nVars = JSON.stringify(vars);
+    else delete codec.dataset.i18nVars;
+  };
+  const fixing = new Set();
+  async function useProxy(file) {
+    if (fixing.has(file)) return;
+    fixing.add(file);
+    say('studio.proxyMaking');
+    try {
+      await ensureProxy(file, { onPct: (p) => say('studio.proxyMakingPct', { n: Math.round(p * 100) }) });
+      // Các tập khác của timeline nhiều khả năng cùng codec: dựng sẵn nền để phát liền mạch
+      for (const f of new Set(Object.values(sources))) ensureProxy(f).catch(() => {});
+      codec.hidden = true;
+      layers.forEach((v) => { if (sources[v.dataset.clip] === file) delete v.dataset.clip; });
+      if (tl) place(pos);
+    } catch {
+      say('studio.codecError');
+    } finally {
+      fixing.delete(file);
+    }
+  }
   for (const v of layers) {
-    const unplayable = () => { codec.hidden = false; };
+    const unplayable = () => {
+      const file = sources[v.dataset.clip];
+      if (file && !hasProxy(file)) useProxy(file);
+      else say('studio.codecError');
+    };
     v.addEventListener('error', () => [3, 4].includes(v.error?.code) && unplayable());
     // Chỉ giải mã được tiếng: có metadata nhưng không có hình
     v.addEventListener('loadedmetadata', () => v.videoWidth === 0 && v.duration > 0 && unplayable());

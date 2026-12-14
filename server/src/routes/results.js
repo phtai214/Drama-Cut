@@ -4,7 +4,7 @@ import { HttpError } from '../http-error.js';
 // Studio (F08): đọc kết quả job, sóng âm/ảnh frame theo clip trong plan, render preview 540p từng timeline
 // (Studio phát thẳng video gốc từ 04/11/2026; route render giữ cho bản kiểm cuối)
 // F09: lưu plan đã chỉnh, về bản Claude, QA điểm cắt, Xuất (thử trước / ghi / mở Finder)
-export function resultRoutes({ results, planEdit, qa, exporter, reveal, previews, peaks, frames }) {
+export function resultRoutes({ results, planEdit, qa, exporter, queue, reveal, previews, peaks, frames }) {
   const r = Router();
 
   r.get('/:jobId', async (req, res) => res.json(await results.load(req.params.jobId)));
@@ -29,7 +29,12 @@ export function resultRoutes({ results, planEdit, qa, exporter, reveal, previews
 
   r.get('/:jobId/qa/:name', async (req, res) => res.json(await qa.check(req.params.jobId, req.params.name)));
   r.post('/:jobId/export/check', async (req, res) => res.json(await exporter.check(req.params.jobId, req.body)));
-  r.post('/:jobId/export', async (req, res) => res.json(await exporter.run(req.params.jobId, req.body)));
+  r.post('/:jobId/export', async (req, res) => {
+    const out = await exporter.run(req.params.jobId, req.body);
+    // Hàng đợi luôn mở đúng thư mục xuất gần nhất (job có thể không còn trong hàng đợi: bỏ qua)
+    await queue?.setExported(req.params.jobId, { dir: out.dir, at: out.at }).catch(() => {});
+    res.json(out);
+  });
   // F18: dịch nốt sub còn thiếu trước khi xuất (lâu: tiến độ qua SSE subs-progress)
   r.post('/:jobId/export/subs', async (req, res) => {
     const { cues, calls, langs, missing, total, source } = await exporter.translate(req.params.jobId, req.body);

@@ -106,7 +106,8 @@ export function jobInspector(state, job, result) {
       row('queue.insp.view', i18nText('wizard.review.eps', 'span', {}, { n: job.episodesToView.length })),
       req.subLangs?.length ? row('wizard.review.subLangs', mono(req.subLangs.map((l) => LANGS[l].suffix).join(' · '))) : null,
     ])]),
-    section('queue.insp.output', [h('p.lib-insp__path.mono', { title: job.outDir }, shortPath(job.outDir))]),
+    // Đã xuất (có thể vào <batch>_2 khi folder cũ đã có): hiện đúng chỗ file nằm
+    section('queue.insp.output', [h('p.lib-insp__path.mono', { title: state.exported?.dir ?? job.outDir }, shortPath(state.exported?.dir ?? job.outDir))]),
     section('queue.insp.times', [h('dl.qi__list', {}, [
       row('queue.insp.created', when(state.createdAt)),
       row('queue.insp.started', when(state.startedAt)),

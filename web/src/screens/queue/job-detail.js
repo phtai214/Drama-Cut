@@ -3,6 +3,7 @@
 // Bảng (4 chấm Đo → Frame → Thoại → Claude), log. F15: thiết kế lại cho dễ theo dõi realtime.
 // Tiến độ SSE chỉ sửa ô đang chạy, không dựng lại bảng.
 import { h } from '../../lib/dom.js';
+import { api } from '../../lib/api.js';
 import { formatDuration } from '../../lib/format.js';
 import { button, setLoading } from '../../components/ui/button.js';
 import { badge } from '../../components/ui/badge.js';
@@ -42,6 +43,23 @@ function noticeEl(n) {
   ].filter(Boolean);
   const action = n.settings ? button({ labelKey: 'queue.claude.openSettings', icon: 'Settings', variant: 'secondary', size: 'sm', onClick: () => navigate('settings') }) : null;
   return alert({ tone: n.tone, titleKey: n.key, titleVars: n.vars, body: body.length ? body : null, action });
+}
+
+// Thư mục XML + SRT đã xuất (tự xuất khi job xong, hoặc lần bấm Xuất gần nhất)
+function exportButton(state) {
+  const dir = state.exported?.dir;
+  if (!dir) return [];
+  return [button({
+    labelKey: 'queue.openExport', icon: 'FolderOpen', variant: 'secondary', size: 'sm', title: dir,
+    onClick: () => api(`/results/${encodeURIComponent(state.jobId)}/export/reveal`, { method: 'POST', body: { dir } }).catch(failToast),
+  })];
+}
+
+// Tự xuất không được (plan có lỗi chặn, thiếu bản dịch…): nhắc mở Studio bấm Xuất
+function exportNotice(state) {
+  if (state.status !== 'done' || !state.exported?.error) return null;
+  const action = button({ labelKey: 'queue.action.studio', icon: 'Clapperboard', variant: 'secondary', size: 'sm', onClick: () => navigate('studio', { id: state.jobId }) });
+  return alert({ tone: 'warn', titleKey: 'queue.autoExportFailedTitle', body: [i18nText('queue.autoExportFailedBody', 'p', {}, { code: state.exported.error })], action });
 }
 
 function confirmCancel(state, run) {
@@ -144,7 +162,7 @@ export function jobDetail({ jobs, onFilter }) {
   }
 
   function renderActions() {
-    actions.replaceChildren(...jobActions(state).map((a) => {
+    const btns = jobActions(state).map((a) => {
       const onClick = () => {
         if (a === 'cancel') return confirmCancel(state, () => run(null, 'cancel'));
         if (a === 'studio') return navigate('studio', { id: state.jobId });
@@ -152,7 +170,10 @@ export function jobDetail({ jobs, onFilter }) {
       };
       const btn = button({ ...ACTION[a], labelKey: a === 'retry' && state.status === 'error' ? 'queue.action.retryErrors' : ACTION[a].labelKey, variant: PRIMARY.includes(a) ? 'primary' : 'secondary', size: 'sm', onClick });
       return btn;
-    }));
+    });
+    // Mở folder xuất đứng ngay sau nút chính (Mở Studio)
+    btns.splice(1, 0, ...exportButton(state));
+    actions.replaceChildren(...btns);
   }
 
   // Phần đổi theo % (gọi mỗi lần SSE báo tiến độ)
@@ -177,7 +198,7 @@ export function jobDetail({ jobs, onFilter }) {
       title.replaceChildren(h('span', {}, next.title), h('span.qd__batch.mono', {}, next.batch));
       status.replaceChildren(badge({ tone: STATUS_TONE[next.status], labelKey: `queue.status.${next.status}` }));
       renderActions();
-      notice.replaceChildren(noticeEl(claudeNotice(next, result)));
+      notice.replaceChildren(...[noticeEl(claudeNotice(next, result)), exportNotice(next)].filter(Boolean));
       dots.clear();
       table.setRows(next.episodes);
       grid.setEpisodes(next.episodes);

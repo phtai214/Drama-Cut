@@ -926,7 +926,12 @@
     },
     "logJump": "Jump to latest",
     "logFollowing": "Following",
-    "logPaused": "Scroll paused"
+    "logPaused": "Scroll paused",
+    "autoExported": "{name} is cut: XML + SRT exported",
+    "autoExportFailed": "{name} is cut but could not be exported automatically ({code}). Open Studio and press Export.",
+    "autoExportFailedTitle": "XML + SRT were not exported automatically",
+    "autoExportFailedBody": "Reason: {code}. Open Studio, check the issues, then press Export.",
+    "openExport": "Open export folder"
   },
   "studio": {
     "listLabel": "Timelines",
@@ -1110,7 +1115,7 @@
       "button": "Check render",
       "tip": "Render a 540p check copy with subtitles"
     },
-    "codecError": "The browser cannot play the source video (usually HEVC/H.265). Use Check render to make a playable H.264 copy.",
+    "codecError": "The browser cannot play the source video and making an H.264 copy failed. Use Check render for a playable version.",
     "shortcuts": "Shortcuts",
     "panel": {
       "info": "Info",
@@ -1166,7 +1171,9 @@
       "cuts": "Clips",
       "cues": "Sub lines",
       "episodes": "Episodes"
-    }
+    },
+    "proxyMaking": "Making a playable copy of the source video (HEVC)…",
+    "proxyMakingPct": "Making a playable copy of the source video (HEVC)… {n}%"
   },
   "hooklab": {
     "search": "Search creative, title, idea",
@@ -1251,7 +1258,7 @@
       "HOOK_NOT_FOUND": "Hook is no longer in hooks.json (Claude re-ran?). Reload the screen.",
       "HOOKS_CORRUPT": "This job’s hooks.json is corrupt."
     },
-    "codecError": "The browser cannot play this episode (usually HEVC/H.265). Open it in Studio and use Check render for an H.264 copy.",
+    "codecError": "The browser cannot play this episode and making an H.264 copy failed. Open it in Studio and use Check render.",
     "fold": "Collapse / expand column",
     "doneToast": "Hook {name} done",
     "keyhint": {

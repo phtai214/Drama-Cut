@@ -24,6 +24,8 @@ export function createJobQueue({ settings, series, pipeline, hub, notify = async
   let claudeRun = null;
   let loop = null;
   let again = false;
+  // Việc chạy sau khi job kết thúc (tự xuất…), đăng ký sau vì cần dịch vụ tạo sau hàng đợi
+  const finishedHooks = [];
 
   const iso = () => new Date(now()).toISOString();
   const publish = (e) => hub.broadcast('job', e.state);
@@ -110,6 +112,7 @@ export function createJobQueue({ settings, series, pipeline, hub, notify = async
     publish(e);
     hub.broadcast('job-done', { jobId: e.job.jobId, status: e.state.status });
     await notify(e.state).catch(() => {});
+    for (const fn of finishedHooks) await Promise.resolve(fn(e.state)).catch((err) => console.warn('[queue] sau job lỗi:', err.message));
   }
 
   // Sự kiện stream của Claude → log + chấm từng tập (chỉ gửi state khi chấm đổi)
@@ -258,6 +261,14 @@ export function createJobQueue({ settings, series, pipeline, hub, notify = async
       const e = find(id);
       return { state: e.state, job: e.job, logs: e.logs };
     },
+    onFinished: (fn) => finishedHooks.push(fn),
+    // Thư mục xuất gần nhất (tự xuất hoặc bấm Xuất): Hàng đợi hiện nút Mở folder. error: tự xuất không được
+    async setExported(id, exported) {
+      const e = find(id);
+      e.state.exported = exported;
+      await persist(e);
+      publish(e);
+    },
     pause: (id) => transition(id, ACTIVE, 'paused', 'paused'),
     resume: (id) => transition(id, ['paused'], 'queued', 'resumed'),
     cancel: (id) => transition(id, [...ACTIVE, 'paused'], 'canceled', 'canceled'),
@@ -266,7 +277,8 @@ export function createJobQueue({ settings, series, pipeline, hub, notify = async
       if (!['error', 'canceled', 'analyzed', 'review'].includes(e.state.status)) throw new HttpError(409, 'JOB_STATE', `Job is ${e.state.status}`);
       // analyzed (job trước F07) / review (plan cần xem): chạy lại Claude từ đầu
       resetErrors(e.state, { withClaude: ['analyzed', 'review'].includes(e.state.status) });
-      Object.assign(e.state, { finishedAt: null });
+      // Chạy lại ra plan mới: xong thì tự xuất lại (folder mới, không ghi đè bản đã xuất)
+      Object.assign(e.state, { finishedAt: null, exported: null });
       return transition(id, [e.state.status], 'queued', 'retry');
     },
     // Ẩn job đã xong / hủy / lỗi khỏi danh sách Hàng đợi (nợ F06). Không xóa gì: job vẫn ở .dramacut/jobs,

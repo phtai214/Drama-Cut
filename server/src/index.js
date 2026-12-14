@@ -12,6 +12,7 @@ import { createResults } from './services/results/index.js';
 import { createPlanEdit } from './services/results/plan-edit.js';
 import { createQa } from './services/qa.js';
 import { createExporter } from './services/export.js';
+import { createAutoExport } from './services/auto-export.js';
 import { createPeaks } from './services/results/peaks.js';
 import { createFrameGrab } from './services/results/frame-grab.js';
 import { createPreviews } from './services/preview/index.js';
@@ -20,6 +21,7 @@ import { createEnvCheck } from './services/env-check.js';
 import { createFolderPicker } from './services/folder-picker.js';
 import { revealInFinder } from './services/output-dir.js';
 import { createProbe } from './services/probe.js';
+import { createMediaProxy } from './services/media-proxy.js';
 import { createSeriesService } from './services/series-service.js';
 import { createFolderSuggest } from './services/folder-suggest.js';
 import { settingsRoutes } from './routes/settings.js';
@@ -71,6 +73,7 @@ export function createApp({
   pipeline,
   subs,
   previews,
+  mediaProxy,
   hookgenDeps = {},
   notifyDone = false,
   log = false,
@@ -101,11 +104,14 @@ export function createApp({
   app.use('/api/jobs', jobRoutes({ jobs: createJobService({ settings, series }), queue }));
   const results = createResults({ queue });
   const frames = createFrameGrab();
+  const exporter = createExporter({ results, settings, series, subs: subService, hub });
+  queue.onFinished(createAutoExport({ exporter, queue, hub }));
   app.use('/api/results', resultRoutes({
     results,
     planEdit: createPlanEdit({ results, series, hub }),
     qa: createQa({ results, frames }),
-    exporter: createExporter({ results, settings, series, subs: subService, hub }),
+    exporter,
+    queue,
     reveal,
     previews: previews ?? createPreviews({ results, hub, heavy }),
     peaks: createPeaks(),
@@ -122,7 +128,7 @@ export function createApp({
     matcher: createMatcher({ dir: settingsDir, series, hub, heavy }),
     reveal,
   }));
-  app.use('/api/media', mediaRoutes({ settings }));
+  app.use('/api/media', mediaRoutes({ settings, proxy: mediaProxy ?? createMediaProxy({ probe }) }));
   app.get('/api/events', hub.handler);
   app.use('/api', (_req, _res, next) => next(new HttpError(404, 'NOT_FOUND', 'Unknown API route')));
   // Bản đã build (npm run build → dist/web): DramaCut.command chạy một cổng, không cần Vite

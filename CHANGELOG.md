@@ -1,5 +1,10 @@
 # Changelog
 
+## Sửa lỗi cho team: SRT, video HEVC, tự xuất (14/12/2026)
+- **Nhận folder SRT đúng hơn**: gợi ý folder tìm sâu 3 cấp (vd. `~/Downloads/Phim/12.Tên/video`). Chọn folder bằng tay thì hộp thoại đoán luôn folder tập + SRT, không còn báo nhầm "Chưa thấy folder SRT". Tìm được SRT ở folder con, SRT chia theo ngôn ngữ (ưu tiên EN), và không lấy nhầm SRT của phim bên cạnh.
+- **Video gốc HEVC/H.265 tự phát được**: Studio và Hook Lab gặp tập trình duyệt không giải mã được thì tự dựng bản xem H.264 720p (giữ nguyên fps và mốc thời gian, cache trong `.dramacut/proxy/`), hiện % rồi phát tiếp. Các tập khác của timeline dựng sẵn nền.
+- **Job xong tự xuất XML + SRT** ra thư mục output (mặc định `~/Downloads/claude_output/<MÃ>_BatchNN`, đã có thì `_2`, không ghi đè), toast có nút **Mở folder**. Hàng đợi có nút **Mở folder xuất**; xuất không được (plan lỗi chặn, thiếu bản dịch sub) thì nhắc mở Studio bấm Xuất.
+
 ## Hook thêm kiểu sensational sexy, chia đều 3 kiểu (29/11/2026)
 - **Kiểu hook thứ 3 `sexy`** (sensational sexy): khoe dáng, khoe outfit gợi cảm ngay giây đầu (bikini, đồ bơi, váy bó, tạo dáng nhìn camera, nhiều mỹ nhân lên hình liên tục). Vẫn là nhân vật có trong phim, không khỏa thân.
 - **Chia đều 3 kiểu** combat căng não · hôn/cảnh nóng · sensational sexy: Claude luân phiên chọn, số hook mỗi kiểu lệch tối đa 1 (6 hook = 2/2/2). Phim thiếu kiểu nào thì bù bằng kiểu khác và ghi lý do.

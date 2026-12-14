@@ -926,7 +926,12 @@
     },
     "logJump": "최신으로",
     "logFollowing": "따라가는 중",
-    "logPaused": "스크롤 멈춤"
+    "logPaused": "스크롤 멈춤",
+    "autoExported": "{name} 컷 완료: XML + SRT 내보냄",
+    "autoExportFailed": "{name} 컷은 끝났지만 자동 내보내기에 실패했습니다({code}). 스튜디오에서 내보내기를 누르세요.",
+    "autoExportFailedTitle": "XML + SRT 자동 내보내기 실패",
+    "autoExportFailedBody": "이유: {code}. 스튜디오에서 문제를 확인한 뒤 내보내기를 누르세요.",
+    "openExport": "내보낸 폴더 열기"
   },
   "studio": {
     "listLabel": "타임라인 목록",
@@ -1110,7 +1115,7 @@
       "button": "확인용 렌더",
       "tip": "자막 포함 540p 확인용 렌더"
     },
-    "codecError": "브라우저가 원본 영상을 재생할 수 없습니다(주로 HEVC/H.265). 확인용 렌더로 재생 가능한 H.264 사본을 만드세요.",
+    "codecError": "브라우저가 원본 영상을 재생할 수 없고 H.264 사본 생성도 실패했습니다. 확인용 렌더로 재생 가능한 사본을 만드세요.",
     "shortcuts": "단축키",
     "panel": {
       "info": "정보",
@@ -1166,7 +1171,9 @@
       "cuts": "클립",
       "cues": "자막 줄",
       "episodes": "에피소드"
-    }
+    },
+    "proxyMaking": "원본 영상(HEVC)의 재생용 사본을 만드는 중…",
+    "proxyMakingPct": "원본 영상(HEVC)의 재생용 사본을 만드는 중… {n}%"
   },
   "hooklab": {
     "search": "크리에이티브, 제목, 아이디어 검색",
@@ -1251,7 +1258,7 @@
       "HOOK_NOT_FOUND": "hooks.json에 이 훅이 없습니다 (Claude가 다시 실행됨?). 화면을 새로 고치세요.",
       "HOOKS_CORRUPT": "이 작업의 hooks.json이 손상되었습니다."
     },
-    "codecError": "브라우저가 원본 회차를 재생할 수 없습니다(주로 HEVC/H.265). 스튜디오에서 확인용 렌더로 H.264 사본을 보세요.",
+    "codecError": "브라우저가 원본 회차를 재생할 수 없고 H.264 사본 생성도 실패했습니다. 스튜디오에서 확인용 렌더를 사용하세요.",
     "fold": "열 접기 / 펼치기",
     "doneToast": "훅 {name} 완료",
     "keyhint": {

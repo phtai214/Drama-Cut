@@ -90,6 +90,15 @@ export function claudeDone() {
   return { state: s, job: structuredClone(DONE_JOB), logs, result: { version: 1, status: 'done', attempts: [{ kind: 'job', ok: true, turns: 41, ms: 409000 }], errors: [], clipped: [] } };
 }
 
+// Job xong đã tự xuất ra folder output / tự xuất không được (plan cần dịch sub chưa xong)
+export function claudeExported({ error = null } = {}) {
+  const d = claudeDone();
+  d.state.exported = error
+    ? { dir: null, at: d.state.finishedAt, auto: true, error }
+    : { dir: d.job.outDir, at: d.state.finishedAt, auto: true };
+  return d;
+}
+
 // Plan B1/B2 thật bị Claude để body B2 lùi tập + B1 quá dài: lỗi đúng chữ của validator
 export function claudeReview() {
   const plan = JSON.parse(fs.readFileSync('fixtures/plans/abc_b1_b2_single.json', 'utf8'));

@@ -2,7 +2,8 @@
 const peakCache = new Map();
 
 const enc = encodeURIComponent;
-export const mediaUrl = (file) => `/api/media?path=${enc(file)}`;
+// Tập gốc đã có bản xem H.264 (HEVC…) thì trỏ thẳng proxy
+export { mediaUrl } from '../../lib/media-proxy.js';
 
 function decodePeaks({ rate, data }) {
   const bin = atob(data);

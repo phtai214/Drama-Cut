@@ -142,6 +142,25 @@ describe('hàng đợi', () => {
     expect(events.filter((e) => e.type === 'job-done')).toHaveLength(2);
   });
 
+  it('job kết thúc gọi việc sau job (tự xuất); setExported lưu vào state.json', async () => {
+    const p = fakePipeline();
+    const { make, job } = await setup({ pipeline: p });
+    const q = make();
+    const seen = [];
+    q.onFinished(async (s) => {
+      seen.push(s.status);
+      await q.setExported(s.jobId, { dir: '/out/GD_Batch01', at: 'x' });
+    });
+    q.onFinished(() => { throw new Error('không làm hỏng hàng đợi'); });
+    const j = job(1);
+    await q.add(j);
+    await q.whenIdle();
+    await vi.waitFor(() => expect(q.get(j.jobId).state.exported).toEqual({ dir: '/out/GD_Batch01', at: 'x' }));
+    expect(seen).toEqual(['done']);
+    const saved = JSON.parse(await fs.readFile(path.join(j.cacheDir, 'jobs', j.jobId, 'state.json'), 'utf8'));
+    expect(saved.exported.dir).toBe('/out/GD_Batch01');
+  });
+
   it('bước lỗi không chặn tập khác; chạy lại chỉ bước lỗi', async () => {
     let broken = true;
     const p = fakePipeline({ fail: (t) => broken && t.ep === 'E2' && t.step === 'measure' });
