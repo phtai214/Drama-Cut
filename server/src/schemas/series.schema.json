@@ -12,6 +12,18 @@
     "videoDir": { "type": "string", "pattern": "^/" },
     "srtDir": { "type": ["string", "null"], "pattern": "^/" },
     "srtLang": { "enum": ["en", "ja", "ko", "zh", null] },
+    "subSource": { "enum": ["srt", "burned"] },
+    "subSourceManual": { "type": "boolean" },
+    "subGuess": {
+      "type": "object",
+      "required": ["burned", "at"],
+      "properties": {
+        "burned": { "type": "boolean" },
+        "hits": { "type": "integer", "minimum": 0 },
+        "samples": { "type": "integer", "minimum": 0 },
+        "at": { "type": "string" }
+      }
+    },
     "seqFps": { "$ref": "#/$defs/fps" },
     "nextV": { "type": "integer", "minimum": 1 },
     "nextBatch": { "type": "integer", "minimum": 1 },

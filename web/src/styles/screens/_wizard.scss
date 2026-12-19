@@ -117,6 +117,25 @@
   gap: var(--sp-2);
 }
 
+// F20: hàng nguồn phụ đề: nút chọn + gợi ý số khung thấy chữ
+.src-row__subs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.src-row__hint {
+  font-size: var(--fs-12);
+  color: var(--text-2);
+}
+
+.map-burned {
+  font-size: var(--fs-13);
+  color: var(--text-2);
+}
+
 .src-meta {
   display: grid;
   grid-template-columns: minmax(200px, 2fr) minmax(120px, 1fr) auto;

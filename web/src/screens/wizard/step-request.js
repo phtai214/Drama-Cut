@@ -13,7 +13,7 @@ import { subPreview } from './sub-preview.js';
 import { claudeTasksPanel } from '../../components/claude/claude-tasks-panel.js';
 import { langChips } from '../../components/subs/lang-chips.js';
 import { DEFAULT_SUBS_CLAUDE } from '../../../../server/src/services/subs/langs.js';
-import { TYPES, withCount, withMode, withRatio } from './wizard-model.js';
+import { isBurned, subTargets, TYPES, withCount, withMode, withRatio } from './wizard-model.js';
 import { INTENSITY, LIMITS } from '../../../../server/src/services/jobs/request.js';
 import { FORMATS } from '../../../../server/src/services/builder/formats.js';
 
@@ -25,8 +25,8 @@ const block = (titleKey, children, hintKey) => h('section.req-block', {}, [
 ]);
 
 
-function formatChips(draft, update) {
-  const chips = FORMATS.map((f) => h('button.set-chip', {
+function formatChips(series, draft, update) {
+  const chips = FORMATS.filter((f) => f !== 'srt' || !isBurned(series)).map((f) => h('button.set-chip', {
     type: 'button', dataset: { f },
     onclick: () => {
       const on = !draft.formats.includes(f);
@@ -85,7 +85,7 @@ export function stepRequest(series, draft, update) {
     // F18: hàng Dịch sub chỉ hiện khi đã chọn ngôn ngữ sub (nháp cũ không có subLangs = không dịch)
     // Trace 22/11/2026: ngôn ngữ của SRT gốc (quét phim nhận, thường EN) luôn có, không tính là ngôn ngữ dịch
     const source = series.srtLang ?? null;
-    const subLangs = (draft.subLangs ?? []).filter((l) => l !== source);
+    const subLangs = subTargets(series, draft);
     const claudePanel = claudeTasksPanel({
       value: draft.claude, request: draft, onChange: (claude) => update({ claude }),
       subs: { value: draft.subsClaude ?? DEFAULT_SUBS_CLAUDE, visible: subLangs.length > 0, onChange: (subsClaude) => update({ subsClaude }) },
@@ -122,8 +122,11 @@ export function stepRequest(series, draft, update) {
     parts.push(
       block('wizard.req.sub', [subPreview(draft, (sub) => update({ sub }))], 'wizard.req.subHint'),
       block('wizard.req.output', [
-        h('div.req-field', {}, [i18nText('wizard.req.formats', 'span', { class: 'field__label' }), formatChips(draft, update)]),
-        h('div.req-field', {}, [i18nText('wizard.req.subLangs', 'span', { class: 'field__label' }), langs, i18nText('wizard.req.subLangsHint', 'p', { class: 'req-block__hint' })]),
+        h('div.req-field', {}, [i18nText('wizard.req.formats', 'span', { class: 'field__label' }), formatChips(series, draft, update)]),
+        // F20: sub cứng đã in trong hình → không có hàng sub dịch (bản dịch sẽ đè lên sub cứng)
+        isBurned(series)
+          ? i18nText('wizard.req.burnedHint', 'p', { class: 'req-block__hint' })
+          : h('div.req-field', {}, [i18nText('wizard.req.subLangs', 'span', { class: 'field__label' }), langs, i18nText('wizard.req.subLangsHint', 'p', { class: 'req-block__hint' })]),
       ], 'wizard.req.formatsHint'),
       block('wizard.req.notes', [h('textarea.req-notes', {
         rows: 3, maxlength: LIMITS.notes, 'aria-label': t('wizard.req.notes'), placeholder: t('wizard.req.notesPlaceholder'),

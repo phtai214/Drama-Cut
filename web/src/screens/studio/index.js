@@ -162,7 +162,7 @@ export function renderStudio(ctx, { id } = {}) {
   // i: thứ tự bàn xem khi so sánh (timeline dưới không có thước: hai timeline chung một thước ở trên)
   function makeDeck(tl, compact, sharedLen = null, i = 0) {
     const deck = createDeck({
-      data, jobId: model.job.jobId, fps: fpsOf(model.plan.fps), episodes: model.episodes, compact,
+      data, jobId: model.job.jobId, fps: fpsOf(model.plan.fps), episodes: model.episodes, compact, burned: model.job.subSource === 'burned',
       // Đọc model mới nhất: tập vừa chèn khi sửa cũng có đường dẫn
       files: () => Object.fromEntries(Object.entries(model.plan.clips).map(([c, v]) => [c, v.path])),
       editor: compact ? null : mainEditor,

@@ -94,8 +94,8 @@ for f in <các tập>; do ffmpeg -nostats -loglevel error -y -i EP$f.mp4 -vf "fp
 ## Bước 1: Xác nhận đầu vào (gom 1 lần hỏi)
 - Folder video, folder SRT (nếu khác), **khoảng tập body**, **khoảng tập hook trả phí**, số creative (→ tỉ lệ A:B:C), **body min/max**, độ dài hook AI dự kiến, có overlay timer ("Time") không.
 - Map **tập ↔ file video ↔ file SRT**, bắt lỗi tên lệch (ví dụ `2_.mp4`, tập 2.1 = `2_A.mp4` nhưng sub là `2_2.srt`), nhánh phụ. Báo lại user tên file thật.
-- **FPS:** ffprobe từng file. Tập khác fps → hỏi fps sequence, ghi `"fps"` riêng cho clip lệch. Lệch nhỏ (23.976 so với 24) → nhắc user Interpret Footage về fps sequence (ghi ở đầu CutPlan). **Lệch lớn (50/60 so với 24/25/30) → thêm `"realtime": true`**: Premiere tự chuyển frame theo thời gian thật, SRT tính theo thời gian thật, và dặn user **không** Interpret clip đó (Interpret sẽ làm clip chậm 2 lần). Ví dụ JEM EP9 là 50 fps.
-- Thiếu SRT → xin user. Trong lúc chờ cứ đo video.
+- **FPS:** ffprobe từng file. Tập khác fps → hỏi fps sequence, ghi `"fps"` riêng cho clip lệch. Lệch nhỏ (23.976 so với 24) → nhắc user Interpret Footage về fps sequence (ghi ở đầu CutPlan). **Lệch lớn (50/60 so với 24/25/30, 25 so với 30; lệch > 1,1 lần) → thêm `"realtime": true`**: Premiere tự chuyển frame theo thời gian thật, SRT tính theo thời gian thật, và dặn user **không** Interpret clip đó (Interpret sẽ làm clip chậm 2 lần). Ví dụ JEM EP9 là 50 fps.
+- Thiếu SRT → xin user. Trong lúc chờ cứ đo video. **Ngoại lệ: phim sub cứng** (sub in sẵn trong hình, không có luồng sub trong file, vd. Bound by the Blood Pendant): không xin SRT, không chạy Whisper. Đọc thoại từ chữ trên hình (DramaCut Studio tự OCR; ngoài tool thì xem frame dải 50–90% chiều cao), cắt không ngang câu theo lúc chữ hiện/tắt, chỉ giao `.xml` (không `.srt`, không sub dịch vì sẽ đè lên sub cứng).
 - **Cảnh báo sớm:** tổng thời lượng các tập body (sau khi trừ đầu/đuôi ~2–4s mỗi tập) không đủ body min → báo trước khi làm.
 
 ## Bước 2: Hiểu truyện rồi đo video (tiết kiệm token)

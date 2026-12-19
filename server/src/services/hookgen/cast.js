@@ -11,6 +11,8 @@ import { asciiSlug } from '../export-hooks.js';
 import { refsDir, episodeSource } from '../hooks/refs.js';
 import { createPersonDetector } from '../analyze/person.js';
 import { SHOTS, cropBoxes, pickFrame } from './cast-crop.js';
+import { readEpisode } from '../analyze/episode-file.js';
+import { subAt } from '../analyze/frame-score.js';
 
 const WINDOW = 2;
 const FACE_SIZE = 768;
@@ -72,7 +74,8 @@ export function createCast({ series, ffmpeg = 'ffmpeg', run = runTool, detect = 
   }
 
   async function buildOne(job, ref, t) {
-    const src = episodeSource(await series.get(job.seriesId), ref.ep);
+    const s = await series.get(job.seriesId);
+    const src = episodeSource(s, ref.ep);
     await fs.access(src.file).catch(() => { throw new HttpError(404, 'NOT_FOUND', 'Video file missing'); });
     const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'dc-cast-'));
     try {
@@ -80,7 +83,9 @@ export function createCast({ series, ffmpeg = 'ffmpeg', run = runTool, detect = 
       // Bối cảnh: đúng frame Claude chọn, không cần Vision
       const list = await frames(src, tmp, { base: t ?? ref.t0 ?? ref.t, exact: place || t != null });
       const dets = place ? null : await detect(list.map((f) => f.file));
-      const idx = Math.max(0, dets ? pickFrame(dets) : 0);
+      // F20: ảnh ref hook AI không được dính sub cứng: tránh frame nằm trong câu OCR
+      const cues = s.subSource === 'burned' && !place ? (await readEpisode(job.cacheDir, src.label))?.cues : null;
+      const idx = Math.max(0, dets ? pickFrame(dets, cues ? list.map((f) => subAt(cues, f.t)) : []) : 0);
       const chosen = list[idx] ?? list[0];
       if (!chosen) throw new HttpError(500, 'CAST_FAILED', 'No frame extracted');
       const det = dets?.[idx] ?? null;

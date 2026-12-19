@@ -18,12 +18,14 @@ export const logFile = (job) => path.join(jobDir(job), 'analyze.log');
 
 const step = (status) => ({ status, pct: 0, ms: null, error: null });
 
-// Thứ tự chạy theo spec F06: đọc SRT cả bộ (rẻ) → đo + frame các tập được xem → Whisper cho tập thiếu SRT → Claude
+// Thứ tự chạy theo spec F06: đọc SRT cả bộ (rẻ) → đo + frame các tập được xem → Whisper cho tập thiếu SRT → Claude.
+// F20: OCR sub cứng chạy trước bước đo như SRT, để bước đo có câu thoại mà kẹp đầu/đuôi tập không cắt vào câu
 export function planTasks(episodes, { subs = false } = {}) {
   const tasks = [];
-  episodes.filter((e) => e.srt).forEach((e) => tasks.push({ ep: e.label, step: 'speech' }));
+  const early = (e) => e.srt || e.ocr;
+  episodes.filter(early).forEach((e) => tasks.push({ ep: e.label, step: 'speech' }));
   episodes.filter((e) => e.view).forEach((e) => tasks.push({ ep: e.label, step: 'measure' }, { ep: e.label, step: 'frame' }));
-  episodes.filter((e) => !e.srt).forEach((e) => tasks.push({ ep: e.label, step: 'speech' }));
+  episodes.filter((e) => !early(e)).forEach((e) => tasks.push({ ep: e.label, step: 'speech' }));
   tasks.push({ ...CLAUDE_TASK });
   if (subs) tasks.push({ ...SUBS_TASK });
   return tasks;
@@ -39,6 +41,7 @@ export function initialState(job, series, { status = 'queued' } = {}) {
       label,
       dur: e.dur ?? 0,
       srt: Boolean(e.srt),
+      ...(series.subSource === 'burned' ? { ocr: true } : {}),
       view: v,
       steps: { measure: step(v ? 'pending' : 'na'), frame: step(v ? 'pending' : 'na'), speech: step('pending'), claude: step('pending') },
     };

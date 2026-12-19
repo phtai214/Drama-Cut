@@ -121,7 +121,8 @@ export function reviewWarnings(series, draft, { viewLabels, outDir }) {
   const labels = (list) => list.map((e) => e.label).join(', ');
   const interpret = eps.filter((e) => e.warn.includes('fps-differs'));
   const realtime = eps.filter((e) => e.warn.includes('fps-realtime'));
-  const noSrt = usableEpisodes(series).filter((e) => !e.srt);
+  const noSrt = isBurned(series) ? [] : usableEpisodes(series).filter((e) => !e.srt);
+  if (isBurned(series)) out.push({ key: 'wizard.warn.burned', vars: {} });
   if (interpret.length) out.push({ key: 'wizard.warn.interpret', vars: { eps: labels(interpret) } });
   if (realtime.length) out.push({ key: 'wizard.warn.realtime', vars: { eps: labels(realtime) } });
   if (noSrt.length) out.push({ key: 'wizard.warn.whisper', vars: { eps: labels(noSrt) } });
@@ -129,6 +130,11 @@ export function reviewWarnings(series, draft, { viewLabels, outDir }) {
   if (outDir && [...outDir].some((ch) => ch.codePointAt(0) > 127)) out.push({ key: 'wizard.warn.nonAscii', vars: {} });
   return out;
 }
+
+// F20: phim sub cứng không xuất SRT, không dịch sub (server cũng bỏ khi tạo job); nháp giữ nguyên lựa chọn để đổi lại SRT không mất
+export const isBurned = (series) => series?.subSource === 'burned';
+export const outFormats = (series, draft) => (isBurned(series) ? draft.formats.filter((f) => f !== 'srt') : draft.formats);
+export const subTargets = (series, draft) => (isBurned(series) ? [] : (draft.subLangs ?? []).filter((l) => l !== series.srtLang));
 
 // 225 → "3:45"; "3:45" / "225" → 225, sai → null
 export const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;

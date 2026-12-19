@@ -38,6 +38,8 @@ const footer = (buttons) => h('footer.lib-insp__foot', {}, buttons);
 
 export function seriesInspector(row, detail, actions) {
   const tags = [h('span.lib-insp__code.mono', {}, row.code), badge({ tone: 'outline', labelKey: `series.kind.${row.kind}` })];
+  // F20: phim sub cứng (không SRT, đọc sub bằng OCR)
+  if (row.subSource === 'burned') tags.push(badge({ tone: 'outline', labelKey: 'wizard.subSource.burned' }));
   const menu = rowMenu(row, actions);
   if (!detail) return h('div.lib-insp', {}, [head(row.title, row.videoDir, tags, menu), skeleton({ rows: 3 })]);
 

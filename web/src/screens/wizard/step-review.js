@@ -16,7 +16,7 @@ import { failToast } from '../library/series-actions.js';
 import { typeSwatch } from './body-table.js';
 import { analysisScope } from './analysis-scope.js';
 import { DEFAULT_SUBS_CLAUDE, LANGS } from '../../../../server/src/services/subs/langs.js';
-import { clock, rangeStats, reviewWarnings, toRequest, TYPES } from './wizard-model.js';
+import { clock, isBurned, outFormats, rangeStats, reviewWarnings, subTargets, toRequest, TYPES } from './wizard-model.js';
 
 const QUOTA_TONE = { low: 'done', mid: 'queued', high: 'warning' };
 const minutes = (sec) => Math.max(1, Math.round(sec / 60));
@@ -27,8 +27,6 @@ const claudeSummary = (draft) => h('span.review-claude', {}, passesFor(draft, dr
   ...p.tasks.flatMap((tk, i) => [i ? h('span', {}, ' + ') : null, i18nText(`claude.taskShort.${tk}`, 'span')]).filter(Boolean),
   h('span.ctp-pass__cfg', {}, [i18nText(`claude.model.${p.model}`, 'span'), h('span', {}, ' · '), i18nText(`claude.effort.${p.effort}`, 'span')]),
 ])));
-// F18: ngôn ngữ thật sự phải dịch (bỏ ngôn ngữ của SRT gốc)
-const subTargets = (series, draft) => (draft.subLangs ?? []).filter((l) => l !== series.srtLang);
 // F18: chip lượt Dịch sub, cùng kiểu chip lượt Claude
 const subsChip = (c) => h('span.ctp-pass', {}, [
   claudeMark({ size: 'xs' }), i18nText('claude.taskShort.subs', 'span'),
@@ -82,18 +80,20 @@ export function stepReview(series, draft, update, { pickFolder }) {
     out.replaceChildren(
       i18nText('wizard.review.outTo', 'span', { class: 'review-out__label' }),
       h('span.review-out__path.mono', { title: job.outDir }, shortPath(job.outDir)),
-      h('span.review-out__fmt.mono', {}, draft.formats.map((f) => f.toUpperCase()).join(' + ')),
+      h('span.review-out__fmt.mono', {}, outFormats(series, draft).map((f) => f.toUpperCase()).join(' + ')),
       h('div.review-out__actions', {}, [change, reset]),
     );
   }
 
   function renderEstimate(est) {
     estimateBox.replaceChildren(h('dl.review-list', {}, [
-      row('wizard.review.read', h('span.mono', {}, t('wizard.review.eps', { n: est.readCount }))),
+      row(isBurned(series) ? 'wizard.review.readOcr' : 'wizard.review.read', h('span.mono', {}, t('wizard.review.eps', { n: est.readCount }))),
       row('wizard.review.view', h('span.mono', {}, t('wizard.review.eps', { n: est.viewCount }))),
       row('wizard.review.time', h('span.review-time', {}, [
         h('b.mono', {}, t('wizard.review.minutes', { n: minutes(est.totalSec) })),
-        i18nText('wizard.review.timeParts', 'span', { class: 'is-muted' }, { analyze: minutes(est.parts.analyze), whisper: est.parts.whisper ? minutes(est.parts.whisper) : 0, claude: minutes(est.parts.claude) }),
+        isBurned(series)
+          ? i18nText('wizard.review.timePartsOcr', 'span', { class: 'is-muted' }, { analyze: minutes(est.parts.analyze), ocr: est.parts.ocr ? minutes(est.parts.ocr) : 0, claude: minutes(est.parts.claude) })
+          : i18nText('wizard.review.timeParts', 'span', { class: 'is-muted' }, { analyze: minutes(est.parts.analyze), whisper: est.parts.whisper ? minutes(est.parts.whisper) : 0, claude: minutes(est.parts.claude) }),
       ])),
       row('wizard.review.quota', badge({ tone: QUOTA_TONE[est.quota], labelKey: `wizard.review.quota_${est.quota}` })),
     ]));

@@ -113,9 +113,16 @@ describe('estimateJob', () => {
   it('tính theo phút xem ảnh, tập thiếu SRT và số tập xem', () => {
     const e = (dur, srt = 'x.srt') => ({ dur, srt });
     const est = estimateJob({ read: [e(60), e(120, null)], view: [e(60), e(120, null)] });
-    expect(est.parts).toEqual({ analyze: 45, whisper: 60, claude: 170 });
-    expect(est).toMatchObject({ totalSec: 275, quota: 'low', viewCount: 2, whisperCount: 1 });
+    expect(est.parts).toEqual({ analyze: 45, whisper: 60, ocr: 0, claude: 170 });
+    expect(est).toMatchObject({ totalSec: 275, quota: 'low', viewCount: 2, whisperCount: 1, ocrCount: 0 });
     expect(estimateJob({ read: [], view: Array(26).fill(e(60)) }).quota).toBe('high');
+  });
+
+  it('F20: phim sub cứng đọc OCR mọi tập cần đọc, không Whisper', () => {
+    const e = (dur) => ({ dur, srt: null });
+    const est = estimateJob({ read: [e(60), e(120)], view: [e(60)], burned: true });
+    expect(est.parts).toEqual({ analyze: 15, whisper: 0, ocr: 75, claude: 145 });
+    expect(est).toMatchObject({ totalSec: 235, whisperCount: 0, ocrCount: 2 });
   });
 });
 

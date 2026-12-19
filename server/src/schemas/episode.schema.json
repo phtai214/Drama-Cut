@@ -29,7 +29,7 @@
     },
     "thumb": { "type": "string" },
     "thumbAt": { "type": "number", "minimum": 0 },
-    "transcript": { "enum": ["srt", "whisper"] },
+    "transcript": { "enum": ["srt", "whisper", "ocr"] },
     "srtFile": { "type": "string" },
     "cues": {
       "type": "array",

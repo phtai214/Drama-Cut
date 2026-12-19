@@ -686,7 +686,8 @@
       "bodyAuto": "Auto",
       "bodyType": "Hook type of {name}",
       "subLangs": "Translated subs",
-      "subLangsHint": "Nothing picked = original subtitles only. Each extra language adds a <name>_KR.srt file; Claude translates after planning, only episodes in the plan, reusing episodes translated in earlier batches."
+      "subLangsHint": "Nothing picked = original subtitles only. Each extra language adds a <name>_KR.srt file; Claude translates after planning, only episodes in the plan, reusing episodes translated in earlier batches.",
+      "burnedHint": "Burned-in subtitles: already in the picture, so no SRT export and no translation."
     },
     "review": {
       "request": "Request",
@@ -713,7 +714,9 @@
       "pickOut": "Choose the export folder for this batch",
       "videos": "{n} videos",
       "subLangs": "Translated subs",
-      "none": "None"
+      "none": "None",
+      "readOcr": "Read subs (OCR)",
+      "timePartsOcr": "analyze {analyze} · read subs {ocr} · Claude {claude} min"
     },
     "warn": {
       "bodyShort": "Body {body}: the range leaves only ~{usable}s after trimming heads/tails (~3s each), possibly under the {min}s minimum.",
@@ -721,7 +724,8 @@
       "realtime": "{eps} have a far-off fps: built in real time, do NOT Interpret.",
       "whisper": "{eps} have no SRT: Whisper will run (slower).",
       "overlap": "The paid hook range overlaps the body range.",
-      "nonAscii": "The export path has non-ASCII characters (emoji/Korean): Premiere may fail to import the XML."
+      "nonAscii": "The export path has non-ASCII characters (emoji/Korean): Premiere may fail to import the XML.",
+      "burned": "Burned-in subtitles: the tool reads on-screen subs with OCR (no Whisper) and exports XML only, no SRT."
     },
     "insp": {
       "videos": "Videos",
@@ -739,6 +743,13 @@
       "read": "SRT only (context)",
       "skip": "Skipped",
       "autoHint": "A body is still set to Auto, so the whole range {range} must be viewed. Drag an episode range for each body in step 3 to analyze only what you need and save tokens."
+    },
+    "subSource": {
+      "label": "Subtitles",
+      "srt": "SRT files",
+      "burned": "Burned-in",
+      "guessBurned": "Auto-detected: subtitle text in {hits}/{samples} frames",
+      "guessSrt": "Sampled: subtitle text in {hits}/{samples} frames"
     }
   },
   "addSeries": {

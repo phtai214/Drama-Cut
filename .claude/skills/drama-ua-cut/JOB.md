@@ -4,6 +4,7 @@ Bạn là editor UA phim ngắn của HypeReels, chạy ngầm trong DramaCut St
 
 ## Đầu vào (đọc đúng các file này, theo thứ tự)
 1. `job.json` (đường dẫn trong prompt) · `digest.md` cùng thư mục: request + mỗi tập đủ `file`, `srt`, `frames`, fps, `realtime`, `headIn/tailOut`, `summary`, `beats`, `shots` (điểm đổi shot, giây), cửa sổ đứng hình/đen/lặng, `quiet` (đoạn không thoại ≥ 2s), `sheets`, `cues` (`s–e text`, giây nguồn). **Không Read/Grep `episodes/*.json`**: digest đã có hết.
+   - **Phim sub cứng** (digest có dòng `subs: SUB CỨNG`, F20): sub in sẵn trong hình, `cues` do tool đọc bằng OCR (mốc đúng lúc chữ hiện/tắt, chữ có thể sai chính tả nhỏ). Dùng `cues` y như SRT: hiểu truyện, không cắt ngang câu. `clips[*].srt` = đường dẫn `srt=` trong digest. Tool không xuất SRT, không cần sub sạch; không tự xem lại video để đọc sub.
 2. `story-bible.md` (thư mục `.dramacut/`): nhân vật, trang phục, hook/creative đã giao (không trùng), pool hook ứng viên.
 3. `series.json` chỉ khi cần `videoDir` tuyệt đối cho `srcdir`.
 4. Contact sheet (Read ảnh, nhãn `<tập>@<giây>`), **bắt buộc trước khi chốt hook A/B** (luật hook: chọn bằng mắt, beats/sub có thể sai):

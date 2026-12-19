@@ -10,11 +10,11 @@ import { liveVideo } from './live-video.js';
 // files(): clip → đường dẫn video gốc (model.plan.clips[*].path), đọc lại mỗi lần nạp timeline
 // tools (F13): { toolbar, tool, onBlade, markers } cho bàn xem chính đang sửa
 // trackIds / onView (so sánh F13): track được vẽ, đồng bộ zoom-cuộn với bàn kia
-export function createDeck({ data, jobId, fps, episodes, files, compact = false, editor = null, tools = null, trackIds, onView = null, onSelect, onTime, onSeekAll }) {
+export function createDeck({ data, jobId, fps, episodes, files, burned = false, compact = false, editor = null, tools = null, trackIds, onView = null, onSelect, onTime, onSeekAll }) {
   let tl = null;
   // Vị trí playhead (giây timeline)
   let pos = 0;
-  const video = liveVideo({ fps, mediaUrl });
+  const video = liveVideo({ fps, mediaUrl, burned });
   const pl = player({
     fps, compact, video, onCut: (dir) => cut(dir),
     onTime: (sec) => {

@@ -10,6 +10,8 @@ import { makeSheets, SHEET } from '../analyze/contact-sheet.js';
 import { pickFrame } from '../analyze/frame-score.js';
 import { grab, defaultRun as ffmpegOnce, posterEpisode, THUMB, POSTER } from '../analyze/sheets.js';
 import { readCues, transcribe } from '../analyze/transcript.js';
+import { readBurnedSubs } from '../analyze/burned-subs.js';
+import { createOcr } from '../analyze/ocr.js';
 import { readEpisode, writeEpisode, fingerprint, isFresh } from '../analyze/episode-file.js';
 import { stem } from '../scan/labels.js';
 import { smoothPct } from './smooth-pct.js';
@@ -20,7 +22,8 @@ const span = (onPct, a, b) => (p) => onPct(a + p * (b - a));
 
 // planStep: bước Claude (plan-step.js); không truyền thì bước Claude báo lỗi. subsStep: bước Dịch sub (F18)
 // faces: nhận diện mặt cho thumbnail (Vision, analyze/faces.js); null = chỉ chấm nét/sáng
-export function createPipeline({ series, settings, planStep = null, subsStep = null, run = runTool, grabRun = ffmpegOnce, frames = countFrames, faces = createFaceDetector() }) {
+// ocr: đọc sub in sẵn trong video (F20, analyze/ocr.js)
+export function createPipeline({ series, settings, planStep = null, subsStep = null, run = runTool, grabRun = ffmpegOnce, frames = countFrames, faces = createFaceDetector(), ocr = createOcr() }) {
   async function context(job, label) {
     const s = await series.get(job.seriesId);
     const ep = s.episodes.find((e) => e.label === label);
@@ -58,7 +61,8 @@ export function createPipeline({ series, settings, planStep = null, subsStep = n
     const notes = [];
     if (!sheetFresh) {
       const { files, scores } = await makeSheets(input, ep.dur, { cacheDir, prefix: ep.label, spec: SHEET, score: true, faces, run, signal, onPct: span(onPct, 0, hookSpec ? 0.6 : 0.95) });
-      const at = pickFrame(scores, ep.dur, cur?.scenes);
+      // F20: thumbnail phim sub cứng chọn giây không có chữ (cues OCR có trước vì bước đọc sub chạy trước)
+      const at = pickFrame(scores, ep.dur, cur?.scenes, cur?.transcript === 'ocr' ? cur.cues : []);
       const thumb = `thumbs/${stem(ep.file)}.jpg`;
       await fs.mkdir(path.join(cacheDir, 'thumbs'), { recursive: true });
       await grab(grabRun, input, at, path.join(cacheDir, thumb), THUMB);
@@ -79,8 +83,23 @@ export function createPipeline({ series, settings, planStep = null, subsStep = n
     return { cached: false, note: notes.join(' · ') };
   }
 
-  async function speech(job, { s, ep, input, cacheDir }, { signal, onPct }) {
+  // F20: phim sub cứng: thoại đọc từ chữ trên hình (OCR), không Whisper; SRT ghép được cũng không dùng.
+  // srtFile ghi đường dẫn tuyệt đối như SRT gốc (plan.clips[*].srt), builder dùng để báo CLIPPED khi cắt ngang câu
+  async function burnedSpeech(job, { ep, input, cacheDir }, prev, { signal, onPct }) {
+    const key = `ocr:${await fingerprint(input)}`;
+    const rel = `transcripts/${ep.label}.ocr.srt`;
+    if (await isFresh(cacheDir, prev, 'cues', key, [rel])) return { cached: true };
+    const { cues } = await readBurnedSubs(input, ep.dur, { cacheDir, label: ep.label, ocr, run, signal, onPct });
+    await writeEpisode(cacheDir, ep.label, { cues, transcript: 'ocr', srtFile: path.join(cacheDir, rel) }, { step: 'cues', key });
+    await markSeries(job, ep.file, (e) => { e.status.transcript = 'ocr'; });
+    return { cached: false, note: `${cues.length} cues · ocr` };
+  }
+
+  async function speech(job, ctx, opts) {
+    const { s, ep, input, cacheDir } = ctx;
+    const { signal, onPct } = opts;
     const prev = await readEpisode(cacheDir, ep.label);
+    if (s.subSource === 'burned') return burnedSpeech(job, ctx, prev, opts);
     if (ep.srt && s.srtDir) {
       const srtPath = path.join(s.srtDir, ep.srt);
       const key = `srt:${await fingerprint(srtPath)}`;

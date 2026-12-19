@@ -19,7 +19,8 @@ function nameCell(row) {
   let sub;
   if (row.state === 'ready') {
     sub = h('span.lib-name__sub', {}, [
-      h('span.mono', {}, row.code), ' · ', i18nText(`series.kind.${row.kind}`), ' · ', i18nText('library.episodeCount', 'span', {}, { n: row.episodes }),
+      h('span.mono', {}, row.code), ' · ', i18nText(`series.kind.${row.kind}`), ' · ',
+      ...(row.subSource === 'burned' ? [i18nText('wizard.subSource.burned'), ' · '] : []), i18nText('library.episodeCount', 'span', {}, { n: row.episodes }),
     ]);
   } else {
     sub = i18nText(`library.state.${row.state}`, 'span', { class: `lib-name__sub${row.state === 'missing' ? ' is-warn' : ''}` });

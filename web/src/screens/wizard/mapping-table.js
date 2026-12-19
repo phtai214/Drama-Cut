@@ -94,7 +94,8 @@ export function mappingTable({ onSelect, save }) {
       { id: 'file', labelKey: 'wizard.col.file', class: 'is-grow', render: (ep) => h('span.mono.map-file', { title: ep.file }, ep.file) },
       { id: 'dur', labelKey: 'wizard.col.duration', align: 'end', class: warnClass('dur'), render: (ep) => tip(h('span.mono', {}, formatDuration(ep.dur)), ep, 'dur') },
       { id: 'fps', labelKey: 'wizard.col.fps', align: 'end', class: warnClass('fps'), render: (ep) => tip(h('span.mono', {}, formatFps(ep.fps)), ep, 'fps') },
-      { id: 'srt', labelKey: 'wizard.col.srt', width: '160px', class: warnClass('srt'), render: (ep) => srtMenu(ep, series, save) },
+      // F20: phim sub cứng không ghép SRT
+      { id: 'srt', labelKey: 'wizard.col.srt', width: '160px', class: warnClass('srt'), render: (ep) => (series.subSource === 'burned' ? i18nText('wizard.subSource.burned', 'span', { class: 'map-burned' }) : srtMenu(ep, series, save)) },
       { id: 'branch', labelKey: 'wizard.col.branch', width: '72px', render: (ep) => branchBox(ep, save) },
       { id: 'status', labelKey: 'wizard.col.status', align: 'end', render: statusCell },
     ],

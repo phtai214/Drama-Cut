@@ -686,7 +686,8 @@
       "bodyAuto": "자동",
       "bodyType": "{name} 훅 유형",
       "subLangs": "번역 자막",
-      "subLangsHint": "선택하지 않으면 원본 자막만 내보냅니다. 언어마다 <이름>_KR.srt 파일이 추가되며, 플랜 후 플랜에 있는 에피소드만 번역하고 이전 배치에서 번역한 것은 재사용합니다."
+      "subLangsHint": "선택하지 않으면 원본 자막만 내보냅니다. 언어마다 <이름>_KR.srt 파일이 추가되며, 플랜 후 플랜에 있는 에피소드만 번역하고 이전 배치에서 번역한 것은 재사용합니다.",
+      "burnedHint": "하드 자막 작품: 자막이 영상에 박혀 있어 SRT를 내보내지 않고 번역도 하지 않습니다."
     },
     "review": {
       "request": "요청",
@@ -713,7 +714,9 @@
       "pickOut": "이 배치의 출력 폴더 선택",
       "videos": "영상 {n}개",
       "subLangs": "번역 자막",
-      "none": "없음"
+      "none": "없음",
+      "readOcr": "자막 읽기 (OCR)",
+      "timePartsOcr": "분석 {analyze} · 자막 읽기 {ocr} · Claude {claude}분"
     },
     "warn": {
       "bodyShort": "바디 {body}: 앞뒤 트림(에피소드당 ~3초) 후 ~{usable}초만 남아 최소 {min}초보다 짧을 수 있습니다.",
@@ -721,7 +724,8 @@
       "realtime": "{eps} fps 차이가 큼: 실시간으로 편집되니 Interpret 하지 마세요.",
       "whisper": "{eps} SRT 없음: Whisper 실행 (더 오래 걸림).",
       "overlap": "유료 Hook 범위가 바디 범위와 겹칩니다.",
-      "nonAscii": "출력 경로에 ASCII 외 문자(이모지/한글)가 있어 Premiere XML 가져오기가 실패할 수 있습니다."
+      "nonAscii": "출력 경로에 ASCII 외 문자(이모지/한글)가 있어 Premiere XML 가져오기가 실패할 수 있습니다.",
+      "burned": "하드 자막 작품: 화면 자막을 OCR로 읽고(Whisper 없음) XML만 내보냅니다. SRT 없음."
     },
     "insp": {
       "videos": "영상 수",
@@ -739,6 +743,13 @@
       "read": "SRT만 (맥락용)",
       "skip": "건너뜀",
       "autoHint": "자동으로 둔 바디가 있어 {range} 전체를 봐야 합니다. 3단계에서 바디마다 에피소드 범위를 지정하면 필요한 것만 분석해 토큰을 아낍니다."
+    },
+    "subSource": {
+      "label": "자막",
+      "srt": "SRT 파일",
+      "burned": "하드 자막",
+      "guessBurned": "자동 인식: {samples}개 프레임 중 {hits}개에 자막 있음",
+      "guessSrt": "샘플 검사: {samples}개 프레임 중 {hits}개에 자막"
     }
   },
   "addSeries": {

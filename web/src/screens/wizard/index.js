@@ -66,6 +66,8 @@ export function renderWizard(ctx, { id } = {}) {
     }),
     rescan: (btn) => withButton(btn, async () => show(await state.scan({ videoDir: current.videoDir }))),
     saveMeta: (patch) => state.saveMeta(current.id, patch).then((s) => { current = s; }),
+    // F20: đổi nguồn phụ đề làm đổi cột SRT, cảnh báo, định dạng xuất → dựng lại bước 1
+    setSubSource: (subSource) => state.saveMeta(current.id, { subSource }).then(show, failToast),
   };
 
   // Mọi chỉnh sửa trong bước 2–4 đi qua đây: sửa tại chỗ (các bước giữ tham chiếu draft), lưu nháp, cập nhật chân trang

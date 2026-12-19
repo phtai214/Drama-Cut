@@ -8,9 +8,11 @@ export const RATE = {
   frame: 8, // contact sheet + chọn thumbnail (+ sheet hook: ~11)
   whisper: 30, // whisper-cli large-v3-turbo -t 4 (đo E2 Gold Digger: 9,4s cho 19s)
   srt: 0.05, // đọc SRT: gần như tức thì
+  ocr: 25, // F20: đọc sub in sẵn bằng Vision (EP1 Bound by the Blood Pendant: 59s cho 2,3 phút)
 };
 
-const rateKey = (step, ep) => (step === 'speech' ? (ep.srt ? 'srt' : 'whisper') : step);
+const speechKey = (ep) => (ep.ocr ? 'ocr' : ep.srt ? 'srt' : 'whisper');
+const rateKey = (step, ep) => (step === 'speech' ? speechKey(ep) : step);
 
 export function createRates(initial = RATE) {
   const learned = {};

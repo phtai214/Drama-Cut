@@ -31,7 +31,8 @@ export function episodeBlock(ep, meta = {}, { slim = false } = {}) {
     meta.realtime ? ' · realtime' : '',
     ` · headIn=${r2(e.headIn ?? 0)} tailOut=${r2(e.tailOut ?? ep.dur ?? 0)}`,
   ].join('');
-  const lines = [head, `srt=${ep.srtFile ?? '–'}`];
+  // F20: sub cứng: cues đọc từ chữ trên hình; srt= vẫn là file OCR (điền plan.clips[*].srt), tool không xuất SRT
+  const lines = [head, ep.transcript === 'ocr' ? `srt=${ep.srtFile} · sub cứng (OCR), không xuất SRT` : `srt=${ep.srtFile ?? '–'}`];
   lines.push(`summary: ${ep.summary || 'CHƯA CÓ (ghi vào summaries.json)'}`);
   if (ep.beats?.length) lines.push(`beats: ${ep.beats.map((b) => `${b.kind}@${r1(b.t)}–${r1(b.end ?? b.t)} (${b.score}) ${b.desc}`).join(' | ')}`);
   if (slim) return lines.join('\n');
@@ -65,6 +66,8 @@ export function digestText(job, episodes, { realtime = new Set(), slim = false }
     `hookScan (xem sheet chọn hook): ${(Array.isArray(job.hookScan) ? job.hookScan : job.hookScan?.episodes ?? []).join(' ') || '–'}`,
     `cần tóm tắt (summaries.json): ${missing.join(' ') || 'không'}`,
     q.notes ? `notes: ${q.notes}` : '',
+    // F20: Claude không phải tự xem lại video để biết sub nằm đâu: mốc câu đã theo đúng lúc chữ hiện trên hình
+    job.subSource === 'burned' ? 'subs: SUB CỨNG in sẵn trong video. cues đọc bằng OCR (có thể sai chính tả nhỏ, mốc đúng lúc chữ hiện/tắt trên hình). Không cắt ngang câu như SRT. Tool không xuất SRT.' : '',
     '',
     ...episodes.map((ep) => episodeBlock(ep, { realtime: realtime.has(ep.label) }, { slim })),
     '',

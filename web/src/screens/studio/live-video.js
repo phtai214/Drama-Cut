@@ -17,7 +17,8 @@ export const sourceRate = (seg, fps) => (seg.realtime ? 1 : fps / seg.cfps);
 export const sourceAt = (seg, x, fps) => seg.srcIn + (x - seg.recIn) * sourceRate(seg, fps);
 export const segmentIndexAt = (tl, x) => (tl?.segments ?? []).findIndex((s) => x >= s.recIn && x < s.recOut);
 
-export function liveVideo({ fps, mediaUrl }) {
+// burned (F20): phim sub cứng: sub đã in trong hình, không vẽ thêm lớp sub OCR đè lên
+export function liveVideo({ fps, mediaUrl, burned = false }) {
   const layers = [0, 1].map(() => h('video.lv__layer', { playsInline: true, preload: 'auto', disablePictureInPicture: true }));
   const sub = h('p.lv__sub', { 'aria-live': 'off' });
   const lead = h('p.lv__lead', { hidden: true });
@@ -98,7 +99,7 @@ export function liveVideo({ fps, mediaUrl }) {
     if (inLead) lead.textContent = tr('studio.aiHook', { n: Math.round(tl.leadIn) });
   }
   function drawSub() {
-    const c = tl ? cueAt(tl, pos) : null;
+    const c = tl && !burned ? cueAt(tl, pos) : null;
     sub.textContent = c ? c.t : '';
   }
   const preloadNext = () => seg(segIdx + 1) && cue(standby(), segIdx + 1, seg(segIdx + 1).recIn);

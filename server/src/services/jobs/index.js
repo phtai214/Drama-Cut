@@ -33,6 +33,12 @@ export function createJobService({ settings, series, now = () => new Date() }) {
     const errors = requestErrors(body ?? {}, s);
     if (errors.length) throw new HttpError(400, 'VALIDATION', 'Invalid job request', { fields: errors });
     const request = normalizeRequest(body);
+    // F20: phim sub cứng: sub đã in trong hình → không xuất SRT, không dịch sub (bản dịch sẽ đè lên sub cứng)
+    const burned = s.subSource === 'burned';
+    if (burned) {
+      request.formats = request.formats.filter((f) => f !== 'srt');
+      if (request.subLangs) request.subLangs = [];
+    }
     const hooks = request.mode === 'hooks';
     const outRoot = body.outRoot || (await settings.get()).outputRoot;
     if (!path.isAbsolute(outRoot)) throw new HttpError(400, 'VALIDATION', 'outRoot must be absolute', { fields: [{ step: 'review', field: 'outRoot', code: 'outRoot' }] });
@@ -59,10 +65,11 @@ export function createJobService({ settings, series, now = () => new Date() }) {
       episodesToRead: picked.episodesToRead,
       episodesToView: picked.episodesToView,
       hookScan: { episodes: picked.hookScan, sheet: HOOK_SHEET },
+      ...(burned ? { subSource: 'burned' } : {}),
     };
     const byLabel = new Map(usableEpisodes(s).map((e) => [e.label, e]));
     const pick = (list) => list.map((l) => byLabel.get(l));
-    const estimate = estimateJob({ read: pick(job.episodesToRead), view: pick(job.episodesToView) });
+    const estimate = estimateJob({ read: pick(job.episodesToRead), view: pick(job.episodesToView), burned });
     return { job, estimate, counter, n, nonAsciiOut: hasNonAscii(job.outDir) };
   }
 

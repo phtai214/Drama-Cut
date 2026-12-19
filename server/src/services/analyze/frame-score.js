@@ -37,15 +37,23 @@ export function frameScore({ mean, sd, lap }) {
   return 0.5 * Math.min(1, lap / 24) + 0.3 * Math.min(1, sd / 64) + 0.2 * (1 - Math.abs(mean - 120) / 120);
 }
 
-// Giây đẹp nhất trong 20–70% tập (qua mở đầu/recap, chưa tới cliffhanger), tránh ±0.5s quanh điểm đổi shot
-export function pickFrame(scores, dur, scenes = []) {
-  let best = null;
-  scores.forEach((s, t) => {
-    if (t < dur * 0.2 || t > dur * 0.7) return;
-    if (scenes.some((c) => Math.abs(c - t) < 0.5)) return;
-    if (!best || s > best.s) best = { t, s };
-  });
-  return best && best.s > 0 ? best.t : Math.round(dur * 0.4 * 1000) / 1000;
+// F20: giây t có sub cứng trên hình không (cues OCR, nới 0.25s vì mốc OCR lệch tới ±1/6s)
+export const subAt = (cues, t, pad = 0.25) => (cues ?? []).some((c) => t >= c.s - pad && t <= c.e + pad);
+
+// Giây đẹp nhất trong 20–70% tập (qua mở đầu/recap, chưa tới cliffhanger), tránh ±0.5s quanh điểm đổi shot.
+// subs (F20, phim sub cứng): tránh giây đang có chữ sub; cả đoạn đều có sub thì bỏ qua điều kiện này
+export function pickFrame(scores, dur, scenes = [], subs = []) {
+  const best = (clean) => {
+    let b = null;
+    scores.forEach((s, t) => {
+      if (t < dur * 0.2 || t > dur * 0.7) return;
+      if (scenes.some((c) => Math.abs(c - t) < 0.5)) return;
+      if (clean && subAt(subs, t)) return;
+      if (!b || s > b.s) b = { t, s };
+    });
+    return b && b.s > 0 ? b : null;
+  };
+  return (subs.length && best(true))?.t ?? best(false)?.t ?? Math.round(dur * 0.4 * 1000) / 1000;
 }
 
 // Cộng điểm ô có mặt (tỉ lệ mặt trên ô 0..1; mặt chiếm ~1/3 ô là đủ điểm). Ô điểm 0 (đen / cháy) vẫn 0.

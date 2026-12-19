@@ -686,7 +686,8 @@
       "bodyAuto": "Tự động",
       "bodyType": "Loại hook của {name}",
       "subLangs": "Sub dịch",
-      "subLangsHint": "Không chọn = chỉ xuất sub gốc. Mỗi ngôn ngữ chọn thêm ra một file <tên>_KR.srt; Claude dịch sau khi lên plan, chỉ các tập có trong plan, tập đã dịch ở batch trước không dịch lại."
+      "subLangsHint": "Không chọn = chỉ xuất sub gốc. Mỗi ngôn ngữ chọn thêm ra một file <tên>_KR.srt; Claude dịch sau khi lên plan, chỉ các tập có trong plan, tập đã dịch ở batch trước không dịch lại.",
+      "burnedHint": "Phim sub cứng: sub đã in trong hình, không xuất SRT và không dịch sub."
     },
     "review": {
       "request": "Yêu cầu",
@@ -713,7 +714,9 @@
       "pickOut": "Chọn thư mục xuất cho batch này",
       "videos": "{n} video",
       "subLangs": "Sub dịch",
-      "none": "Không"
+      "none": "Không",
+      "readOcr": "Đọc sub (OCR)",
+      "timePartsOcr": "đo {analyze} · đọc sub {ocr} · Claude {claude} phút"
     },
     "warn": {
       "bodyShort": "Body {body}: khoảng tập chỉ còn ~{usable}s sau khi cắt đầu/đuôi (~3s mỗi tập), có thể dưới min {min}s.",
@@ -721,7 +724,8 @@
       "realtime": "{eps} fps lệch xa số đông: dựng theo thời gian thật, KHÔNG Interpret.",
       "whisper": "{eps} thiếu SRT: sẽ chạy Whisper (lâu hơn).",
       "overlap": "Khoảng hook trả phí chồng khoảng body.",
-      "nonAscii": "Đường dẫn xuất có ký tự ngoài ASCII (emoji/chữ Hàn): Premiere có thể lỗi khi import XML."
+      "nonAscii": "Đường dẫn xuất có ký tự ngoài ASCII (emoji/chữ Hàn): Premiere có thể lỗi khi import XML.",
+      "burned": "Phim sub cứng: tool đọc sub trên hình bằng OCR (không Whisper), chỉ xuất XML, không SRT."
     },
     "insp": {
       "videos": "Số video",
@@ -739,6 +743,13 @@
       "read": "Chỉ đọc SRT (tập đệm)",
       "skip": "Bỏ qua",
       "autoHint": "Còn body để Tự động nên phải xem cả khoảng {range}. Kéo khoảng tập cho từng body ở bước 3 để chỉ phân tích đúng tập cần, đỡ tốn token."
+    },
+    "subSource": {
+      "label": "Phụ đề",
+      "srt": "File SRT",
+      "burned": "Sub cứng",
+      "guessBurned": "Tự nhận: {hits}/{samples} khung có chữ sub trong hình",
+      "guessSrt": "Quét thử: {hits}/{samples} khung có chữ sub"
     }
   },
   "addSeries": {

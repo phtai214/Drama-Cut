@@ -36,13 +36,17 @@ export function applyWarnings(series) {
   const labels = new Map();
   episodes.forEach((ep) => ep.label && labels.set(ep.label, (labels.get(ep.label) ?? 0) + 1));
   const srtByFile = new Map(srtFiles.map((s) => [s.file, s]));
+  const burned = series.subSource === 'burned';
 
   for (const ep of episodes) {
     const warn = [];
     if (!ep.label) warn.push('unlabeled');
     else if (labels.get(ep.label) > 1) warn.push('dup-number');
     if (ep.probeError) warn.push('probe-failed');
-    if (!ep.srt) warn.push('no-srt');
+    // F20: phim sub cứng không cần SRT (thoại đọc bằng OCR)
+    if (burned) {
+      // SRT ghép được cũng không dùng: cả phim đọc sub trên hình
+    } else if (!ep.srt) warn.push('no-srt');
     else {
       // Lệch theo nhãn đọc từ tên (2_A ↔ 2_2.srt), không theo chữ (2_ ↔ 2_0.srt cùng là E2)
       if (parseEpisodeName(ep.srt)?.label !== ep.label) warn.push('name-mismatch');
@@ -53,7 +57,8 @@ export function applyWarnings(series) {
     if (ep.realtime) warn.push('fps-realtime');
     else if (seqFps && ep.fps && fpsKey(ep.fps) !== fpsKey(seqFps)) warn.push('fps-differs');
     ep.warn = warn;
-    ep.status = { ...ep.status, transcript: ep.srt ? 'srt' : null };
+    // Phim sub cứng: giữ 'ocr' khi pipeline đã đọc xong; phim thường: theo SRT ghép được
+    ep.status = { ...ep.status, transcript: burned ? (ep.status?.transcript === 'ocr' ? 'ocr' : null) : ep.srt ? 'srt' : null };
   }
 
   const used = new Set(episodes.map((ep) => ep.srt).filter(Boolean));

@@ -35,14 +35,20 @@ export function frameScore(det) {
   return (Math.min(faceN, 0.08) / 0.08) * 0.5 + bodyN * 0.4 + (s.face[4] ?? 0.5) * 0.1;
 }
 
-export function pickFrame(dets) {
-  let best = -1;
-  let score = 0;
-  (dets ?? []).forEach((d, i) => {
-    const sc = frameScore(d);
-    if (sc > score) { best = i; score = sc; }
-  });
-  return best;
+// skip[i] (F20, phim sub cứng): frame i có chữ sub trên hình → chỉ dùng khi mọi frame có mặt đều dính sub
+export function pickFrame(dets, skip = []) {
+  const pick = (clean) => {
+    let best = -1;
+    let score = 0;
+    (dets ?? []).forEach((d, i) => {
+      if (clean && skip[i]) return;
+      const sc = frameScore(d);
+      if (sc > score) { best = i; score = sc; }
+    });
+    return best;
+  };
+  const clean = skip.some(Boolean) ? pick(true) : -1;
+  return clean >= 0 ? clean : pick(false);
 }
 
 export function cropBoxes(det, W = det?.w, H = det?.h) {
