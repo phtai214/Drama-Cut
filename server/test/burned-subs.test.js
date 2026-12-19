@@ -154,3 +154,10 @@ describe('dọn thư mục tạm OCR bị bỏ dở', () => {
     expect((await fs.readdir(dir)).sort()).toEqual([`.tmp-ocr-E5-${process.pid}`, 'E1.ocr.srt']);
   });
 });
+
+describe('lọc rác OCR', () => {
+  it('bỏ chấm tròn ở mép chữ, giữ dấu ba chấm mở câu', () => {
+    const line = (t) => [{ t, b: [0.3, 0.3, 0.4, 0.1], c: 1 }];
+    expect(frameTexts([line('.••Easy.'), line('...Wait.'), line('No • way')])).toEqual(['Easy.', '...Wait.', 'No way']);
+  });
+});

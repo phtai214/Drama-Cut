@@ -61,8 +61,12 @@ export function frameTexts(frames, o = {}) {
     .map((l) => l.t.trim())
     .join(' ')
     .replace(/\s+/g, ' ')
-    .trim());
+    .trim())
+    .map(tidy);
 }
+
+// Rác OCR hay gặp ở mép chữ (viền sub bị đọc thành "•", ".••Easy."); giữ "..." mở câu vì là dấu thật
+const tidy = (text) => text.replace(/[•·●▪■◦]+/g, '').replace(/^\.(?=\p{L})/u, '').replace(/\s+/g, ' ').trim();
 
 // Chữ đại diện của một câu: bản đọc "giải thích" được nhiều frame nhất (frame đọc thiếu một dòng nằm trọn trong
 // bản đủ dòng); hòa thì bản dài hơn
