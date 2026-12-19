@@ -348,7 +348,7 @@
       "name-mismatch": "SRT name mismatch",
       "srt-too-long": "SRT longer than video",
       "fps-differs": "Different fps",
-      "fps-realtime": "High fps, real time"
+      "fps-realtime": "Far-off fps, real time"
     },
     "warnTip": {
       "unlabeled": "Type an episode label, e.g. E12",
@@ -358,7 +358,7 @@
       "name-mismatch": "SRT name does not match the video: double-check",
       "srt-too-long": "Last subtitle starts after the video ends",
       "fps-differs": "Differs from the main fps: remember Interpret Footage in Premiere",
-      "fps-realtime": "Far above the main fps: built in real time, do NOT Interpret"
+      "fps-realtime": "Far from the main fps: built in real time, do NOT Interpret"
     },
     "warnDetail": {
       "unlabeled": "{file}: no episode number in the name. Type a label (e.g. E12) in the Episode column.",
@@ -718,7 +718,7 @@
     "warn": {
       "bodyShort": "Body {body}: the range leaves only ~{usable}s after trimming heads/tails (~3s each), possibly under the {min}s minimum.",
       "interpret": "{eps} have a slight fps difference: Interpret Footage to the sequence fps in Premiere.",
-      "realtime": "{eps} are high fps (50/60): built in real time, do NOT Interpret.",
+      "realtime": "{eps} have a far-off fps: built in real time, do NOT Interpret.",
       "whisper": "{eps} have no SRT: Whisper will run (slower).",
       "overlap": "The paid hook range overlaps the body range.",
       "nonAscii": "The export path has non-ASCII characters (emoji/Korean): Premiere may fail to import the XML."

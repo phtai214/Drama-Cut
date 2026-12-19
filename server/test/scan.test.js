@@ -191,7 +191,10 @@ describe('realtime clips (JEM EP9 50 fps trong sequence 24)', () => {
     expect(isRealtimeFps([50, 1], [24, 1])).toBe(true);
     expect(isRealtimeFps([60000, 1001], [30, 1])).toBe(true);
     expect(isRealtimeFps([24000, 1001], [24, 1])).toBe(false);
-    expect(isRealtimeFps([30, 1], [24, 1])).toBe(false);
+    expect(isRealtimeFps([25, 1], [24, 1])).toBe(false);
+    // F20: 25 trong sequence 30 (Bound by the Blood Pendant) Interpret thì nhanh 20%: dựng thời gian thật
+    expect(isRealtimeFps([25, 1], [30, 1])).toBe(true);
+    expect(isRealtimeFps([30, 1], [24, 1])).toBe(true);
     expect(isRealtimeFps(null, [24, 1])).toBe(false);
     // Chiều ngược lại (SWH): tập 24/30fps trong sequence 60
     expect(isRealtimeFps([24, 1], [60, 1])).toBe(true);

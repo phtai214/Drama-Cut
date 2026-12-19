@@ -15,7 +15,7 @@ Mọi thời gian trong JSON là **giây nguồn** (float, 2–3 số lẻ) tr�
     { "label": "E1", "n": 1, "file": "1.mp4", "srt": "1.srt", "dur": 87.40,
       "fps": [24000, 1001], "w": 1080, "h": 1920,
       "branch": false,                       // true = nhánh bad ending, loại khỏi body (user đánh dấu)
-      "realtime": false,                     // fps > 1.5 × seqFps (50/60 trong 24): builder giữ thời gian thật, không Interpret
+      "realtime": false,                     // lệch > 1.1 lần seqFps (50/60 trong 24, 25 trong 30): builder giữ thời gian thật, không Interpret
       "thumb": "thumbs/1.jpg",               // 144x256, frame ở 40% tập (F04, tạm tới F06)
       "size": 172407180, "mtimeMs": 1783876116000,   // file không đổi thì quét lại không đo lại
       "labelManual": false, "srtManual": false,       // user sửa tay: quét lại giữ nguyên

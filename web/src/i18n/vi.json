@@ -348,7 +348,7 @@
       "name-mismatch": "Tên SRT lệch",
       "srt-too-long": "SRT dài hơn video",
       "fps-differs": "fps khác",
-      "fps-realtime": "fps lớn, giữ thời gian thật"
+      "fps-realtime": "fps lệch xa, giữ thời gian thật"
     },
     "warnTip": {
       "unlabeled": "Gõ số tập, vd. E12",
@@ -358,7 +358,7 @@
       "name-mismatch": "Tên SRT không khớp tên video: kiểm tra lại",
       "srt-too-long": "Câu thoại cuối nằm sau khi video kết thúc",
       "fps-differs": "Khác fps số đông: nhớ Interpret Footage trong Premiere",
-      "fps-realtime": "fps cao gấp đôi số đông: tool dựng theo thời gian thật, KHÔNG Interpret"
+      "fps-realtime": "fps lệch xa số đông: tool dựng theo thời gian thật, KHÔNG Interpret"
     },
     "warnDetail": {
       "unlabeled": "{file}: tên không đọc ra số tập. Gõ nhãn (vd. E12) ở cột Tập.",
@@ -718,7 +718,7 @@
     "warn": {
       "bodyShort": "Body {body}: khoảng tập chỉ còn ~{usable}s sau khi cắt đầu/đuôi (~3s mỗi tập), có thể dưới min {min}s.",
       "interpret": "{eps} lệch fps nhẹ: nhớ Interpret Footage về fps sequence trong Premiere.",
-      "realtime": "{eps} fps cao (50/60): dựng theo thời gian thật, KHÔNG Interpret.",
+      "realtime": "{eps} fps lệch xa số đông: dựng theo thời gian thật, KHÔNG Interpret.",
       "whisper": "{eps} thiếu SRT: sẽ chạy Whisper (lâu hơn).",
       "overlap": "Khoảng hook trả phí chồng khoảng body.",
       "nonAscii": "Đường dẫn xuất có ký tự ngoài ASCII (emoji/chữ Hàn): Premiere có thể lỗi khi import XML."
