@@ -247,7 +247,8 @@ export function renderStudio(ctx, { id } = {}) {
       edit.active ? tb.status : null,
       editing() ? tb.errors : null,
       editing() ? tb.errPanel : null,
-      editing() ? tb.sub : null,
+      // F20: phim sub cứng không xuất SRT → không có nút chia dòng sub
+      editing() && model?.job.subSource !== 'burned' ? tb.sub : null,
       canCompare ? compareBtn : null,
       model && !compare ? renderBtn : null,
       model ? keysBtn : null,

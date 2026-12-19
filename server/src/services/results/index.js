@@ -58,7 +58,8 @@ export function createResults({ queue }) {
     const { job, state, plan } = await source(jobId);
     const result = await readResult(job);
     const base = {
-      job: { jobId: job.jobId, title: job.title ?? state.title, batch: job.batch ?? state.batch, status: state.status, seriesId: job.seriesId },
+      // subSource (F20): Studio không vẽ sub đè lên phim sub cứng
+      job: { jobId: job.jobId, title: job.title ?? state.title, batch: job.batch ?? state.batch, status: state.status, seriesId: job.seriesId, ...(job.subSource ? { subSource: job.subSource } : {}) },
       result,
       plan: null,
       timelines: [],

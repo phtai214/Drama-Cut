@@ -44,6 +44,13 @@ describe('plan edit', () => {
     expect(m.timelines[0].pieces.map((p) => p.path)).toEqual([['bodies', 'B1', 0], ['bodies', 'B1', 1]]);
     // body 7.5s trong 1–60s, tên E1-1 khớp tập: không có lỗi chặn
     expect(m.errors.filter((e) => e.level !== 'warning')).toEqual([]);
+    expect(m.job).not.toHaveProperty('subSource');
+  });
+
+  it('F20: job phim sub cứng báo subSource cho Studio (không vẽ sub đè)', async () => {
+    const { job, results } = await fixture();
+    job.subSource = 'burned';
+    expect((await results.load('j1')).job.subSource).toBe('burned');
   });
 
   it('lưu: giữ bản Claude một lần, rev đổi, tự thêm clip tập mới (fps riêng, realtime)', async () => {
