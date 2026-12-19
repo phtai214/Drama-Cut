@@ -4,7 +4,7 @@ import { h } from '../../lib/dom.js';
 import { formatDuration } from '../../lib/format.js';
 import { badge } from '../../components/ui/badge.js';
 import { i18nText } from '../../components/ui/text.js';
-import { outFormats, rangeStats, subTargets } from './wizard-model.js';
+import { isBurned, outFormats, rangeStats, subTargets } from './wizard-model.js';
 import { LANGS } from '../../../../server/src/services/subs/langs.js';
 
 // Chữ thường (tiếng Hàn/Việt) không đặt trong font mono; chỉ số, timecode, mã tập dùng mono
@@ -28,7 +28,7 @@ export function draftInspector(series, draft) {
       row('wizard.insp.videos', i18nText('wizard.review.videos', 'span', {}, { n: draft.count })),
       row('wizard.insp.ratio', ratio),
       hooksOnly ? null : row('wizard.insp.aiHook', `${draft.aiHookLen}s`, true),
-      row('wizard.insp.sub', i18nText(draft.sub.singleLine ? 'wizard.review.subOne' : 'wizard.review.subTwo', 'span', {}, { n: draft.sub.maxChars })),
+      row('wizard.insp.sub', isBurned(series) ? i18nText('wizard.subSource.burned', 'span') : i18nText(draft.sub.singleLine ? 'wizard.review.subOne' : 'wizard.review.subTwo', 'span', {}, { n: draft.sub.maxChars })),
       row('wizard.insp.formats', outFormats(series, draft).map((f) => f.toUpperCase()).join(' · '), true),
       row('wizard.review.subLangs', targets.length ? targets.map((l) => LANGS[l].suffix).join(' · ') : i18nText('wizard.review.none', 'span'), Boolean(targets.length)),
     ]),

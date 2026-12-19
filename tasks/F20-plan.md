@@ -1,6 +1,6 @@
 # F20 · Phim có phụ đề cứng (sub in sẵn trong video, không có file SRT)
 
-Trạng thái: **kế hoạch, chờ Trace duyệt**. Chưa code.
+Trạng thái: **Trace duyệt 19/12/2026 ("triển khai đi em, f20 luon"), đã làm**. Kết quả: `docs/features/F20-burned-subs.md`.
 
 ## Bối cảnh: hiện tool làm gì khi không có SRT
 

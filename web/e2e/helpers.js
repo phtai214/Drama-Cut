@@ -206,7 +206,7 @@ async function mockJobs(page, list, settings, queue) {
       episodesToRead: picked.episodesToRead, episodesToView: picked.episodesToView, hookScan: { episodes: picked.hookScan, sheet: HOOK_SHEET },
     };
     const byLabel = new Map(usableEpisodes(s).map((e) => [e.label, e]));
-    const estimate = estimateJob({ read: job.episodesToRead.map((l) => byLabel.get(l)), view: job.episodesToView.map((l) => byLabel.get(l)) });
+    const estimate = estimateJob({ read: job.episodesToRead.map((l) => byLabel.get(l)), view: job.episodesToView.map((l) => byLabel.get(l)), burned: s.subSource === 'burned' });
     if (new URL(req.url()).pathname.endsWith('/preview')) return route.fulfill({ json: { job, estimate, warnings: [] } });
     posts.push(body);
     return route.fulfill({ status: 201, json: { job, estimate } });

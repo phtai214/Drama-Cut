@@ -36,21 +36,21 @@ describe('cảnh báo theo nguồn phụ đề', () => {
 });
 
 describe('đoán sub cứng từ vài frame', () => {
-  it('2 tập × 8 điểm; đủ frame có chữ trên trục sub → burned', async () => {
+  it('2 tập × 16 điểm; đủ frame có chữ trên trục sub → burned', async () => {
     const calls = [];
     const series = { videoDir: '/v', episodes: [ep('E1'), ep('E2'), ep('E3')] };
-    const lines = ['Ten years.', 'No.', 'I know.', 'Then stay.', '', '', '', '', '', '', '', '', '', '', '', ''];
+    const lines = ['Ten years.', 'No.', 'I know.', 'Then stay.'];
     const ocr = async (files) => files.map((_, i) => (lines[i] ? sub(lines[i]) : []));
     const g = await detectBurnedSubs(series, { run: fakeFfmpeg(calls), ocr });
-    expect(calls).toHaveLength(16);
+    expect(calls).toHaveLength(32);
     expect(calls[0].join(' ')).toContain('crop=iw:ih*0.4:0:ih*0.5');
-    expect(g).toMatchObject({ burned: true, hits: MIN_HITS, samples: 16 });
+    expect(g).toMatchObject({ burned: true, hits: MIN_HITS, samples: 32 });
   });
 
   it('logo kênh ở mọi frame không tính là sub; ảnh hỏng không gửi cho Vision', async () => {
     const series = { videoDir: '/v', episodes: [ep('E1')] };
     const ocr = async (files) => files.map(() => sub('HypeReels'));
-    expect(await detectBurnedSubs(series, { run: fakeFfmpeg(), ocr })).toMatchObject({ burned: false, hits: 0, samples: 8 });
+    expect(await detectBurnedSubs(series, { run: fakeFfmpeg(), ocr })).toMatchObject({ burned: false, hits: 0, samples: 16 });
     let called = false;
     const empty = async (args) => fs.writeFile(args.at(-1), 'x');
     const g = await detectBurnedSubs(series, { run: empty, ocr: async () => { called = true; return []; } });

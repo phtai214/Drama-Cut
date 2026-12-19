@@ -1,5 +1,12 @@
 # Changelog
 
+## F20 · Phim sub cứng: không cần SRT, không Whisper (19/12/2026)
+- **Phim có sub in sẵn trong hình** (vd. Bound by the Blood Pendant): quét phim tự nhận ra (đọc thử 32 khung), Wizard bước 1 có hàng **Phụ đề: File SRT / Sub cứng** để đổi tay. Không còn báo "thiếu SRT".
+- **Đọc sub trên hình bằng OCR** (Vision của macOS, chạy trên máy, không tốn Claude): mốc câu đúng lúc chữ hiện/tắt (±1/6 giây), nên không cắt ngang câu và kẹp đầu/đuôi tập đúng như phim có SRT. Bỏ thẻ tên nhân vật, chữ trong cảnh, logo. Khoảng 1 phút cho mỗi tập 2 phút.
+- **Xuất body + hook dạng XML, không xuất SRT**, không dịch sub (tránh sub chồng 2 lớp trong Premiere). Claude đọc sẵn câu OCR trong digest, không tự mở video.
+- Studio không vẽ sub đè lên sub cứng; thumbnail và ảnh ref nhân vật cho hook AI tránh khung đang có chữ.
+- **Sửa: tập 25 fps trong sequence 30 giờ dựng theo thời gian thật**, không Interpret (trước đây chạy nhanh 20% trong Premiere).
+
 ## Sửa lỗi cho team: SRT, video HEVC, tự xuất (14/12/2026)
 - **Nhận folder SRT đúng hơn**: gợi ý folder tìm sâu 3 cấp (vd. `~/Downloads/Phim/12.Tên/video`). Chọn folder bằng tay thì hộp thoại đoán luôn folder tập + SRT, không còn báo nhầm "Chưa thấy folder SRT". Tìm được SRT ở folder con, SRT chia theo ngôn ngữ (ưu tiên EN), và không lấy nhầm SRT của phim bên cạnh.
 - **Video gốc HEVC/H.265 tự phát được**: Studio và Hook Lab gặp tập trình duyệt không giải mã được thì tự dựng bản xem H.264 720p (giữ nguyên fps và mốc thời gian, cache trong `.dramacut/proxy/`), hiện % rồi phát tiếp. Các tập khác của timeline dựng sẵn nền.

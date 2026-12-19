@@ -52,8 +52,10 @@ function summary(series, draft) {
     !hooks && draft.ratio.C > 0 ? row('wizard.req.aiHookLen', h('span.mono', {}, t('wizard.req.seconds', { n: draft.aiHookLen }))) : null,
     hooks ? null : row('wizard.req.timer', i18nText(draft.timer ? 'wizard.review.on' : 'wizard.review.off')),
     draft.claude ? row('wizard.req.claude', claudeSummary(draft)) : null,
-    row('wizard.req.sub', i18nText(draft.sub.singleLine ? 'wizard.review.subOne' : 'wizard.review.subTwo', 'span', {}, { n: draft.sub.maxChars })),
-    row('wizard.review.subLangs', subTargets(series, draft).length
+    isBurned(series)
+      ? row('wizard.req.sub', i18nText('wizard.subSource.burned'))
+      : row('wizard.req.sub', i18nText(draft.sub.singleLine ? 'wizard.review.subOne' : 'wizard.review.subTwo', 'span', {}, { n: draft.sub.maxChars })),
+    isBurned(series) ? null : row('wizard.review.subLangs', subTargets(series, draft).length
       ? h('span.review-types', {}, [h('b.mono', {}, subTargets(series, draft).map((l) => LANGS[l].suffix).join(' · ')), subsChip(draft.subsClaude ?? DEFAULT_SUBS_CLAUDE)])
       : i18nText('wizard.review.none')),
   ]);

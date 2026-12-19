@@ -119,8 +119,9 @@ export function stepRequest(series, draft, update) {
       }
       parts.push(block('wizard.req.hooks', [h('div.req-grid', {}, hookBits)]));
     }
+    // F20: phim sub cứng không dựng sub mới → không có khối chia dòng sub
+    if (!isBurned(series)) parts.push(block('wizard.req.sub', [subPreview(draft, (sub) => update({ sub }))], 'wizard.req.subHint'));
     parts.push(
-      block('wizard.req.sub', [subPreview(draft, (sub) => update({ sub }))], 'wizard.req.subHint'),
       block('wizard.req.output', [
         h('div.req-field', {}, [i18nText('wizard.req.formats', 'span', { class: 'field__label' }), formatChips(series, draft, update)]),
         // F20: sub cứng đã in trong hình → không có hàng sub dịch (bản dịch sẽ đè lên sub cứng)

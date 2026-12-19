@@ -6,7 +6,7 @@ import { t } from '../../lib/i18n.js';
 import { i18nText } from '../../components/ui/text.js';
 import { alert } from '../../components/ui/alert.js';
 import { episodesIn, usableEpisodes } from '../../../../server/src/services/jobs/episodes.js';
-import { labelRuns } from './wizard-model.js';
+import { isBurned, labelRuns } from './wizard-model.js';
 
 const STATES = ['view', 'read', 'skip'];
 
@@ -17,17 +17,19 @@ export function analysisScope(series, draft, job) {
   const hook = new Set(episodesIn(usableEpisodes(series), draft.hookRange).map((e) => e.label));
   const stateOf = (l) => (view.has(l) ? 'view' : read.has(l) ? 'read' : 'skip');
   const lists = { view: [], read: [], skip: [] };
+  // F20: phim sub cứng đọc sub trên hình (OCR) thay vì đọc SRT
+  const key = (st) => (isBurned(series) && st !== 'skip' ? `wizard.scope.${st}Ocr` : `wizard.scope.${st}`);
   for (const l of order) lists[stateOf(l)].push(l);
 
   const bar = h('ol.scope-bar', { 'aria-hidden': 'true' }, order.map((l) => h('li.scope-bar__cell', {
-    title: `${l} · ${t(`wizard.scope.${stateOf(l)}`)}`,
+    title: `${l} · ${t(key(stateOf(l)))}`,
     dataset: { state: stateOf(l), part: hook.has(l) ? 'hook' : 'body' },
   })));
   bar.style.setProperty('--n', order.length);
 
   const used = lists.view.length + lists.read.length;
   const legend = h('dl.scope-legend', {}, STATES.map((s) => h('div.scope-legend__row', {}, [
-    h('dt', {}, [h(`span.scope-swatch.is-${s}`), i18nText(`wizard.scope.${s}`, 'span')]),
+    h('dt', {}, [h(`span.scope-swatch.is-${s}`), i18nText(key(s), 'span')]),
     h('dd.mono', {}, lists[s].length ? [h('b', {}, String(lists[s].length)), ' ', labelRuns(order, lists[s])] : '–'),
   ])));
   // Body "Tự động" buộc phải xem cả khoảng body: nhắc kéo khoảng riêng ở bước 3 nếu muốn bớt tập

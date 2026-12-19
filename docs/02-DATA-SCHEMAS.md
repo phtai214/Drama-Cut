@@ -20,10 +20,13 @@ Mọi thời gian trong JSON là **giây nguồn** (float, 2–3 số lẻ) tr�
       "size": 172407180, "mtimeMs": 1783876116000,   // file không đổi thì quét lại không đo lại
       "labelManual": false, "srtManual": false,       // user sửa tay: quét lại giữ nguyên
       "warn": [],                            // unlabeled | dup-number | probe-failed | no-srt | name-mismatch | srt-too-long | fps-differs | fps-realtime
-      "status": { "probe": true, "scenes": false, "edges": false, "sheets": false, "transcript": "srt", "understood": false } }
+      "status": { "probe": true, "scenes": false, "edges": false, "sheets": false, "transcript": "srt", "understood": false } }   // transcript: srt | whisper | ocr
   ],
   "srtFiles": [ { "file": "2_2.srt", "label": "E2.2", "lastEnd": 86.377 } ],   // mọi SRT trong srtDir + câu thoại cuối
   "orphanSrts": [],                          // SRT không ghép với tập nào
+  "subSource": "srt",                        // F20: "burned" = sub in sẵn trong hình (OCR, không SRT, không Whisper); thiếu = "srt"
+  "subSourceManual": false,                  // editor chọn ở Wizard bước 1: quét lại không tự đổi
+  "subGuess": { "burned": true, "hits": 10, "samples": 32, "at": "…" },   // gợi ý lúc quét (2 tập × 16 khung, ≥ 4 khung có chữ)
   "poster": "thumbs/poster.jpg", "scannedAt": "2026-11-02T16:48:43.881Z", "version": 1
 }
 ```
@@ -44,7 +47,7 @@ Mọi thời gian trong JSON là **giây nguồn** (float, 2–3 số lẻ) tr�
   "sheets": ["sheets/E3_1.jpg", "sheets/E3_2.jpg"],     // 1 fps, ô thứ i = giây (trang-1)*72 + i, số giây ghi ở góc
   "hookSheets": { "key": "<vân tay>|<spec>", "files": ["sheets/E3_h_1.jpg"] },   // chỉ tập trong job.hookScan
   "thumb": "thumbs/3.jpg", "thumbAt": 63,    // frame đẹp nhất trong 20–70% tập (frame-score.js)
-  "transcript": "srt", "srtFile": "/…/Subtitle(자막[srt])/3.srt",   // whisper: "transcripts/E3.srt"
+  "transcript": "srt", "srtFile": "/…/Subtitle(자막[srt])/3.srt",   // whisper: "transcripts/E3.srt"; ocr (F20): "<cache>/transcripts/E3.ocr.srt"
   "cues": [{ "s": 3.753, "e": 5.005, "t": "Not here either." }],
   "summary": "Marcus tìm sếp; Sophia băng bó vết thương; Victoria xé áo Sophia.",   // Claude điền
   "beats": [                                                                          // Claude điền
@@ -108,6 +111,7 @@ Mọi thời gian trong JSON là **giây nguồn** (float, 2–3 số lẻ) tr�
   "seriesDir": "/Users/…/Video(영상)", "cacheDir": "/Users/…/Video(영상)/.dramacut",
   "outDir": "/Users/…/Downloads/claude_output/GD_Batch04",   // chỉ xuất hook: …/GD_Hooks01
   "show": "GD", "batch": "Batch04", "nextV": 7, "seqFps": [24, 1],
+  "subSource": "burned",                     // F20, chỉ có khi phim sub cứng: request.formats đã bỏ "srt", subLangs rỗng
   "request": {
     "mode": "full",                         // full | hooks (chỉ xuất hook: không body, không loại C)
     "count": 4, "ratio": { "A": 2, "B": 1, "C": 1 },

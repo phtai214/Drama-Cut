@@ -20,6 +20,7 @@
 | F15 Model + effort từng việc, chỉnh giao diện | ✅ xong (4 đợt + sửa), đã merge vào main 08/11/2026 | Xem `docs/features/F15-model-effort-ui.md`. Chưa chạy thật Claude nhiều lượt (nợ kỹ thuật). |
 | F17 Cắt mượt, giữ khoảng lặng, hook 15–20s | ✅ xong, đã merge vào main 23/11/2026 (cùng F18) | Xem `docs/features/F17-smooth-cuts.md`. |
 | F18 Sub đa ngôn ngữ + chỉ phân tích tập đã chọn | ✅ xong, đã merge vào main 23/11/2026 | Xem `docs/features/F18-multilang-subs.md`. Dịch thật 2 tập Gold Digger qua Claude; sửa ghép SRT tên `EPn_EN.srt`. |
+| F20 Phim sub cứng (không SRT, đọc sub bằng OCR) | ✅ xong trên nhánh `feat/F20-burned-subs`, chờ Trace duyệt | Xem `docs/features/F20-burned-subs.md`. Kèm `fix(scan)` 25 fps trong sequence 30 dựng thời gian thật. Chạy thật Bound by the Blood Pendant từ Wizard. |
 | F16 Hook Lab thành xưởng hook AI (Claude chat + Higgsfield) | ✅ xong, đã merge vào main 09/11/2026 | Xem `docs/features/F16-hook-studio.md`. Chat, báo giá, gen ảnh/video, chấm điểm Virality Predictor đã chạy thật trên Higgsfield. Kèm nhiều body + xuất từng phần (mục 09/11/2026). |
 
 ## F01 · đã làm
@@ -354,6 +355,13 @@
 
 ## Nợ kỹ thuật
 (ghi ở đây, không tự mở rộng phạm vi)
+
+**Còn mở (F20, 19/12/2026)**:
+- Dải dò sub cố định 50–90% chiều cao. Phim đặt sub cao hơn (giữa khung) hoặc sát đáy sẽ không đọc được: chưa có chỉnh dải trong Wizard.
+- OCR chỉ đọc tiếng Anh (`--lang=en-US`); phim sub cứng tiếng Hàn/Trung cần truyền `auto` hoặc mã ngôn ngữ.
+- Chưa có bản dự phòng khi máy không biên dịch được `dc-ocr` (bước báo `OCR_UNAVAILABLE`).
+- `subGuess` chỉ chạy một lần khi quét; đổi folder video thì phải chọn tay nếu gợi ý cũ sai.
+- Câu "Đừng quên xuất SRT nha!" của linh vật vẫn hiện với phim sub cứng.
 
 **Còn mở (share cho team, 03/12/2026)**: tự cập nhật (`scripts/update.sh`) đã thử trên remote git giả (không đổi / có bản mới / file sửa dở / nhánh khác / mất mạng / tắt); `CaiDat.command` chế độ editor mới kiểm cú pháp + chạy `setup.sh --editor`, **chưa chạy trọn trên một máy Mac trắng**. Repo `phtai214/Drama-Cut` cần thêm editor làm collaborator (hoặc chuyển sang org) thì `git clone` và tự cập nhật mới chạy.
 

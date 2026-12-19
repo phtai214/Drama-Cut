@@ -5,10 +5,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { OCR_DEFAULTS, frameTexts } from './ocr-cues.js';
 
-// 2 tập × 8 điểm (15–85% tập). Sub thoại phủ ~50% thời lượng (phim mẫu); ≥ 4/16 frame có chữ là chắc có sub,
-// ngưỡng thấp vẫn an toàn vì chữ lệch trục / chữ cảnh nhiều dòng đã bị frameTexts bỏ
+// 2 tập × 16 điểm (10–85% tập, cách 5%). Phim mẫu chỉ ~25% khung lấy ngẫu nhiên đang có sub (thoại ngắt quãng,
+// đo 19/12/2026: 4/16 khung), nên lấy dày để không sót; ≥ 4 khung có chữ là chắc có sub. Ngưỡng thấp vẫn an toàn
+// vì chữ lệch trục / chữ cảnh nhiều dòng / logo cố định đã bị frameTexts bỏ (phim mẫu: 0 khung nhận nhầm)
 const EPISODES = 2;
-const POINTS = [0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85];
+const POINTS = Array.from({ length: 16 }, (_, i) => Math.round((0.1 + i * 0.05) * 100) / 100);
 export const MIN_HITS = 4;
 const MIN_JPEG = 512;
 
