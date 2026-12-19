@@ -6,7 +6,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { similarity, frameTexts, textsToCues } from '../src/services/analyze/ocr-cues.js';
 import { createOcr, OCR_BATCH } from '../src/services/analyze/ocr.js';
-import { readBurnedSubs, bandArgs, cuesSrt } from '../src/services/analyze/burned-subs.js';
+import { readBurnedSubs, bandArgs, cuesSrt, sweepStale } from '../src/services/analyze/burned-subs.js';
 import { parseSrt } from '../src/services/builder/srt.js';
 import { toolEnv } from '../src/config.js';
 import { tempDir, hasFfmpeg } from './helpers.js';
@@ -140,4 +140,17 @@ describe.runIf(process.platform === 'darwin' && hasFfmpeg)('chạy thật: ffmpe
     expect(parseSrt(srt).map((c) => c[2])).toEqual(['Ten years.', 'I know.']);
     expect((await fs.readdir(path.join(dir, 'transcripts'))).filter((f) => f.startsWith('.tmp'))).toEqual([]);
   }, 240_000);
+});
+
+describe('dọn thư mục tạm OCR bị bỏ dở', () => {
+  it('xóa thư mục của process đã chết, giữ của process đang chạy', async () => {
+    const dir = await tempDir();
+    const dead = path.join(dir, '.tmp-ocr-E4-999999999');
+    const live = path.join(dir, `.tmp-ocr-E5-${process.pid}`);
+    await fs.mkdir(dead);
+    await fs.mkdir(live);
+    await fs.writeFile(path.join(dir, 'E1.ocr.srt'), 'x');
+    await sweepStale(dir);
+    expect((await fs.readdir(dir)).sort()).toEqual([`.tmp-ocr-E5-${process.pid}`, 'E1.ocr.srt']);
+  });
 });

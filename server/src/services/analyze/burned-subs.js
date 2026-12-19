@@ -18,11 +18,28 @@ export const bandArgs = (input, pattern, { fps = OCR_DEFAULTS.fps, band = OCR_DE
 
 export const cuesSrt = (cues) => cues.map((c, i) => `${i + 1}\n${fmtSrt(c.s)} --> ${fmtSrt(c.e)}\n${c.t}\n\n`).join('');
 
+// Server tắt giữa lúc đọc (vd. node --watch khởi động lại) để lại .tmp-ocr-<nhãn>-<pid>: xóa thư mục của process đã chết.
+// Process còn sống (job khác cùng phim đang đọc) thì giữ.
+const alive = (pid) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return err.code === 'EPERM';
+  }
+};
+export async function sweepStale(dir) {
+  const names = await fs.readdir(dir).catch(() => []);
+  await Promise.all(names.map((n) => /^\.tmp-ocr-.+-(\d+)$/.exec(n)).filter((m) => m && !alive(Number(m[1])))
+    .map((m) => fs.rm(path.join(dir, m[0]), { recursive: true, force: true })));
+}
+
 // → { rel: 'transcripts/<nhãn>.ocr.srt', cues }
 export async function readBurnedSubs(input, dur, { cacheDir, label, ocr, lang, run = runTool, signal, onPct = () => {}, opts = {} }) {
   const o = { ...OCR_DEFAULTS, ...opts };
   const dir = path.join(cacheDir, 'transcripts');
   const tmp = path.join(dir, `.tmp-ocr-${label}-${process.pid}`);
+  await sweepStale(dir);
   await fs.rm(tmp, { recursive: true, force: true });
   await fs.mkdir(tmp, { recursive: true });
   try {
