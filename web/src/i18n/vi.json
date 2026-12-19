@@ -940,9 +940,9 @@
     "logJump": "Xuống dòng mới",
     "logFollowing": "Đang theo dõi",
     "logPaused": "Đã dừng cuộn",
-    "autoExported": "Cắt xong {name}: đã xuất XML + SRT ra folder",
+    "autoExported": "Cắt xong {name}: đã xuất {formats} ra folder",
     "autoExportFailed": "Cắt xong {name} nhưng chưa tự xuất được ({code}). Mở Studio bấm Xuất.",
-    "autoExportFailedTitle": "Chưa tự xuất được XML + SRT",
+    "autoExportFailedTitle": "Chưa tự xuất được file dựng",
     "autoExportFailedBody": "Lý do: {code}. Mở Studio, xem lỗi rồi bấm Xuất.",
     "openExport": "Mở folder xuất"
   },

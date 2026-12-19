@@ -7,7 +7,7 @@ function deps({ fail = null } = {}) {
     run: async (jobId, body) => {
       calls.run.push([jobId, body]);
       if (fail) throw Object.assign(new Error('x'), { code: fail });
-      return { dir: '/out/GD_Batch01', at: '2026-12-14T00:00:00.000Z' };
+      return { dir: '/out/GD_Batch01', at: '2026-12-14T00:00:00.000Z', files: ['B1/B1.xml', 'B1/B1.srt', 'report.md'] };
     },
   };
   const queue = { setExported: async (id, v) => calls.set.push([id, v]) };
@@ -21,7 +21,7 @@ describe('autoExport (job xong tự xuất ra folder output)', () => {
     await auto({ jobId: 'j1', status: 'done' });
     expect(calls.run).toEqual([['j1', { newFolder: true }]]);
     expect(calls.set).toEqual([['j1', { dir: '/out/GD_Batch01', at: '2026-12-14T00:00:00.000Z', auto: true }]]);
-    expect(calls.sse).toEqual([['job-exported', { jobId: 'j1', dir: '/out/GD_Batch01' }]]);
+    expect(calls.sse).toEqual([['job-exported', { jobId: 'j1', dir: '/out/GD_Batch01', formats: 'XML + SRT' }]]);
   });
 
   it('bỏ qua job review/lỗi và job đã xuất', async () => {

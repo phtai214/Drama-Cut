@@ -130,7 +130,7 @@ test('tự xuất: nút Mở folder xuất gọi reveal đúng thư mục; xuấ
 
   await withPrefs(page, {}, { series: [GD_SERIES], jobs: [claudeExported({ error: 'SUBS_MISSING' })] });
   await gotoReady(page, '#/queue');
-  await expect(detail(page).locator('.alert')).toContainText('Chưa tự xuất được XML + SRT');
+  await expect(detail(page).locator('.alert')).toContainText('Chưa tự xuất được file dựng');
   await expect(detail(page).locator('.alert')).toContainText('SUBS_MISSING');
   await expect(detail(page).getByRole('button', { name: 'Mở folder xuất' })).toHaveCount(0);
 });

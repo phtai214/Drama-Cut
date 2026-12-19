@@ -940,9 +940,9 @@
     "logJump": "Jump to latest",
     "logFollowing": "Following",
     "logPaused": "Scroll paused",
-    "autoExported": "{name} is cut: XML + SRT exported",
+    "autoExported": "{name} is cut: {formats} exported",
     "autoExportFailed": "{name} is cut but could not be exported automatically ({code}). Open Studio and press Export.",
-    "autoExportFailedTitle": "XML + SRT were not exported automatically",
+    "autoExportFailedTitle": "Not exported automatically",
     "autoExportFailedBody": "Reason: {code}. Open Studio, check the issues, then press Export.",
     "openExport": "Open export folder"
   },

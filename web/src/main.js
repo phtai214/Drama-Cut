@@ -62,11 +62,11 @@ events.on('open', () => env.get().error && env.load());
 const DONE_KEY = { done: 'queue.donePlan', review: 'queue.doneReview', error: 'queue.doneError', analyzed: 'queue.doneOk' };
 // Plan đạt thì server tự xuất ngay sau đó: toast báo ở job-exported (kèm Mở folder) thay vì báo hai lần
 const revealExport = (jobId, dir) => api(`/results/${encodeURIComponent(jobId)}/export/reveal`, { method: 'POST', body: { dir } }).catch(() => {});
-events.on('job-exported', ({ jobId, dir, error } = {}) => {
+events.on('job-exported', ({ jobId, dir, error, formats } = {}) => {
   const job = jobs.get().list?.find((j) => j.jobId === jobId);
   const name = job ? `${job.title} · ${job.batch}` : '';
   toast(dir
-    ? { messageKey: 'queue.autoExported', messageVars: { name }, tone: 'ok', duration: 10000, action: { labelKey: 'queue.openExport', onClick: () => revealExport(jobId, dir) } }
+    ? { messageKey: 'queue.autoExported', messageVars: { name, formats: formats || 'XML' }, tone: 'ok', duration: 10000, action: { labelKey: 'queue.openExport', onClick: () => revealExport(jobId, dir) } }
     : { messageKey: 'queue.autoExportFailed', messageVars: { name, code: error ?? '' }, tone: 'warn', duration: 10000, action: { labelKey: 'queue.action.studio', onClick: () => navigate('studio', { id: jobId }) } });
 });
 jobs.onDone(({ status, job }) => {

@@ -940,9 +940,9 @@
     "logJump": "최신으로",
     "logFollowing": "따라가는 중",
     "logPaused": "스크롤 멈춤",
-    "autoExported": "{name} 컷 완료: XML + SRT 내보냄",
+    "autoExported": "{name} 컷 완료: {formats} 내보냄",
     "autoExportFailed": "{name} 컷은 끝났지만 자동 내보내기에 실패했습니다({code}). 스튜디오에서 내보내기를 누르세요.",
-    "autoExportFailedTitle": "XML + SRT 자동 내보내기 실패",
+    "autoExportFailedTitle": "자동 내보내기 실패",
     "autoExportFailedBody": "이유: {code}. 스튜디오에서 문제를 확인한 뒤 내보내기를 누르세요.",
     "openExport": "내보낸 폴더 열기"
   },
