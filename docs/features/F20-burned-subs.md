@@ -20,6 +20,11 @@ Trace yêu cầu 19/12/2026, phim mẫu **Bound by the Blood Pendant** (`~/Downl
 ## Kèm theo: 25 fps trong sequence 30 (commit riêng `fix(scan)`)
 `REALTIME_RATIO` 1,5 → 1,1: 25↔30 dựng thời gian thật, không Interpret (trước đây Interpret làm 8 tập 25 fps của phim mẫu chạy nhanh 20%). 23,976↔24 vẫn Interpret.
 
+## Chạy thật (19/12/2026)
+Job `2026-12-19_BBBP_b01` tạo từ Wizard: 4 video (A2 · B1 · C1), body E1–E15, hook trả phí E16–E22. Quét tự nhận sub cứng; OCR 23 tập (~66 s/tập) → đo + contact sheet → Claude 4 phút, **plan đạt lần đầu**, tổng ~39 phút. Tự xuất `~/Downloads/claude_output/BBBP_Batch01`: 8 XML (3 body, 4 video, All) + tài liệu, **không có SRT**. 7 timeline **0 cảnh báo CLIPPED** (không cắt ngang câu sub trên hình); E3/E4/E14/E15 (25 fps) `realtime`. Claude chỉ Read digest + contact sheet (23 lần), không chạy lệnh nào. Studio chỉ còn sub cứng trên hình, khung "Câu đang phát" vẫn hiện câu OCR. Chưa import Premiere (chờ Trace).
+
+Sửa sau khi chạy thật: API kết quả trả `job.subSource` (trước đó Studio vẫn vẽ sub đè), ẩn nút Sub 1/2 dòng ở Studio, thông báo tự xuất ghi đúng định dạng, dọn thư mục tạm OCR khi server khởi động lại giữa chừng, lọc ký tự "•" rác của OCR.
+
 ## Số đo (Apple Silicon, 19/12/2026)
 - OCR một tập 2:20 (840 khung): ~60–66 s, khoảng 25 s cho mỗi phút video (`ESTIMATE.ocrSecPerMin`, `RATE.ocr`).
 - EP1: 34 câu, EP15: 35 câu, không dính thẻ tên / chữ cảnh.

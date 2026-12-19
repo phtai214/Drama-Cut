@@ -23,7 +23,7 @@ Kế hoạch: `tasks/F20-plan.md`. Nhánh dự kiến `feat/F20-burned-subs`. Ch
   Đạt: export test phim burned chỉ có `.xml`; phim thường giữ nguyên từng byte; `npm run golden:update` → `git status fixtures/` sạch. (M)
 
 ### Kiểm tra 2
-- [ ] Job thật Bound by the Blood Pendant từ Wizard tới Xuất: XML import Premiere đúng, không có SRT, điểm cắt không cắt ngang câu sub trên hình (xem 5 điểm nối). Review với Trace.
+- [x] Job thật Bound by the Blood Pendant từ Wizard tới Xuất: XML import Premiere đúng, không có SRT, điểm cắt không cắt ngang câu sub trên hình (xem 5 điểm nối). Review với Trace. → Đã chạy 19/12/2026 (job `2026-12-19_BBBP_b01`, plan đạt lần đầu, 0 CLIPPED, chỉ XML). Import Premiere: chờ Trace.
 
 ## Phần 3: Giao diện + ảnh
 - [x] **T6 · Wizard**: công tắc nguồn phụ đề ở bước 1 (+ dòng gợi ý "Thấy chữ trong video, có thể là sub cứng"), cột SRT → "Sub cứng", bước 3 ẩn chip dịch, bước 4 ghi "Không xuất SRT · đọc sub bằng OCR". i18n vi/ko/en. (M)
@@ -32,5 +32,5 @@ Kế hoạch: `tasks/F20-plan.md`. Nhánh dự kiến `feat/F20-burned-subs`. Ch
 - [x] **T9 · Playwright** Wizard/Studio/Thư viện ở 1280/1440/1920 × sáng/tối × vi/ko/en, tự xem ảnh, sửa lỗi trình bày. (M)
 
 ### Kiểm tra cuối
-- [ ] `npm test`, `npm run lint`, `npm run e2e` màn liên quan.
-- [ ] Viết `docs/features/F20-burned-subs.md`, cập nhật `docs/02`, `docs/04`, `STATUS.md`, `CHANGELOG.md`; commit `feat(F20): …`.
+- [x] `npm test`, `npm run lint`, `npm run e2e` màn liên quan.
+- [x] Viết `docs/features/F20-burned-subs.md`, cập nhật `docs/02`, `docs/04`, `STATUS.md`, `CHANGELOG.md`; commit `feat(F20): …`.
