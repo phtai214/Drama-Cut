@@ -1,0 +1,489 @@
+/* Keep pointer interactions in the tile, even during its fade. */
+@media (hover: hover) and (pointer: fine) {
+  .tileWrap .removeTile {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+  }
+  .tileWrap:not(.dragged):hover .removeTile,
+  .tileWrap .removeTile:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+@media (pointer: coarse) {
+  .removeTile {
+    width: 35px;
+    height: 35px;
+  }
+  .removeTile svg {
+    width: 23px;
+    height: 23px;
+  }
+}
+.promptTools,
+.modelSelect,
+.effSelect,
+.modelSelect > span,
+.filterBar,
+.galleryTitle,
+.cardScale,
+.findCard,
+.chosenOnly,
+.emptyGallery,
+.awaitMedia {
+  display: flex;
+  align-items: center;
+}
+.promptTools {
+  gap: 8px;
+  min-width: 0;
+}
+.promptTools label {
+  position: relative;
+  min-width: 0;
+}
+.promptTools label > svg:last-child {
+  right: 10px;
+  width: 14px;
+}
+.promptTools label > svg,
+.modelSelect > span {
+  position: absolute;
+  pointer-events: none;
+  color: var(--mute);
+}
+.modelSelect > span,
+.effSelect > svg:first-child {
+  left: 11px;
+}
+.promptTools select {
+  appearance: none;
+  min-height: 38px;
+  padding: 7px 31px 7px 37px;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.4;
+  transition:
+    border-color 0.16s,
+    background 0.16s;
+}
+.promptTools select:hover {
+  border-color: #565a61;
+  background: #25272a;
+}
+.promptTools .effSelect select {
+  padding-left: 34px;
+  color: #dbdde0;
+}
+.promptTools select:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.promptTools .effSelect {
+  flex-shrink: 0;
+}
+.rewriteDialog .variantHeader,
+.variantHeader #variants {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.variantAuthor {
+  border-right: 1px solid var(--edge);
+  padding-right: 12px;
+}
+.batch .tabs {
+  margin-bottom: 14px;
+}
+.filterBar {
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+  min-width: 0;
+}
+.galleryTitle {
+  gap: 8px;
+  color: #e4e6e9;
+}
+.galleryTitle svg {
+  color: var(--mute);
+}
+.galleryCount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #b5b9be;
+}
+.filterButton.mini {
+  padding: 0 12px;
+  height: 34px;
+  background: #161719;
+  color: #d8dbdf;
+  border-radius: 10px;
+}
+.filterButton.mini[aria-expanded='true'],
+.filterButton.applied {
+  background: #202a18;
+  color: var(--lime);
+  border-color: #405327;
+}
+.filterButton span:empty {
+  display: none;
+}
+.filterButton span {
+  min-width: 17px;
+  border-radius: 5px;
+  background: var(--lime);
+  color: #141913;
+  font-weight: 650;
+  font-size: 11px;
+}
+.cardScale {
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--edge);
+  background: #161719;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.cardScale button {
+  width: 31px;
+  height: 100%;
+  background: none;
+  border: 0;
+  color: #b9bdc2;
+  padding: 0;
+  border-radius: 9px;
+}
+.cardScale svg {
+  width: 15px;
+  height: 15px;
+}
+.cardScale button:hover:not(:disabled) {
+  color: var(--lime);
+}
+.cardScale input[type='range'] {
+  appearance: none;
+  cursor: pointer;
+  min-height: 26px;
+  height: 26px;
+  width: 93px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: linear-gradient(to right, var(--lime) var(--fill), #424548 var(--fill)) center/100% 3px no-repeat;
+  accent-color: var(--lime);
+}
+.cardScale input::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  background: #f2f4ef;
+  box-shadow: 0 0 0 1px #14151650;
+  border-radius: 100%;
+}
+.cardScale input:hover::-webkit-slider-thumb {
+  background: var(--lime);
+}
+#galleryFilters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 15px;
+  padding: 12px;
+  background: #121314;
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+}
+#galleryFilters[hidden],
+.boardCard[hidden],
+.ver[hidden],
+.emptyGallery[hidden] {
+  display: none;
+}
+.findCard {
+  position: relative;
+  flex: 2 1 175px;
+  min-width: 0;
+}
+.findCard svg {
+  position: absolute;
+  left: 10px;
+  color: var(--mute);
+  pointer-events: none;
+  width: 15px;
+}
+#galleryFilters select,
+.findCard input {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 8px;
+  font-size: 12.5px;
+  border-radius: 9px;
+  min-width: 0;
+  width: 100%;
+  background: #1b1d1f;
+}
+#galleryFilters select {
+  flex: 1 1 110px;
+  text-overflow: ellipsis;
+}
+#galleryFilters [data-filter='model'] {
+  flex-basis: 143px;
+}
+#galleryFilters .selectedFilter {
+  border-color: #455833;
+  color: var(--lime);
+}
+.findCard input {
+  padding-left: 33px;
+}
+.chosenOnly {
+  font-size: 12px;
+  cursor: pointer;
+  gap: 6px;
+  padding: 0 5px;
+}
+.chosenOnly input {
+  accent-color: var(--lime);
+  width: 15px;
+  min-height: 16px;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.emptyGallery,
+.awaitMedia {
+  padding: 26px 10px;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  color: var(--mute);
+  font-size: 13px;
+}
+.emptyGallery {
+  min-height: 140px;
+  border: 1px dashed #343738;
+  border-radius: 13px;
+}
+.awaitMedia {
+  height: 100%;
+  flex-direction: column;
+}
+.awaitMedia svg {
+  width: 23px;
+  height: 23px;
+}
+.batch .boardGrid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-size)), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+.boardCard {
+  container-type: inline-size;
+  transition: border-color 0.18s;
+}
+.boardCard:hover {
+  border-color: #565b60;
+}
+.boardCard.on:hover {
+  border-color: #728c4f;
+}
+.boardCard .body,
+.boardCard .body > .bar,
+.boardCard .modelLine {
+  min-width: 0;
+}
+.boardCard .body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.boardCard .body h2,
+.modelLine span:nth-child(2) {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.boardCard .modelLine {
+  flex-wrap: nowrap;
+}
+.boardCard .costLabel {
+  flex-shrink: 0;
+}
+@container (max-width:350px) {
+  .boardCard > .bar,
+  .boardCard .body {
+    padding: 11px;
+    gap: 9px;
+  }
+  .boardCard .body h2 {
+    font-size: 16px;
+  }
+  .boardCard .body .bar {
+    gap: 6px;
+  }
+  .boardCard .body button:not(.sq) {
+    padding: 0 6px;
+    font-size: 12px;
+  }
+  .boardCard .tag {
+    padding: 4px 7px;
+    font-size: 11px;
+  }
+}
+@container (max-width:284px) {
+  .boardCard .body button:not(.sq) svg {
+    display: none;
+  }
+  .boardCard .body button:not(.sq) {
+    padding: 0 3px;
+  }
+  .boardCard > .bar {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .boardCard > .bar .mark {
+    width: 22px;
+    height: 22px;
+  }
+  .boardCard .modelLine {
+    gap: 6px;
+  }
+}
+.versions {
+  container-type: inline-size;
+}
+.versions .strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, min(100%, var(--card-size)));
+  overflow: visible;
+  gap: 11px;
+}
+.versions .ver {
+  height: auto;
+  aspect-ratio: 16/9;
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  background: #0d0e0f;
+}
+.versions .ver video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.versions .ver span {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.versions .ver:hover {
+  border-color: #71767b;
+}
+.versions .filterBar h3 {
+  letter-spacing: -0.3px;
+}
+.intake > .versions {
+  margin-top: 18px;
+}
+@container (max-width:510px) {
+  .versions .filterBar {
+    gap: 6px;
+  }
+  .versions .filterButton.mini {
+    padding: 0 8px;
+  }
+  .versions .cardScale input[type='range'] {
+    width: 57px;
+  }
+  .versions .cardScale button {
+    width: 25px;
+  }
+  .versions .filterBar h3 {
+    font-size: 14px;
+  }
+  .versions .filterBar .sq {
+    width: 30px;
+  }
+}
+@media (max-width: 680px) {
+  .batch .filterBar {
+    gap: 7px;
+  }
+  .cardScale input[type='range'] {
+    width: 67px;
+  }
+  .galleryTitle svg {
+    display: none;
+  }
+  .promptTools {
+    width: 100%;
+  }
+  .promptTools .modelSelect {
+    flex: 1;
+  }
+  .rewriteDialog #aiWrite {
+    width: 100%;
+  }
+  .promptTools select {
+    font-size: 12px;
+    padding-right: 24px;
+    padding-left: 31px;
+  }
+  .modelSelect > span,
+  .effSelect > svg:first-child {
+    left: 8px;
+  }
+  .promptTools .effSelect select {
+    padding-left: 29px;
+  }
+  .brandicon {
+    flex-shrink: 0;
+  }
+  #galleryFilters .findCard {
+    flex-basis: 100%;
+  }
+  #galleryFilters select,
+  #galleryFilters [data-filter='model'] {
+    flex-basis: 44%;
+  }
+  .filterBar button.mini {
+    padding: 0 7px;
+  }
+  .batch .boardGrid[data-size='0'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .batch .boardGrid[data-size='1'] .media {
+    aspect-ratio: 2.25;
+  }
+  .batch .boardGrid[data-size='3'] .media {
+    aspect-ratio: 4/3;
+  }
+  .batch .boardGrid[data-size='4'] .media {
+    aspect-ratio: 1;
+  }
+  .batch .boardGrid[data-size='3'] .media video,
+  .batch .boardGrid[data-size='4'] .media video,
+  .batch .boardGrid[data-size='4'] .media img {
+    object-fit: contain;
+  }
+  .batch .boardGrid[data-size='0'] .boardCard > .bar .tag,
+  .batch .boardGrid[data-size='0'] .modelLine,
+  .batch .boardGrid[data-size='0'] .body > .bar:last-child [data-act^='again'] {
+    display: none;
+  }
+  .batch .boardGrid[data-size='0'] .boardCard .body,
+  .batch .boardGrid[data-size='0'] .boardCard > .bar {
+    padding: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .filterBar *,
+  .tileWrap .removeTile,
+  .boardCard,
+  .promptTools select {
+    transition: none;
+  }
+}

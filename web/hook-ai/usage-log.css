@@ -1,0 +1,315 @@
+/* Account limits and usage history, one tab each. */
+.usageTabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background: #0f1112;
+  border: 1px solid #2d3032;
+  border-radius: 13px;
+}
+.usageTabs button {
+  height: 40px;
+  gap: 8px;
+  color: #a9afb5;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 560;
+}
+.usageTabs button:hover {
+  color: white;
+}
+.usageTabs button[aria-selected='true'] {
+  color: var(--lime);
+  background: #212c17;
+  border-color: #41562b;
+}
+.usageTabs svg {
+  width: 16px;
+  height: 16px;
+}
+#quotaTab,
+#logTab {
+  display: grid;
+  gap: 14px;
+}
+#quotaTab[hidden],
+#logTab[hidden] {
+  display: none;
+}
+#logTab h3 {
+  margin: 4px 0 -4px;
+  font-size: 14px;
+}
+.logChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.logChips button {
+  height: 32px;
+  padding: 0 11px;
+  color: #b5babf;
+  background: #1d2021;
+  border: 1px solid #313537;
+  border-radius: 9px;
+  font-size: 12.5px;
+}
+.logChips button[aria-pressed='true'] {
+  color: #d5ff9c;
+  background: #212c17;
+  border-color: #5a7a38;
+}
+#logTab .emblem,
+.queueList .emblem {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+}
+#logTab .emblem :is(img, svg),
+.queueList .emblem :is(img, svg) {
+  width: 18px;
+  height: 18px;
+}
+dialog.logOpen {
+  width: min(1120px, 95vw);
+}
+.logTop {
+  min-height: 34px;
+}
+.logTop small {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #a3a9ae;
+  font-size: 12px;
+}
+.logHead {
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+.logChips i {
+  margin-left: 6px;
+  color: #8f959b;
+  font-size: 11.5px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.logChips [aria-pressed='true'] i {
+  color: #b6d98a;
+}
+.logDays {
+  display: grid;
+  gap: 16px;
+}
+.logDays h4 {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 7px;
+  padding: 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.logDays h4 small,
+.logNote {
+  color: #a3a9ae;
+  font-size: 12px;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+.logList,
+.queueList {
+  margin: 0;
+  padding: 0 14px;
+  list-style: none;
+  background: #191b1c;
+  border: 1px solid #2c2f31;
+  border-radius: 12px;
+}
+.logList li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto 44px;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 7px 0;
+}
+.logList li + li,
+.queueList li + li {
+  border-top: 1px solid #282b2d;
+}
+.logList strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.logList li div small {
+  display: block;
+  overflow: hidden;
+  color: #969ca2;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.logList em {
+  padding: 1px 7px;
+  color: #c0c5ca;
+  background: #2a2d2f;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 500;
+}
+.logList em.failed {
+  color: #ffb4ae;
+  background: #38201f;
+}
+.logList time {
+  color: #969ca2;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.used {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.used small {
+  color: #858b91;
+  font-size: 12px;
+}
+.signed {
+  padding: 4px 9px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.signed.token {
+  color: #e8ebee;
+  background: #282c2f;
+}
+.signed.minus {
+  color: #ffb9a8;
+  background: #35231e;
+}
+.signed.plus {
+  color: var(--lime);
+  background: #25351a;
+}
+.logEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 0;
+  padding: 26px 0;
+  color: #a3a9ae;
+}
+
+/* Queue: every column starts at the same place on every row. */
+.queueList li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 84px 98px 82px;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 56px;
+  padding: 9px 0;
+}
+.queueName {
+  display: grid;
+  gap: 2px;
+}
+.queueName b {
+  font-size: 13.5px;
+}
+.queueName small {
+  overflow: hidden;
+  color: #969ca2;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.queueVersion {
+  color: #b9bec3;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.queueState {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #b4c79c;
+  font-size: 12.5px;
+}
+.queueState svg {
+  width: 14px;
+  height: 14px;
+}
+.queueList .bad .queueState {
+  color: #ffaaa3;
+}
+.queueList .live .queueState {
+  color: var(--lime);
+}
+.queueCost {
+  color: var(--lime);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.queueCost s {
+  color: #8f959b;
+}
+.queueList li p {
+  display: flex;
+  grid-column: 2 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  color: #d3aaa6;
+  font-size: 12.5px;
+}
+@media (max-width: 600px) {
+  .usageTabs button {
+    gap: 6px;
+    padding: 0 4px;
+    font-size: 12.5px;
+  }
+  .logList li {
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+  }
+  .logList time {
+    display: none;
+  }
+  .used {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .queueList li {
+    grid-template-columns: 22px minmax(0, 1fr) 78px;
+  }
+  .queueVersion {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .queueState {
+    grid-column: 3;
+    grid-row: 2;
+    justify-content: flex-end;
+  }
+  .queueCost {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}

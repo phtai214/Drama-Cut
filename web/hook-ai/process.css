@@ -1,0 +1,313 @@
+/* The step bar as one block: what is finished, what is open now and what is still closed. */
+header nav {
+  gap: 0;
+  height: 52px;
+  padding: 3px;
+  background: #151718;
+  border: 1px solid #303335;
+  border-radius: 15px;
+  overflow: visible;
+}
+header nav button,
+header nav button.on {
+  position: relative;
+  height: 44px;
+  gap: 9px;
+  padding: 0 11px 0 7px;
+  text-align: left;
+}
+header nav button span,
+header nav button.on span {
+  display: grid;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  color: #a5aab0;
+  background: #232628;
+  border-radius: 8px;
+}
+header nav button svg {
+  width: 15px;
+  height: 15px;
+}
+header nav button em {
+  font-style: normal;
+}
+header nav > i,
+header nav > i.past {
+  width: 10px;
+  flex: 0 0 10px;
+}
+header nav button.done span {
+  color: #b9e586;
+  background: #24331a;
+}
+header nav button:is([data-mode='locked'], [data-mode='fresh'], [data-mode='open']) {
+  color: #969ca2;
+}
+header nav button:is([data-mode='locked'], [data-mode='fresh'], [data-mode='open']) span {
+  color: #858b91;
+  background: #1f2224;
+}
+header nav button.on span {
+  color: #10150a;
+  background: var(--lime);
+}
+header nav button.doing:not(.on) {
+  color: #d5ff9c;
+}
+header nav button.doing span:after {
+  inset: -3px;
+  border-radius: 10px;
+}
+
+/* The state in words, shown only when it is asked for. */
+header nav button::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 50%;
+  z-index: 2;
+  padding: 5px 10px;
+  color: #e4e7ea;
+  background: #26292b;
+  border: 1px solid #3b3f42;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -4px);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+  pointer-events: none;
+}
+header nav button[data-mode='now']::after {
+  content: none;
+}
+header nav button:is([data-mode='done'], [data-mode='run'])::after {
+  color: var(--lime);
+}
+header nav button:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+@media (hover: hover) {
+  header nav button:hover::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* While anything runs, a light travels around the bar. */
+@property --orbit {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+header.working nav {
+  border-color: #3f5a24;
+  animation: orbit 3.2s linear infinite;
+}
+header.working nav::before,
+header.working nav::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--orbit),
+    transparent 0 52%,
+    #b0fb4326 66%,
+    #b0fb43 88%,
+    #f0ffd9 95%,
+    transparent 100%
+  );
+  border-radius: 15px;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+header.working nav::after {
+  padding: 3px;
+  filter: blur(6px);
+  opacity: 0.75;
+}
+@keyframes orbit {
+  to {
+    --orbit: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  header.working nav {
+    border-color: var(--lime);
+    animation: none;
+  }
+  header.working nav::before,
+  header.working nav::after {
+    content: none;
+  }
+}
+header nav button.needed {
+  border-color: var(--lime);
+  animation: needed 0.4s ease-in-out 3;
+}
+@keyframes needed {
+  50% {
+    background: #324a1c;
+  }
+}
+main .nudge {
+  animation: nudge 0.45s ease-in-out 3;
+}
+@keyframes nudge {
+  50% {
+    box-shadow: 0 0 0 5px #b0fb4340;
+  }
+}
+
+/* Says which step to finish first, right under the step that was pressed. */
+#flowGuide {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(348px, calc(100vw - 20px));
+  padding: 16px;
+  overflow: visible;
+  color: #cdd1d5;
+  background: #1b1e1f;
+  border: 1px solid #4b6a2c;
+  border-radius: 15px;
+  box-shadow: 0 18px 50px #000b;
+  animation: guideIn 0.2s ease-out;
+}
+#flowGuide::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: calc(var(--tip, 50%) - 5px);
+  width: 10px;
+  height: 10px;
+  background: #1b1e1f;
+  border: solid #4b6a2c;
+  border-width: 1px 0 0 1px;
+  transform: rotate(45deg);
+}
+@keyframes guideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+#flowGuide .flowPath {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 12px;
+}
+#flowGuide .flowPath span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  color: var(--lime);
+  background: #25331a;
+  border-radius: 8px;
+}
+#flowGuide .flowPath .closed {
+  color: #a0a6ab;
+  background: #292c2e;
+}
+#flowGuide svg {
+  width: 14px;
+  height: 14px;
+}
+#flowGuide h3 {
+  margin: 0;
+  color: white;
+  font-size: 15px;
+}
+#flowGuide > p:not(.flowPath) {
+  margin: 5px 0 14px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+#flowGuide .primary {
+  width: 100%;
+  height: 40px;
+}
+.analysisModel .stopRun {
+  margin-left: auto;
+}
+.analysisFailure.paused {
+  color: #d9f7b0;
+  background: #1c2416;
+  border-color: #4b6a2c;
+}
+.analysisFailure.paused p {
+  color: #c4cfb8;
+}
+@media (max-width: 1400px) {
+  header nav button,
+  header nav button.on {
+    gap: 7px;
+    padding: 0 7px 0 5px;
+    font-size: 12.5px;
+  }
+  header nav > i,
+  header nav > i.past {
+    width: 5px;
+    flex-basis: 5px;
+  }
+}
+@media (max-width: 1190px) {
+  header nav button span,
+  header nav button.on span {
+    display: none;
+  }
+}
+@media (max-width: 1030px) {
+  header nav {
+    justify-content: space-between;
+    width: 100%;
+  }
+  header nav button span,
+  header nav button.on span {
+    display: grid;
+  }
+}
+@media (max-width: 860px) {
+  header nav button::after {
+    content: none;
+  }
+  header nav button:not(.on) em {
+    display: none;
+  }
+  header nav button,
+  header nav button.on {
+    width: auto;
+    padding: 0 5px;
+  }
+  header nav button.on em {
+    padding-right: 6px;
+    font-size: 12.5px;
+  }
+  header nav > i,
+  header nav > i.past {
+    flex: 1 1 auto;
+    max-width: none;
+  }
+}
+@media (max-width: 380px) {
+  header nav button {
+    width: 34px;
+    padding: 0 3px;
+  }
+}

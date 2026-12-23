@@ -1,0 +1,145 @@
+/* Why a generation failed and what to do next. */
+.failCard.jobInfo {
+  display: grid;
+  gap: 14px;
+  place-items: stretch;
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 16px 18px;
+  text-align: left;
+  background: #1f1a1a;
+  border: 1px solid #63383a;
+  border-radius: 16px;
+  animation: failIn 0.24s ease-out;
+}
+@keyframes failIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.failCard .failTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.failCard .failTop > div {
+  flex: 1;
+  min-width: 0;
+}
+.failIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: #ff9d94;
+  background: #40211f;
+  border-radius: 11px;
+}
+.failIcon svg {
+  width: 20px;
+  height: 20px;
+}
+.failCard h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.failCard .failTop small {
+  color: #a9a1a1;
+  font-size: 12px;
+}
+.failCard dl {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.failCard dl > div {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  gap: 12px;
+}
+.failCard dt {
+  color: #a49c9c;
+  font-size: 13px;
+}
+.failCard dd {
+  margin: 0;
+  color: #e3e0df;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.failCard mark {
+  white-space: nowrap;
+  padding: 1px 7px;
+  color: #ffcf9f;
+  background: #3b2a1c;
+  border-radius: 6px;
+}
+.failCard .failActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.failCard .failActions button {
+  height: 38px;
+}
+.failCard details {
+  margin-left: auto;
+  color: #a49c9c;
+  font-size: 12px;
+}
+.failCard details[open] {
+  flex-basis: 100%;
+  margin-left: 0;
+}
+.failCard summary {
+  padding: 8px 0;
+  cursor: pointer;
+}
+.failCard details p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.cardFail {
+  display: flex;
+  gap: 9px;
+  padding: 10px 12px;
+  color: #d9cccb;
+  background: #261c1c;
+  border: 1px solid #57312f;
+  border-radius: 11px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.cardFail svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  color: #ff9d94;
+}
+.cardFail b {
+  display: block;
+  color: #ffc2bc;
+}
+@media (max-width: 600px) {
+  .failCard .failTop {
+    flex-wrap: wrap;
+  }
+  .failCard .failTop > div {
+    flex-basis: 55%;
+  }
+  .failCard .tag {
+    order: 4;
+  }
+  .failCard dl > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .failCard details {
+    margin-left: 0;
+  }
+}

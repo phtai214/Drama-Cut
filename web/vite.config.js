@@ -11,7 +11,12 @@ export default defineConfig({
     host: '127.0.0.1',
     port: webPort,
     strictPort: true,
-    proxy: { '/api': `http://127.0.0.1:${apiPort}` },
+    proxy: {
+      '/hook-ai': `http://127.0.0.1:${apiPort}`,
+      // Hook AI chỉ nhận request có Origin trùng Host, nên giữ nguyên Host của trang đang mở
+      '/api/hook-ai': { target: `http://127.0.0.1:${apiPort}`, changeOrigin: false },
+      '/api': `http://127.0.0.1:${apiPort}`,
+    },
   },
   build: { outDir: '../dist/web', emptyOutDir: true },
 });

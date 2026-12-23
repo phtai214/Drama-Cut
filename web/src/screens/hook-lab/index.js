@@ -79,7 +79,7 @@ export function renderHookLab(ctx) {
   const layout = h('div.hl-layout', {}, [rail.el, workspace]);
   const body = h('div.hl-body', {}, skeleton({ rows: 4 }));
   const el = h('div.sheet.hooklab', {}, [
-    h('header.sheet__head', {}, [i18nText('screens.hooks.title', 'h1', { class: 'sheet__title' }), count]),
+    h('header.sheet__head', {}, [i18nText('screens.hooks.title', 'h1', { class: 'sheet__title' }), count, h('a.btn.btn--primary', { href: '/hook-ai/' }, 'Hook AI ↗')]),
     body,
   ]);
 

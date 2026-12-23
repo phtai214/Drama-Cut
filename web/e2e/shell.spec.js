@@ -5,13 +5,14 @@ test.beforeEach(async ({ page }) => {
   await withPrefs(page, {});
 });
 
-test('mở app thấy shell, 7 màn, không lỗi console', async ({ page }) => {
+test('mở app thấy shell, 7 màn và Hook AI, không lỗi console', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await gotoReady(page, '#/library');
 
-  await expect(page.locator('.side__item')).toHaveCount(7);
+  await expect(page.locator('.side__item')).toHaveCount(8);
+  await expect(page.locator('.side__item[data-screen=hook-ai]')).toHaveAttribute('href', '/hook-ai/');
   await expect(page.locator('.side__item[aria-current="page"]')).toHaveAttribute('href', '#/library');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Thư viện');
 

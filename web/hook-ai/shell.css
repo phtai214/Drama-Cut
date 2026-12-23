@@ -1,0 +1,517 @@
+/* Hook AI shell: which part of a page moves, and how the main actions read.
+   Loaded last. Desktop pages after the source step fill the window and each column scrolls alone. */
+* {
+  scrollbar-color: #3c4144 transparent;
+}
+:is(.controls, .stage, .scriptMain, .pitchEdit, .pitchList, .ideaList, .storyCard, .episodeNav) {
+  scrollbar-width: thin;
+}
+
+/* Rewrite and edit actions share one look, one step below the primary button. */
+button.editAction,
+button.mini.enabled {
+  background: #1d2716;
+  border: 1px solid #6f9340;
+  color: #d5ff9c;
+  font-weight: 600;
+}
+button.editAction:hover:enabled,
+button.mini.enabled:hover:enabled {
+  background: #293a1c;
+  border-color: var(--lime);
+}
+button.editAction svg,
+button.mini.enabled svg {
+  color: var(--lime);
+}
+.controls .prompt {
+  min-height: 168px;
+}
+.writerRow small {
+  color: #989ea2;
+}
+
+/* Quota */
+.red,
+.controls .uploadHint.red,
+.energyPanel .quota .red {
+  color: #ff9d90;
+}
+.cell .hint em {
+  font-style: normal;
+  color: #ffb9af;
+}
+.cell .hint em,
+.quota.out .track + small {
+  display: block;
+}
+.energy .cell.out .digits {
+  color: #ff9d90;
+}
+.energy .cell.out .warnDot {
+  background: #ff6f5e;
+}
+.energy .cell.out .hint strong,
+.quota.out .amount {
+  color: #ff9d90;
+}
+.quotaNote:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid #70413b;
+  background: #2a1a18;
+  font-size: 13px;
+}
+.quotaNote > span {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: #ffb9af;
+}
+.quotaNote small {
+  display: block;
+  color: #d8c0bc;
+}
+
+/* History */
+.history .historyThumb {
+  width: 84px;
+  height: 56px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #0b0d0d;
+  color: var(--dim);
+}
+.historyThumb :is(img, video) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.history .sub {
+  overflow-wrap: anywhere;
+}
+.historyDrafts {
+  margin-top: 12px;
+}
+.historyDrafts summary {
+  cursor: pointer;
+  padding: 8px 0;
+  color: #b9bec2;
+  font-size: 13px;
+}
+
+/* Use an existing picture instead of creating one. */
+.imageInbox .dropAdd {
+  width: 100%;
+}
+
+/* References this hook needs */
+.view.emptyVideo:has(.refGuide) {
+  display: block;
+  text-align: left;
+  overflow: auto;
+  padding: 18px;
+}
+.refGuide {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+}
+.refGuide h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.refGuide ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.guideRow {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 10px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: #151718;
+}
+.guideRow .grow {
+  min-width: 0;
+}
+.guideRow .row {
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.guideRow p {
+  margin: 3px 0 2px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #c3c8ca;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.guideRow small {
+  font-size: 12px;
+  color: #989ea2;
+}
+.guideRow em {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffcf85;
+}
+.guideRow.on em {
+  color: var(--lime);
+}
+.guideRow.optional:not(.on) em {
+  color: #a5abb0;
+}
+.guideRow em svg {
+  width: 13px;
+  height: 13px;
+}
+.guideRow > button {
+  flex: none;
+}
+.guideThumb {
+  width: 76px;
+  height: 58px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #0b0d0d;
+  color: var(--dim);
+}
+.guideRow.missing .guideThumb {
+  border: 1px dashed #4a4f52;
+}
+.guideRow .guideThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.refReminder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: auto;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid #5f4c2b;
+  border-radius: 9px;
+  background: #251f14;
+  color: #ffd89c;
+  font-size: 12.5px;
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
+}
+.refReminder span {
+  flex: 1;
+}
+.refReminder b {
+  color: #fff;
+}
+small.refReminder.done {
+  border-color: #33402c;
+  background: #181e15;
+  color: #c6ee98;
+}
+.refMeta .row {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+/* Film analysis */
+.readingGrid {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+}
+.creativeDesk .deskHeading h1 {
+  font-size: 24px;
+  margin: 0;
+}
+.episodes h2 {
+  font-size: 16px;
+}
+
+/* Script */
+.scriptDesk .scriptRoom {
+  margin: 0;
+  padding: 0 18px 14px;
+}
+.roomTop {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  margin: 0 -18px;
+  padding: 14px 18px 10px;
+  background: #131516;
+  border-bottom: 1px solid var(--edge);
+  border-radius: 18px 18px 0 0;
+}
+.scriptRoom .roomHead {
+  gap: 14px;
+}
+.scriptRoom .roomHead h2 {
+  font-size: 19px;
+  margin-top: 2px;
+}
+.scriptRoom .roomHead button {
+  height: 38px;
+  padding: 0 14px;
+}
+.scriptRoom .filmStrip {
+  margin: 12px 0 0;
+  gap: 8px;
+}
+.scriptRoom .filmStrip button {
+  height: 62px;
+  padding: 7px 11px;
+  gap: 10px;
+}
+.scriptRoom .filmStrip b {
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.shotArea {
+  scroll-margin-top: 212px;
+}
+.roomTools {
+  margin: 12px 0 0;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.roomTools .row {
+  flex-wrap: wrap;
+}
+.footRoom .syncBar {
+  align-items: center;
+  font-size: 12px;
+}
+.footRoom .syncBar button {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+/* Nothing to translate again, so no button. */
+[data-act='retrySync']:disabled {
+  display: none;
+}
+
+/* Page scroll is still used below 1031px or on short windows. The header stays put there. */
+@media (min-width: 1031px) and (min-height: 620px) {
+  body:has(main[data-phase]:not([data-phase='0'])) {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  body:has(main[data-phase]:not([data-phase='0'])) > :is(header, footer) {
+    flex: none;
+  }
+  body:has(main[data-phase]:not([data-phase='0'])) > footer {
+    padding: 7px 2.3vw 9px;
+  }
+  main[data-phase]:not([data-phase='0']) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding-bottom: 0;
+  }
+  main[data-phase]:not([data-phase='0']) > .crumb {
+    flex: none;
+    height: 54px;
+  }
+  main > .creativeDesk {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  main > .creativeDesk > .deskHeading {
+    flex: none;
+    margin-bottom: 12px;
+  }
+  .creativeDesk > :is(.readingGrid, .scriptDesk, .pitchGrid:not(.empty)) {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    align-items: stretch;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .creativeDesk > .pitchGrid.empty {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow: auto;
+  }
+  :is(.storyCard, .scriptMain, .pitchEdit, .pitchList, .scriptDesk .ideaList, .episodeNav) {
+    position: static;
+    min-height: 0;
+    max-height: none;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .readCard.episodes {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .episodes > :is(.bar, input) {
+    flex: none;
+  }
+  .pitchEdit {
+    position: relative;
+    padding-bottom: 0;
+  }
+
+  main > .batch {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .batch > :not(.boardGrid) {
+    flex: none;
+  }
+  .batch > .bar:first-child {
+    margin-bottom: 12px;
+  }
+  .batch h1 {
+    font-size: 24px;
+  }
+  .batch > .boardGrid {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    align-content: start;
+    padding-bottom: 12px;
+  }
+
+  /* Source: the request and its main button stay in view beside a long file list. */
+  .intake .writeBox {
+    position: sticky;
+    top: 84px;
+  }
+
+  main > .layout {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .layout .controls {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 0;
+  }
+  .layout .controls > * {
+    flex: none;
+  }
+  .layout .createBar {
+    margin-top: auto;
+    background: var(--card);
+    border-top: 1px solid var(--edge);
+    margin-inline: -16px;
+    padding: 11px 16px 14px;
+  }
+  .layout .stage,
+  .layout:has(.rail .tileWrap:nth-child(9)) .stage {
+    position: static;
+    align-self: stretch;
+    min-height: 0;
+    max-height: none;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 4px;
+  }
+  .layout .stage > :not(.view) {
+    flex: none;
+  }
+  .layout .stage .view {
+    flex: 1 0 auto;
+    min-height: 260px;
+    height: 0;
+  }
+}
+@media (max-width: 1030px), (max-height: 619px) {
+  .roomTop {
+    top: var(--headerHeight, 58px);
+    padding-top: 10px;
+  }
+  .scriptRoom .filmStrip {
+    margin-top: 8px;
+  }
+  .scriptRoom .filmStrip button {
+    height: 40px;
+    min-height: 40px;
+  }
+  .scriptRoom .filmStrip small {
+    display: none;
+  }
+  .scriptRoom .filmStrip b {
+    -webkit-line-clamp: 1;
+  }
+  .roomTop .roomTools {
+    margin-top: 8px;
+  }
+  .shotArea {
+    scroll-margin-top: 240px;
+  }
+}
+@media (max-width: 760px) {
+  .roomTop {
+    position: static;
+  }
+  .roomHead > .grow {
+    flex: 1 1 100%;
+  }
+  .guideRow {
+    flex-wrap: wrap;
+  }
+  .guideRow > button {
+    width: 100%;
+  }
+  .guideRow .grow {
+    flex: 1 1 60%;
+  }
+}
+/* The reference tools keep room between the icon and the button edge. */
+.controls .refMeta .row button.mini {
+  height: 30px;
+  min-height: 30px;
+  padding: 0 9px;
+  gap: 6px;
+}

@@ -1,0 +1,382 @@
+/* Film analysis: folded blocks first, full text on demand. */
+.readingGrid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.storyCard {
+  padding: 6px 18px;
+}
+.fold + .fold {
+  border-top: 1px solid var(--edge);
+}
+.foldHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.foldToggle {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  background: none;
+  justify-content: flex-start;
+  gap: 10px;
+  text-align: left;
+}
+.foldToggle:hover:enabled {
+  background: none;
+  color: var(--lime);
+}
+.foldToggle h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.foldToggle > svg:first-child {
+  color: var(--mute);
+}
+.foldToggle small {
+  color: var(--mute);
+  font-weight: 400;
+}
+.foldArrow {
+  margin-left: auto;
+  color: var(--mute);
+  transition: transform 160ms ease;
+}
+[aria-expanded='true'] > .foldArrow {
+  transform: rotate(180deg);
+}
+.foldBody {
+  padding-bottom: 14px;
+}
+.foldLine {
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) 17px;
+  align-items: start;
+  gap: 10px;
+  text-align: left;
+  white-space: normal;
+  font-weight: 400;
+  color: #d9dcde;
+  line-height: 1.5;
+}
+.foldLine.still {
+  box-sizing: border-box;
+  font-size: 14px;
+}
+.foldLine:hover:enabled {
+  background: #1c1e20;
+}
+.foldLine[aria-expanded='true'] {
+  background: #1a1c1e;
+}
+.foldLine > small {
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+  line-height: 21px;
+}
+.foldLine > span {
+  min-width: 0;
+}
+.foldLine .lead {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.foldLine .full {
+  display: none;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.foldLine[aria-expanded='true'] .full {
+  display: block;
+}
+.foldLine[aria-expanded='true'] .lead {
+  display: none;
+}
+.foldLine .foldArrow {
+  margin-top: 2px;
+}
+.readCard mark {
+  background: none;
+  color: #a9d67a;
+  padding: 0;
+}
+.episodes {
+  padding-top: 6px;
+}
+.episodes #episodeSearch {
+  margin: 0 0 10px;
+}
+.episodeNav {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 8px;
+  max-height: 260px;
+  overflow: auto;
+  padding: 1px 4px 1px 1px;
+}
+.episodeNav button {
+  min-height: 36px;
+  height: 36px;
+  padding: 0 6px;
+  justify-content: center;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--edge);
+  background: #191b1c;
+  color: #c4c8cb;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.episodeNav button[hidden] {
+  display: none;
+}
+.episodeNav [aria-pressed='true'] {
+  border-color: #789749;
+  background: #202a18;
+  color: var(--lime);
+}
+.episodes .foldBody:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+@media (min-width: 1031px) and (min-height: 600px) {
+  .episodes .foldBody {
+    flex: 1;
+    padding-bottom: 0;
+  }
+  #fold-episodes .episodeNav {
+    flex: 0 1 auto;
+    max-height: none;
+  }
+}
+
+/* Cost and balance, read before the button is pressed. */
+.creditLine {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+.creditLine > span {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--mute);
+  white-space: nowrap;
+}
+.creditLine b {
+  font-size: 14px;
+  color: #f5f6f7;
+  font-variant-numeric: tabular-nums;
+}
+.creditLine .spend b {
+  color: #ffc56b;
+}
+.creditLine .left b {
+  color: var(--lime);
+}
+.creditLine.short .left b {
+  color: #ff9a8d;
+}
+.controls .uploadHint small {
+  display: block;
+  margin-top: 5px;
+}
+
+/* Deleting is red everywhere, with its icon and its words. */
+button.removeBranch,
+.scriptLinks button.removeBranch,
+.pitchEdit > .bar button.removeBranch {
+  color: #ffaea5;
+  background: #381b1c;
+  border: 1px solid #a4453d;
+  font-weight: 600;
+}
+button.removeBranch:hover:enabled,
+.scriptLinks button.removeBranch:hover:enabled,
+.pitchEdit > .bar button.removeBranch:hover:enabled {
+  color: #fff;
+  background: #8f2f2a;
+  border-color: #e0695e;
+}
+
+/* Prompt in two languages */
+.pairBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.langPick {
+  display: flex;
+  padding: 2px;
+  border-radius: 9px;
+  background: #1a1c1e;
+  border: 1px solid var(--edge);
+}
+.langPick button {
+  min-height: 30px;
+  height: 30px;
+  padding: 0 11px;
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font-size: 13px;
+}
+.langPick [aria-pressed='true'] {
+  background: #2b2f32;
+  color: #fff;
+}
+.pairStatus {
+  color: var(--mute);
+  white-space: nowrap;
+  margin-right: auto;
+  min-width: 0;
+  line-height: 1.3;
+}
+.controls .prompt {
+  min-height: 140px;
+}
+.pairStatus.matched {
+  color: #a9d67a;
+}
+.pairStatus.gold {
+  color: #f6c580;
+}
+.sourceStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #a9d67a;
+}
+.emblem > svg {
+  color: var(--lime);
+}
+@media (max-width: 1030px) {
+  .readingGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .foldLine {
+    grid-template-columns: minmax(0, 1fr) 17px;
+  }
+  .foldLine > small {
+    grid-column: 1 / -1;
+  }
+  .foldLine .lead {
+    white-space: normal;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .foldArrow {
+    transition: none;
+  }
+}
+
+/* One episode, opened over the analysis. */
+dialog.episodeDialog {
+  width: min(820px, 94vw);
+  max-height: 90dvh;
+  padding: 0 22px;
+}
+.episodeDialog > .bar:first-child {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 18px 0 12px;
+  background: var(--card);
+}
+.episodeView {
+  display: grid;
+  gap: 14px;
+  padding-bottom: 14px;
+}
+.episodeStill {
+  margin: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #070808;
+}
+.episodeStill img {
+  display: block;
+  width: 100%;
+  height: clamp(180px, 36vh, 360px);
+  object-fit: contain;
+}
+#episodeNote {
+  margin-top: 12px;
+}
+.episodeView .sampleStrip {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  overflow-x: auto;
+}
+.episodeView .sampleStrip button {
+  flex: 0 0 76px;
+  width: 76px;
+  min-width: 0;
+}
+.episodeView .sampleStrip img {
+  width: 100%;
+  height: 72px;
+  object-fit: cover;
+}
+.episodeView .sampleStrip [aria-pressed='true'] {
+  outline: 2px solid var(--lime);
+  outline-offset: -2px;
+}
+.episodeView section + section {
+  padding-top: 12px;
+  border-top: 1px solid var(--edge);
+}
+.episodeView h3 {
+  margin: 0 0 5px;
+  font-size: 13px;
+  color: var(--mute);
+}
+.episodeView p {
+  margin: 0;
+  max-width: 76ch;
+  line-height: 1.6;
+}
+.episodeView mark {
+  background: none;
+  color: #a9d67a;
+  padding: 0;
+}
+.episodeView section > small {
+  display: block;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.episodeFoot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  flex-wrap: wrap;
+  padding: 12px 0 18px;
+  background: var(--card);
+  border-top: 1px solid var(--edge);
+}
+@media (max-width: 560px) {
+  .episodeStill img {
+    height: 30vh;
+  }
+}

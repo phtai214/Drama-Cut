@@ -21,6 +21,11 @@ function navItem(name) {
 
 export function createSidebar(prefs, reports) {
   const items = SCREENS.map(navItem);
+  items.splice(SCREENS.indexOf('hooks') + 1, 0,
+    h('a.side__item', { href: '/hook-ai/', dataset: { screen: 'hook-ai' }, title: 'Hook AI' }, [
+      h('span.side__icon', {}, icon('Film')),
+      h('span.side__label', {}, 'Hook AI'),
+    ]));
   const toggle = button({
     variant: 'ghost',
     size: 'sm',

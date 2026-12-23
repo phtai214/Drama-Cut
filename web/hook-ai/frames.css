@@ -1,0 +1,521 @@
+.mappingInk {
+  pointer-events: none;
+  position: absolute;
+  overflow: hidden;
+  z-index: 2;
+  color: transparent;
+  user-select: none;
+}
+.mappingInk > div {
+  width: 100%;
+  color: transparent;
+  background: none;
+}
+.mappingInk mark {
+  font: inherit;
+  color: var(--lime);
+  background: #aafa4015;
+  border-radius: 3px;
+  letter-spacing: inherit;
+}
+.mappingInk .missingRef {
+  color: #ffd079;
+  background: #673e12aa;
+}
+.photoRack .refMeta b {
+  font-size: 13px;
+  font-weight: 600;
+}
+.photoRack .refMeta button,
+.photoRack .refInfo button {
+  color: var(--lime);
+}
+.photoRack .refInfo {
+  min-height: 24px;
+}
+.photoRack .refInfo button {
+  height: 27px;
+}
+.photoRack .rail:not(:has(.tileWrap:nth-child(4))) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.photoRack .slot span {
+  font-size: 11px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.photoRack .slot b {
+  color: var(--lime);
+}
+.photoRack {
+  padding-bottom: 2px;
+}
+.view.refStage {
+  min-height: 395px;
+  height: auto;
+}
+.proofGrid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  grid-auto-rows: minmax(128px, 1fr);
+  max-height: 620px;
+  overflow: auto;
+}
+.proofGrid.count2,
+.proofGrid.count3,
+.proofGrid:has(> :nth-child(4):last-child) {
+  grid-template-columns: 1.12fr 1fr;
+}
+.proofGrid.count3 > :first-child {
+  grid-row: span 2;
+}
+.proofGrid.count0,
+.proofGrid.count1 {
+  grid-template-columns: 1fr;
+}
+.proofGrid > button {
+  position: relative;
+  display: block;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  min-width: 0;
+}
+.proofGrid img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  transition: filter 0.2s;
+}
+.proofGrid button:hover img {
+  filter: brightness(1.1);
+}
+.proofGrid span {
+  position: absolute;
+  inset: auto 0 0;
+  background: linear-gradient(transparent, #000e);
+  padding: 35px 12px 12px;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.proofGrid small {
+  margin-left: 7px;
+  color: #ddd;
+}
+.proofGrid b,
+.inspectPick b {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: #090909aa;
+  padding: 6px;
+  color: white;
+}
+dialog.frameDialog {
+  width: min(1140px, 96vw);
+  max-height: 94dvh;
+  padding: 21px;
+}
+.frameDialog h2 {
+  font-size: 20px;
+}
+.frameDesk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 29%);
+  gap: 20px;
+  align-items: start;
+}
+.frameDesk .footage,
+.framePicks {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-width: 0;
+}
+.frameDesk select,
+.frameDesk input[type='number'] {
+  min-width: 0;
+  padding: 5px 8px;
+  min-height: 34px;
+  font-size: 12px;
+}
+.frameDesk button {
+  font-size: 12px;
+}
+.filmScreen {
+  background: #070808;
+  border-radius: 12px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  height: clamp(190px, 34vh, 405px);
+}
+.filmScreen video {
+  width: 100%;
+  height: 100%;
+  max-height: clamp(190px, 34vh, 405px);
+  object-fit: contain;
+}
+#moreMovies {
+  flex-shrink: 0;
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+#emptyMovie,
+.sourceEmpty > button:first-child {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  border: 1px dashed #6f9340;
+  border-radius: 12px;
+  background: #10150c;
+  white-space: normal;
+}
+#emptyMovie[hidden],
+.frameDesk .bar:has(+ .filmScreen > #emptyMovie:not([hidden])) #moreMovies {
+  display: none;
+}
+#emptyMovie:hover,
+.sourceEmpty > button:first-child:hover {
+  border-color: var(--lime);
+  background: #182110;
+}
+#emptyMovie svg,
+.sourceEmpty > button:first-child svg {
+  width: 28px;
+  height: 28px;
+  color: var(--lime);
+}
+#emptyMovie b,
+.sourceEmpty > button:first-child b {
+  font-size: 15px;
+  color: #d5ff9c;
+}
+.sourceEmpty {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.sourceEmpty > button:first-child {
+  flex: 1;
+  min-height: 150px;
+  padding: 16px;
+}
+.sourceEmpty small {
+  color: var(--mute);
+}
+.frameControls {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.frameControls input {
+  max-width: 82px;
+  font-family: Mono;
+  text-align: center;
+}
+.frameControls span {
+  padding-left: 6px;
+  color: var(--mute);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#takeStill {
+  color: var(--lime);
+  background: #202c17;
+  border-color: #3e552a;
+}
+.sampleTools {
+  border-top: 1px solid var(--edge);
+  padding-top: 12px;
+}
+.sampleTools button {
+  padding: 0 10px;
+  border-color: transparent;
+  background: transparent;
+  color: #b7bcc2;
+}
+.sampleTools [aria-pressed='true'] {
+  color: var(--lime);
+  background: #24311a;
+  border-color: #3c5126;
+}
+.sampleTools select {
+  width: 64px;
+}
+#frameGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  max-height: clamp(140px, 23vh, 340px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.stillChoice {
+  position: relative;
+  aspect-ratio: 16/9;
+  min-width: 0;
+}
+.stillChoice .seekThumb,
+.inspectPick {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #050606;
+}
+.stillChoice img,
+.inspectPick img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.stillChoice span,
+.stillChoice.sharp:after {
+  font: 10px Mono;
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  line-height: 16px;
+  background: #000c;
+  padding: 0 4px;
+  border-radius: 4px;
+}
+.stillChoice.sharp:after {
+  content: 'Gợi ý nét';
+  top: 4px;
+  bottom: auto;
+  color: var(--lime);
+  font: 600 11px/20px Geist;
+  pointer-events: none;
+}
+.stillChoice.atTime .seekThumb,
+.stillChoice.sharp .seekThumb {
+  border-color: var(--lime);
+}
+.stillChoice .stillAdd {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  padding: 0;
+  background: #060708cc;
+  font: 500 19px Geist;
+  border: 1px solid #ffffff55;
+}
+.stillChoice .stillAdd:hover {
+  background: var(--lime);
+  color: black;
+}
+.stillChoice .stillAdd:disabled {
+  color: var(--lime);
+  opacity: 0.85;
+}
+.framePicks {
+  align-self: stretch;
+  border-left: 1px solid var(--edge);
+  padding-left: 18px;
+}
+#proofs {
+  flex: 1;
+  min-height: 180px;
+  max-height: 62vh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#proofs p {
+  font-size: 13px;
+  padding-top: 14px;
+}
+.proofRow {
+  display: grid;
+  grid-template-columns: 32% minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.proofRow > div {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+.proofRow small {
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.proofRow .sq {
+  width: 29px;
+}
+.inspectPick {
+  height: 65px;
+}
+.inspectPick img {
+  object-fit: cover;
+}
+.inspectPick b {
+  left: 3px;
+  right: auto;
+  top: 3px;
+  padding: 1px 5px;
+  color: var(--lime);
+  font-size: 11px;
+}
+#frameMsg {
+  color: #ffc977;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+#saveFrames {
+  font-size: 13px;
+  padding: 0 15px;
+}
+.pixelView {
+  max-height: 63vh;
+  overflow: auto;
+  background: #070808;
+  border-radius: 12px;
+}
+.pixelView img {
+  display: block;
+  max-width: 100%;
+  max-height: 62vh;
+  margin: auto;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+.pixelView.actual img {
+  max-width: none;
+  max-height: none;
+  cursor: zoom-out;
+}
+.fullPhoto .bar,
+.peekStill .bar {
+  flex-wrap: wrap;
+}
+.fullPhoto select {
+  width: auto;
+}
+@media (max-width: 870px) {
+  .frameDesk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .framePicks {
+    padding: 14px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--edge);
+  }
+  #proofs {
+    max-height: 260px;
+    min-height: 60px;
+    flex: auto;
+  }
+  .proofGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .framePicks > .bar:last-child {
+    position: sticky;
+    bottom: 0;
+    background: var(--card);
+    z-index: 2;
+    padding: 10px 0;
+  }
+}
+@media (max-width: 560px) {
+  dialog.frameDialog {
+    padding: 12px;
+  }
+  .frameDialog h2 {
+    font-size: 17px;
+  }
+  #frameGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .frameControls,
+  .sampleTools,
+  .sampleTools .row {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .sampleTools .mini {
+    padding: 0 6px;
+  }
+  .frameControls span {
+    display: none;
+  }
+  .frameControls .mini {
+    padding: 0 7px;
+  }
+  .proofGrid small {
+    display: block;
+    margin-left: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .proofGrid span {
+    font-size: 12px;
+  }
+  .view.refStage {
+    padding: 9px;
+  }
+  .refStage .bar {
+    flex-wrap: wrap;
+  }
+  .framePicks {
+    gap: 5px;
+  }
+  .sampleTools select {
+    width: 55px;
+  }
+}
+.proofRow.over {
+  box-shadow: inset 0 2px var(--lime);
+}
+.proofRow .inspectPick {
+  cursor: grab;
+}
+.proofRow .inspectPick:active {
+  cursor: grabbing;
+}
+@media (hover: hover) and (pointer: fine) {
+  .proofRow > .sq {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+  .proofRow:hover > .sq,
+  .proofRow > .sq:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+.mappingInk {
+  max-width: 100%;
+}

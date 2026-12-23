@@ -1,0 +1,401 @@
+.scriptRoom {
+  scroll-margin-top: 18px;
+  margin: 24px 0;
+  padding: 23px 25px 17px;
+  border: 1px solid #2e3032;
+  border-radius: 18px;
+  background: #131516;
+  min-width: 0;
+}
+.roomHead h2 {
+  margin: 4px 0 0;
+  font-size: 25px;
+  letter-spacing: -0.7px;
+}
+.hookNumber {
+  font: 600 12px Mono;
+  color: var(--lime);
+  letter-spacing: 0.4px;
+}
+.logline {
+  margin: 8px 0 18px;
+  max-width: 93ch;
+  font-size: 14px;
+}
+.roomHead .primary {
+  height: 39px;
+  padding: 0 15px;
+}
+.shotTools {
+  padding-top: 16px;
+  border-top: 1px solid var(--edge);
+}
+.shotTools h3 {
+  font-size: 16px;
+}
+.roomSwitch {
+  gap: 3px;
+  background: #0b0d0d;
+  border-radius: 10px;
+  padding: 3px;
+  border: 1px solid #27292b;
+}
+.roomSwitch button.mini {
+  background: transparent;
+  border: 0;
+  font-size: 12px;
+  color: #abb0b6;
+  height: 29px;
+  padding: 0 13px;
+}
+.roomSwitch .chosen.mini {
+  background: #2a2c2e;
+  color: white;
+}
+.filmStrip {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: 10px;
+  margin: 13px 0 19px;
+}
+.filmStrip button {
+  height: 65px;
+  padding: 9px 14px;
+  text-align: left;
+  justify-content: start;
+  gap: 13px;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+}
+.filmStrip button.selected {
+  background: #1d2716;
+  border-color: #8fbf52;
+}
+.shotNum {
+  font: 500 19px Mono;
+  color: #8a8f96;
+}
+.filmStrip .selected .shotNum,
+.filmStrip .selected b {
+  color: var(--lime);
+}
+.filmStrip button div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.filmStrip b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.filmStrip small {
+  font: 11px Mono;
+}
+.filmStrip button svg {
+  margin-left: auto;
+  width: 14px;
+  color: var(--lime);
+}
+.beatHeader {
+  margin: 13px 0 10px;
+}
+.beatHeader .tag {
+  font-family: Mono;
+  font-size: 11px;
+}
+.beatHeader h3 {
+  font-size: 15px;
+  font-weight: 550;
+}
+.shotArea + .shotArea {
+  margin-top: 25px;
+}
+.scriptPairs {
+  border: 1px solid #303335;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #181a1c;
+}
+.langNames,
+.scriptLine {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1fr);
+}
+.langNames {
+  background: #212426;
+  color: #b2b7be;
+  font-size: 12px;
+  font-weight: 550;
+}
+.langNames b:first-of-type {
+  color: var(--lime);
+}
+.langNames > * {
+  padding: 10px 16px;
+}
+.scriptLine {
+  border-top: 1px solid #2d3032;
+}
+.scriptLine > span {
+  padding: 14px 14px;
+  font-size: 13px;
+  display: flex;
+  gap: 9px;
+  align-items: start;
+  color: #bbc0c6;
+  font-weight: 500;
+}
+.scriptLine > span svg {
+  width: 16px;
+  color: #90999f;
+  margin-top: 1px;
+}
+.scriptLine > label,
+.langNames > b {
+  border-left: 1px solid #2e3133;
+  min-width: 0;
+}
+.scriptLine label {
+  display: flex;
+  align-items: flex-start;
+  padding: 10px 14px;
+}
+.scriptLine label small {
+  display: none;
+}
+.scriptLine textarea {
+  font:
+    400 14px/1.55 Geist,
+    system-ui,
+    sans-serif;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+  outline: 0;
+  resize: none;
+  overflow: hidden;
+  display: block;
+  padding: 2px;
+  color: #f1f2f3;
+  background: transparent;
+  border-radius: 3px;
+}
+.scriptLine textarea[lang='en'] {
+  color: #bfc5cb;
+}
+.scriptLine:focus-within,
+.scriptLine:hover {
+  background: #20251d;
+  box-shadow: inset 3px 0 var(--lime);
+}
+.scriptLine label:focus-within {
+  background: #293022;
+}
+.scriptLine.unpaired > span {
+  color: #f6c174;
+}
+.scriptLine.unpaired > span svg {
+  color: #f6c174;
+}
+.scriptLine textarea:read-only {
+  color: #9ea5ab;
+}
+.scriptPairs.viOnly > * {
+  grid-template-columns: 180px minmax(0, 1fr);
+}
+.scriptPairs.viOnly .langNames > *:last-child,
+.scriptPairs.viOnly label:last-child {
+  display: none;
+}
+.footRoom {
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+.footRoom small {
+  overflow-wrap: anywhere;
+  max-width: 67ch;
+}
+.redoForm #brief {
+  height: 79px;
+  min-height: 70px;
+}
+.redoForm select {
+  padding: 8px 10px;
+  width: 100%;
+  cursor: pointer;
+}
+.redoForm > .bar > label {
+  white-space: nowrap;
+}
+.redoForm .bar,
+.redoForm .row {
+  flex-wrap: wrap;
+}
+.redoForm > .bar label select {
+  width: auto;
+}
+.redoForm #proposal:not(:empty) {
+  max-height: 32vh;
+  overflow: auto;
+}
+.redoForm #proposal:empty {
+  display: none;
+}
+.redoForm .scriptLine textarea,
+.storySetup .scriptLine textarea {
+  font-size: 13px;
+}
+.redoForm .oldBeat {
+  font-size: 13px;
+  margin: 10px 0;
+}
+.redoForm #proposal h3 {
+  font-size: 14px;
+  color: var(--lime);
+  margin: 12px 0 5px;
+}
+.redoForm #proposal h3:first-child {
+  margin-top: 0;
+}
+.redoForm .scriptLine > span,
+.storySetup .scriptLine > span {
+  font-size: 12px;
+}
+.transferLine {
+  display: flex;
+  align-items: start;
+  gap: 12px;
+}
+.transferLine p {
+  font-size: 13px;
+  margin-top: 4px;
+}
+.transferLine .tag {
+  min-width: 80px;
+}
+.storySetup .stack > .bar {
+  position: sticky;
+  bottom: -24px;
+  padding: 12px 0;
+  background: #141517;
+}
+.transferLine ~ .bar,
+.transferLine ~ .bar .row {
+  flex-wrap: wrap;
+}
+#reviewPair {
+  width: 20px;
+  min-height: 20px;
+  accent-color: var(--lime);
+  flex-shrink: 0;
+}
+@media (max-width: 1120px) {
+  .scriptRoom .bar,
+  .roomHead .row {
+    flex-wrap: wrap;
+  }
+  .scriptRoom {
+    padding: 17px;
+  }
+  .langNames,
+  .scriptLine {
+    grid-template-columns: 155px minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .scriptLine > span {
+    font-size: 12px;
+  }
+  .scriptLine textarea {
+    font-size: 13px;
+  }
+}
+@media (max-width: 760px) {
+  .scriptRoom {
+    padding: 14px;
+    margin-top: 16px;
+  }
+  .scriptRoom .row,
+  .roomHead .row {
+    flex-wrap: wrap;
+  }
+  .roomHead h2 {
+    font-size: 21px;
+  }
+  .roomHead button,
+  .roomHead button.primary {
+    font-size: 12px;
+    padding: 0 10px;
+  }
+  .filmStrip button {
+    padding: 7px;
+    gap: 7px;
+    height: 56px;
+  }
+  .filmStrip button .shotNum {
+    font-size: 13px;
+  }
+  .filmStrip b {
+    font-size: 12px;
+  }
+  .scriptRoom .filmStrip {
+    grid-auto-columns: minmax(146px, 1fr);
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .scriptPairs .langNames,
+  .scriptPairs.viOnly .langNames {
+    display: none;
+  }
+  .scriptPairs .scriptLine,
+  .scriptPairs.viOnly .scriptLine {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .scriptLine > span {
+    font-size: 13px;
+    padding: 10px 12px;
+    color: #dadddf;
+    background: #222527;
+  }
+  .scriptLine label {
+    padding: 9px 10px;
+    display: block;
+    border: 0;
+  }
+  .scriptLine label small {
+    display: block;
+    font-size: 11px;
+    color: #9ba2aa;
+    margin: 0 2px 3px;
+  }
+  .scriptLine label:first-of-type small {
+    color: var(--lime);
+  }
+  .scriptLine label + label {
+    padding-top: 3px;
+  }
+  .roomSwitch button.mini {
+    padding: 0 9px;
+  }
+  .redoForm .setup {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .redoForm .bar {
+    gap: 9px;
+  }
+  .redoForm > .bar label select {
+    max-width: 190px;
+  }
+  .footRoom .row button {
+    font-size: 12px;
+    padding: 0 7px;
+  }
+  .storySetup .stack > .bar {
+    bottom: -15px;
+  }
+}

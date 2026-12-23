@@ -1,0 +1,149 @@
+/* Lists opened by a select. The arrow is drawn here for every select, whatever background its page sets. */
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%23a5a8ae' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+  padding-right: 30px !important;
+  text-overflow: ellipsis;
+  transition:
+    border-color 0.16s,
+    background-color 0.16s;
+}
+/* These already carry their own arrow. */
+.promptTools select {
+  background-image: none !important;
+}
+select:hover:enabled {
+  border-color: #565a61;
+}
+select[aria-expanded='true'] {
+  border-color: var(--lime);
+}
+.pickMenu {
+  position: fixed;
+  inset: auto;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: min(380px, calc(100vw - 16px));
+  margin: 0;
+  padding: 5px;
+  overflow: hidden;
+  color: #e4e7e9;
+  background: #191b1d;
+  border: 1px solid #383c3f;
+  border-radius: 13px;
+  box-shadow:
+    0 18px 48px #000b,
+    0 2px 6px #0006;
+  font-size: 13px;
+  font-weight: 450;
+  letter-spacing: 0;
+  text-align: left;
+  animation: pickIn 0.15s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.pickMenu.up {
+  --from: 5px;
+}
+@keyframes pickIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--from, -5px));
+  }
+}
+.pickList {
+  display: grid;
+  gap: 1px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  outline: none;
+}
+.pickMenu [role='option'] {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.pickMenu [role='option'] > span {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.pickMenu [role='option'] small {
+  display: block;
+  margin-top: 1px;
+  color: var(--mute);
+}
+.pickMenu [role='option'] img {
+  width: 17px;
+  height: 17px;
+}
+.pickMenu [role='option'] > svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--lime);
+  visibility: hidden;
+}
+.pickMenu .active {
+  background: #2a2e30;
+}
+.pickMenu [aria-selected='true'] {
+  color: var(--lime);
+  font-weight: 600;
+}
+.pickMenu [aria-selected='true'] > svg {
+  visibility: visible;
+}
+.pickMenu [aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+.pickMenu [hidden] {
+  display: none;
+}
+.pickGroup {
+  padding: 9px 10px 4px;
+  font-weight: 600;
+}
+.pickNone {
+  margin: 0;
+  padding: 12px 10px;
+  color: var(--mute);
+}
+.pickFind {
+  position: relative;
+  flex: none;
+  margin-bottom: 5px;
+}
+.pickFind svg {
+  position: absolute;
+  top: 11px;
+  left: 10px;
+  width: 15px;
+  height: 15px;
+  color: var(--mute);
+}
+.pickFind input {
+  height: 37px;
+  padding: 0 10px 0 33px;
+  background: #101213;
+  border-radius: 9px;
+}
+.pickFind input:focus-visible {
+  outline: none;
+  border-color: #6f8f49;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pickMenu {
+    animation: none;
+  }
+}

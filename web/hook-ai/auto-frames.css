@@ -1,0 +1,243 @@
+/* Automatic frame picking: one switch, one start button, then three equal columns. */
+.frameTabs {
+  width: max-content;
+  margin-bottom: 14px;
+}
+.frameTabs button {
+  gap: 7px;
+  padding: 0 14px;
+}
+.frameTabs svg {
+  width: 15px;
+}
+.autoStart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: min(400px, 52vh);
+  text-align: center;
+}
+.autoStart > svg {
+  width: 34px;
+  height: 34px;
+  color: var(--lime);
+}
+.autoStart > .taskSpin {
+  width: 26px;
+  height: 26px;
+}
+.autoStart h3 {
+  font-size: 18px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.autoStart p {
+  margin: 0;
+  color: #c4c8cb;
+}
+.autoStart .row {
+  margin: 8px 0 2px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.autoStart small {
+  color: var(--mute);
+}
+.autoSteps {
+  display: flex;
+  gap: 8px;
+  width: min(420px, 100%);
+}
+.autoSteps span {
+  flex: 1;
+  padding-top: 8px;
+  border-top: 3px solid #2b2f32;
+  font-size: 12px;
+  color: var(--mute);
+}
+.autoSteps .done {
+  border-color: #6f9340;
+}
+.autoSteps .now {
+  border-color: var(--lime);
+  color: #f1f3f2;
+}
+.autoGroups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.autoGroup {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #6f9340;
+  border-radius: 14px;
+  background: #14180f;
+}
+.autoGroup.off {
+  border-color: var(--edge);
+  background: none;
+}
+.autoGroup > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+.autoGroup input {
+  width: 17px;
+  min-height: 17px;
+  height: 17px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--lime);
+}
+.autoGroup label b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.autoGroup label small {
+  margin-left: auto;
+  white-space: nowrap;
+  color: var(--mute);
+}
+.autoGroup > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.autoGroup > div > * {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: clamp(130px, 25vh, 230px);
+  padding: 0;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0c0d0e;
+}
+.autoGroup img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+.autoGroup [aria-pressed] > span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 18px 8px 7px;
+  background: linear-gradient(transparent, #000c);
+  font-size: 12px;
+  text-align: center;
+}
+.autoGroup [aria-pressed] > svg {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 20px;
+  height: 20px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: #10140c;
+}
+.autoGroup [aria-pressed='true'] {
+  border-color: var(--lime);
+}
+.autoGroup [aria-pressed='false'] > svg {
+  background: #000a;
+  color: transparent;
+  box-shadow: inset 0 0 0 1px #fff8;
+}
+.autoGroup.off img,
+.autoGroup [aria-pressed='false'] img {
+  opacity: 0.45;
+}
+.autoGroup.off button {
+  border-color: var(--edge);
+}
+.autoGroup .none {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 3px;
+  border-style: dashed;
+  font-size: 12px;
+  color: #a4a9af;
+}
+.autoGroup .none small {
+  color: var(--mute);
+}
+.autoFoot {
+  position: sticky;
+  bottom: -21px;
+  z-index: 2;
+  margin: 14px 0 -21px;
+  padding: 12px 0 21px;
+  background: var(--card);
+}
+.autoFoot small {
+  flex: 1;
+}
+.autoGroup > [hidden] {
+  display: none;
+}
+.autoMissing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: calc(2 * clamp(130px, 25vh, 230px) + 8px);
+  padding: 16px;
+  border: 1px dashed var(--edge);
+  border-radius: 10px;
+  text-align: center;
+}
+.autoMissing p {
+  margin: 0;
+  color: #a4a9af;
+}
+.autoMissing b {
+  font-size: 16px;
+}
+.autoMissing small {
+  color: var(--mute);
+}
+.autoFoot small b {
+  color: #e6e9ea;
+}
+@media (max-width: 760px) {
+  .autoMissing {
+    min-height: 0;
+  }
+  .autoFoot {
+    flex-wrap: wrap;
+  }
+  .autoFoot small:not(:empty) {
+    order: -1;
+    flex-basis: 100%;
+  }
+
+  .autoGroups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .autoGroup > div {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .autoGroup > div > * {
+    height: 128px;
+  }
+  .autoGroup [aria-pressed] > span {
+    padding-inline: 2px;
+    font-size: 11px;
+    line-height: 1.25;
+    white-space: normal;
+  }
+}
