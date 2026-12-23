@@ -38,7 +38,8 @@ Máy chưa có git thì macOS tự hỏi cài Command Line Tools: bấm **Instal
 1. **GPT:** cài Codex CLI bằng `npm install -g @openai/codex`, rồi chạy `codex login`.
 2. **Gemini:** cài Antigravity CLI (lệnh `agy`), rồi chạy `agy` để đăng nhập Google.
 3. **Higgsfield:** mở app một lần (bước 6) để app tự cài thư viện, rồi mở Terminal trong thư mục `DramaCut` và chạy `npx higgsfield auth login`.
-4. Tải lại trang Hook AI. Hạn mức và credit hiện ở góc trên bên phải là xong.
+4. **Skill:** không cần làm gì, `DramaCut.command` tự cài và tự cập nhật mỗi lần mở app. Skill cùng tên bạn đã có sẵn hoặc đã sửa thì được giữ nguyên.
+5. Tải lại trang Hook AI. Hạn mức và credit hiện ở góc trên bên phải là xong.
 
 **6. Mở app.** Double-click **`DramaCut.command`**. Lần đầu tự cài thư viện và build (1–2 phút) rồi mở `http://127.0.0.1:4317`. Giữ cửa sổ Terminal mở khi dùng: đóng là tắt app.
 
@@ -62,7 +63,7 @@ Máy chưa có git thì macOS tự hỏi cài Command Line Tools: bấm **Instal
 | Claude báo hết lượt (usage limit) | Gói Claude đã hết quota trong khung giờ. Chờ reset hoặc nâng gói. |
 | Hook Lab báo chưa kết nối Higgsfield | Làm lại bước 4, chờ vài phút rồi bấm **Kiểm tra lại**. |
 | Hook AI không hiện hạn mức hoặc credit | Làm lại bước 5 cho tài khoản bị thiếu, rồi tải lại trang. |
-| Hook AI ghi "máy này chưa có" cạnh tên skill | Vẫn chạy bình thường bằng hướng dẫn sẵn trong app. Muốn giống máy của Trace thì xin các thư mục skill và chép vào `~/.codex/skills`. |
+| Hook AI ghi "máy này chưa có" cạnh tên skill | Vẫn chạy bình thường bằng hướng dẫn sẵn trong app. Đóng app rồi double-click lại `DramaCut.command`: app tự cài đủ skill vào `~/.codex/skills`. |
 | Studio báo "Đang tạo bản xem được…" | File gốc là HEVC/H.265: app tự tạo bản xem H.264, chờ hết % là phát được. Nếu báo lỗi tạo bản xem, bấm **Bản kiểm**. |
 | Bản kiểm báo cần libass | `brew install ffmpeg-full` rồi thử lại. |
 

@@ -23,6 +23,9 @@ if [ -z "$DRAMACUT_UPDATED" ]; then
   [ $? -eq 10 ] && DRAMACUT_UPDATED=1 exec bash "$0"
 fi
 
+# Skill cho trang Hook AI: máy chưa có thì cài, có bản mới thì cập nhật, bản riêng của người dùng giữ nguyên
+bash scripts/install-skills.sh
+
 # Lần đầu, hoặc code mới có thêm thư viện (package-lock.json mới hơn bản đã cài)
 if [ ! -f node_modules/.package-lock.json ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
   echo "▶ Cài thư viện (1–2 phút)…"
