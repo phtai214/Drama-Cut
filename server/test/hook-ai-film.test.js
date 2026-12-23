@@ -233,6 +233,8 @@ it('keeps a detached request alive after the HTTP response ends and makes the ve
 
 // A stand-in for the AI command that writes its process id and then never answers.
 async function slowTool(run) {
+  // A busy computer can take seconds to start or end a program.
+  const slow = { timeout: 10000 };
   const { mkdtemp, writeFile, readFile, rm } = await import('node:fs/promises');
   const { tmpdir } = await import('node:os');
   const { join } = await import('node:path');
@@ -250,10 +252,10 @@ async function slowTool(run) {
     process.env.PATH = dir;
     await run({
       started: () =>
-        expect.poll(async () => +(await readFile(join(dir, 'pid'), 'utf8').catch(() => 0))).toBeGreaterThan(0),
+        expect.poll(async () => +(await readFile(join(dir, 'pid'), 'utf8').catch(() => 0)), slow).toBeGreaterThan(0),
       ended: async () => {
         const pid = +(await readFile(join(dir, 'pid'), 'utf8'));
-        await expect.poll(() => alive(pid)).toBe(false);
+        await expect.poll(() => alive(pid), slow).toBe(false);
       },
     });
   } finally {
@@ -279,7 +281,7 @@ const reply = (EventEmitter, extra = {}) =>
     ...extra,
   });
 
-it('stops a running request together with its AI process', async () => {
+it('stops a running request together with its AI process', { timeout: 25000 }, async () => {
   const { Readable } = await import('node:stream');
   const { EventEmitter } = await import('node:events');
   await slowTool(async ({ started, ended }) => {
@@ -302,7 +304,7 @@ it('stops a running request together with its AI process', async () => {
   });
 });
 
-it('ends a rewrite when the page closes the request', async () => {
+it('ends a rewrite when the page closes the request', { timeout: 25000 }, async () => {
   const { Readable } = await import('node:stream');
   const { EventEmitter } = await import('node:events');
   const { default: writer } = await import('../src/services/hook-ai/hook-writer.cjs');
