@@ -36,6 +36,7 @@
 - **Dừng phân tích phim**, giữ các tập đã đọc, bấm Phân tích tiếp để chạy phần còn lại.
 - **Hàng đợi** thẳng cột, có logo model, credit màu xanh lá.
 - **Chỉnh giây kéo theo beat**: bảng Thời lượng & beat tự gợi ý số beat, kéo điểm cắt, thêm/xóa beat, AI viết lại cho khớp hoặc chỉ viết beat mới, có Hoàn tác. Kịch bản mới từ ý tưởng cũng chọn được số giây và số beat (2–12).
+- **Skill Hook AI cài tự động**: `DramaCut.command` cài 4 skill vào `~/.codex/skills` và cập nhật khi có bản mới, không ghi đè skill riêng của máy.
 - **Dùng được trên máy cả team**: máy chưa có skill riêng vẫn chạy; `docs/TEAM.md` có bước chuẩn bị Hook AI.
 - **Thẻ đang gen trong Đa luồng nổi rõ**: viền sáng xanh chạy quanh, bước hiện tại (Gửi ref, Xếp hàng, Đang tạo), đồng hồ chạy và thời gian lần trước; các tab ghi số hook đang gen.
 - **Thanh quy trình** chỉ còn dấu tích, về ban đầu khi ở Nguồn phim, có ánh sáng xanh chạy quanh viền khi đang xử lý.

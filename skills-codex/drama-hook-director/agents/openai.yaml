@@ -1,0 +1,4 @@
+interface:
+  display_name: "Drama Hook Director"
+  short_description: "Lên kịch bản và prompt hook phim theo raccord"
+  default_prompt: "Dùng skill này để phát triển hook điện ảnh từ phim, giữ đúng nhân vật, bối cảnh và raccord."
