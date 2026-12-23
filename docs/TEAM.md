@@ -9,7 +9,8 @@ Hướng dẫn cho editor dùng app. Người sửa code đọc thêm [README �
 | Máy Mac | Apple Silicon hoặc Intel. App chỉ chạy trên macOS. |
 | Quyền vào repo GitHub | Nhờ người quản lý repo thêm tài khoản GitHub của bạn. |
 | Tài khoản Claude | Gói Pro trở lên. Cắt nhiều phim mỗi ngày thì nên dùng Max hoặc ghế Team, gói Pro dễ hết lượt. Mọi bước phân tích chạy bằng tài khoản của chính bạn, không cần API key. |
-| Tài khoản Higgsfield có credit | Chỉ cần cho **Hook Lab** (tạo hook AI). Không có thì các phần khác vẫn chạy đủ. |
+| Tài khoản Higgsfield có credit | Chỉ cần cho **Hook Lab** và **Hook AI** (tạo ảnh, video). Không có thì các phần khác vẫn chạy đủ. |
+| Tài khoản ChatGPT hoặc Google có Gemini | Chỉ cần cho **Hook AI** (phân tích phim, ý tưởng, kịch bản). Có một trong hai là dùng được. |
 | ~5 GB trống | Công cụ + model Whisper ~1,6 GB. |
 
 ## Cài lần đầu (~15 phút)
@@ -33,7 +34,13 @@ Máy chưa có git thì macOS tự hỏi cài Command Line Tools: bấm **Instal
 2. Tìm **Higgsfield**, bấm Connect và đăng nhập Higgsfield.
 3. Trong app, mở Hook Lab bấm **Kiểm tra lại** (có thể chờ vài phút).
 
-**5. Mở app.** Double-click **`DramaCut.command`**. Lần đầu tự cài thư viện và build (1–2 phút) rồi mở `http://127.0.0.1:4317`. Giữ cửa sổ Terminal mở khi dùng: đóng là tắt app.
+**5. Chuẩn bị Hook AI** (trang riêng, bỏ qua nếu không dùng). Trang này dùng tài khoản AI đã đăng nhập trên chính máy của bạn, tách với kết nối Higgsfield ở bước 4:
+1. **GPT:** cài Codex CLI bằng `npm install -g @openai/codex`, rồi chạy `codex login`.
+2. **Gemini:** cài Antigravity CLI (lệnh `agy`), rồi chạy `agy` để đăng nhập Google.
+3. **Higgsfield:** mở app một lần (bước 6) để app tự cài thư viện, rồi mở Terminal trong thư mục `DramaCut` và chạy `npx higgsfield auth login`.
+4. Tải lại trang Hook AI. Hạn mức và credit hiện ở góc trên bên phải là xong.
+
+**6. Mở app.** Double-click **`DramaCut.command`**. Lần đầu tự cài thư viện và build (1–2 phút) rồi mở `http://127.0.0.1:4317`. Giữ cửa sổ Terminal mở khi dùng: đóng là tắt app.
 
 ## Dùng hằng ngày
 
@@ -41,6 +48,8 @@ Máy chưa có git thì macOS tự hỏi cài Command Line Tools: bấm **Instal
 - Phim để chung trên NAS hoặc Drive: sync về máy rồi chọn folder trong **Thư viện › Thêm series**. Video gốc chỉ được đọc, không bị sửa.
 - Job cắt xong, XML + SRT **tự xuất** ra `~/Downloads/claude_output/<MÃ>_BatchNN` (thông báo có nút **Mở folder**; Hàng đợi có nút **Mở folder xuất**). Sửa trong Studio xong thì bấm **Xuất** lại. Không đổi sang đường dẫn có emoji hoặc chữ Hàn: Premiere sẽ lỗi khi import XML.
 - Kiểm tra máy bất cứ lúc nào: mở Terminal trong thư mục `DramaCut`, chạy `npm run doctor`.
+
+- **Hook AI** ở thanh bên: từ phim ra ý tưởng, kịch bản, ảnh ref và video hook. Xem [hướng dẫn](HOOK-AI.md). Dự án Hook AI nằm trong trình duyệt của từng máy, không tự chia sẻ cho người khác; dùng **Tải kịch bản** và **Mở kịch bản** để chuyển kịch bản.
 
 ## Gặp sự cố
 
@@ -52,6 +61,8 @@ Máy chưa có git thì macOS tự hỏi cài Command Line Tools: bấm **Instal
 | Hàng đợi báo Claude chưa đăng nhập | Chạy `claude auth login` rồi bấm **Chạy lại** ở Hàng đợi. |
 | Claude báo hết lượt (usage limit) | Gói Claude đã hết quota trong khung giờ. Chờ reset hoặc nâng gói. |
 | Hook Lab báo chưa kết nối Higgsfield | Làm lại bước 4, chờ vài phút rồi bấm **Kiểm tra lại**. |
+| Hook AI không hiện hạn mức hoặc credit | Làm lại bước 5 cho tài khoản bị thiếu, rồi tải lại trang. |
+| Hook AI ghi "máy này chưa có" cạnh tên skill | Vẫn chạy bình thường bằng hướng dẫn sẵn trong app. Muốn giống máy của Trace thì xin các thư mục skill và chép vào `~/.codex/skills`. |
 | Studio báo "Đang tạo bản xem được…" | File gốc là HEVC/H.265: app tự tạo bản xem H.264, chờ hết % là phát được. Nếu báo lỗi tạo bản xem, bấm **Bản kiểm**. |
 | Bản kiểm báo cần libass | `brew install ffmpeg-full` rồi thử lại. |
 
