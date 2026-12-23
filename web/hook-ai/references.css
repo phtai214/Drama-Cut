@@ -1,0 +1,266 @@
+.mappingInk mark.hot {
+  background: #aeff4230;
+  box-shadow: 0 0 0 1px #aaff405e;
+}
+.refPopup {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
+  max-width: calc(100vw - 20px);
+  background: #202224;
+  border: 1px solid #3b3e40;
+  color: #f5f6f7;
+  border-radius: 16px;
+  box-shadow: 0 12px 36px #000a;
+  padding: 9px;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  letter-spacing: normal;
+}
+.refPopup::backdrop {
+  background: none;
+  pointer-events: none;
+}
+.refPreview {
+  pointer-events: none;
+  width: 162px;
+  padding: 6px;
+  border-radius: 14px;
+}
+.refPreview > div {
+  position: relative;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #101112;
+}
+.refPreview img {
+  width: 100%;
+  display: block;
+  height: 102px;
+  object-fit: contain;
+}
+.refPreview b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 20px 9px 6px;
+  background: linear-gradient(transparent, #000c);
+  font-size: 12px;
+}
+.refPopup small,
+.clipRow small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #b9bdc3;
+  font-size: 12px;
+}
+.refPreview small {
+  padding: 6px 4px 1px;
+  color: #eef1ef;
+}
+.refPicker {
+  width: 262px;
+  max-height: min(400px, 76vh);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.refPicker .bar {
+  padding: 0 0 6px 6px;
+}
+.refPicker em,
+.refPicker button[aria-pressed='true'],
+.clipRow b {
+  font-style: normal;
+  color: var(--lime);
+}
+.refPicker .sq,
+.clipRow .sq,
+.refMeta .clearRefs {
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  min-height: 0;
+  min-width: 30px;
+  color: #b1b5ba;
+}
+.refPicker label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  background: #131516;
+  border: 1px solid #383b3d;
+  border-radius: 9px;
+  color: #a8abad;
+}
+.refPicker input[type='search'] {
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  height: 36px;
+  min-height: 0;
+  outline: none;
+  font-size: 13px;
+}
+.refPicker label:focus-within {
+  border-color: #89ae59;
+}
+.refOptions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  max-height: min(213px, 39vh);
+  overflow: auto;
+  margin-top: 6px;
+  overscroll-behavior: contain;
+}
+.refOptions > small {
+  padding: 10px;
+}
+.refOptions button,
+.refPicker .replaceFile {
+  height: auto;
+  min-height: 47px;
+  width: 100%;
+  background: transparent;
+  justify-content: flex-start;
+  border: 0;
+  padding: 6px 8px;
+  border-radius: 9px;
+  text-align: left;
+  font-size: 13px;
+}
+.refOptions button[aria-pressed='true'] {
+  background: #b1ff4012;
+}
+.refOptions button:hover,
+.refPicker .replaceFile:hover {
+  background: #343738;
+}
+.refOptions button img {
+  width: 40px;
+  height: 36px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.refOptions button span {
+  min-width: 0;
+  flex: 1;
+}
+.refOptions small {
+  font-weight: 400;
+}
+.refPicker .replaceFile {
+  margin-top: 6px;
+  min-height: 37px;
+  background: #2b2d2f;
+}
+.refAdds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.refAdds button {
+  font-size: 13px;
+  padding: 0 4px;
+}
+.refAdds button:disabled svg {
+  color: inherit;
+}
+.clipRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  min-width: 0;
+}
+.clipThumb {
+  height: 41px;
+  width: 54px;
+  min-width: 54px;
+  background: #090a0c;
+  border: 0;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+  border-radius: 7px;
+}
+.clipThumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.clipThumb svg {
+  position: absolute;
+  fill: white;
+  filter: drop-shadow(0 1px 4px black);
+}
+.clipRow > div {
+  min-width: 0;
+  flex: 1;
+}
+.clipRow b small {
+  display: inline;
+  font-weight: 400;
+}
+.clipRow select {
+  font-size: 12px;
+  max-width: 39%;
+  width: 112px;
+  padding: 0 4px;
+  min-height: 34px;
+  height: 34px;
+}
+.clipRow .sq:hover,
+.refMeta .clearRefs:hover {
+  background: #ff776615;
+  color: #ffab9b;
+}
+.refMeta .clearRefs svg {
+  color: inherit;
+}
+#toast button {
+  pointer-events: auto;
+  padding: 0 7px;
+  color: var(--lime);
+  background: none;
+  border: none;
+  height: 26px;
+  font-size: 13px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .refPopup:popover-open {
+    animation: refAppear 0.12s ease-out;
+  }
+  @keyframes refAppear {
+    from {
+      opacity: 0;
+      transform: translateY(2px);
+    }
+  }
+}
+@media (max-width: 520px) {
+  .refOptions button,
+  .refPicker .replaceFile,
+  .refAdds button {
+    min-height: 44px;
+  }
+  .clipRow {
+    gap: 4px;
+  }
+  .refMeta .row {
+    gap: 3px;
+  }
+  #toast {
+    width: max-content;
+    max-width: 92vw;
+  }
+}

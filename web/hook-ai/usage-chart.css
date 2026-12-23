@@ -1,0 +1,335 @@
+/* Totals and charts of the usage history. GPT is green and Gemini blue everywhere. */
+#logTab {
+  --gpt: #7fae2f;
+  --gemini: #3987e5;
+}
+#logTab h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.logTiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.logTiles > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 13px 15px;
+  background: #191b1c;
+  border: 1px solid #2c2f31;
+  border-radius: 12px;
+}
+.logTiles > div > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #c6cacf;
+  font-size: 13px;
+}
+.logTiles :is(img, svg) {
+  width: 16px;
+  height: 16px;
+}
+.logTiles b {
+  color: white;
+  font-size: 24px;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.logTiles b i {
+  color: #a3a9ae;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.logTiles small {
+  color: #a3a9ae;
+  font-size: 12px;
+}
+.tileLeft {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+}
+.tileLeft .track {
+  display: block;
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  background: #2b3323;
+  border-radius: 2px;
+}
+.tileLeft .track i {
+  display: block;
+  height: 100%;
+  background: var(--lime);
+  border-radius: 2px;
+}
+.chartCard {
+  min-width: 0;
+  padding: 14px 16px;
+  background: #191b1c;
+  border: 1px solid #2c2f31;
+  border-radius: 12px;
+}
+.chartCard > .bar {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  min-height: 32px;
+}
+.chartCard > .bar .logChips {
+  margin-left: auto;
+}
+.legend {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  color: #b5babf;
+  font-size: 12px;
+  list-style: none;
+}
+.legend li,
+.chartTip span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.legend li::before,
+.chartTip span::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+:is(.legend li, .chartTip span).gpt::before,
+i.gpt {
+  background: var(--gpt);
+}
+:is(.legend li, .chartTip span).gemini::before,
+i.gemini {
+  background: var(--gemini);
+}
+.chartTip span.credit::before,
+i.credit {
+  background: var(--gpt);
+}
+.plot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+.axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 150px;
+  margin-top: -7px;
+  color: #969ca2;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.axis span {
+  line-height: 14px;
+}
+.columns {
+  display: flex;
+  height: 158px;
+  background:
+    linear-gradient(#2a2d2f 0 0) 0 0 / 100% 1px no-repeat,
+    linear-gradient(#2a2d2f 0 0) 0 68px / 100% 1px no-repeat,
+    linear-gradient(#3a3e41 0 0) 0 136px / 100% 1px no-repeat;
+}
+.column {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  height: 136px;
+  border-radius: 6px 6px 0 0;
+  outline: none;
+}
+.column[tabindex]:is(:hover, :focus-visible) {
+  background: #ffffff0a;
+}
+.column > small {
+  position: absolute;
+  top: calc(100% + 6px);
+  color: #969ca2;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.stackBar {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: min(24px, 64%);
+  overflow: hidden;
+  border-radius: 4px 4px 0 0;
+}
+.stackBar i {
+  min-height: 2px;
+}
+.chartTip {
+  position: absolute;
+  bottom: 40%;
+  left: calc(50% + 18px);
+  z-index: 3;
+  display: grid;
+  gap: 5px;
+  min-width: 148px;
+  padding: 10px 12px;
+  color: #d5d9dd;
+  background: #26292b;
+  border: 1px solid #3f4346;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px #0009;
+  font-size: 12px;
+  white-space: nowrap;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+.column.late .chartTip {
+  right: calc(50% + 18px);
+  left: auto;
+}
+.column:is(:hover, :focus-visible) .chartTip {
+  visibility: visible;
+  opacity: 1;
+}
+.chartTip span b {
+  margin-left: auto;
+  padding-left: 14px;
+  color: white;
+  font-variant-numeric: tabular-nums;
+}
+.chartTip em {
+  color: #a3a9ae;
+  font-style: normal;
+}
+.taskCharts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 10px;
+}
+.barList {
+  display: grid;
+  gap: 14px;
+  margin: 10px 0 2px;
+  padding: 0;
+  list-style: none;
+}
+.barHead {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+}
+.barHead > span,
+.taskCharts h4,
+.barList p span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.barHead svg,
+.taskCharts h4 svg {
+  width: 15px;
+  height: 15px;
+  color: #a3a9ae;
+}
+.barHead small {
+  color: #969ca2;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.barHead > b {
+  margin-left: auto;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.barHead > b i {
+  margin-left: 8px;
+  color: #a3a9ae;
+  font-style: normal;
+  font-weight: 500;
+}
+.valueBar {
+  height: 8px;
+  margin-top: 6px;
+}
+.valueBar > div {
+  display: flex;
+  gap: 2px;
+  min-width: 3px;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 0 4px 4px 0;
+}
+.valueBar > [hidden] {
+  display: none;
+}
+.valueBar i {
+  flex: 1;
+  min-width: 2px;
+}
+.barList p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 6px 0 0;
+  color: #b5babf;
+  font-size: 12px;
+}
+.barList p b {
+  color: #e4e7ea;
+  font-variant-numeric: tabular-nums;
+}
+.taskCharts h4 {
+  display: flex;
+  margin: 14px 0 0;
+  color: #b5babf;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.taskCharts h4 b {
+  margin-left: auto;
+  color: var(--lime);
+}
+@media (max-width: 860px) {
+  .logTiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .taskCharts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .column:nth-child(even) > small {
+    visibility: hidden;
+  }
+}
+@media (max-width: 480px) {
+  .logTiles > div {
+    padding: 11px 12px;
+  }
+  .logTiles b {
+    font-size: 19px;
+  }
+}

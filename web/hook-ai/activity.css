@@ -1,0 +1,325 @@
+/* Feedback while something runs or is paid for: credit meter, task pill, stop buttons, episodes to open. */
+.reels {
+  display: flex;
+  height: 1.1em;
+  line-height: 1.1;
+  white-space: pre;
+}
+.reel {
+  overflow: hidden;
+  height: 1.1em;
+}
+.reel > i {
+  display: block;
+  font-style: normal;
+  will-change: transform;
+}
+.reel b {
+  display: block;
+  height: 1.1em;
+  font-weight: inherit;
+}
+.cell.spending {
+  --tone: #ff6961;
+  color: #ff8a83;
+}
+.cell .digits {
+  transition: transform 0.18s ease-out;
+}
+/* Makes room for the amount above the number. */
+.cell.spending .digits {
+  transform: translateY(5px);
+  animation: spendFlash 0.62s ease-in-out 3;
+}
+.cell.spending .hint {
+  display: none;
+}
+@keyframes spendFlash {
+  50% {
+    color: #ff4a41;
+    text-shadow: 0 0 12px #ff4a41a0;
+  }
+}
+.spentChip {
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  z-index: 21;
+  padding: 0 6px;
+  color: #ffd9d6;
+  background: #4a1d1b;
+  border: 1px solid #8f3934;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px #0009;
+  line-height: 15px;
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 650;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: spentDrop 2.4s ease-out both;
+}
+@keyframes spentDrop {
+  0% {
+    opacity: 0;
+    transform: translateY(9px) scale(0.8);
+  }
+  9%,
+  84% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.cell:is(.c0, .c1) .spentChip {
+  right: auto;
+  left: 20px;
+}
+
+/* Money or quota coming back, and an AI that is working now. */
+.cell.spending.gain {
+  --tone: #cdfc16;
+  color: #dcff8d;
+}
+.cell.spending.gain .digits {
+  animation: none;
+}
+.gain .spentChip {
+  color: #e1ff9f;
+  background: #25331a;
+  border-color: #5f8636;
+}
+.cell.using > img {
+  animation: aiUsing 1.3s ease-in-out infinite;
+}
+.cell.using .track i {
+  animation: aiUsing 1.3s ease-in-out infinite;
+}
+@keyframes aiUsing {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* What is running, and for which film and script. */
+.taskWhere {
+  max-width: 210px;
+  overflow: hidden;
+  color: #c3d5ae;
+  font-weight: 450;
+  text-overflow: ellipsis;
+}
+.taskWhere::before {
+  content: '·';
+  margin-right: 8px;
+  color: #7c9460;
+}
+.taskRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.taskRow + .taskRow {
+  margin-top: 2px;
+}
+#taskPanel .taskRow > button:first-child {
+  flex: 1;
+  min-width: 0;
+  min-height: 66px;
+}
+#taskPanel .taskRow > button:disabled {
+  opacity: 1;
+}
+#taskPanel .taskRow .grow {
+  min-width: 0;
+}
+#taskPanel .taskRow small {
+  margin-top: 2px;
+}
+#taskPanel .taskRow .taskName {
+  color: #dfe3e4;
+}
+#taskPanel button.stopRun {
+  flex: none;
+  width: auto;
+  min-height: 32px;
+  padding: 0 11px;
+  gap: 6px;
+}
+button.stopRun,
+#taskPanel button.stopRun {
+  color: #ffb4ae;
+  background: #2b1a1a;
+  border: 1px solid #6b3330;
+}
+button.stopRun:hover:enabled,
+#taskPanel button.stopRun:hover:enabled {
+  background: #3d2120;
+  border-color: #a14b46;
+}
+.stopRun svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+.shotRun .row {
+  gap: 12px;
+}
+#redoInfo .stopRun {
+  display: inline-flex;
+  margin-left: 10px;
+  vertical-align: middle;
+}
+
+/* Episodes to open before frames can be taken. */
+.guideBlock {
+  width: min(860px, 100%);
+  padding: 22px;
+  border: 1px solid #56753a;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #1e2917, #151a13 62%);
+  text-align: left;
+}
+.guideBlock > header {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 13px;
+  height: auto;
+  min-height: 0;
+  margin: 0 0 18px;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.guideBlock > header > svg {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  padding: 10px;
+  color: #12160d;
+  background: var(--lime);
+  border-radius: 12px;
+}
+.guideBlock h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.guideBlock header p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: #bcc7b1;
+}
+.guideBlock header p b {
+  color: #e9f6d9;
+}
+.guideBlock > .row {
+  justify-content: center;
+  margin-top: 20px;
+}
+.autoGuide {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.autoGuide > div {
+  min-width: 0;
+  padding: 14px;
+  background: #0f120dcc;
+  border: 1px solid #344327;
+  border-radius: 13px;
+}
+.autoGuide dt {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  min-width: 0;
+  font-size: 14px;
+}
+.autoGuide dt svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--lime);
+}
+.autoGuide dt b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.autoGuide dt small {
+  flex-basis: 100%;
+}
+.autoGuide dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+}
+.autoGuide dd span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  color: #dcf5b8;
+  background: #28361d;
+  border: 1px solid #4b6534;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.autoGuide dd .open {
+  color: #11160b;
+  background: var(--lime);
+  border-color: var(--lime);
+}
+.autoGuide dd svg {
+  width: 13px;
+  height: 13px;
+}
+@media (max-width: 1180px) {
+  .taskWhere {
+    max-width: 130px;
+  }
+}
+@media (max-width: 760px) {
+  .guideBlock {
+    padding: 16px;
+  }
+  .autoGuide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shotRun .row {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cell.spending .digits,
+  .spentChip {
+    animation: none;
+  }
+}
+/* The film and the current phase may take a second line instead of being cut off. */
+#taskPanel .taskRow .taskName + small {
+  overflow: visible;
+  white-space: normal;
+  line-height: 1.4;
+}
+.shotRun .row {
+  flex-wrap: nowrap;
+}
+.shotRun .row .stopRun {
+  width: auto;
+}

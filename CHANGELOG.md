@@ -1,5 +1,48 @@
 # Changelog
 
+## F19 · Hook AI: sửa từng luồng, gọn giao diện (24/12/2026)
+- **Xóa ý tưởng có Hoàn tác**, thêm nút Khôi phục ý tưởng dùng được cả sau khi tải lại trang.
+- **Tác vụ đang chạy** gom về một nút ở góc phải: có đồng hồ, bấm để nhảy đúng ý tưởng hoặc hook, không che nội dung.
+- **Viết 4 shot**: tải lại trang giữa chừng thì báo rõ và cho viết lại; viết xong có nút Mở kịch bản.
+- **Tạo lại** trên từng phiên bản ảnh/video: nạp lại model, ref, prompt của bản đó để chỉnh rồi tạo tiếp.
+- Bỏ các nút và dòng chữ lặp, icon Gemini chuẩn.
+- **Cuộn từng cột**: trang đứng yên, chỉ cột đang xem cuộn; nút tạo và đầu kịch bản luôn thấy, đổi thiết lập không nhảy về đầu.
+- **Hạn mức báo đúng**: 0% ghi "Đã hết hạn mức", kèm giờ mở lại và nút đổi model. Lỗi hết credit của Codex không còn bị báo chung chung.
+- **Bước Video có bảng "Ref cần cho hook này"**: nhân vật, bối cảnh, khung đầu, clip; ghi rõ còn thiếu gì. Giá và số dư hiện cạnh nút Tạo.
+- **Lịch sử còn một nút**; "Nhập ảnh kết quả" đổi thành **Dùng ảnh có sẵn** kèm giải thích; nút Viết lại/Sửa nổi hơn.
+- Bố cục mới cho trang Phân tích và Kịch bản.
+- **Menu chọn kiểu web** cho mọi ô chọn trong Hook AI, thay menu của macOS: có dấu tích, logo model, tên hook, ô tìm nhanh khi danh sách dài, dùng được bằng bàn phím.
+- **Dừng khi AI đang viết** (đề xuất ý tưởng, viết 4 shot, viết lại kịch bản, viết lại prompt): tắt luôn tiến trình AI, giữ nội dung đã nhập để chỉnh rồi bấm Viết tiếp.
+- **Số credit chạy lùi và nháy đỏ** khi một lượt tạo được nhận, kèm số vừa trừ.
+- Tác vụ đang chạy ghi rõ hook hoặc ý tưởng và tên phim, có nút Dừng cho phần viết và trích khung.
+- **Tập nên mở** nằm trong khối nổi, mỗi tập một nhãn, tập đã mở có dấu tích.
+- **Trích khung tự động**: một lượt ra khung nét, nhiều góc cho hai nhân vật và bối cảnh, xem lại rồi gắn. Thay cho "Tìm ref"; cách tự chọn khung vẫn còn ở tab bên cạnh. Khung nhân vật tự cắt bỏ người bên cạnh; bối cảnh luôn có đề xuất, kể cả khi phim không có đúng nơi. **Gợi ý sẵn tập nên mở** cho từng nhân vật và bối cảnh. **Xưởng đa luồng hiện ref từng hook**, chọn nhanh các hook đủ ref; hook lỗi không chặn cả lượt. Ảnh ref xem trước không còn cắt mất đầu nhân vật.
+- **Trích khung bám kịch bản hơn**: AI đọc cả ánh sáng, vị trí và hành động trong hook rồi mới chọn bối cảnh. Bốn ô bối cảnh giờ là Toàn cảnh, **Chỗ diễn**, Góc khác, Đồ vật; ba góc phòng giữ nguyên khung để thấy lối đi và chỗ đứng. Thứ kịch bản có mà phim chưa thấy được ghi rõ ở chân bảng.
+- **Đủ góc nhân vật hơn**: mỗi góc xét tối đa 4 khung, kiểm tra hướng mặt, phần thân thấy được và trang phục, ghi đúng nhãn (Nửa người, Gần toàn thân, Toàn thân); quét 400 khung thay vì 240.
+- **Trang Phân tích thu gọn từng khối**: mỗi đoạn một dòng, bấm để mở; có Mở tất cả / Thu gọn tất cả; tập phim thành lưới ô nhỏ.
+- **Sửa prompt tiếng Việt hoặc tiếng Anh ngay tại khung**, dòng vừa sửa tự dịch sang bản kia; có nút Dịch lại.
+- **Bỏ nút "Nguồn đã đổi"**: kịch bản đổi thì prompt ảnh và video tự cập nhật, có Hoàn tác, ảnh/video đã tạo vẫn giữ.
+- **Dùng ảnh có sẵn** gộp thành một nút ngay dưới Thêm ảnh; dòng credit thu còn một hàng để cột trái bớt phải cuộn.
+- Credit sẽ tốn và còn lại hiện nổi cạnh nút Tạo; nút xóa màu đỏ; logo model có màu.
+- Prompt bối cảnh bỏ câu có nhắc nhân vật.
+- **Bấm một tập để mở bảng chi tiết**: khung hình, diễn biến, nguồn đối chiếu, chuyển tập trước/sau và **Dùng tập này làm ý tưởng**.
+- **Đầu trang kịch bản đứng yên khi cuộn**: tên hook, 4 shot và hàng nút Bối cảnh / Thử mở đầu / Xóa.
+- Khung **Ảnh nguồn** khi chưa có ảnh: cả vùng là nút chọn khung từ video, icon nằm giữa, có thêm nút Thêm ảnh có sẵn.
+- Nút **Mở video các tập** nổi hơn, bấm được cả vùng trống; Khung đầu thành tùy chọn; icon Kho ref mới; bỏ ô bản dịch dưới prompt.
+- **Gen lỗi có thẻ riêng**: ghi lý do, credit đã hoàn hay chưa, cách sửa và nút Viết lại nhẹ hơn / Gen lại / Đổi model. Trước đây chỉ có một dòng "tác vụ thất bại".
+- **Tab Nhật ký sử dụng** trong Kết nối AI: credit, token, model theo từng tác vụ kèm %, lịch sử lọc theo ngày và loại.
+- **Hiệu ứng trừ chạy ngay lúc bấm Tạo**, số vừa trừ nằm góc trên bên phải; GPT và Gemini cũng báo token và % vừa dùng, logo nhấp nháy khi đang chạy.
+- **Thanh quy trình thành một khối**: Xong / Đang làm / Đang chạy / Chưa mở. Bấm bước chưa mở thì chỉ rõ cần làm bước nào và có nút quay về.
+- **Dừng phân tích phim**, giữ các tập đã đọc, bấm Phân tích tiếp để chạy phần còn lại.
+- **Hàng đợi** thẳng cột, có logo model, credit màu xanh lá.
+- **Chỉnh giây kéo theo beat**: bảng Thời lượng & beat tự gợi ý số beat, kéo điểm cắt, thêm/xóa beat, AI viết lại cho khớp hoặc chỉ viết beat mới, có Hoàn tác. Kịch bản mới từ ý tưởng cũng chọn được số giây và số beat (2–12).
+- **Dùng được trên máy cả team**: máy chưa có skill riêng vẫn chạy; `docs/TEAM.md` có bước chuẩn bị Hook AI.
+- **Thẻ đang gen trong Đa luồng nổi rõ**: viền sáng xanh chạy quanh, bước hiện tại (Gửi ref, Xếp hàng, Đang tạo), đồng hồ chạy và thời gian lần trước; các tab ghi số hook đang gen.
+- **Thanh quy trình** chỉ còn dấu tích, về ban đầu khi ở Nguồn phim, có ánh sáng xanh chạy quanh viền khi đang xử lý.
+- **Nhật ký sử dụng mới**: token GPT/Gemini, biểu đồ theo ngày, theo tác vụ, theo model; bảng rộng hơn, mở ngay không chờ Higgsfield.
+- **Sửa: Kling 4.5 và Kling Image 4.0 nhận đúng thẻ ảnh ref** theo cú pháp riêng của từng model.
+- **Sửa: mở Hook AI từ Studio bản dev (cổng 5173) bị từ chối mọi lệnh AI (403).**
+
 ## F20 · Phim sub cứng: không cần SRT, không Whisper (19/12/2026)
 - **Phim có sub in sẵn trong hình** (vd. Bound by the Blood Pendant): quét phim tự nhận ra (đọc thử 32 khung), Wizard bước 1 có hàng **Phụ đề: File SRT / Sub cứng** để đổi tay. Không còn báo "thiếu SRT".
 - **Đọc sub trên hình bằng OCR** (Vision của macOS, chạy trên máy, không tốn Claude): mốc câu đúng lúc chữ hiện/tắt (±1/6 giây), nên không cắt ngang câu và kẹp đầu/đuôi tập đúng như phim có SRT. Bỏ thẻ tên nhân vật, chữ trong cảnh, logo. Khoảng 1 phút cho mỗi tập 2 phút.

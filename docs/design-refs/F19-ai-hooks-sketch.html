@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>F19 · Phác thảo màn Hook AI</title>
+<!-- Bản phác thảo tĩnh cho kế hoạch F19 (chưa phải code thật). Màu theo web/src/styles/tokens/_color.scss -->
+<style>
+  :root {
+    --bg:#F3F6F9; --surface:#FFF; --surface-2:#F3F6F9; --text:#0B0F19; --text-2:#4B5565; --line:#E5E9F0;
+    --accent:#0297DE; --accent-fill:#0279B5; --accent-soft:rgb(2 151 222/10%); --accent-2:#D83995; --accent-2-soft:rgb(216 57 149/10%);
+    --ok:#16A34A; --warn:#D97706; --claude:#D97757; --gpt:#10A37F; --gemini:#4F7DF3;
+    --mono:'Geist Mono',ui-monospace,Menlo,monospace; --sans:Geist,Pretendard,-apple-system,system-ui,sans-serif;
+  }
+  [data-theme=dark] { --bg:#0B0F19; --surface:#111827; --surface-2:#161E2E; --text:#F3F5F9; --text-2:#A3ACBD; --line:rgb(255 255 255/8%); --accent:#2BAEEC; --accent-soft:rgb(43 174 236/16%); }
+  * { box-sizing:border-box; margin:0; }
+  body { font:13px/1.45 var(--sans); background:var(--bg); color:var(--text); }
+  .app { display:grid; grid-template-columns:56px 248px 1fr 320px; grid-template-rows:48px 1fr; height:100vh; }
+  .top { grid-column:1/-1; display:flex; align-items:center; gap:16px; padding:0 16px; border-bottom:1px solid var(--line); background:var(--surface); }
+  .top b { font-weight:600; } .crumb { color:var(--text-2); }
+  .top .sp { flex:1; }
+  .side { border-right:1px solid var(--line); background:var(--surface); display:flex; flex-direction:column; align-items:center; gap:8px; padding-top:12px; }
+  .side i { width:32px; height:32px; border-radius:8px; display:block; background:var(--surface-2); }
+  .side i.on { background:var(--accent-soft); outline:1.5px solid var(--accent); }
+  .rail { border-right:1px solid var(--line); background:var(--surface); overflow:auto; }
+  .main { overflow:auto; display:flex; flex-direction:column; }
+  .insp { border-left:1px solid var(--line); background:var(--surface); overflow:auto; padding:16px; display:flex; flex-direction:column; gap:16px; }
+  h2 { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--text-2); font-weight:600; }
+  .pad { padding:16px; }
+  .film { display:flex; gap:8px; padding:8px 16px; border-left:2px solid transparent; cursor:default; }
+  .film.on { background:var(--accent-soft); border-left-color:var(--accent); }
+  .film .poster { width:36px; height:64px; border-radius:4px; background:linear-gradient(160deg,#2a3448,#0b0f19); flex:none; }
+  .film .t { font-weight:600; } .film .m { color:var(--text-2); font-size:12px; }
+  .chips { display:flex; gap:4px; flex-wrap:wrap; margin-top:4px; }
+  .chip { font-size:11px; padding:1px 6px; border-radius:99px; background:var(--surface-2); color:var(--text-2); border:1px solid var(--line); }
+  .chip.ok { color:var(--ok); border-color:rgb(22 163 74/30%); }
+  .chip.warn { color:var(--warn); border-color:rgb(217 119 6/30%); }
+  .chip.k-fight { color:var(--accent-fill); background:var(--accent-soft); border:0; }
+  .chip.k-kiss { color:var(--accent-2); background:var(--accent-2-soft); border:0; }
+  .chip.k-sexy { color:#8a3bb8; background:rgb(138 59 184/10%); border:0; }
+  .mono { font-family:var(--mono); font-variant-numeric:tabular-nums; }
+  /* Thanh ngữ cảnh */
+  .ctx { display:grid; grid-template-columns:repeat(5,auto) 1fr auto; gap:16px; align-items:end; padding:12px 16px; border-bottom:1px solid var(--line); background:var(--surface); }
+  .field label { display:block; font-size:11px; color:var(--text-2); margin-bottom:4px; }
+  .input, .btn, .colh { white-space:nowrap; }
+  .input { border:1px solid var(--line); border-radius:6px; padding:5px 8px; background:var(--surface); min-width:64px; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  .seg span { padding:5px 10px; border-right:1px solid var(--line); } .seg span:last-child { border:0; }
+  .seg span.on { background:var(--accent-soft); color:var(--accent-fill); font-weight:600; }
+  .btn { border:1px solid var(--line); border-radius:6px; padding:6px 12px; background:var(--surface); font:inherit; font-weight:500; }
+  .btn.pri { background:var(--accent-fill); color:#fff; border-color:var(--accent-fill); }
+  .btn.sm { padding:3px 8px; font-size:12px; }
+  /* Dải model */
+  .models { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; padding:12px 16px 0; }
+  .prov { border:1px solid var(--line); border-radius:8px; background:var(--surface); padding:8px 12px; display:flex; align-items:center; gap:8px; }
+  .prov.off { opacity:.55; }
+  .dot { width:20px; height:20px; border-radius:5px; flex:none; display:grid; place-items:center; color:#fff; font-weight:700; font-size:11px; }
+  .prov .n { font-weight:600; } .prov .s { font-size:11px; color:var(--text-2); }
+  .prov .sel { margin-left:auto; display:flex; gap:6px; }
+  .tog { width:28px; height:16px; border-radius:99px; background:var(--accent-fill); position:relative; flex:none; }
+  .tog::after { content:''; position:absolute; right:2px; top:2px; width:12px; height:12px; border-radius:50%; background:#fff; }
+  .prov.off .tog { background:var(--line); } .prov.off .tog::after { right:auto; left:2px; }
+  /* Arena */
+  .arena { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; padding:12px 16px; flex:1; }
+  .col { display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .colh { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-2); }
+  .colh .mono { margin-left:auto; }
+  .card { border:1px solid var(--line); border-radius:8px; background:var(--surface); padding:12px; display:flex; flex-direction:column; gap:8px; }
+  .card.pick { outline:2px solid var(--accent); outline-offset:-1px; }
+  .card .ti { font-weight:600; font-size:14px; }
+  .card p { color:var(--text-2); }
+  .refs { display:flex; gap:4px; }
+  .ref { width:42px; height:74px; border-radius:4px; background:linear-gradient(170deg,#3d4a63,#151b28); position:relative; }
+  .ref span { position:absolute; bottom:2px; left:2px; font:10px var(--mono); color:#fff; background:rgb(0 0 0/55%); padding:0 3px; border-radius:2px; }
+  .score { display:flex; gap:12px; font-size:11px; color:var(--text-2); border-top:1px dashed var(--line); padding-top:8px; }
+  .score b { color:var(--text); font-family:var(--mono); }
+  .acts { display:flex; gap:6px; }
+  .stream { border:1px dashed var(--line); border-radius:8px; padding:12px; color:var(--text-2); font-size:12px; }
+  .caret { display:inline-block; width:7px; height:13px; background:var(--accent); vertical-align:-2px; animation:b 1s steps(1) infinite; }
+  @keyframes b { 50% { opacity:0; } }
+  @media (prefers-reduced-motion:reduce) { .caret { animation:none; } }
+  /* Ô chat */
+  .composer { margin:0 16px 16px; border:1px solid var(--line); border-radius:8px; background:var(--surface); padding:8px 12px; display:flex; gap:8px; align-items:center; }
+  .composer .ph { flex:1; color:var(--text-2); }
+  .to { font-size:11px; padding:2px 6px; border-radius:4px; background:var(--surface-2); }
+  /* Inspector */
+  .short { border:1px solid var(--line); border-radius:8px; padding:8px; display:flex; gap:8px; align-items:center; }
+  .row { display:flex; justify-content:space-between; color:var(--text-2); font-size:12px; }
+  .row b { color:var(--text); font-weight:500; }
+  .ctxlist li { list-style:none; display:flex; justify-content:space-between; font-size:12px; padding:3px 0; border-bottom:1px solid var(--line); }
+  .ctxlist { padding:0; }
+  .note { font-size:11px; color:var(--text-2); }
+  .flowbar { display:flex; gap:0; padding:12px 16px 0; font-size:12px; }
+  .flowbar span { padding:4px 12px; border:1px solid var(--line); margin-right:-1px; background:var(--surface); color:var(--text-2); }
+  .flowbar span.on { color:var(--accent-fill); font-weight:600; border-bottom:2px solid var(--accent); }
+  .flowbar span.done { color:var(--ok); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <b>DramaCut Studio</b><span class="crumb">/ Hook AI / Mistaken for a Gold Digger</span>
+    <span class="sp"></span>
+    <span class="chip ok">● Claude Max</span><span class="chip ok">● ChatGPT Pro</span><span class="chip warn">● Gemini: chưa đăng nhập</span>
+    <button class="btn sm" onclick="document.documentElement.dataset.theme = document.documentElement.dataset.theme ? '' : 'dark'">Sáng / Tối</button>
+  </header>
+
+  <nav class="side"><i></i><i></i><i></i><i></i><i></i><i class="on" title="Hook AI (mới)"></i><i></i><i></i></nav>
+
+  <!-- TRÁI: phim đã phân tích, không cần job / không cần hook C -->
+  <aside class="rail">
+    <div class="pad"><h2>Phim đã phân tích</h2></div>
+    <div class="film on"><div class="poster"></div><div>
+      <div class="t">Mistaken for a Gold Digger</div><div class="m mono">GD · 24 tập · 7 ý tưởng</div>
+      <div class="chips"><span class="chip ok">Sub</span><span class="chip ok">Contact sheet</span><span class="chip ok">Story bible</span></div>
+    </div></div>
+    <div class="film"><div class="poster"></div><div>
+      <div class="t">Jared's Estranged Mate</div><div class="m mono">JEM · 40 tập · 3 ý tưởng</div>
+      <div class="chips"><span class="chip ok">Sub</span><span class="chip ok">Contact sheet</span><span class="chip warn">Thiếu tóm tắt tập</span></div>
+    </div></div>
+    <div class="film"><div class="poster"></div><div>
+      <div class="t">Phim mới (chưa phân tích)</div><div class="m">Chưa có dữ liệu</div>
+      <div class="chips"><span class="chip">Phân tích nhanh (không Claude)</span></div>
+    </div></div>
+  </aside>
+
+  <main class="main">
+    <!-- Các chặng của section: ngữ cảnh → song đấu → chấm chéo → tinh chỉnh → xuất -->
+    <div class="flowbar"><span class="done">1 Ngữ cảnh ✓</span><span class="on">2 Song đấu ý tưởng</span><span>3 Chấm chéo</span><span>4 Tinh chỉnh</span><span>5 Xuất / sang Xưởng gen</span></div>
+
+    <div class="ctx">
+      <div class="field"><label>Khoảng tập đưa vào</label><div class="input mono">E1 – E11</div></div>
+      <div class="field"><label>Kiểu hook</label><div class="seg"><span class="on">fight</span><span class="on">kiss</span><span class="on">sexy</span></div></div>
+      <div class="field"><label>Số ý tưởng / model</label><div class="input mono">3</div></div>
+      <div class="field"><label>Độ dài hook</label><div class="input mono">10s</div></div>
+      <div class="field"><label>Nối vào body</label><div class="input mono">mở E8 @0.00</div></div>
+      <span></span>
+      <button class="btn pri">Chạy 2 model song song</button>
+    </div>
+
+    <div class="models">
+      <div class="prov"><span class="dot" style="background:var(--claude)">C</span><div><div class="n">Claude</div><div class="s">claude CLI · gói Max</div></div>
+        <div class="sel"><span class="input mono">opus · high</span><span class="tog"></span></div></div>
+      <div class="prov"><span class="dot" style="background:var(--gpt)">G</span><div><div class="n">ChatGPT</div><div class="s">Codex CLI · đăng nhập ChatGPT Pro</div></div>
+        <div class="sel"><span class="input mono">gpt-5 · high</span><span class="tog"></span></div></div>
+      <div class="prov off"><span class="dot" style="background:var(--gemini)">G</span><div><div class="n">Gemini</div><div class="s">Gemini CLI · cần đăng nhập Google AI Pro</div></div>
+        <div class="sel"><button class="btn sm">Đăng nhập…</button><span class="tog"></span></div></div>
+    </div>
+
+    <!-- Mỗi model một cột, ý tưởng chạy dần (SSE); cùng một schema thẻ -->
+    <section class="arena">
+      <div class="col">
+        <div class="colh"><span class="dot" style="background:var(--claude)">C</span>Claude Opus <span class="mono">3 ý · 41s · 18k tok</span></div>
+        <article class="card pick">
+          <div class="chips"><span class="chip k-kiss">kiss</span><span class="chip mono">hot</span><span class="chip mono">10s</span></div>
+          <div class="ti">Giường phòng y tế lúc tàu chòng chành</div>
+          <p>Alexander lau tóc ướt cho Sophia, tàu nghiêng, anh ngã đè lên cô, mặt sát mặt. Giây cuối: gót giày đỏ của Victoria bước vào. Cắt thẳng vào hồ bơi E8.</p>
+          <div class="refs"><div class="ref"><span>E8@12</span></div><div class="ref"><span>E9@44</span></div><div class="ref"><span>E3@71</span></div></div>
+          <div class="score"><span>ChatGPT chấm <b>8.5</b></span><span>Gemini chấm <b>—</b></span><span>Luật hook <b style="color:var(--ok)">đạt</b></span></div>
+          <div class="acts"><button class="btn sm">★ Đã chọn</button><button class="btn sm">Tinh chỉnh</button><button class="btn sm">Xem prompt</button></div>
+        </article>
+        <article class="card">
+          <div class="chips"><span class="chip k-fight">fight</span><span class="chip mono">very hot</span><span class="chip mono">10s</span></div>
+          <div class="ti">Cú tát trên boong tàu</div>
+          <p>Victoria hất rượu vào Sophia giữa tiệc, Alexander chặn tay cô ta giữa không trung. Freeze trên ánh mắt Sophia.</p>
+          <div class="refs"><div class="ref"><span>E5@20</span></div><div class="ref"><span>E6@03</span></div></div>
+          <div class="acts"><button class="btn sm">☆ Chọn</button><button class="btn sm">Tinh chỉnh</button></div>
+        </article>
+      </div>
+
+      <div class="col">
+        <div class="colh"><span class="dot" style="background:var(--gpt)">G</span>ChatGPT gpt-5 <span class="mono">đang viết · 22s</span></div>
+        <article class="card">
+          <div class="chips"><span class="chip k-sexy">sexy</span><span class="chip mono">hot</span><span class="chip mono">10s</span></div>
+          <div class="ti">Váy đỏ bước ra từ thang máy</div>
+          <p>Sophia trong váy đỏ xẻ tà bước ra giữa sảnh tiệc, cả phòng quay lại; Alexander làm rơi ly. Cắt vào E8.</p>
+          <div class="refs"><div class="ref"><span>E7@55</span></div><div class="ref"><span>E8@02</span></div></div>
+          <div class="score"><span>Claude chấm <b>7.0</b></span><span>Lý do trừ: <b>thiếu xung đột</b></span></div>
+          <div class="acts"><button class="btn sm">☆ Chọn</button><button class="btn sm">Tinh chỉnh</button></div>
+        </article>
+        <div class="stream">Ý tưởng 2 · fight: "Sophia đỡ cú đẩy thay Alexander ở mép hồ, cả hai rơi…<span class="caret"></span></div>
+      </div>
+
+      <div class="col">
+        <div class="colh"><span class="dot" style="background:var(--gemini)">G</span>Gemini <span class="mono">tắt</span></div>
+        <div class="stream">Gemini chưa đăng nhập. Bấm "Đăng nhập…": tool mở Terminal chạy <span class="mono">gemini</span> để đăng nhập bằng tài khoản Google AI Pro, xong bấm Kiểm tra lại.</div>
+      </div>
+    </section>
+
+    <div class="composer"><span class="to">@tất cả</span><span class="ph">Góp ý chung cho mọi model, vd. "thêm 1 ý fight ở boong tàu, nhân vật chính phải xuất hiện từ giây 0"…</span><button class="btn sm">Gửi</button></div>
+  </main>
+
+  <!-- PHẢI: ngữ cảnh model đang đọc + danh sách đã chọn + xuất -->
+  <aside class="insp">
+    <div><h2>Ngữ cảnh gửi cho model</h2>
+      <ul class="ctxlist mono" style="margin-top:8px">
+        <li><span>story-bible.md</span><span>6.2k ký tự</span></li>
+        <li><span>Tóm tắt E1–E11</span><span>11 tập</span></li>
+        <li><span>Sub E1–E11 (rút gọn)</span><span>1 418 câu</span></li>
+        <li><span>Contact sheet chọn lọc</span><span>12 ảnh</span></li>
+        <li><span>Luật hook A/B/C</span><span>drama-ua-cut</span></li>
+      </ul>
+      <p class="note" style="margin-top:6px">Cùng một gói ngữ cảnh cho cả 3 model để so công bằng.</p>
+    </div>
+    <div><h2>Đã chọn (2)</h2>
+      <div class="short" style="margin-top:8px"><span class="dot" style="background:var(--claude)">C</span><div><div>Giường phòng y tế…</div><div class="note">kiss · 8.5 điểm chéo</div></div></div>
+      <div class="short" style="margin-top:6px"><span class="dot" style="background:var(--gpt)">G</span><div><div>Váy đỏ bước ra…</div><div class="note">sexy · 7.0 điểm chéo</div></div></div>
+      <p class="note" style="margin-top:6px">Cân kiểu: kiss 1 · sexy 1 · fight 0 → nên chọn thêm 1 fight.</p>
+    </div>
+    <div><h2>Lượt dùng phiên này</h2>
+      <div class="row" style="margin-top:8px"><span>Claude</span><b class="mono">2 lượt · 18k tok</b></div>
+      <div class="row"><span>ChatGPT</span><b class="mono">1 lượt · 9k tok</b></div>
+      <div class="row"><span>Gemini</span><b class="mono">—</b></div>
+      <p class="note" style="margin-top:4px">Dùng gói thuê bao của bạn, không tính tiền API. Có giới hạn lượt theo gói.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn">Cho các model chấm chéo</button>
+      <button class="btn">Xuất brief .md + ảnh ref</button>
+      <button class="btn pri">Gửi sang Xưởng gen (Higgsfield)</button>
+      <p class="note">Xuất về <span class="mono">~/Downloads/claude_output/GD_AI_Ideas_01/</span></p>
+    </div>
+  </aside>
+</div>
+</body>
+</html>

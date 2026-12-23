@@ -1,3 +1,4 @@
+import { hookAiRoutes } from './routes/hook-ai.js';
 import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -95,6 +96,12 @@ export function createApp({
   app.disable('x-powered-by');
   if (log) app.use(requestLog);
   app.use(hostGuard);
+  // Hook AI streams the bounded media/analysis payload before the standard JSON parser.
+  app.use('/api/hook-ai', hookAiRoutes({ settingsDir, series }));
+  app.use('/hook-ai', (_req, res, next) => {
+    res.set('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob: https:; img-src 'self' data: blob: https:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'");
+    next();
+  }, express.static(fileURLToPath(new URL('../../web/hook-ai/', import.meta.url)), { maxAge: 0 }));
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/api/health', (_req, res) => res.json({ ok: true, name: 'dramacut-server' }));

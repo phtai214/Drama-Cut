@@ -1,0 +1,597 @@
+/* Keep the primary action above the fold on laptop displays. */
+@media (min-width: 1031px) {
+  body > header {
+    min-height: 58px;
+    height: 58px;
+  }
+  header nav button,
+  header nav button.on {
+    height: 38px;
+  }
+  main .crumb {
+    height: 46px;
+  }
+}
+.front.intake,
+.front.creativeDesk {
+  margin: 4px auto 22px;
+}
+.intake .intro {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.intake .intro h1,
+.creativeDesk h1 {
+  font-size: 25px;
+  letter-spacing: -0.7px;
+  margin: 0;
+}
+.intake .intro p {
+  font-size: 13px;
+  margin: 0;
+}
+.intakeGrid {
+  margin-top: 12px;
+  gap: 14px;
+}
+.filmBox {
+  padding: 18px;
+  gap: 12px;
+  border-radius: 15px;
+}
+.filmBox h2 {
+  font-size: 16px;
+}
+.pickZone,
+.pickedFolder {
+  min-height: 185px;
+  padding: 16px;
+}
+.folderMark {
+  margin-bottom: 10px;
+  width: 46px;
+  height: 44px;
+}
+.filmBox .analysisControls {
+  grid-template-columns: minmax(0, 1fr);
+}
+.filmBox .field select,
+.filmBox .writer,
+.sendBlock button.primary {
+  height: 40px;
+}
+#analysisNote {
+  min-height: 74px;
+  height: 86px;
+  padding: 10px 12px;
+}
+#usedSkills {
+  padding: 4px 12px 9px;
+}
+#usedSkills:empty,
+.sampleStrip:empty {
+  display: none;
+}
+.sendBlock {
+  gap: 6px;
+}
+.creativeDesk .bar,
+.creativeDesk .row,
+.stage .meta,
+.stage .meta .row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.creativeDesk > .deskHeading,
+.deskToolbar {
+  margin-bottom: 12px;
+}
+.creativeDesk h2,
+.noPitch h2 {
+  font-size: 17px;
+  letter-spacing: -0.35px;
+}
+.readCard h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.readCard h2 svg,
+.pitchList small {
+  color: var(--lime);
+}
+.readingGrid,
+.pitchGrid,
+.scriptDesk,
+.pitchSource,
+.castPreview {
+  display: grid;
+  gap: 14px;
+  align-items: start;
+}
+.readingGrid {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+}
+.readCard,
+.pitchEdit,
+.noPitch,
+.sourceNote,
+.castPreview > div {
+  background: var(--card);
+  border: 1px solid var(--edge);
+  padding: 18px;
+  border-radius: 15px;
+  min-width: 0;
+}
+.creativeDesk summary {
+  cursor: pointer;
+  color: #b2babd;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.creativeDesk summary:hover {
+  color: var(--lime);
+}
+.creativeDesk summary svg {
+  vertical-align: middle;
+}
+.readCard p,
+.sourceNote p {
+  margin: 9px 0 12px;
+  color: #cdd1d3;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.readCard mark,
+.sourceNote mark {
+  background: #aafa4012;
+  color: #c3f589;
+  border-radius: 4px;
+  padding: 1px 3px;
+  font-size: 0.94em;
+  font-variant-numeric: tabular-nums;
+}
+#episodeSearch {
+  margin: 14px 0;
+  width: 100%;
+}
+.pitchList,
+.scriptDesk .ideaList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: auto;
+  padding: 1px 5px 3px 1px;
+  max-height: max(340px, calc(100vh - 245px));
+  scrollbar-width: thin;
+}
+.pitchList [aria-pressed='true'],
+.deskTabs .enabled {
+  border-color: #789749;
+  background: #202a18;
+  color: var(--lime);
+}
+.sampleStrip {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  margin: 12px 0;
+  scrollbar-width: thin;
+}
+.sampleStrip button {
+  height: auto;
+  flex: 0 0 30%;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  background: #090b0b;
+  overflow: hidden;
+}
+.sampleStrip img {
+  width: 100%;
+  height: clamp(112px, 21vh, 235px);
+  object-fit: contain;
+}
+.sampleStrip span {
+  font: 11px Mono;
+  padding: 4px;
+  color: #d8dcdf;
+}
+.frameZoom {
+  display: block;
+  object-fit: contain;
+  width: 100%;
+  max-height: 72vh;
+}
+.pitchGrid {
+  grid-template-columns: minmax(245px, 32%) minmax(0, 1fr);
+  max-width: 1100px;
+  margin: auto;
+}
+.pitchGrid.empty {
+  display: block;
+}
+.noPitch {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+  padding: clamp(42px, 14vh, 150px) 16px;
+  background: radial-gradient(ellipse at top, #1f291a, #121415 65%);
+}
+.noPitch > svg {
+  width: 36px;
+  height: 36px;
+  color: var(--lime);
+}
+.pitchList,
+.scriptDesk .ideaList {
+  gap: 10px;
+  max-height: calc(100vh - 190px);
+}
+.pitchList button {
+  padding: 15px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: auto;
+  flex: none;
+  text-align: left;
+  justify-items: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  gap: 7px;
+  background: var(--card);
+  border-radius: 13px;
+}
+.pitchList b {
+  font-size: 16px;
+  line-height: 1.35;
+}
+.pitchList span {
+  font-size: 13px;
+  color: #b4babd;
+  font-weight: 400;
+  line-height: 1.55;
+}
+.pitchList button:hover {
+  border-color: #758366;
+}
+.pitchSource {
+  grid-template-columns: minmax(0, 1fr) minmax(95px, 25%);
+}
+.pitchEdit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  padding-bottom: 0;
+}
+.pitchEdit > * {
+  grid-column: 1/-1;
+}
+.pitchEdit > .field:has([rows='1']) {
+  grid-column: auto;
+}
+.pitchEdit .field {
+  min-width: 0;
+  gap: 5px;
+  font-size: 13px;
+}
+.pitchEdit .sampleStrip {
+  margin: 0;
+  gap: 5px;
+}
+.pitchEdit .sampleStrip button {
+  flex-basis: 88px;
+}
+.pitchEdit .sampleStrip img {
+  height: 86px;
+}
+.pitchEdit textarea[data-pitch] {
+  font-size: 14px;
+  line-height: 1.45;
+  padding: 8px 10px;
+  min-height: 40px;
+  height: 62px;
+}
+.pitchEdit textarea[rows='1'] {
+  height: 42px;
+}
+.pitchEdit .pitchSubmit {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: #141617fa;
+  border-top: 1px solid var(--edge);
+  padding: 11px 0;
+}
+.pitchSubmit small {
+  flex: 1;
+  min-width: 155px;
+}
+.scriptDesk {
+  grid-template-columns: clamp(220px, 23vw, 290px) minmax(0, 1fr);
+}
+.scriptMain {
+  min-width: 0;
+}
+.scriptDesk .hookCard {
+  flex: none;
+  border-radius: 12px;
+}
+.scriptDesk .hookCard .idea {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  text-align: left;
+  padding: 9px;
+  gap: 10px;
+  min-height: 90px;
+}
+.scriptDesk .idea img {
+  width: 23%;
+  height: 90px;
+  border-radius: 7px;
+  object-fit: cover;
+}
+.scriptDesk .idea div {
+  min-width: 0;
+  padding: 0;
+  gap: 5px;
+}
+.scriptDesk .idea small {
+  font-size: 11px;
+  padding: 0 23px 0 0;
+  border: none;
+  margin: 0;
+}
+.scriptDesk .idea h2,
+.scriptDesk .idea p {
+  font-size: 14px;
+  margin: 0;
+  line-height: 1.45;
+  min-height: 0;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.scriptDesk .idea p {
+  font-size: 12px;
+}
+.scriptDesk .hookCard .mark {
+  width: 23px;
+  height: 23px;
+  right: 7px;
+  top: 6px;
+}
+.scriptDesk .scriptRoom {
+  margin: 10px 0;
+  padding: 16px;
+}
+.scriptDesk .roomHead h2 {
+  font-size: 20px;
+}
+.sourceNote {
+  padding: 10px 14px;
+  overflow-wrap: anywhere;
+}
+.castStatus {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: space-between;
+}
+.castStatus small {
+  overflow-wrap: anywhere;
+}
+.castPreview {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.castPreview > div {
+  padding: 10px;
+}
+.castPreview :is(b, small) {
+  display: block;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.castPreview img {
+  width: 49%;
+  height: 112px;
+  object-fit: contain;
+}
+.reuseGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 10px;
+}
+.reuseGrid button {
+  display: grid;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 9px;
+}
+.reuseGrid img {
+  width: 100%;
+  height: 130px;
+  object-fit: contain;
+}
+.stage .meta .row {
+  gap: 6px;
+}
+.stage .meta button {
+  padding-inline: 11px;
+}
+.stage .view .renderGlow {
+  z-index: 12;
+  overflow: hidden;
+  isolation: isolate;
+  text-align: center;
+  background: #0d1013db;
+  gap: 14px;
+  pointer-events: none;
+}
+.renderGlow:before {
+  position: absolute;
+  content: '';
+  inset: -30%;
+  background:
+    radial-gradient(ellipse 30% 48% at 36% 40%, #98f44836, transparent),
+    radial-gradient(ellipse 30% 42% at 63% 67%, #428fac44, transparent);
+  z-index: -1;
+  animation: renderShift 9s ease-in-out infinite alternate;
+}
+.renderOrbit {
+  width: 82px;
+  height: 82px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #141918bb;
+  color: var(--lime);
+  box-shadow: 0 0 50px #b3fa4014;
+}
+.renderOrbit svg {
+  width: 32px;
+  height: 32px;
+}
+.renderOrbit:after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border: 2px solid #e7ffcb22;
+  border-top-color: var(--lime);
+  border-radius: inherit;
+  animation: renderSpin 1.7s linear infinite;
+}
+.renderGlow .loadingLine {
+  height: 3px;
+  width: min(235px, 58%);
+  background: #ffffff1c;
+  border-radius: 3px;
+  overflow: hidden;
+}
+@keyframes renderShift {
+  to {
+    transform: rotate(38deg) scale(1.15);
+  }
+}
+@keyframes renderSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .renderGlow:before,
+  .renderOrbit:after,
+  .loadingLine:before {
+    animation: none;
+  }
+}
+@media (max-width: 900px) {
+  .readingGrid,
+  .scriptDesk,
+  .pitchGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pitchList,
+  .scriptDesk .ideaList {
+    flex-direction: row;
+  }
+  .pitchList button,
+  .scriptDesk .hookCard {
+    flex-basis: min(78vw, 270px);
+  }
+  .front .deskHeading > .row {
+    flex-wrap: wrap;
+  }
+  .readCard,
+  .pitchEdit,
+  .filmBox {
+    padding: 13px;
+  }
+  .intake .intro {
+    gap: 4px;
+  }
+}
+@media (max-width: 590px) {
+  .pitchEdit > .field:has([rows='1']) {
+    grid-column: 1/-1;
+  }
+  .pitchSubmit button {
+    width: 100%;
+  }
+  .sampleStrip button {
+    flex-basis: 40%;
+  }
+}
+.intake .sourceFiles {
+  max-height: clamp(92px, calc(100vh - 565px), 260px);
+}
+.intake .pickedFolder {
+  gap: 8px;
+  padding: 12px;
+}
+.intake .sourceActions {
+  margin-top: 0;
+}
+.intake .sourceActions button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.intake .writeBox {
+  align-self: start;
+}
+.pitchEdit .sourceNote {
+  padding: 6px 10px;
+}
+.controls .uploadHint {
+  font-size: 11px;
+  line-height: 1.4;
+}
+.controls .castStatus {
+  gap: 6px;
+  margin-top: -5px;
+}
+.controls .castStatus button {
+  flex: none;
+  height: 27px;
+  min-height: 27px;
+}
+.controls .castStatus small {
+  line-height: 1.4;
+}
+.layout .controls {
+  gap: 11px;
+  padding: 16px;
+}
+.layout .controls .spacer {
+  display: none;
+}
+.layout .stage {
+  gap: 12px;
+}
+@media (min-width: 1031px) {
+  .layout .stage {
+    position: sticky;
+    top: 70px;
+    align-self: start;
+    min-height: calc(100vh - 122px);
+  }
+  .layout .stage .view {
+    min-height: clamp(340px, 50vh, 730px);
+  }
+  .scriptDesk .ideaList {
+    position: sticky;
+    top: 70px;
+  }
+}

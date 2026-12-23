@@ -1,0 +1,378 @@
+.storyFilter,
+.jumpList,
+.readTools,
+.readStatus,
+.readHead > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.storyFilter {
+  margin: 0 0 20px;
+  flex-wrap: wrap;
+}
+.storyFilter > span {
+  font-size: 13px;
+  color: #b6babc;
+  margin-right: 6px;
+}
+.storyFilter button {
+  font-size: 13px;
+  padding: 0 14px;
+  border-radius: 16px;
+  background: #17191b;
+  color: #ccd0d3;
+}
+.storyFilter .enabled,
+.jumpList .activeJump {
+  background: #25311a;
+  color: var(--lime);
+  border-color: #48642a;
+}
+.ideaList.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.four .idea h2 {
+  font-size: 19px;
+}
+.four .idea p {
+  font-size: 13.5px;
+}
+.four .idea div {
+  padding: 16px;
+}
+.four .idea small {
+  white-space: normal;
+  line-height: 1.4;
+}
+.conceptArt {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  justify-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  min-height: 125px;
+  background: radial-gradient(#242823, #121414);
+}
+.conceptArt svg {
+  width: 42px;
+  height: 42px;
+  color: #a5b599;
+}
+.conceptArt b {
+  font-size: 18px;
+}
+dialog.reader {
+  width: min(1220px, 95vw);
+  max-height: 94dvh;
+  padding: 23px 25px;
+  background: #131516;
+  overflow: hidden;
+}
+dialog.reader[open] {
+  display: flex;
+  flex-direction: column;
+}
+.reader > .bar:first-child {
+  margin: 0 0 9px;
+}
+.reader h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 21px;
+}
+.edition {
+  font: 500 12px Geist;
+  letter-spacing: 0;
+  border-radius: 6px;
+  padding: 3px 7px;
+  color: var(--lime);
+  background: #26321c;
+}
+.reader .sq {
+  width: 30px;
+  height: 30px;
+}
+.readTools,
+.readStatus {
+  justify-content: space-between;
+}
+.readTools {
+  margin: 0 0 14px;
+}
+.jumpList {
+  overflow-x: auto;
+  gap: 4px;
+  scrollbar-width: thin;
+}
+.jumpList button {
+  height: 31px;
+}
+.readTools small,
+.readStatus small:last-child {
+  white-space: nowrap;
+}
+.readHead,
+.readRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.readHead {
+  background: #232528;
+  border: 1px solid #35373a;
+  border-radius: 12px 12px 0 0;
+  flex-shrink: 0;
+}
+.readHead > div {
+  padding: 7px 15px 7px 19px;
+}
+.readHead .sq {
+  margin-left: auto;
+}
+.readHead b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.readHead > div:last-child b {
+  color: var(--lime);
+}
+.readHead > div + div,
+.readRow > div + div {
+  border-left: 1px solid #343739;
+}
+.readBody.explain {
+  display: block;
+  padding: 0;
+  overflow: auto;
+  max-height: 61dvh;
+  min-height: 80px;
+  scrollbar-width: thin;
+  scrollbar-color: #53575b #17191a;
+  border: 1px solid #333638;
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  background: #191b1d;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+}
+.readRow {
+  border-top: 1px solid #282b2d;
+}
+.readRow:first-child {
+  border-top: none;
+}
+.readRow > div {
+  padding: 9px 16px;
+  min-width: 0;
+}
+.readRow label {
+  display: none;
+}
+.readRow textarea {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  resize: none;
+  min-height: 0;
+  font:
+    400 14px/1.56 Geist,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0;
+  padding: 0 2px;
+  outline: none;
+  border: none;
+  background: transparent;
+  color: #d7dadd;
+  overflow-wrap: anywhere;
+}
+.readRow > div + div textarea {
+  color: #f1f3f5;
+}
+.readRow.lang-heading {
+  background: #202325;
+}
+.readRow.lang-heading textarea {
+  font:
+    600 11.5px/1.7 Geist,
+    sans-serif;
+  letter-spacing: 1px;
+  color: #a8b0b5;
+}
+.readRow.lang-heading > div + div textarea {
+  color: #c1ee8a;
+}
+.readRow.lang-shot > div {
+  padding-top: 15px;
+  padding-bottom: 15px;
+}
+.readRow:hover,
+.readRow:focus-within {
+  background: #24301d;
+  box-shadow: inset 3px 0 var(--lime);
+}
+.readRow > div:focus-within {
+  background: #2b3a22;
+}
+.readRow textarea::placeholder {
+  color: #f8c37f;
+}
+.readStatus {
+  padding: 10px 1px 16px;
+}
+.readBottom {
+  gap: 10px;
+}
+.readBottom button {
+  height: 40px;
+}
+@media (max-width: 1150px) {
+  .ideaList.four {
+    grid-template-columns: 1fr 1fr;
+  }
+  .readRow textarea {
+    font-size: 13px;
+  }
+}
+@media (max-width: 760px) {
+  .ideaList.four {
+    grid-template-columns: 1fr;
+  }
+  dialog.reader {
+    padding: 14px;
+    width: 96vw;
+  }
+  .reader h2 {
+    font-size: 16px;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .readTools small,
+  .readStatus small:last-child,
+  .readHead small,
+  .edition {
+    display: none;
+  }
+  .readHead > div {
+    padding: 5px 10px;
+  }
+  .readRow {
+    grid-template-columns: 1fr;
+  }
+  .readRow > div + div {
+    border: 0;
+    padding-top: 3px;
+  }
+  .readRow label {
+    display: block;
+    font: 11px Geist;
+    color: #9ea6ac;
+    margin: 0 2px 5px;
+  }
+  .readRow > div + div label {
+    color: var(--lime);
+  }
+  .readRow.lang-heading label {
+    display: none;
+  }
+  .readRow > div {
+    padding: 9px 10px;
+  }
+  .readBottom,
+  .readBottom .row {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .readBottom button {
+    font-size: 12px;
+    height: 35px;
+    padding: 0 8px;
+  }
+  .readBottom svg {
+    display: none;
+  }
+  .readStatus {
+    padding: 9px 0;
+  }
+  .readHead b {
+    font-size: 13px;
+  }
+  .readTools {
+    min-height: 36px;
+    margin-bottom: 7px;
+  }
+  .reader .readBody {
+    max-height: 58dvh;
+  }
+}
+@media (max-height: 580px) {
+  dialog.reader[open] {
+    display: block;
+    overflow: auto;
+  }
+  .readBody.explain {
+    max-height: 55dvh;
+  }
+}
+.conceptMini {
+  background: linear-gradient(145deg, #42303a, #1a1c22);
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  color: #e5bec1;
+}
+.conceptMini.b {
+  background: linear-gradient(145deg, #334051, #141b24);
+  color: #c2d1df;
+}
+.conceptMini svg {
+  width: 22px;
+  height: 22px;
+  margin-bottom: 12px;
+}
+.ver .conceptMini svg {
+  margin-bottom: 18px;
+}
+.asset .conceptMini {
+  position: absolute;
+  inset: 0;
+}
+.asset .conceptMini svg {
+  margin: 0 20px 0 auto;
+}
+.ref .conceptMini {
+  min-height: 60px;
+}
+.history .conceptMini,
+.inputline .conceptMini {
+  width: 64px;
+  height: 50px;
+  border-radius: 7px;
+}
+.diff .conceptMini {
+  height: 150px;
+}
+.refs > small {
+  grid-column: 1/-1;
+  line-height: 1.6;
+}
+.conceptArt p {
+  max-width: 350px;
+  padding: 0 10px;
+}
+.readRow.targetBeat {
+  box-shadow: inset 3px 0 var(--lime);
+  background: #222a1e;
+}
+.readRow.targetBeat textarea {
+  color: #ecf2e6;
+}
+.readBody {
+  scroll-padding-top: 12px;
+}
