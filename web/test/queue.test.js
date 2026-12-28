@@ -71,6 +71,8 @@ describe('bước Claude', () => {
     s.status = 'review';
     const errors = [...Array.from({ length: 7 }, (_, i) => ({ message: `lỗi ${i}` })), { message: 'nhắc', level: 'warning' }];
     expect(claudeNotice(s, { errors })).toEqual({ tone: 'warn', key: 'queue.claude.review', vars: { n: 7 }, lines: ['lỗi 0', 'lỗi 1', 'lỗi 2', 'lỗi 3', 'lỗi 4'], more: 2 });
+    expect(claudeNotice(s, { reason: 'không có quyền ghi', errors: [] })).toEqual({ tone: 'warn', key: 'queue.claude.stopped', lines: ['không có quyền ghi'] });
+    expect(claudeNotice(s, { buildError: 'thiếu clip', errors: [] })).toEqual({ tone: 'warn', key: 'queue.claude.buildFailed', lines: ['thiếu clip'] });
     expect(claudeNotice(s, { errors: [], reason: 'khoảng body quá ngắn' }).lines).toEqual(['khoảng body quá ngắn']);
     s.status = 'done';
     expect(claudeNotice(s, { clipped: ['GD_B1: CLIPPED …'] })).toMatchObject({ key: 'queue.claude.clipped', vars: { n: 1 } });

@@ -28,9 +28,23 @@ describe('claudeArgs', () => {
     const args = claudeArgs({ prompt: 'p', cacheDir, flags: new Set(['--settings']) });
     expect(args.some((a) => a.startsWith('Write('))).toBe(false);
     const settings = JSON.parse(args[args.indexOf('--settings') + 1]);
-    expect(settings.permissions.allow).toEqual(['Write(//Users/t/GD/Video(영상) Batch/.dramacut/**)', 'Edit(//Users/t/GD/Video(영상) Batch/.dramacut/**)']);
+    expect(settings.permissions.allow).toEqual(expect.arrayContaining(['Write(//Users/t/GD/Video(영상) Batch/.dramacut/**)', 'Edit(//Users/t/GD/Video(영상) Batch/.dramacut/**)']));
     expect(args[args.indexOf('--allowedTools') + 1]).toBe('Read');
     expect(args[args.indexOf('--allowedTools') + 2]).toBe('--settings');
+  });
+
+  it('thư mục chữ Hàn: cấp luật cho cả NFC lẫn NFD, thư mục ASCII không lặp luật', () => {
+    const allow = (cacheDir) => {
+      const args = claudeArgs({ prompt: 'p', cacheDir, flags: new Set(['--settings']) });
+      return JSON.parse(args[args.indexOf('--settings') + 1]).permissions.allow;
+    };
+    const rules = (dir) => [`Write(/${dir}/**)`, `Edit(/${dir}/**)`];
+    const dir = '/Users/t/Video(영상)/.dramacut';
+    const both = [...rules(dir.normalize('NFC')), ...rules(dir.normalize('NFD'))].sort();
+    expect(new Set(both).size).toBe(4);
+    expect(allow(dir.normalize('NFD')).sort()).toEqual(both);
+    expect(allow(dir.normalize('NFC')).sort()).toEqual(both);
+    expect(allow('/Users/t/GD/.dramacut')).toEqual(rules('/Users/t/GD/.dramacut'));
   });
 
   it('F14: model, effort, system prompt chỉ thêm khi CLI có cờ', () => {

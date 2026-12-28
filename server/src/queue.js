@@ -121,7 +121,7 @@ export function createJobQueue({ settings, series, pipeline, hub, notify = async
     if ((ev.kind === 'read' || ev.kind === 'view') && ev.ep) {
       log(e, task, `claude-${ev.kind}`, path.basename(ev.file));
       if (markClaudeEp(e.state, ev.ep)) publish(e);
-    } else if (ev.kind === 'write') log(e, task, 'claude-write', path.relative(e.job.cacheDir, ev.file));
+    } else if (ev.kind === 'write') log(e, task, 'claude-write', path.relative(e.job.cacheDir.normalize('NFC'), ev.file.normalize('NFC')));
     else if (ev.kind === 'say') log(e, task, 'claude-say', ev.text);
     else if (ev.kind === 'fix') log(e, task, 'claude-fix', String(ev.count));
     else if (ev.kind === 'snap') log(e, task, 'snap', String(ev.count));

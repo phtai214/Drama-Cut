@@ -42,8 +42,12 @@ export const DISALLOWED = ['Bash', 'WebFetch', 'WebSearch', 'Agent', 'Task', 'Gl
 // chỉ đọc/trả chữ nên không cần ~15k token system prompt + định nghĩa tool mỗi lần (đo trên 2 tập Gold Digger).
 export function claudeArgs({ prompt, cacheDir, flags, maxTurns = MAX_TURNS, model = null, effort = null, systemPrompt = null, resume = null, allowTools = [], useMcp = false, partial = false, lean = false }) {
   // "//<tuyệt đối>" trong luật quyền Claude Code = đường dẫn tính từ gốc ổ đĩa
-  const scope = `/${escapeGlob(cacheDir)}/**`;
-  const writeRules = [`Write(${scope})`, `Edit(${scope})`];
+  // Tên thư mục chữ Hàn/có dấu trên macOS thường là NFD, còn Claude ghi đường dẫn NFC: luật so từng ký tự nên phải cấp
+  // cả hai dạng (cùng một thư mục trên ổ đĩa), thiếu thì mọi lần ghi bị từ chối (Gold Digger 28/12/2026).
+  const writeRules = [...new Set([cacheDir, cacheDir.normalize('NFC'), cacheDir.normalize('NFD')])].flatMap((dir) => {
+    const scope = `/${escapeGlob(dir)}/**`;
+    return [`Write(${scope})`, `Edit(${scope})`];
+  });
   // Luật ghi đi qua --settings (JSON) khi CLI có cờ này: --allowedTools tách chuỗi sai khi đường dẫn có ") " (vd.
   // "Video(영상) Batch"), luật không khớp và Claude bị từ chối ghi plan (nợ F07, đã thử thật 05/11/2026).
   // Thiếu cờ (CLI cũ) thì vẫn truyền qua --allowedTools như trước.

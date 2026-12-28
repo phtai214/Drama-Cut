@@ -903,6 +903,8 @@
       "CLAUDE_FLAGS": "The installed Claude Code is too old and lacks required flags. Update it, then click Retry failed steps.",
       "failed": "Claude could not produce a plan. Click Retry failed steps to try again.",
       "review": "The plan still has {n} errors after one fix by Claude. Review them below, run Claude again or open Studio to edit by hand.",
+      "stopped": "Claude stopped before finishing the plan. Check the reason below, then run Claude again.",
+      "buildFailed": "The plan is ready but the draft could not be built. Check the reason below, run Claude again or open Studio to edit by hand.",
       "clipped": "The build has {n} subtitle lines cut mid-line (CLIPPED). Check them in Studio before exporting.",
       "more": "and {n} more",
       "openSettings": "Open Settings"

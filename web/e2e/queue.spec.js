@@ -149,6 +149,22 @@ test('F07 cần xem: liệt kê lỗi validator, chạy lại Claude', async ({ 
   expect(jobActions).toEqual([{ id: '2026-11-03_GD_b01', action: 'retry' }]);
 });
 
+// Claude tự dừng (PLAN_FAIL): chưa có plan nên không có lỗi validator nào để đếm
+const claudeStopped = () => {
+  const job = claudeReview();
+  job.result = { ...job.result, reason: 'không có quyền ghi vào .dramacut', errors: [] };
+  return job;
+};
+
+test('F07 Claude dừng giữa chừng: báo lý do, không ghi "còn 0 lỗi"', async ({ page }) => {
+  await withPrefs(page, {}, { series: [GD_SERIES], jobs: [claudeStopped()] });
+  await gotoReady(page, '#/queue');
+  const notice = detail(page).locator('.alert--warn');
+  await expect(notice).toContainText('Claude dừng giữa chừng');
+  await expect(notice).toContainText('không có quyền ghi vào .dramacut');
+  await expect(notice).not.toContainText('0 lỗi');
+});
+
 test('F07 chưa đăng nhập: hướng dẫn + Mở Cài đặt', async ({ page }) => {
   await withPrefs(page, {}, { series: [GD_SERIES], jobs: [claudeLogin()] });
   await gotoReady(page, '#/queue');
@@ -206,6 +222,15 @@ async function shoot(page, { width, theme, lang, jobs, name, log = true }) {
   if (!log && jobs.length) await page.locator('.qlog__head .btn[aria-expanded="true"]').click();
   expect(await overflowReport(page)).toEqual([]);
   await page.screenshot({ path: `web/test-results/shots/${name}.png` });
+}
+
+for (const width of WIDTHS) {
+  for (const theme of ['light', 'dark']) {
+    for (const lang of ['vi', 'ko', 'en']) {
+      const name = `queue-stopped-${width}-${theme}-${lang}`;
+      test(name, ({ page }) => shoot(page, { width, theme, lang, name, jobs: [claudeStopped()], log: false }));
+    }
+  }
 }
 
 for (const width of WIDTHS) {

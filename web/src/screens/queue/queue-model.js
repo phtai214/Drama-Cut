@@ -89,7 +89,10 @@ export function claudeNotice(state, result) {
   }
   if (state.status === 'review') {
     const errs = (result?.errors ?? []).filter((e) => e.level !== 'warning');
-    const lines = result?.reason ? [result.reason] : result?.buildError ? [result.buildError] : errs.slice(0, NOTICE_MAX).map((e) => e.message);
+    // Claude tự dừng (PLAN_FAIL) hoặc build nháp hỏng: không có lỗi validator để đếm, nói thẳng lý do
+    const stopped = result?.reason ?? result?.buildError;
+    if (stopped) return { tone: 'warn', key: result.reason ? 'queue.claude.stopped' : 'queue.claude.buildFailed', lines: [stopped] };
+    const lines = errs.slice(0, NOTICE_MAX).map((e) => e.message);
     return { tone: 'warn', key: 'queue.claude.review', vars: { n: errs.length }, lines, more: Math.max(0, errs.length - NOTICE_MAX) };
   }
   if (state.status === 'done' && result?.clipped?.length) return { tone: 'warn', key: 'queue.claude.clipped', vars: { n: result.clipped.length }, lines: result.clipped.slice(0, NOTICE_MAX) };
