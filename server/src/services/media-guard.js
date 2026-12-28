@@ -4,8 +4,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { HttpError } from '../http-error.js';
 
+// So ở dạng NFC: tên chữ Hàn/có dấu trên ổ đĩa macOS là NFD, còn plan.json do Claude ghi là NFC (cùng một file)
 const isInside = (child, parent) => {
-  const rel = path.relative(parent, child);
+  const rel = path.relative(parent.normalize('NFC'), child.normalize('NFC'));
   return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
 };
 

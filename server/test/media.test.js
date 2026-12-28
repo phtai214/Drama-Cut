@@ -63,6 +63,19 @@ describe('/api/media', () => {
     expect(res.body.code).toBe('FORBIDDEN_PATH');
   });
 
+  it('folder chữ Hàn: nhận cả đường dẫn NFC lẫn NFD, vẫn chặn file bên ngoài', async () => {
+    const hangul = path.join(root, 'Video(영상)'.normalize('NFD'));
+    await fs.mkdir(hangul);
+    await fs.writeFile(path.join(hangul, '1.mp4'), 'x');
+    for (const known of ['NFD', 'NFC']) {
+      await request(app).put('/api/settings').send({ knownSeries: [hangul.normalize(known)] }).expect(200);
+      for (const asked of ['NFD', 'NFC']) {
+        expect((await get(path.join(hangul, '1.mp4').normalize(asked))).status).toBe(200);
+        expect((await get(`${hangul.normalize(asked)}/../secret.txt`)).status).toBe(403);
+      }
+    }
+  });
+
   it('đường dẫn mã hóa %2e%2e cũng bị chặn', async () => {
     const res = await request(app).get(`/api/media?path=${encodeURIComponent(series)}%2F%2e%2e%2Fsecret.txt`);
     expect(res.status).toBe(403);
