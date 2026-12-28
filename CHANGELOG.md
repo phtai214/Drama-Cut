@@ -1,5 +1,10 @@
 # Changelog
 
+## Sửa lỗi · Claude bị chặn ghi plan ở phim có thư mục chữ Hàn (28/12/2026)
+- **Phim có tên thư mục chữ Hàn hoặc có dấu** (vd. `Video(영상)`): Claude ghi được plan trở lại, không còn "không có quyền ghi vào .dramacut".
+- **Studio phát lại được video** của các phim đó, không còn báo nhầm "tạo bản xem H.264 bị lỗi".
+- Khi Claude dừng giữa chừng, Hàng đợi báo đúng lý do thay vì "Plan còn 0 lỗi".
+
 ## F19 · Hook AI: sửa từng luồng, gọn giao diện (24/12/2026)
 - **Xóa ý tưởng có Hoàn tác**, thêm nút Khôi phục ý tưởng dùng được cả sau khi tải lại trang.
 - **Tác vụ đang chạy** gom về một nút ở góc phải: có đồng hồ, bấm để nhảy đúng ý tưởng hoặc hook, không che nội dung.

@@ -903,6 +903,8 @@
       "CLAUDE_FLAGS": "Bản Claude Code đang cài quá cũ, thiếu cờ cần dùng. Cập nhật rồi bấm Chạy lại bước lỗi.",
       "failed": "Claude không lên được plan. Bấm Chạy lại bước lỗi để thử lại.",
       "review": "Plan còn {n} lỗi sau khi Claude sửa một lần. Xem lỗi dưới đây, chạy lại Claude hoặc mở Studio để chỉnh tay.",
+      "stopped": "Claude dừng giữa chừng, chưa có plan. Xem lý do dưới đây rồi chạy lại Claude.",
+      "buildFailed": "Có plan nhưng không dựng được bản nháp. Xem lý do dưới đây, chạy lại Claude hoặc mở Studio để chỉnh tay.",
       "clipped": "Build có {n} câu sub bị cắt ngang (CLIPPED). Kiểm tra trong Studio trước khi xuất.",
       "more": "và {n} lỗi khác",
       "openSettings": "Mở Cài đặt"
